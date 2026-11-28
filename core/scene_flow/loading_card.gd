@@ -8,7 +8,7 @@ extends Control
 
 ## The tip about the autosave, which Level 1's loading screen always shows until the player
 ## has been through the tutorial, so a first run hears of it; then it is one of [constant TIPS].
-const SAVE_TIP := "Your run autosaves each time the bus docks. Quit any time and Continue later."
+const SAVE_TIP := "The game autosaves often, so remember to take breaks. Your run will wait."
 ## Tips any level's loading screen shows, as well as the level's own.
 const TIPS: Array[String] = [
 	"Hold Frameshift to leave a planet once your passengers are on board.",
