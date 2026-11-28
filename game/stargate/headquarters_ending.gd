@@ -8,10 +8,11 @@ extends Node
 ## orange, and the hole pulls them in, faster and faster, until they are gone in its
 ## shadow. Fleeing, the bus jumps out, away from the hole, as it jumps between star
 ## systems ([method SystemJump.leave]). Either way the screen then fades to black, slowly,
-## over [constant FADE_SECONDS], holds there, and the main menu comes ([SceneFlow]): the end
-## screen isn't built yet. Under Reduce motion the fade is the same: it moves nothing.
+## over [constant FADE_SECONDS], holds there, and the end screen comes ([SceneFlow],
+## [EndScreen]), the campaign's record keeping the ending ([method Campaign.record_ending]).
+## Under Reduce motion the fade is the same: it moves nothing.
 
-const MAIN_MENU_SCENE := "res://ui/main_menu/main_menu.tscn"
+const END_SCREEN_SCENE := "res://ui/end_screen/end_screen.tscn"
 const KICKED_PASSENGER := preload("res://game/passengers/kicked_passenger.tscn")
 ## Seconds from the CEO's call closing until the choice opens.
 const ASK_SECONDS := 0.4
@@ -37,8 +38,8 @@ const PULL := 1.1
 ## seconds the screen then holds before it fades.
 const GONE_SHARE := 0.6
 const GONE_BEAT := 0.8
-## Seconds the screen takes to fade to black at the end, and holds black before the main
-## menu loads.
+## Seconds the screen takes to fade to black at the end, and holds black before the end
+## screen loads.
 const FADE_SECONDS := 2.5
 const BLACK_SECONDS := 0.8
 ## The black's layer: over the HUD and the jump's iris, under the scene change's own.
@@ -97,6 +98,7 @@ func ask() -> void:
 	boss.accept_text = FLEE_ANSWER
 	choice_panel.open(ceo, boss, NOTES)
 	var kicks: bool = await choice_panel.chosen
+	Campaign.record_ending(Campaign.Ending.KILLED if kicks else Campaign.Ending.SAVED)
 	if kicks:
 		_kick()
 	else:
@@ -133,7 +135,7 @@ func _flee() -> void:
 
 
 # [param beat] seconds from now the screen fades slowly to black and holds there, and the
-# main menu comes.
+# end screen comes.
 func _end(beat: float) -> void:
 	if beat > 0.0:
 		await get_tree().create_timer(beat, false).timeout
@@ -150,7 +152,7 @@ func _end(beat: float) -> void:
 	fade.tween_property(black, ^"modulate:a", 1.0, FADE_SECONDS)
 	fade.tween_interval(BLACK_SECONDS)
 	await fade.finished
-	SceneFlow.go_to(MAIN_MENU_SCENE)
+	SceneFlow.go_to(END_SCREEN_SCENE)
 
 
 # The Boss as they ride, or as they would be had they never boarded.

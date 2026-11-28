@@ -6,7 +6,12 @@ class_name Campaign
 ## restarted or played again with what was earned before it; starting one over replaces the
 ## run, and how far the player has got stays.
 ## It keeps nothing itself: the run and the campaign's record are in [code]SaveGame[/code],
-## and the game scene adds to the record at every save ([method record]).
+## and the game scene adds to the record at every save ([method record]). The record also
+## keeps the ending the player chose last ([method record_ending]), which the end screen
+## and the main menu's background show.
+
+## The ending: The Boss kicked into the black hole, or saved. NONE before the last choice.
+enum Ending { NONE = 0, KILLED = 1, SAVED = 2 }
 
 const LEVELS: Array[Level] = [
 	preload("res://shared/level_art/level_1.tres"),
@@ -17,6 +22,8 @@ const GAME_SCENE := "res://game/solar_system/solar_system.tscn"
 ## The key of a started run that holds only the level it fast-forwards to
 ## ([method fast_forward]); never saved.
 const FAST_FORWARD_KEY := "fast_forward"
+## How the record writes each ending.
+const ENDING_KEYS: Dictionary[Ending, String] = {Ending.KILLED: "killed", Ending.SAVED: "saved"}
 
 
 ## [param level]'s number, from 1.
@@ -118,6 +125,22 @@ static func record(run: Dictionary, system: String, done: int, entered: bool) ->
 		starts[str(number(level))] = run
 	campaign["starts"] = starts
 	SaveGame.write_campaign(campaign)
+
+
+## Keeps [param ending] as the one the player chose, over any chosen before.
+static func record_ending(ending: Ending) -> void:
+	var campaign := SaveGame.read_campaign()
+	campaign["ending"] = ENDING_KEYS[ending]
+	SaveGame.write_campaign(campaign)
+
+
+## The ending the player chose last, NONE until they have made the last choice.
+static func get_ending() -> Ending:
+	var key := str(SaveGame.read_campaign().get("ending", ""))
+	for ending: Ending in ENDING_KEYS:
+		if ENDING_KEYS[ending] == key:
+			return ending
+	return Ending.NONE
 
 
 static func _fast_forward(to: int) -> void:

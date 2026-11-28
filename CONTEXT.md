@@ -224,7 +224,7 @@ The main menu's screen naming the people who made the game, opened by its Credit
 _Avoid_: about screen
 
 **End screen**:
-What shows once the player has made the last choice, to kill The Boss or save them, before the main menu: the ending (what happened next, and what the other players chose), the credits and a thank-you, three steps over the ending's picture. In `ui/end_screen/`. Not yet reached from the game.
+What shows once the player has made the last choice, to kill The Boss or save them, before the main menu: the ending (what happened next, and what the other players chose), the credits and a thank-you, three steps over the ending's picture. In `ui/end_screen/`.
 _Avoid_: game over screen, outro
 
 **Research tree**:

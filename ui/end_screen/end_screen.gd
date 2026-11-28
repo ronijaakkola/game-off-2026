@@ -7,8 +7,10 @@ extends Control
 ## at the bottom of the lean holds still on all three and keeps focus: Continue moves on, and
 ## on the thank-you it is Main menu. On each Continue the step's rows leave and the next
 ## step's come in as the menus' screens swap ([method MenuScreen.stagger]).
+## It shows the ending the campaign's record keeps ([method Campaign.get_ending]). The game
+## comes here through black ([HeadquartersEnding]), so the screen opens black too: the
+## picture comes out of it first, and the rows and the light plate come in only after.
 
-enum Ending { KILLED = 0, SAVED = 1 }
 enum Step { ENDING = 0, CREDITS = 1, THANKS = 2 }
 ## Where the online stats on what the other players chose stand.
 enum Stats {
@@ -26,6 +28,8 @@ const MAIN_MENU_SCENE := "res://ui/main_menu/main_menu.tscn"
 ## Seconds after a choice's plate starts coming in that its fill starts, so the two read as
 ## one movement.
 const FILL_DELAY := 0.18
+## Seconds the picture takes to come out of black as the screen opens.
+const PICTURE_SECONDS := 1.2
 const MAIN_MENU_ICON := preload("res://ui/icons/house.svg")
 const CHOICES_HEADING := "What other players chose"
 ## The choices' heading, where the stats leave the plates without numbers.
@@ -34,22 +38,22 @@ const STATS_HEADINGS: Dictionary[Stats, String] = {
 	Stats.UNREACHABLE: "Couldn't load what other players chose",
 }
 ## The ending's picture: the left half of its render, with the bus at Horizon's black hole.
-const PICTURES: Dictionary[Ending, Texture2D] = {
-	Ending.KILLED: preload("res://ui/end_screen/ending_killed.jpg"),
-	Ending.SAVED: preload("res://ui/end_screen/ending_saved.jpg"),
+const PICTURES: Dictionary[Campaign.Ending, Texture2D] = {
+	Campaign.Ending.KILLED: preload("res://ui/end_screen/ending_killed.jpg"),
+	Campaign.Ending.SAVED: preload("res://ui/end_screen/ending_saved.jpg"),
 }
-const HEADLINES: Dictionary[Ending, String] = {
-	Ending.KILLED: "You became The Boss",
-	Ending.SAVED: "You started your own company",
+const HEADLINES: Dictionary[Campaign.Ending, String] = {
+	Campaign.Ending.KILLED: "You became The Boss",
+	Campaign.Ending.SAVED: "You started your own company",
 }
 ## What happened next, a line each, as each leans a step left of the one above. Placeholders.
-const EPILOGUES: Dictionary[Ending, String] = {
-	Ending.KILLED:
+const EPILOGUES: Dictionary[Campaign.Ending, String] = {
+	Campaign.Ending.KILLED:
 	(
 		"With The Boss gone, the board promoted the only other\n"
 		+ "person in the room. The buses run on your word now."
 	),
-	Ending.SAVED:
+	Campaign.Ending.SAVED:
 	(
 		"You got The Boss out in one piece and went back to\n"
 		+ "driving. A few years on, you opened a bus company of\n"
@@ -57,8 +61,6 @@ const EPILOGUES: Dictionary[Ending, String] = {
 	),
 }
 
-## Which ending the player chose.
-@export var ending := Ending.KILLED
 ## Where the stats stand as the screen opens; [method show_stats] changes it later. A
 ## stand-in until the stats are wired.
 @export var stats := Stats.SHARED
@@ -66,14 +68,19 @@ const EPILOGUES: Dictionary[Ending, String] = {
 ## stand-in until the stats are wired.
 @export var killed_share := 0.62
 
+# The ending shown: the one the record keeps, or with none, as a scene run on its own has,
+# The Boss killed.
+var _ending := Campaign.Ending.KILLED
 var _step := Step.ENDING
 var _motion: Tween
 
 
 func _ready() -> void:
-	(%Picture as TextureRect).texture = PICTURES[ending]
-	(%Headline as Label).text = HEADLINES[ending]
-	var lines := EPILOGUES[ending].split("\n")
+	if Campaign.get_ending() != Campaign.Ending.NONE:
+		_ending = Campaign.get_ending()
+	(%Picture as TextureRect).texture = PICTURES[_ending]
+	(%Headline as Label).text = HEADLINES[_ending]
+	var lines := EPILOGUES[_ending].split("\n")
 	var labels: Array[Label] = [%Line1, %Line2, %Line3]
 	for i: int in labels.size():
 		# A line left empty still takes its room, so the choices stay where they are.
@@ -85,9 +92,21 @@ func _ready() -> void:
 	for step: Step in Step.values():
 		for row: Control in _rows(step):
 			row.modulate.a = 0.0
+	(%ContinueButton as Control).hide()
+	_open()
+
+
+# Once the scene change has lifted its own black, the picture comes out of this screen's,
+# then the ending's rows come in with the light plate after them, which takes focus.
+func _open() -> void:
+	while SceneFlow.is_busy():
+		await get_tree().process_frame
+	var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	fade.tween_property(%Black, ^"modulate:a", 0.0, PICTURE_SECONDS)
+	await fade.finished
+	(%Black as Control).hide()
 	_go_to(Step.ENDING)
-	# Deferred, as the grab_focus docs advise for a call from _ready().
-	FocusRing.grab.call_deferred(%ContinueButton)
+	FocusRing.grab(%ContinueButton)
 
 
 ## Shows where the stats stand, with [param share] of players who killed The Boss when
@@ -108,8 +127,8 @@ func _show_choices() -> void:
 	var kill := %Kill as ChoicePlate
 	var save := %Save as ChoicePlate
 	var dash := stats != Stats.TOO_FEW
-	kill.show_choice("killed The Boss", ending == Ending.KILLED, dash)
-	save.show_choice("saved The Boss", ending == Ending.SAVED, dash)
+	kill.show_choice("killed The Boss", _ending == Campaign.Ending.KILLED, dash)
+	save.show_choice("saved The Boss", _ending == Campaign.Ending.SAVED, dash)
 	if stats == Stats.SHARED:
 		kill.show_share(killed_share)
 		save.show_share(1.0 - killed_share)
@@ -131,6 +150,12 @@ func _go_to(step: Step) -> void:
 				leaving.append(row)
 	_step = step
 	var entering := _rows(step)
+	# The light plate comes in once, after the ending's rows as the screen opens.
+	var button := %ContinueButton as Control
+	if not button.visible:
+		button.modulate.a = 0.0
+		button.show()
+		entering.append(button)
 	if _motion:
 		_motion.kill()
 	_motion = create_tween().set_parallel()
