@@ -1,6 +1,6 @@
 # Audio master list
 
-Last updated: 2026-11-28
+Last updated: 2026-11-29
 
 What plays, what is missing, and what each clip is. Levels are the mixer's table in `core/audio/clip_levels.gd` (1 is as recorded). The mix, each alien voice's volume of 0.4 included, is set with the Master, Music and Sound effects sliders at their default, the middle (0.5).
 
@@ -21,6 +21,7 @@ What plays, what is missing, and what each clip is. Levels are the mixer's table
 | `game/bus/flying.ogg` | The bus flies: fades in over 0.5 s, loops in step with the music (4 beats long, starting where the music is in its 4 beats) and fades out over 0.5 s when the flight ends. No pitch or speed change | 0.7 | Done |
 | `game/bus/arrival.ogg` | The bus docks | 0.8 | Done |
 | `game/asteroid_field/asteroid01.ogg`, `asteroid02.ogg` | A rock knocks the bus, as it and the camera shake: about every 0.8 s among the rocks. Each knock plays one of the two at random. Its pitch varies at random by up to 15%, and its volume with how hard the knock is, picked at random too, the lightest at 40% of the hardest | 0.52 and 0.45 | Done |
+| `game/bus/honk.ogg` | The Honk key goes down, after the key's click. Synthesised: one reedy note that sags as it ends, 0.42 s | 0.6 | Placeholder |
 | `game/bus/tow.ogg` | The tow ship flies: fades in over 0.5 s as it shifts in, loops in step with the music as `flying.ogg` does (2 beats long) and fades out over 0.5 s as it shifts out again. While it tows, the bus's `flying.ogg` plays too | 0.5 | Done |
 
 ### Warping
@@ -84,7 +85,7 @@ Nothing in the specs asks for these, so none is a bug. No event below has a soun
 - **A returning passenger.** Someone who rated a five-star ride boarding again, and the castaway coming back.
 - **Research.** The screen opening, a research completing, the badge nudging for a new upgrade, a trade with the Research grant.
 - **Hints and the tutorial.** A feature hint's card appearing, a tutorial step finishing, the way-home waypoint being set.
-- **Levels.** A level's loading screen, its bar filling, the Start button dropping in, a level completed, a scene fade.
+- **Levels.** A level's loading screen, its bar filling, the Start button dropping in, a level completed, a scene fade, the ending screen after the last choice.
 
 ### Trouble
 
@@ -98,7 +99,7 @@ Nothing in the specs asks for these, so none is a bug. No event below has a soun
 
 - **Amenities.** The Food Dispenser, Waiter Droids, In-Flight Movies, Space Invaders, Pillows and Sleeping pods, a passenger dozing off. The Door chime is named for a sound the player buys, and only adds the waiting markers.
 - **Drive upgrades.** Quick charge and the Warm drive (a faster charge), the Reserve tank starting up, Faster pumps and Pit crew (a faster, bigger pump).
-- **Not built yet.** Karaoke and Honk will want sounds once they are in.
+- **Not built yet.** Karaoke will want a sound once it is in.
 
 ### Music and ambience
 

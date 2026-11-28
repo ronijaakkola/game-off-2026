@@ -2,8 +2,9 @@ class_name BusStatusPanel
 extends VBoxContainer
 ## The bus's status on the bottom edge of the screen, in two bars. The route bar on top
 ## ([RouteBar]) shows what the bus is doing and the route ahead. The bus bar under it shows
-## its fuel, its temperature and the Frameshift key ([FrameshiftKey]), which Space works
-## too. With a course set and the bus waiting, holding the key charges the drive and the key
+## its fuel, its temperature, the Honk key once the bus has a horn ([member horn]) and the
+## Frameshift key ([FrameshiftKey]), which Space works too. With a course set and the bus
+## waiting, holding the Frameshift key charges the drive and the key
 ## fills as it does; let go, the charge drains. Docked with the drive warm, the fill shows
 ## the warmth left, and holding fills it from there. The key pops up by itself as the bus
 ## leaves. While the bus flies under its own power the key is Stop, except while it brakes
@@ -35,6 +36,9 @@ const SCRAMBLE_STEP := 0.09
 		bus = value
 		if is_node_ready():
 			(%RouteBar as RouteBar).bus = bus
+
+## The bus's horn, which the Honk key sounds. Without one, the key never shows.
+@export var horn: BusHorn
 
 # Whether the bus waited to leave last frame, to pop the key up the moment it does.
 var _was_waiting := false
@@ -109,6 +113,7 @@ func _show() -> void:
 	# A charge that hasn't moved yet still latches the key.
 	key.charge = maxf(bus.get_charge_progress(), 0.02) if charging else 0.0
 	key.warmth = bus.get_warmth()
+	(%HonkKey as BusKey).visible = horn != null and horn.is_fitted()
 	var fuel := %FuelGauge as FuelGauge
 	fuel.noise = _fuel_noise
 	fuel.fraction = _fuel_noise_share if _fuel_noise else bus.get_fuel_tank().get_fraction()
@@ -188,3 +193,8 @@ func _on_frameshift_key_button_down() -> void:
 func _on_frameshift_key_button_up() -> void:
 	if bus:
 		bus.frameshift_held = false
+
+
+func _on_honk_key_button_down() -> void:
+	if horn:
+		horn.honk()

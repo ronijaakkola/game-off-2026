@@ -258,3 +258,13 @@ func test_a_level_in_progress_shows_continue_naming_it_and_levels() -> void:
 	assert_bool((runner.find_child("LevelsButton") as Control).visible).is_true()
 	assert_str((runner.find_child("Where") as Label).text).is_equal("Rough ride")
 	assert_object(_focused()).is_same(runner.find_child("ContinueButton"))
+
+
+func test_an_ending_seen_gives_the_background_its_render() -> void:
+	var background := scene_runner(MENU).find_child("Background") as TextureRect
+	assert_str(background.texture.resource_path).is_equal("res://ui/main_menu/background.jpg")
+	get_tree().unload_current_scene()
+
+	Campaign.finish(Campaign.Ending.SAVED)
+	background = scene_runner(MENU).find_child("Background") as TextureRect
+	assert_str(background.texture.resource_path).is_equal("res://ui/main_menu/background_saved.jpg")

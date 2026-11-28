@@ -31,8 +31,8 @@ func get_off() -> void:
 ## Seconds from their card starting to show the rating until its stars have filled, and a
 ## beat.
 func get_stars_seconds() -> float:
-	var fill := rating * PassengerCard.STAR_FILL_SECONDS
-	return PassengerCard.SWAP_STAGGER + PassengerCard.SWAP_SECONDS + fill + STARS_BEAT
+	var fill := rating * RatingRow.STAR_FILL_SECONDS
+	return RatingRow.SWAP_STAGGER + RatingRow.SWAP_SECONDS + fill + STARS_BEAT
 
 
 ## The rating in words, for a guide card: "4 stars".

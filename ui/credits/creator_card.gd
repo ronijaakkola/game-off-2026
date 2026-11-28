@@ -1,9 +1,11 @@
 class_name CreatorCard
-extends MarginContainer
+extends Container
 ## One of the game's makers on the credits screen: their portrait as a passenger's photo,
 ## a white print tilted a little over a hard shadow, with their name and what they did
 ## under it. The screen renders the portrait and hands the card its picture
-## ([method show_photo]).
+## ([method show_photo]). The end screen's credits show them as rows instead
+## ([code]creator_row.tscn[/code]): a small print with their name and what they did beside
+## it.
 
 ## The photo was clicked or tapped, [param across] it from 0 at its left edge to 1 at its
 ## right.
