@@ -751,8 +751,9 @@ map_zoom = NodePath("../../MapZoom")
 system_jump = NodePath("../../SystemJump")
 rig = NodePath("../../CameraRig")
 
-[node name="PassengerPanel" parent="Hud" unique_id=1354414167 instance=ExtResource("17_panel")]
+[node name="PassengerPanel" parent="Hud" unique_id=1354414167 node_paths=PackedStringArray("quick_text") instance=ExtResource("17_panel")]
 unique_name_in_owner = true
+quick_text = NodePath("../BusQuickText")
 
 [node name="TopRight" type="MarginContainer" parent="Hud" unique_id=304030688]
 unique_name_in_owner = true

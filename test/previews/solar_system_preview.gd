@@ -50,6 +50,10 @@ extends Node
 ## the planet a moment later, so the card opens to the name; `lab` shows the lab badges
 ## too, so the lab's tooltip opens above the marker (`--frames 90`), and `leave` takes it
 ## away again 0.5 s in, so it shrinks out over frames 30 to 39.
+## `-- FiveStars` opens nothing, 1 s in seats three passengers going to Ember, where the
+## bus is docked, and 1.5 s later starts a stop there, two of them so happy they rate it
+## five stars and one three, so "Five stars!" stamps over the bus twice and their stars
+## cheer on their cards (about frames 150 to 330).
 
 const COMMUTER := preload("res://game/passengers/types/commuter.tres")
 const TIMER := preload("res://game/bus/icons/timer.svg")
@@ -126,8 +130,10 @@ func _ready() -> void:
 		await get_tree().create_timer(1.0).timeout
 		cabin.kick(cabin.get_passengers()[1])
 		return
-	if planet_name in ["Research", "Quick", "Full", "Call", "Flyby", "PickUp"]:
-		if planet_name == "PickUp":
+	if planet_name in ["Research", "Quick", "Full", "Call", "Flyby", "PickUp", "FiveStars"]:
+		if planet_name == "FiveStars":
+			await _rate_five_stars(system)
+		elif planet_name == "PickUp":
 			await _show_pick_up(system, name_given)
 		elif planet_name == "Call":
 			await _take_mechanics_call(system)
@@ -380,3 +386,20 @@ func _show_pick_up(system: SolarSystem, args: PackedStringArray) -> void:
 	while is_inside_tree():
 		_point_at(planet)
 		await get_tree().process_frame
+
+
+# Three passengers ride to the planet the bus is docked at, and 1.5 s later it stops there:
+# two rate the ride five stars and one three.
+func _rate_five_stars(system: SolarSystem) -> void:
+	var bus := system.find_child("Bus") as FrameshiftBus
+	var cabin := system.find_child("Cabin") as Cabin
+	await get_tree().create_timer(1.0).timeout
+	var on_board: Array[Passenger] = []
+	for i: int in 3:
+		var passenger := Passenger.new(COMMUTER, bus.get_docked_planet(), 60.0, 40.0)
+		cabin.board(passenger)
+		on_board.append(passenger)
+	await get_tree().create_timer(1.5).timeout
+	for i: int in on_board.size():
+		on_board[i].happiness = Passenger.MAX_HAPPINESS if i != 1 else 60.0
+	cabin.stop_at(bus.get_docked_planet())
