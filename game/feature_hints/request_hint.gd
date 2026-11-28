@@ -3,13 +3,14 @@ extends Node
 ## Teaches one need with its feature hint ([member hint]), and holds requests for it back
 ## until then: nobody on board asks for [member need], or for anything at all with
 ## [member holds_all], until the player has delivered [member deliveries] passengers after
-## the tutorial, a count the save keeps ([method to_save]); in any system after the first,
-## only until the hint can come. Then, the first time the bus flies with at least
-## [member flight_left] seconds still to go to its next planet, someone on board asks for
-## [member need] and the hint pauses the game beside their serve button, once they have
-## called out for it ([constant CALL_SECONDS]). A short hop never carries it, so the player
-## isn't shown the request just as the station serves it for them. A run that has taught it
-## already, or shows no hints ([method FeatureHints.has_taught]), holds nothing back.
+## the tutorial, a count the save keeps ([method to_save]). Then, the first time the bus
+## flies with at least [member flight_left] seconds still to go to its next planet, someone
+## on board asks for [member need] and the hint pauses the game beside their serve button,
+## once they have called out for it ([constant CALL_SECONDS]). A short hop never carries
+## it, so the player isn't shown the request just as the station serves it for them. A run
+## that has taught it already, or shows no hints ([method FeatureHints.has_taught]), holds
+## nothing back, and nor does any system after the first: a run there, loaded or jumped
+## to, has the need unlocked, and the hint waits for the next run to reach it in the first.
 
 ## How many times as long what is left of each held passenger's waits for their requests
 ## becomes while held: long past any ride, so their timers barely move, and they pick up
@@ -26,7 +27,7 @@ const CALL_SECONDS := 0.8
 @export var bus: FrameshiftBus
 ## Where the serve buttons are.
 @export var passenger_panel: PassengerPanel
-## Which system the bus works in: past the first, the deliveries are long done.
+## Which system the bus works in: past the first, the need is unlocked.
 @export var star_map: StarMap
 ## Nothing it does counts while it runs: its passenger asks for nothing anyway.
 @export var tutorial: Tutorial
@@ -67,7 +68,7 @@ func _process(delta: float) -> void:
 		_started = true
 		for passenger: Passenger in cabin.get_passengers():
 			_hold(passenger)
-	if hints.has_taught(hint):
+	if hints.has_taught(hint) or (_is_past_first_system() and not _offered):
 		_let_go()
 		set_process(false)
 		return
@@ -95,12 +96,13 @@ func load_save(saved: Dictionary) -> void:
 	_delivered = int(saved.get("delivered", _delivered))
 
 
-# Whether requests wait still: the hint hasn't been taught and too few have been delivered
-# in the first system.
+# Whether requests wait still: the hint hasn't been taught and too few have been delivered.
 func _is_holding() -> bool:
-	if hints.has_taught(hint) or _delivered >= deliveries:
-		return false
-	return star_map.get_systems().find(star_map.get_current()) <= 0
+	return _delivered < deliveries and not hints.has_taught(hint)
+
+
+func _is_past_first_system() -> bool:
+	return star_map.get_systems().find(star_map.get_current()) > 0
 
 
 # Once the bus has far enough to fly, lets everyone go and has someone ask for the need.
@@ -124,7 +126,9 @@ func _ask() -> void:
 
 
 func _hold(passenger: Passenger) -> void:
-	if tutorial.is_running() or hints.has_taught(hint) or passenger in _held:
+	if tutorial.is_running() or hints.has_taught(hint) or _is_past_first_system():
+		return
+	if passenger in _held:
 		return
 	passenger.delay_requests(HOLD_SCALE, null if holds_all else need)
 	_held.append(passenger)
