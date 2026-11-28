@@ -107,6 +107,9 @@ var _ledger: Ledger
 var _planets: Array[Planet] = []
 # Something kept changed since the last save.
 var _dirty := false
+# When the run was last saved, or continued as saved, in [method Time.get_ticks_msec]; -1
+# before then.
+var _saved_msec := -1
 
 
 func _process(_delta: float) -> void:
@@ -133,6 +136,8 @@ func place_world(planets: Array[Planet], ledger: Ledger) -> void:
 		return
 	_continued = not _saved.is_empty()
 	_saved_system = SavedStarMap.get_system(SavedStarMap.of(_saved))
+	if _continued and _recording:
+		_saved_msec = Time.get_ticks_msec()
 	if not _continued:
 		if _recording and new_run_planet:
 			bus.start_planet = new_run_planet
@@ -169,6 +174,14 @@ func finish_tutorial() -> void:
 ## Whether the main menu started this run, new or continued, so it is saved.
 func is_saved_run() -> bool:
 	return _recording
+
+
+## Seconds since the run was last saved, or continued from the save, or -1 before either,
+## as through the tutorial or in a scene run on its own.
+func get_seconds_since_save() -> float:
+	if _saved_msec < 0:
+		return -1.0
+	return (Time.get_ticks_msec() - _saved_msec) / 1000.0
 
 
 ## Whether the main menu started this run afresh, rather than continuing a save or the
@@ -267,6 +280,7 @@ func _write(at: Planet = null) -> void:
 		"boss_pick_up": boss_pick_up.to_save() if boss_pick_up else {},
 	}
 	SaveGame.write(run)
+	_saved_msec = Time.get_ticks_msec()
 	if star_map:
 		# The level's system: going through the stargate enters no level.
 		var system := String(star_map.get_furthest().name)

@@ -790,7 +790,8 @@ text = "Close star chart"
 
 [node name="TransmissionPanel" parent="." unique_id=319147727 instance=ExtResource("109_transmission")]
 
-[node name="PauseMenu" parent="." unique_id=557675524 node_paths=PackedStringArray("star_map") instance=ExtResource("9_pause")]
+[node name="PauseMenu" parent="." unique_id=557675524 node_paths=PackedStringArray("star_map", "game_saver") instance=ExtResource("9_pause")]
 star_map = NodePath("../StarMap")
+game_saver = NodePath("../GameSaver")
 
 [connection signal="pressed" from="Hud/PauseButton" to="PauseMenu" method="open"]

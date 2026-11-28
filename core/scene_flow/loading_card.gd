@@ -6,12 +6,16 @@ extends Control
 ## loads. Nothing on it moves but the marker. Once loaded, [method wait_for_start] swaps the
 ## bar for a Start button under the name, so the player can read the tip and start when ready.
 
+## The tip about the autosave, which Level 1's loading screen always shows until the player
+## has been through the tutorial, so a first run hears of it; then it is one of [constant TIPS].
+const SAVE_TIP := "Your run autosaves each time the bus docks. Quit any time and Continue later."
 ## Tips any level's loading screen shows, as well as the level's own.
 const TIPS: Array[String] = [
 	"Hold Frameshift to leave a planet once your passengers are on board.",
 	"Flying close to the star heats the bus. Steer away before it overheats.",
 	"Refuel while docked before a long trip. An empty tank means paying for a tow.",
 	"Esc opens the menu at any time.",
+	SAVE_TIP,
 ]
 
 ## Seconds the Start button takes to appear, and the pixels it drops into place meanwhile.
@@ -91,6 +95,9 @@ func clear() -> void:
 
 
 func _pick_tip(level: Level) -> String:
+	if Campaign.number(level) == 1 and not SaveGame.is_tutorial_done():
+		_last_tip = SAVE_TIP
+		return _last_tip
 	var tips: Array[String] = TIPS.duplicate()
 	tips.append_array(Array(level.tips))
 	if tips.size() > 1:
