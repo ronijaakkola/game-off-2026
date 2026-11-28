@@ -29,7 +29,7 @@ func test_the_fuel_button_stays_held_while_a_pan_key_moves_the_camera() -> void:
 	row.add_child(button)
 	row.add_child(neighbour)
 	var runner := scene_runner(row)
-	button.show_fuel(0.5, 8, true, "")
+	button.show_fuel(0.5, "8 credits", true, "")
 	await runner.simulate_frames(2)
 	runner.set_mouse_position(button.get_global_rect().get_center())
 	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)

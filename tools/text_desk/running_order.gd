@@ -130,6 +130,7 @@ func _add_shift() -> void:
 	all("res://game/solar_system/dock_panel.gd", "_show_buttons", "label", {button = true})
 	all("res://game/solar_system/boarding_row.gd", "_show_along", "label")
 	all("res://game/solar_system/fuel_button.gd", "IDLE_TEXT", "label", {button = true})
+	one("Boss pays", "label", {text = ["res://game/stargate/boss_pick_up.gd", "PAYS_TEXT"]})
 	all("res://game/solar_system/fuel_pump.gd", "get_stop", "notice", {kind = "error"})
 	all("res://game/bus/route_bar.gd", "STATE_TEXTS/", "label")
 	all("res://game/bus/route_bar.gd", "_status_text", "label")

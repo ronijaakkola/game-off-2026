@@ -89,6 +89,8 @@ const CARD_SECONDS := 0.5
 const REVEAL_SECONDS := 9.0
 const REVEAL_HOLD_SECONDS := 1.0
 const DEBUG_BEGIN_TEXT := "Boss pick-up quest"
+## What fuel and a tow cost while The Boss is on board: nothing, since they pay.
+const PAYS_TEXT := "Boss pays"
 
 @export var bus: FrameshiftBus
 @export var cabin: Cabin
@@ -178,6 +180,11 @@ func is_under_way() -> bool:
 ## Whether the stargate is built, with The Boss on board.
 func is_built() -> bool:
 	return _stage == Stage.BUILT
+
+
+## Whether The Boss pays for fuel and a tow: while they are on board.
+func pays() -> bool:
+	return is_built()
 
 
 ## What The Boss still has the player fetch from one of [param system]'s planets, or null.

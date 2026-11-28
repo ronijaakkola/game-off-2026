@@ -74,7 +74,7 @@ You drive a bus around a small solar system. Pick up passengers, plot a route th
 - **Only flying burns fuel.** Charging, parking and floating while docked don't.
 - **Prices.** For now every planet sells fuel, each at its own price per unit. A full tank from empty costs 6 credits at Giant, 8 at Frost, 10 at Ember, 12 at Terra and 15 at the Moon. A planet can be set to sell none; none is yet.
 - **Refuelling is a hold.** While the bus is docked or charging at the planet, holding the button pumps fuel from 5.1 a second, speeding up to 25.5 a second over 1.5 s, so a full tank takes about 4.7 s; Faster pumps makes both twice as fast. It stops when the player lets go, the tank is full or the credits run out, and it doesn't run while the frameshift is held: charging and refuelling take turns, since a player with only a mouse can hold one button at a time. With the Pit crew the pump runs as if held whenever the bus is docked at a planet that sells fuel and the drive isn't held, until the tank is full or the credits run out.
-- **The bill** is paid when the pump stops, not as fuel flows: the whole credits it adds up to come off at once, and what is left under a credit carries over to the next refuel.
+- **The bill** is paid when the pump stops, not as fuel flows: the whole credits it adds up to come off at once, and what is left under a credit carries over to the next refuel. While The Boss is on board (The Boss's pick-up) they pay: fuel costs nothing, and runs out with the tank, never the credits.
 - **Fuel is cheap next to fares** for now: about 0.25 credits of fuel per unit flown, against fares of 3 per unit.
 - **An empty tank at a planet** (only the debug panel causes it) keeps the bus docked: a charge under way stops and no course can be set until it refuels.
 
@@ -83,7 +83,7 @@ You drive a bus around a small solar system. Pick up passengers, plot a route th
 - The moment the tank runs dry in flight, the route is cleared, the bus coasts to a stop, and everyone on board takes a −15 shock.
 - **Reserve tank.** With it, running dry in flight instead opens 20 fuel, 8 units of flight, with no shock and the route kept, and "Reserve tank!" shows over the bus. It opens once until the tank is next full, by the pump or a tow.
 - Nothing comes by itself: the player requests a tow, and pays for it then.
-- **The tow costs 100 credits.** With fewer, the credits go below zero and the player owes the rest. A full tank costs 6 to 15, so a tow is many times the price of refuelling in time.
+- **The tow costs 100 credits,** nothing while The Boss is on board, since they pay. With fewer, the credits go below zero and the player owes the rest. A full tank costs 6 to 15, so a tow is many times the price of refuelling in time.
 - A tow ship flies out from the nearest planet, hitches on and leads the bus there. It flies 0.4 units a second faster than that planet moves, up to the bus's top speed, so the tow always catches its planet.
 - A tow is slow, so happiness suffers on the way.
 - The player can't set, change or cancel a course from running dry until the bus has docked.
