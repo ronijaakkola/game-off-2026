@@ -164,12 +164,18 @@ func test_the_caller_talks_through_the_next_part_after_the_first_is_said_out() -
 	assert_bool(talked).override_failure_message("The caller fell silent").is_true()
 
 
-# Waits up to 5 s for [param condition], a frame of the clock's time at a time.
+# Waits up to 5 s for [param condition], holding the frames to the clock: each is due its
+# delta after the one before, so a sleep that runs long is made up on the next ones. A
+# fixed sleep a frame falls behind the clock with Windows' coarse timer, which turns a
+# 16 ms sleep into one of about 30 ms.
 func _in_real_time(condition: Callable) -> bool:
-	var deadline := Time.get_ticks_msec() + 5000
-	while not condition.call() and Time.get_ticks_msec() < deadline:
-		OS.delay_msec(16)
+	var due := Time.get_ticks_usec()
+	var deadline := due + 5000000
+	while not condition.call() and Time.get_ticks_usec() < deadline:
 		await get_tree().process_frame
+		due += int(get_process_delta_time() * 1000000.0)
+		while Time.get_ticks_usec() < due:
+			OS.delay_msec(1)
 	return condition.call()
 
 
