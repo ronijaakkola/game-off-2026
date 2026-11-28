@@ -265,6 +265,6 @@ func test_an_ending_seen_gives_the_background_its_render() -> void:
 	assert_str(background.texture.resource_path).is_equal("res://ui/main_menu/background.jpg")
 	get_tree().unload_current_scene()
 
-	Campaign.record_ending(Campaign.Ending.SAVED)
+	Campaign.finish(Campaign.Ending.SAVED)
 	background = scene_runner(MENU).find_child("Background") as TextureRect
 	assert_str(background.texture.resource_path).is_equal("res://ui/main_menu/background_saved.jpg")

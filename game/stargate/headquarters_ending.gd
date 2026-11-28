@@ -9,8 +9,9 @@ extends Node
 ## shadow. Fleeing, the bus jumps out, away from the hole, as it jumps between star
 ## systems ([method SystemJump.leave]). Either way the screen then fades to black, slowly,
 ## over [constant FADE_SECONDS], holds there, and the end screen comes ([SceneFlow],
-## [EndScreen]), the campaign's record keeping the ending ([method Campaign.record_ending]).
-## Under Reduce motion the fade is the same: it moves nothing.
+## [EndScreen]). The choice ends the run, every level done, and the campaign's record keeps
+## the ending ([method Campaign.finish]). Under Reduce motion the fade is the same: it
+## moves nothing.
 
 const END_SCREEN_SCENE := "res://ui/end_screen/end_screen.tscn"
 const KICKED_PASSENGER := preload("res://game/passengers/kicked_passenger.tscn")
@@ -98,7 +99,7 @@ func ask() -> void:
 	boss.accept_text = FLEE_ANSWER
 	choice_panel.open(ceo, boss, NOTES)
 	var kicks: bool = await choice_panel.chosen
-	Campaign.record_ending(Campaign.Ending.KILLED if kicks else Campaign.Ending.SAVED)
+	Campaign.finish(Campaign.Ending.KILLED if kicks else Campaign.Ending.SAVED)
 	if kicks:
 		_kick()
 	else:

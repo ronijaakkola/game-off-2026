@@ -19,7 +19,7 @@ func before_test() -> void:
 
 
 func test_it_shows_the_ending_the_campaign_keeps() -> void:
-	Campaign.record_ending(Campaign.Ending.SAVED)
+	Campaign.finish(Campaign.Ending.SAVED)
 	var runner := scene_runner(END_SCREEN)
 
 	var picture := (runner.find_child("Picture") as TextureRect).texture

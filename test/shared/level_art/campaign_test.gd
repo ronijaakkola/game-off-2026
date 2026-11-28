@@ -116,14 +116,23 @@ func test_resetting_forgets_the_run_and_the_record() -> void:
 
 func test_the_last_ending_chosen_is_kept_past_a_new_run_until_a_reset() -> void:
 	assert_int(Campaign.get_ending()).is_equal(Campaign.Ending.NONE)
-	Campaign.record_ending(Campaign.Ending.KILLED)
-	Campaign.record_ending(Campaign.Ending.SAVED)
+	Campaign.finish(Campaign.Ending.KILLED)
+	Campaign.finish(Campaign.Ending.SAVED)
 	assert_int(Campaign.get_ending()).is_equal(Campaign.Ending.SAVED)
 
-	# A new run saves over the old one.
 	SaveGame.start_new()
 	SaveGame.write({})
 	assert_int(Campaign.get_ending()).is_equal(Campaign.Ending.SAVED)
 
 	Campaign.reset()
 	assert_int(Campaign.get_ending()).is_equal(Campaign.Ending.NONE)
+
+
+func test_the_last_choice_ends_the_run_with_every_level_done() -> void:
+	SaveGame.write({SavedStarMap.KEY: SavedStarMap.make(3, false, "Sol", 3)})
+	assert_object(Campaign.get_in_progress()).is_same(LEVEL_3)
+	assert_bool(Campaign.is_done(LEVEL_3)).is_false()
+
+	Campaign.finish(Campaign.Ending.KILLED)
+	assert_bool(Campaign.is_done(LEVEL_3)).is_true()
+	assert_object(Campaign.get_in_progress()).is_null()
