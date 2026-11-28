@@ -32,8 +32,8 @@ func _ready() -> void:
 func _on_bus_ran_out_of_fuel() -> void:
 	cabin.shock(OUT_OF_FUEL_SHOCK)
 	var boss_pays := boss_pick_up != null and boss_pick_up.pays()
-	var cost := BossPickUp.PAYS_TEXT if boss_pays else "%d credits" % TOW_FEE
-	notices.offer_tow(cost).action_pressed.connect(_on_tow_requested.bind(boss_pays))
+	var payer := BossPickUp.PAYS_TEXT if boss_pays else ""
+	notices.offer_tow(TOW_FEE, payer).action_pressed.connect(_on_tow_requested.bind(boss_pays))
 
 
 # Bills the tow, unless The Boss pays, and sends a tow ship from the planet nearest to the

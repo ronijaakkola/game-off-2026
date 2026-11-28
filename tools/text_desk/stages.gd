@@ -214,7 +214,7 @@ func _show_notice(entry: Entry, values: Dictionary[String, String], replay: bool
 	if showing and entry == _notice_entry and not replay:
 		(_notice.get_node(^"%Label") as Label).text = text
 		if action != "":
-			(_notice.get_node(^"%ActionButton") as Button).text = action
+			_notice.show_action(action)
 		return
 	if showing:
 		_notice.dismiss()

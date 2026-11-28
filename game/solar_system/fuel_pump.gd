@@ -62,9 +62,10 @@ func _process(delta: float) -> void:
 	var docked: Planet = bus.get_docked_planet() if bus.is_at_planet() else null
 	var reason := get_stop(docked, tank, ledger) if docked else ""
 	var fill_cost := ceili((tank.capacity - tank.fuel) * docked.fuel_price) if docked else 0
-	var cost := BossPickUp.PAYS_TEXT if _boss_pays() else "%d credits" % fill_cost
+	var payer := BossPickUp.PAYS_TEXT if _boss_pays() else ""
 	var can_fuel := docked != null and reason.is_empty()
-	dock_panel.show_fuel(tank.get_fraction(), cost, can_fuel, reason.trim_suffix("."))
+	var stop := reason.trim_suffix(".")
+	dock_panel.show_fuel(tank.get_fraction(), fill_cost, can_fuel, stop, payer)
 	if docked:
 		# Not while the drive is held to charge: the two holds take turns, as they must for
 		# a player with only a mouse.

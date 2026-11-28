@@ -62,9 +62,11 @@ const REVEAL_STAGGER := 0.04
 const CARD_FADE_SECONDS := 0.2
 ## The close button's side margins, so it is a 32 px square round its 14 px icon.
 const CLOSE_MARGIN := 9.0
-## What the Research grant's buttons say, with the credits a research point trades for.
-const BUY_POINT_TEXT := "+1 point for %d credits"
-const SELL_POINT_TEXT := "+%d credits for 1 point"
+## What the Research grant's buttons say around their icons: "+1 for $200" after a flask,
+## and "+200 for 1" with a flask before the 1, after a dollar sign.
+const BUY_POINT_TEXT := "+1 for "
+const SELL_POINT_TEXT := "+%s for "
+const FLASK := preload("res://shared/icons/flask_conical.svg")
 
 ## Which upgrades are researched, and whether research and which stages are open. The
 ## parent sets it.
@@ -86,8 +88,19 @@ var grant_shown := false:
 var point_price := 0:
 	set(value):
 		point_price = value
-		(%BuyPointButton as Button).text = BUY_POINT_TEXT % value
-		(%SellPointButton as Button).text = SELL_POINT_TEXT % value
+		var price := CreditsCounter.group_digits(value)
+		var buy := %BuyPointButton as InlineIconButton
+		buy.clear_line()
+		buy.add_icon(FLASK, ResearchCounter.COLOR, "point")
+		buy.add_text(BUY_POINT_TEXT)
+		buy.add_icon(CreditsCounter.DOLLAR, CreditsCounter.COLOR, "$")
+		buy.add_text(price)
+		var sell := %SellPointButton as InlineIconButton
+		sell.clear_line()
+		sell.add_icon(CreditsCounter.DOLLAR, CreditsCounter.COLOR, "$")
+		sell.add_text(SELL_POINT_TEXT % price)
+		sell.add_icon(FLASK, ResearchCounter.COLOR, "point")
+		sell.add_text("1")
 
 var _trees: Array[ResearchTree] = []
 var _columns: Array[ResearchColumn] = []

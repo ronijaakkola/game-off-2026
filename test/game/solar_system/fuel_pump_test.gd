@@ -66,7 +66,10 @@ func test_holding_fuel_in_the_dock_panel_buys_fuel_until_let_go() -> void:
 	var label := button.find_child("Label") as Label
 	assert_bool(button.is_visible_in_tree()).is_true()
 	var cost := ceili(tank.capacity * 0.5 * bus.get_docked_planet().fuel_price)
-	assert_str(label.text).is_equal("Hold to fuel (%d credits)" % cost)
+	assert_str(label.text).is_equal(FuelButton.IDLE_TEXT)
+	assert_str((button.find_child("CostLabel") as Label).text).is_equal(
+		CreditsCounter.group_digits(cost)
+	)
 	assert_float(button.get_fill()).is_equal_approx(0.5, 0.01)
 	var camera := runner.find_child("Camera") as Camera3D
 	var at := _to_window(camera, button.get_global_rect().get_center())
@@ -85,7 +88,7 @@ func test_holding_fuel_in_the_dock_panel_buys_fuel_until_let_go() -> void:
 	var held_to := tank.fuel
 	await runner.simulate_frames(20, 30)
 	assert_float(tank.fuel).is_equal(held_to)
-	assert_str(label.text).starts_with("Hold to fuel (")
+	assert_str(label.text).is_equal(FuelButton.IDLE_TEXT)
 	assert_float(button.get_fill()).is_equal_approx(tank.get_fraction(), 0.01)
 	tank.fill()
 	# The label finishes its morph back first, a little slower at the game's pace.

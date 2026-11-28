@@ -145,7 +145,7 @@ func _add_shift() -> void:
 	one(
 		"Out of fuel",
 		"notice",
-		{text = [NOTICES, "offer_tow"], action = [NOTICES, "offer_tow#1"]},
+		{text = [NOTICES, "offer_tow#1"], action = [NOTICES, "offer_tow#2"]},
 		{kind = "error"}
 	)
 	one("Overheating", "notice", {text = [HEAT, "WARNING_TEXT"]}, {kind = "warning"})

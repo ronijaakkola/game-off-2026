@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://3jp7s1n8j7ge" path="res://shared/icons/x.svg" id="5_x"]
 [ext_resource type="PackedScene" uid="uid://446dmqhi77gu" path="res://game/transmissions/caller_photo.tscn" id="6_photo"]
 [ext_resource type="Texture2D" uid="uid://dd4pkat6jlfxf" path="res://game/solar_system/icons/phone_off.svg" id="7_decline"]
+[ext_resource type="Script" uid="uid://bauuxqsmwr6dk" path="res://ui/inline_icon_button.gd" id="8_inline"]
 
 [sub_resource type="Gradient" id="Gradient_glow"]
 offsets = PackedFloat32Array(0, 0.25, 0.5, 0.75, 1)
@@ -114,6 +115,8 @@ custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SmallButton"
+script = ExtResource("8_inline")
+icon_size = 12.0
 
 [node name="CloseButton" type="Button" parent="Card/Row" unique_id=157112636]
 unique_name_in_owner = true
