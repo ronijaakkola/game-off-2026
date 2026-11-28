@@ -573,7 +573,7 @@ main menu ──Play / Levels──▶ campaign ──Play / Continue / Play aga
 ## Feature hints
 
 - **The first time the player meets a feature in play,** the game pauses with a feature hint pointing at it, until the player presses Got it; the pause menu can open over it, and closing that leaves the game paused. Each hint shows once across every run, kept beside the save; resetting the campaign, from the main menu's settings or the debug panel's Delete save, forgets them, so they show again.
-- **Never during the tutorial,** which has its own cards, and never on a hidden target: a hint passed over that way isn't kept as seen, so the next meeting offers it again. Two at once show one after the other.
+- **Never during the tutorial,** which has its own cards, never on a hidden target, and never while the HUD's panels are still coming in, as after The Boss's call: a hint passed over that way isn't kept as seen, so the next meeting offers it again. Two at once show one after the other.
 - **The heat zone:** the first time the passengers become uncomfortable (past 32°, where the gauge leaves green), a hint above the gauge says the star heats the bus, that passengers are getting uncomfortable and it will soon overheat, and to move away from the star to cool it (the words are in `feature_hints.gd`).
 - **Requests:** the first request once requests start, a snack (Needs and serving), a hint beside its serve button says that serving passengers on the way keeps them happy, and to press and hold the button to hand them a snack.
 - **Drinks:** the first drink once drinks start (Needs and serving), a hint beside its serve button says passengers want drinks too, and to drag the slider to the right end to pour it.
