@@ -10,17 +10,33 @@ extends Control
 
 enum Ending { KILLED = 0, SAVED = 1 }
 enum Step { ENDING = 0, CREDITS = 1, THANKS = 2 }
+## Where the online stats on what the other players chose stand.
+enum Stats {
+	## The numbers are on their way.
+	WAITING = 0,
+	## They came: [member killed_share] holds them.
+	SHARED = 1,
+	## Too few players have got this far for a share to mean anything.
+	TOO_FEW = 2,
+	## They couldn't be fetched: offline, or the stats service is down.
+	UNREACHABLE = 3,
+}
 
 const MAIN_MENU_SCENE := "res://ui/main_menu/main_menu.tscn"
 ## Seconds after a choice's plate starts coming in that its fill starts, so the two read as
 ## one movement.
 const FILL_DELAY := 0.18
 const MAIN_MENU_ICON := preload("res://ui/icons/house.svg")
-## The ending's picture: stand-ins, the levels' loading pictures, until each ending has its
-## own render.
+const CHOICES_HEADING := "What other players chose"
+## The choices' heading, where the stats leave the plates without numbers.
+const STATS_HEADINGS: Dictionary[Stats, String] = {
+	Stats.TOO_FEW: "You're one of the first to get this far",
+	Stats.UNREACHABLE: "Couldn't load what other players chose",
+}
+## The ending's picture: the left half of its render, with the bus at Horizon's black hole.
 const PICTURES: Dictionary[Ending, Texture2D] = {
-	Ending.KILLED: preload("res://shared/level_art/level_1_loading.jpg"),
-	Ending.SAVED: preload("res://shared/level_art/level_2_loading.jpg"),
+	Ending.KILLED: preload("res://ui/end_screen/ending_killed.jpg"),
+	Ending.SAVED: preload("res://ui/end_screen/ending_saved.jpg"),
 }
 const HEADLINES: Dictionary[Ending, String] = {
 	Ending.KILLED: "You became The Boss",
@@ -43,8 +59,11 @@ const EPILOGUES: Dictionary[Ending, String] = {
 
 ## Which ending the player chose.
 @export var ending := Ending.KILLED
-## The share of players who killed The Boss, from 0 to 1, from the online stats; below 0 while
-## there are none, which leaves the choices out. A stand-in until the stats are wired.
+## Where the stats stand as the screen opens; [method show_stats] changes it later. A
+## stand-in until the stats are wired.
+@export var stats := Stats.SHARED
+## The share of players who killed The Boss, from 0 to 1, while [member stats] is SHARED. A
+## stand-in until the stats are wired.
 @export var killed_share := 0.62
 
 var _step := Step.ENDING
@@ -71,16 +90,29 @@ func _ready() -> void:
 	FocusRing.grab.call_deferred(%ContinueButton)
 
 
+## Shows where the stats stand, with [param share] of players who killed The Boss when
+## [param state] is SHARED. Numbers that come while the ending shows fill in as they do on
+## entry.
+func show_stats(state: Stats, share := 0.0) -> void:
+	stats = state
+	killed_share = share
+	_show_choices()
+	if _step == Step.ENDING:
+		for plate: ChoicePlate in [%Kill, %Save]:
+			plate.fill(0.0)
+
+
+# Both plates show whatever the stats, so the light plate under them never moves.
 func _show_choices() -> void:
-	var shown := killed_share >= 0.0
-	(%ChoicesHeading as Control).visible = shown
-	(%Kill as Control).visible = shown
-	(%Save as Control).visible = shown
-	if shown:
-		(%Kill as ChoicePlate).show_choice("killed The Boss", killed_share, ending == Ending.KILLED)
-		(%Save as ChoicePlate).show_choice(
-			"saved The Boss", 1.0 - killed_share, ending == Ending.SAVED
-		)
+	(%ChoicesHeading as Label).text = STATS_HEADINGS.get(stats, CHOICES_HEADING)
+	var kill := %Kill as ChoicePlate
+	var save := %Save as ChoicePlate
+	var dash := stats != Stats.TOO_FEW
+	kill.show_choice("killed The Boss", ending == Ending.KILLED, dash)
+	save.show_choice("saved The Boss", ending == Ending.SAVED, dash)
+	if stats == Stats.SHARED:
+		kill.show_share(killed_share)
+		save.show_share(1.0 - killed_share)
 
 
 # Brings [param step]'s rows in from the right, after every other step's rows still showing
@@ -112,9 +144,8 @@ func _go_to(step: Step) -> void:
 	var done := MenuScreen.stagger(_motion, entering, 1.0, left, true)
 	if step == Step.ENDING:
 		for plate: ChoicePlate in [%Kill, %Save]:
-			if plate.visible:
-				var start := left + entering.find(plate) * MenuScreen.ENTER_STAGGER
-				plate.fill(start + FILL_DELAY)
+			var start := left + entering.find(plate) * MenuScreen.ENTER_STAGGER
+			plate.fill(start + FILL_DELAY)
 	if step != Step.CREDITS:
 		_motion.tween_callback((%Studio as CreatorStudio).set_shown.bind(false)).set_delay(done)
 

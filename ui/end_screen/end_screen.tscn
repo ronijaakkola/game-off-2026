@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://c4uux1l5frsej" path="res://ui/icons/arrow_right.svg" id="7_arrow"]
 [ext_resource type="Texture2D" uid="uid://b47f2rgt285tw" path="res://ui/icons/thumbs_up.svg" id="8_thumbs"]
 [ext_resource type="Texture2D" uid="uid://u15ur5whj6ft" path="res://ui/icons/folder_plus.svg" id="9_folder"]
-[ext_resource type="Texture2D" uid="uid://5p3uam2xrreh" path="res://shared/level_art/level_1_loading.jpg" id="10_picture"]
+[ext_resource type="Texture2D" uid="uid://drs0twyukrnss" path="res://ui/end_screen/ending_killed.jpg" id="10_picture"]
 
 [sub_resource type="Gradient" id="Gradient_shade"]
 offsets = PackedFloat32Array(0, 0.55, 1)

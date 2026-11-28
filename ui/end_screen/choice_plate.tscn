@@ -56,9 +56,11 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_tag")
 
 [node name="TagLabel" type="Label" parent="Content/Tag" unique_id=2044602841]
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.1059, 0.0902, 0.251, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
 text = "Your choice"
+vertical_alignment = 1
