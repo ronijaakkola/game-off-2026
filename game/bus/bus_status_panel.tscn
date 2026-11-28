@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://dcdn22pu2jb5x" path="res://game/bus/temperature_gauge.gd" id="9_gauge"]
 [ext_resource type="Script" uid="uid://cxpievv81snbv" path="res://ui/hairline.gd" id="10_hairline"]
 [ext_resource type="Script" uid="uid://dnnbag3cs4vji" path="res://game/bus/fuel_gauge.gd" id="11_fuel_gauge"]
+[ext_resource type="Script" uid="uid://bj02o6o147fhb" path="res://game/bus/temperature_readout.gd" id="12_temperature_readout"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fuel"]
 bg_color = Color(0.6, 0.949, 1, 1)
@@ -113,11 +114,13 @@ mouse_filter = 2
 script = ExtResource("10_hairline")
 
 [node name="TemperatureBox" type="MarginContainer" parent="BusBar/Row" unique_id=855712255]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
 theme_override_constants/margin_bottom = 4
+script = ExtResource("12_temperature_readout")
 
 [node name="TemperatureColumn" type="VBoxContainer" parent="BusBar/Row/TemperatureBox" unique_id=1787444508]
 unique_name_in_owner = true
