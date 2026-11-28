@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://biw4sh15df5o1" path="res://game/passengers/docked_mark.gd" id="10_docked"]
 [ext_resource type="Script" uid="uid://dxxvanlqc245l" path="res://game/passengers/happiness_breakdown.gd" id="11_cause"]
 [ext_resource type="Script" uid="uid://b0qfu6wawycw7" path="res://game/transmissions/voice/voice_speaker.gd" id="12_speaker"]
+[ext_resource type="Script" uid="uid://48makks4osa8" path="res://game/passengers/rating_row.gd" id="13_rating_row"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_trail_track"]
 
@@ -116,10 +117,13 @@ size_flags_horizontal = 3
 theme_type_variation = &"ServeButton"
 script = ExtResource("7_serve")
 
-[node name="Middle" type="Control" parent="Clip/Panel/Layout/Rows" unique_id=730434983]
+[node name="Middle" type="Control" parent="Clip/Panel/Layout/Rows" unique_id=730434983 node_paths=PackedStringArray("trip", "stars")]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
+script = ExtResource("13_rating_row")
+trip = NodePath("Trip")
+stars = NodePath("RatingStars")
 
 [node name="Trip" type="HBoxContainer" parent="Clip/Panel/Layout/Rows/Middle" unique_id=1965568126]
 unique_name_in_owner = true
@@ -196,5 +200,6 @@ unique_name_in_owner = true
 script = ExtResource("12_speaker")
 
 [connection signal="pressed" from="Options/OptionButtons/KickButton" to="." method="_on_kick_button_pressed"]
-[connection signal="hold_changed" from="Clip/Panel/Layout/Rows/Activity/ServeButton" to="." method="_on_serve_button_hold_changed"]
 [connection signal="fed" from="Clip/Panel/Layout/Rows/Activity/ServeButton" to="." method="_on_serve_button_fed"]
+[connection signal="hold_changed" from="Clip/Panel/Layout/Rows/Activity/ServeButton" to="." method="_on_serve_button_hold_changed"]
+[connection signal="cheered" from="Clip/Panel/Layout/Rows/Middle" to="." method="_on_middle_cheered"]

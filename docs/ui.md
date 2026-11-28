@@ -117,13 +117,14 @@ The setting holds everywhere. As a rule: a slide becomes a fade in place, and no
 
 ### Quick text
 
-A stamp of a few words with an icon that lands over the bus when something about the driving is worth a nod, then goes.
+A stamp of a few words with an icon that lands over the bus when something about the driving is worth a nod, then goes. One shows at a time, a new one taking the place of the one showing.
 
 - **Quick stop.** Leaving a planet on a quick stop: "Quick stop!" with a clock, as a remark.
 - **Quest completed.** A quest done: "Quest completed!" with a circled check, as a gain.
 - **Quest failed.** A quest failed: "Quest failed!" with a circled cross, as a loss.
 - **Reserve tank.** The Reserve tank opening as the tank runs dry: "Reserve tank!" with a fuel pump, as a remark.
 - **Capsules.** Collecting a capsule: "+50" with a dollar sign, "+1 research" with a flask or "+10% fuel" with a fuel pump, as a gain; the castaway, "Someone was inside!" with a person, as a gain.
+- **Five stars.** Each passenger getting off who rates the ride five stars: "Five stars!" with a star, as a remark, landing as the fifth star fills on their card. It is a quick stamp: it holds 0.45 s instead of 1.05, and each one tilts a new way, within 6° either side of the usual tilt and at least 3° off the last, so several read as stamps landing on top of each other. Several at one stop, whose cards fill together, land 0.3 s apart.
 - **The castaway hops out.** A hop quest done: "Major Tim jumped out!" with a door and an arrow out of it, as a gain, in place of "Quest completed!". A bump done: "Major Tim got bumped!" with the same icon, as they are thrown out of the door.
 
 - **Look.** A Lucide icon (15 px) 3 px before the text (Baloo 2 ExtraBold, 14 px), in one colour with a 2 px navy outline (`#141230`) and a hard shadow (`#0B0920`, 1 px right, 2 px down), tilted 5° counter-clockwise so the text climbs to the right. The icon's lines are thickened to read as 2 px beside the heavy text.
@@ -375,8 +376,9 @@ In the top left corner: how many seats are taken ("3/4") and, under it, a card f
 - **A group's header folds** with its last card's place, not after it, whether that card was rerouted, kicked or got off.
 - **Getting off.** When the bus docks, everyone going there shows their rating at once.
   - The bottom row, the happiness bar, sinks a few pixels and fades out while five empty stars drop in from just above. Then the stars fill to the rating one after another, each swelling as it turns yellow. The line morphs to "Getting off".
-  - The card lingers for 2.2 s from when the stop starts, long enough for five stars to fill and be read. Only then, and at their turn, does it leave.
-  - Under Reduce motion the row crossfades and the stars only change colour.
+  - **Five stars cheer** once the fifth has filled: the stars flash white and settle to gold over 0.35 s, while the row jumps to 160 % from its left end in 0.12 s and springs back over 0.4 s with a little overshoot. The line morphs to "Five-star ride!" in the stars' gold, and the passenger dances.
+  - The card lingers for 2.2 s from when the stop starts, long enough for five stars to fill and be read, or 3 s after five stars, so the cheer can be read too. Only then, and at their turn, does it leave.
+  - Under Reduce motion the row crossfades, the stars only change colour, and the dance shows only on the face.
 - **Cards come and go** over the left edge of the screen. Boarding, a card's place opens at the bottom of its group over 0.25 s, easing in and out, while the card slides in from past the edge over 0.35 s with a strong ease-out, cut off at the bottom by its place until that is open. Leaving, it slides all the way out past the edge in 0.25 s, easing out, then its place folds away over 0.25 s and the cards below move up, the panel growing and shrinking with them. A card never fades as it moves, since a see-through portrait flashes white. Under Reduce motion a card only fades, and its place opens and closes at once.
 - **A group's header** opens and fades in with its first card. Once its last card has gone, it fades out and folds away with its gap over 0.25 s, and the groups below move up.
 

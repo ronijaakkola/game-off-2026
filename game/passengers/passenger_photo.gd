@@ -64,6 +64,8 @@ var riding := false:
 	set(value):
 		riding = value
 		set_process(value)
+## Whether they dance whatever they are doing, as after a five-star ride.
+var cheering := false
 
 ## How opaque the photo's parents make it, for a parent that fades it to set. The
 ## portrait's colours are premultiplied by its alpha, so they fade along with it; without
@@ -126,7 +128,7 @@ func _process(_delta: float) -> void:
 	portrait.anger = maxf(MOOD_ANGER.get(passenger.get_mood(), 0.0), passenger.cause.get_glare())
 	portrait.content = passenger.get_mood() == Passenger.Mood.HAPPY
 	portrait.action = passenger.action
-	portrait.dancing = passenger.dancing > 0.0
+	portrait.dancing = passenger.dancing > 0.0 or cheering
 	portrait.felt_acceleration = studio.felt_acceleration if riding else Vector2.ZERO
 	portrait.sweat = studio.sweat if riding else 0.0
 
