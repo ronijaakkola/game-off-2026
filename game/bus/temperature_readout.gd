@@ -27,6 +27,12 @@ var cooling := false:
 	set(value):
 		cooling = value
 		_show()
+## Nonsense to show in place of the degrees, as near a black hole
+## ([member BusTemperature.interference]), or empty for the degrees.
+var noise := "":
+	set(value):
+		noise = value
+		_show()
 
 var _alarm := GaugeAlarm.new(FRAME_BOTTOM)
 var _color := BusStatusPanel.TEMPERATURE_COLOR
@@ -56,7 +62,7 @@ func _show() -> void:
 	gauge.band_high = comfortable
 	gauge.degrees = degrees
 	var amount := %TemperatureAmount as Label
-	var text := "%d°" % roundi(degrees)
+	var text := noise if noise else "%d°" % roundi(degrees)
 	if amount.text != text:
 		amount.text = text
 	var color := BusStatusPanel.TEMPERATURE_COLOR

@@ -52,7 +52,8 @@ func show_star(system: StarSystem, reach: Reach, fetch: FetchGoal) -> void:
 	var planets := system.get_planets().filter(
 		func(planet: Planet) -> bool: return planet.get_parent() == system
 	)
-	(%PlanetsLabel as Label).text = "%d planets" % planets.size()
+	var count := planets.size()
+	(%PlanetsLabel as Label).text = "1 planet" if count == 1 else "%d planets" % count
 	(%Dot as Panel).self_modulate = get_star_color(system)
 	(%Here as Control).visible = reach == Reach.HERE
 	(%Quest as Control).visible = fetch != null

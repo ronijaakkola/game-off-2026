@@ -1,0 +1,244 @@
+[gd_scene format=3 uid="uid://ctphds1gpidh"]
+
+[ext_resource type="Script" uid="uid://dhvia510xuu3u" path="res://game/transmissions/choice_panel.gd" id="1_panel"]
+[ext_resource type="Theme" uid="uid://67yr7b2dkwjh" path="res://ui/theme.tres" id="2_theme"]
+[ext_resource type="Material" uid="uid://cti4ji4gh5xnp" path="res://ui/glass.tres" id="3_glass"]
+[ext_resource type="PackedScene" uid="uid://bvv0a8fkf5k1v" path="res://game/transmissions/transmission_screen.tscn" id="4_screen"]
+[ext_resource type="Script" uid="uid://dcy77e65i1dbl" path="res://ui/hold_button.gd" id="5_hold"]
+[ext_resource type="Texture2D" uid="uid://dis4faq8oc0vt" path="res://shared/icons/kick_icon.svg" id="6_kick"]
+[ext_resource type="Texture2D" uid="uid://suwje6nuvyor" path="res://shared/icons/bus.svg" id="7_bus"]
+
+[node name="ChoicePanel" type="CanvasLayer" unique_id=1195903678]
+process_mode = 3
+layer = 5
+script = ExtResource("1_panel")
+
+[node name="Root" type="Control" parent="." unique_id=1217627874]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Scrim" type="ColorRect" parent="Root" unique_id=1741643672]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.043, 0.035, 0.125, 0.6)
+
+[node name="Center" type="CenterContainer" parent="Root" unique_id=1497325414]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Modal" type="PanelContainer" parent="Root/Center" unique_id=722150665]
+unique_name_in_owner = true
+material = ExtResource("3_glass")
+custom_minimum_size = Vector2(808, 0)
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Column" type="VBoxContainer" parent="Root/Center/Modal" unique_id=528619905]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Callers" type="HBoxContainer" parent="Root/Center/Modal/Column" unique_id=334542607]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="First" type="HBoxContainer" parent="Root/Center/Modal/Column/Callers" unique_id=1082283142]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="FirstScreen" parent="Root/Center/Modal/Column/Callers/First" unique_id=2046123507 instance=ExtResource("4_screen")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(152, 152)
+layout_mode = 2
+
+[node name="FirstWords" type="VBoxContainer" parent="Root/Center/Modal/Column/Callers/First" unique_id=614363835]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Inset" type="Control" parent="Root/Center/Modal/Column/Callers/First/FirstWords" unique_id=1072169273]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="FirstName" type="Label" parent="Root/Center/Modal/Column/Callers/First/FirstWords" unique_id=289039632]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 20
+text = "Caller"
+text_overrun_behavior = 3
+
+[node name="FirstLine" type="Label" parent="Root/Center/Modal/Column/Callers/First/FirstWords" unique_id=417383209]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"BodyTextLabel"
+theme_override_font_sizes/font_size = 13
+text = "What they say"
+autowrap_mode = 3
+
+[node name="Second" type="HBoxContainer" parent="Root/Center/Modal/Column/Callers" unique_id=419777598]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="SecondWords" type="VBoxContainer" parent="Root/Center/Modal/Column/Callers/Second" unique_id=1445407701]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Inset" type="Control" parent="Root/Center/Modal/Column/Callers/Second/SecondWords" unique_id=396165035]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SecondName" type="Label" parent="Root/Center/Modal/Column/Callers/Second/SecondWords" unique_id=1719272247]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 20
+text = "Caller"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="SecondLine" type="Label" parent="Root/Center/Modal/Column/Callers/Second/SecondWords" unique_id=1999822101]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"BodyTextLabel"
+theme_override_font_sizes/font_size = 13
+text = "What they say"
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="SecondScreen" parent="Root/Center/Modal/Column/Callers/Second" unique_id=1316073977 instance=ExtResource("4_screen")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(152, 152)
+layout_mode = 2
+
+[node name="Answers" type="HBoxContainer" parent="Root/Center/Modal/Column" unique_id=1098758325]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FirstButton" type="Button" parent="Root/Center/Modal/Column/Answers" unique_id=1881594184]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
+script = ExtResource("5_hold")
+hold_seconds = 0.8
+
+[node name="Center" type="CenterContainer" parent="Root/Center/Modal/Column/Answers/FirstButton" unique_id=9549556]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Root/Center/Modal/Column/Answers/FirstButton/Center" unique_id=934456757]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Root/Center/Modal/Column/Answers/FirstButton/Center/Row" unique_id=1062625837]
+self_modulate = Color(0.1059, 0.0902, 0.251, 1)
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_kick")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Texts" type="VBoxContainer" parent="Root/Center/Modal/Column/Answers/FirstButton/Center/Row" unique_id=1259898447]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -2
+
+[node name="FirstLabel" type="Label" parent="Root/Center/Modal/Column/Answers/FirstButton/Center/Row/Texts" unique_id=1351201720]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StrongLabel"
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.1059, 0.0902, 0.251, 1)
+text = "Answer"
+
+[node name="FirstNote" type="Label" parent="Root/Center/Modal/Column/Answers/FirstButton/Center/Row/Texts" unique_id=1535580303]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TinyLabel"
+theme_override_colors/font_color = Color(0.1059, 0.0902, 0.251, 0.7)
+text = "What it means"
+
+[node name="SecondButton" type="Button" parent="Root/Center/Modal/Column/Answers" unique_id=1749932669]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
+script = ExtResource("5_hold")
+hold_seconds = 0.8
+
+[node name="Center" type="CenterContainer" parent="Root/Center/Modal/Column/Answers/SecondButton" unique_id=1242993976]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Root/Center/Modal/Column/Answers/SecondButton/Center" unique_id=615641319]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Root/Center/Modal/Column/Answers/SecondButton/Center/Row" unique_id=602297169]
+self_modulate = Color(0.1059, 0.0902, 0.251, 1)
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_bus")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Texts" type="VBoxContainer" parent="Root/Center/Modal/Column/Answers/SecondButton/Center/Row" unique_id=860369534]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -2
+
+[node name="SecondLabel" type="Label" parent="Root/Center/Modal/Column/Answers/SecondButton/Center/Row/Texts" unique_id=2080612566]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StrongLabel"
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.1059, 0.0902, 0.251, 1)
+text = "Answer"
+
+[node name="SecondNote" type="Label" parent="Root/Center/Modal/Column/Answers/SecondButton/Center/Row/Texts" unique_id=1330777592]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TinyLabel"
+theme_override_colors/font_color = Color(0.1059, 0.0902, 0.251, 0.7)
+text = "What it means"

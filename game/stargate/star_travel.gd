@@ -10,6 +10,8 @@ extends Node
 ## comes out beside the planet its stargate floats by and flies in to dock. It costs no
 ## fuel. The Close star chart button closes the chart with nothing changed. Nothing saves
 ## from the jump until the chart has closed.
+## While the headquarters' star is still to show, the chart opens with it growing in
+## ([HeadquartersTrip]), and the player picks a star once that is over.
 
 ## How far off its planet's surface the bus comes out, on the stargate's side, and how
 ## fast it flies in from there, as a share of its top speed.
@@ -25,6 +27,9 @@ const CARD_GAP := 8.0
 const FADE_SECONDS := 0.2
 
 @export var boss_pick_up: BossPickUp
+## Grows the headquarters' star in as the chart opens, the first time since The Boss sent
+## the player there. None, and the chart only opens.
+@export var headquarters_trip: HeadquartersTrip
 @export var star_chart: StarChart
 @export var star_map: StarMap
 @export var bus: FrameshiftBus
@@ -37,6 +42,8 @@ const FADE_SECONDS := 0.2
 
 # Whether the chart is open for the player to pick a star.
 var _picking := false
+# Whether the chart is opening for it.
+var _opening := false
 # The star the card is on.
 var _star: StarSystem
 # Where the bus comes out: the planet, and the way out from its star.
@@ -67,11 +74,15 @@ func _process(_delta: float) -> void:
 
 ## Opens the star chart for the player to pick a star, or lets them pick on the open one.
 func open() -> void:
-	if _picking:
+	if _picking or _opening:
 		return
-	_picking = true
-	if not star_chart.is_open():
+	_opening = true
+	if headquarters_trip and headquarters_trip.is_due():
+		await headquarters_trip.reveal()
+	elif not star_chart.is_open():
 		await star_chart.open()
+	_opening = false
+	_picking = true
 	close_button.modulate.a = 0.0
 	close_button.show()
 	create_tween().tween_property(close_button, ^"modulate:a", 1.0, FADE_SECONDS)

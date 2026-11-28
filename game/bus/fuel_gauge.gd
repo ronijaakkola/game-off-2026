@@ -20,6 +20,13 @@ var fraction := 1.0:
 		fraction = value
 		_show()
 
+## Nonsense to show in place of the percentage, as near a black hole
+## ([member BusTemperature.interference]), or empty for the percentage.
+var noise := "":
+	set(value):
+		noise = value
+		_show()
+
 # The bar's fill, a copy of the scene's, so its colour can change.
 var _fill: StyleBoxFlat
 var _alarm := GaugeAlarm.new(FRAME_BOTTOM)
@@ -52,7 +59,7 @@ func _show() -> void:
 		return
 	(%FuelBar as ProgressBar).value = fraction
 	var amount := %FuelAmount as Label
-	var text := "%d%%" % ceili(fraction * 100.0)
+	var text := noise if noise else "%d%%" % ceili(fraction * 100.0)
 	if amount.text != text:
 		amount.text = text
 	var color := BusStatusPanel.fuel_color(fraction)
