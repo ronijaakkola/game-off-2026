@@ -54,6 +54,7 @@ const ARRIVALS := {
 ## and the research guide's beside them (fast_forward_test checks every hint is here).
 const HINT_LEVELS := {
 	&"requests": 1,
+	&"drinks": 1,
 	&"goals": 1,
 	&"quests": 1,
 	&"heat_zone": 1,

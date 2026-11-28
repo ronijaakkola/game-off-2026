@@ -82,9 +82,9 @@ const DARK := Color(0.1059, 0.0902, 0.251)
 const RADIUS := 6
 
 ## The game every serve button plays.
-static var mode := Mode.HOLD
+static var mode := Mode.BY_NEED
 ## The game a drink plays in [constant Mode.BY_NEED], where a snack is held as now.
-static var drink_mode := Mode.POUR
+static var drink_mode := Mode.SLIDE
 
 ## How much of the request is served, from 0 to 1. The button sets it.
 var progress := 0.0
