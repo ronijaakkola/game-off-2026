@@ -2,7 +2,8 @@ extends Node
 ## The solar system with the bus status panel mid-trip, for capturing it: 8 seats, 3 of
 ## them taken, and the bus already flying from Ember to Terra, since the drive charges
 ## at once and the key is held. With "ready" after `--`, the key isn't held, so the bus
-## waits at Ember with its course set. With "low", the tank is down to a tenth.
+## waits at Ember with its course set. With "low", the tank is down to a tenth. With
+## "honk", the bus has its horn and has just honked, its ring part of the way out.
 
 const SEATS := 8
 const ON_BOARD := 3
@@ -21,6 +22,9 @@ func _ready() -> void:
 	bus.plot_course(RouteStop.at_planet(system.get_node(^"World/Vela/Terra") as Planet))
 	var args := OS.get_cmdline_user_args()
 	bus.frameshift_held = "ready" not in args
+	if "honk" in args:
+		bus.get_stats().get_traits().add(BusTraits.Type.HONK)
+		(system.get_node(^"BusHorn") as BusHorn).honk()
 	if "low" in args:
 		var tank := bus.get_fuel_tank()
 		tank.fuel = tank.capacity * 0.1

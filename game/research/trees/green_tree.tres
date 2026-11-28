@@ -75,12 +75,12 @@ column = 4
 [sub_resource type="Resource" id="Resource_honk"]
 script = ExtResource("2_upgrade")
 title = "Honk"
-description = "Honk before arriving to a planet to increase chance of new passengers appearing in the queue.
-NOT IMPLEMENTED"
+description = "A horn for the bus. Honk near a planet, and now and then someone new turns up to wait there."
 icon = ExtResource("30_honk")
 credits = 550
 points = 7
 requires = Array[Resource]([SubResource("Resource_tip_jar")])
+traits = Array[int]([24])
 tier = 2
 
 [sub_resource type="Resource" id="Resource_station_cameras"]

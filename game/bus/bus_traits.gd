@@ -64,6 +64,8 @@ enum Type {
 	REMOTE_TERMINAL = 22,
 	## The research screen sells research points for credits ([ResearchLab]).
 	RESEARCH_GRANT = 23,
+	## The bus has a horn, and the bus bar its Honk key ([BusHorn]).
+	HONK = 24,
 }
 
 # How many times each trait the bus has was added and not yet taken out.
