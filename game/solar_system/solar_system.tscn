@@ -86,6 +86,8 @@
 [ext_resource type="Script" uid="uid://buxcmkv2r1gil" path="res://game/stargate/star_travel.gd" id="204_star_travel"]
 [ext_resource type="Theme" uid="uid://67yr7b2dkwjh" path="res://ui/theme.tres" id="206_theme"]
 [ext_resource type="Script" uid="uid://vt32sfu7gpqh" path="res://game/solar_system/fast_forward.gd" id="ff_fast_forward"]
+[ext_resource type="Script" uid="uid://c0u4w6nkt3cj" path="res://game/warp_gate/gate_mover.gd" id="gate_mover"]
+[ext_resource type="Script" uid="uid://cwo330k58mjv6" path="res://game/feature_hints/gate_mover_hint.gd" id="gate_mover_hint"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_heat_zone"]
 render_priority = -2
@@ -424,6 +426,12 @@ script = ExtResource("154_warp_hint")
 hints = NodePath("../FeatureHints")
 dock_panel = NodePath("../Hud/TopRight/Stack/DockPanel")
 
+[node name="GateMoverHint" type="Node" parent="." unique_id=37582425 node_paths=PackedStringArray("hints", "dock_panel", "mover")]
+script = ExtResource("gate_mover_hint")
+hints = NodePath("../FeatureHints")
+dock_panel = NodePath("../Hud/TopRight/Stack/DockPanel")
+mover = NodePath("../GateMover")
+
 [node name="QuestHint" type="Node" parent="." unique_id=1644402808 node_paths=PackedStringArray("hints", "quest_giver", "goal_panel")]
 script = ExtResource("148_quest_hint")
 hints = NodePath("../FeatureHints")
@@ -440,12 +448,22 @@ script = ExtResource("107_low_fuel")
 bus = NodePath("../Bus")
 notices = NodePath("../Hud/Notices")
 
-[node name="GateService" type="Node" parent="." unique_id=515897062 node_paths=PackedStringArray("bus", "dock_panel", "cabin", "system_jump")]
+[node name="GateService" type="Node" parent="." unique_id=515897062 node_paths=PackedStringArray("bus", "dock_panel", "cabin", "system_jump", "mover")]
 unique_name_in_owner = true
 script = ExtResource("153_gate_service")
 bus = NodePath("../Bus")
 dock_panel = NodePath("../Hud/TopRight/Stack/DockPanel")
 cabin = NodePath("../Cabin")
+system_jump = NodePath("../SystemJump")
+mover = NodePath("../GateMover")
+
+[node name="GateMover" type="Node" parent="." unique_id=56591654 node_paths=PackedStringArray("bus", "notices", "trip_arc", "research_lab", "system_jump")]
+unique_name_in_owner = true
+script = ExtResource("gate_mover")
+bus = NodePath("../Bus")
+notices = NodePath("../Hud/Notices")
+trip_arc = NodePath("../TripArc")
+research_lab = NodePath("../ResearchLab")
 system_jump = NodePath("../SystemJump")
 
 [node name="FuelPump" type="Node" parent="." unique_id=2138476615 node_paths=PackedStringArray("bus", "dock_panel")]
@@ -455,7 +473,7 @@ sound = ExtResource("106_fuel_sound")
 bus = NodePath("../Bus")
 dock_panel = NodePath("../Hud/TopRight/Stack/DockPanel")
 
-[node name="GameSaver" type="Node" parent="." unique_id=2038057326 node_paths=PackedStringArray("bus", "new_run_planet", "cabin", "goals", "quest_giver", "vips", "research_lab", "star_map", "capsules", "fast_forward", "boss_pick_up")]
+[node name="GameSaver" type="Node" parent="." unique_id=2038057326 node_paths=PackedStringArray("bus", "new_run_planet", "cabin", "goals", "quest_giver", "vips", "research_lab", "star_map", "capsules", "fast_forward", "boss_pick_up", "gate_mover")]
 unique_name_in_owner = true
 script = ExtResource("108_saver")
 bus = NodePath("../Bus")
@@ -469,6 +487,7 @@ star_map = NodePath("../StarMap")
 capsules = NodePath("../CapsuleField")
 fast_forward = NodePath("../FastForward")
 boss_pick_up = NodePath("../BossPickUp")
+gate_mover = NodePath("../GateMover")
 
 [node name="FastForward" type="Node" parent="." unique_id=921399770 node_paths=PackedStringArray("star_map", "research_lab", "waiting", "progression", "ending_planet", "goals", "vips", "boss_pick_up")]
 script = ExtResource("ff_fast_forward")

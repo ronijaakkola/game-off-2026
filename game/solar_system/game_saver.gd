@@ -10,8 +10,8 @@ extends Node
 ## its orbit, the bus's planet, fuel and reserve, the [Ledger], the researched upgrades, whether
 ## research and which stages are open, the passengers on board and in every line, those
 ## who may come back, the goals'
-## progress, the quest under way, how far The Boss's pick-up has got and how far through
-## the star systems the player has got.
+## progress, the quest under way, how far The Boss's pick-up has got, the player's own warp
+## gates and how far through the star systems the player has got.
 ## The course, the charge and what passengers were doing start afresh. A run the debug panel
 ## fast-forwards is neither: its [FastForward] builds it.
 ## Putting a run back comes in two steps, so the scene builds a continued run as it builds
@@ -85,6 +85,8 @@ const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
 @export var fast_forward: FastForward
 ## How far The Boss's pick-up has got.
 @export var boss_pick_up: BossPickUp
+## The player's own pair of warp gates, and how long until the next move.
+@export var gate_mover: GateMover
 
 ## Who waits at each planet. The parent sets it before [method start].
 var waiting: WaitingPassengers
@@ -190,6 +192,8 @@ func start() -> void:
 		star_map.changed.connect(_on_changed)
 	if boss_pick_up:
 		boss_pick_up.changed.connect(_on_changed)
+	if gate_mover:
+		gate_mover.changed.connect(_on_changed)
 	research_lab.get_research().researched.connect(_on_changed.unbind(1))
 	research_lab.get_research().stage_opened.connect(_on_changed.unbind(1))
 	research_lab.get_research().opened.connect(_on_changed)
@@ -250,6 +254,7 @@ func _write() -> void:
 		"quests": quest_giver.to_save(cabin.get_passengers()) if quest_giver else [],
 		"vips": vips.to_save() if vips else {},
 		"boss_pick_up": boss_pick_up.to_save() if boss_pick_up else {},
+		"moved_gates": gate_mover.to_save() if gate_mover else {},
 	}
 	SaveGame.write(run)
 	if star_map:
@@ -324,6 +329,8 @@ func _restore() -> void:
 		quest_giver.load_save(quests, cabin.get_passengers(), by_name)
 	if boss_pick_up:
 		boss_pick_up.load_save(_saved.get("boss_pick_up", {}))
+	if gate_mover:
+		gate_mover.load_save(_saved.get("moved_gates", {}), by_name)
 
 
 func _get_planets_by_name() -> Dictionary[String, Planet]:

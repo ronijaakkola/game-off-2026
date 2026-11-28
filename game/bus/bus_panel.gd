@@ -68,6 +68,7 @@ const TRAIT_NAMES := {
 	BusTraits.Type.COMPLAINTS_BOX: "Bottomless complaints box",
 	BusTraits.Type.REMOTE_TERMINAL: "Remote terminal",
 	BusTraits.Type.RESEARCH_GRANT: "Research grant",
+	BusTraits.Type.GATE_MOVER: "Warp gate",
 }
 
 ## The width of each row's delta slot, wide enough for "+100%".

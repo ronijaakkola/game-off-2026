@@ -28,6 +28,7 @@ const QUEST_GIVER := "res://game/quests/quest_giver.gd"
 const VIP_CALLS := "res://game/quests/vip_calls.gd"
 const NOTICE := "res://game/solar_system/notice.gd"
 const NOTICES := "res://game/solar_system/notice_stack.gd"
+const GATE_MOVER := "res://game/warp_gate/gate_mover.gd"
 const HEAT := "res://game/solar_system/heat_warning.gd"
 const PROGRESSION := "res://game/solar_system/progression.gd"
 const TREES := "res://game/research/trees/%s_tree.tres"
@@ -187,6 +188,10 @@ func _add_shift() -> void:
 		one("Tooltip: %s" % tip[0], "tooltip", {title = [tip[1], tip[2]]})
 	all("res://game/solar_system/waiting_markers.gd", "_show_tooltip", "tooltip", {role = "text"})
 	all("res://game/warp_gate/gate_service.gd", "TEXT", "label", {button = true})
+	for key: String in ["MOVE_TEXT", "COOLDOWN_TEXT", "SHORT_TEXT"]:
+		all(GATE_MOVER, key, "label", {button = true})
+	one("Moving a gate", "notice", {text = [GATE_MOVER, "REMOVE_TEXT"]}, {kind = "warning"})
+	one("Moving a gate, then", "notice", {text = [GATE_MOVER, "PICK_TEXT"]}, {kind = "warning"})
 	all("res://game/bus/bus_panel.tscn", "node:", "label")
 	all("res://game/bus/bus_panel.gd", "STAT_NAMES/", "label")
 	all("res://game/bus/bus_panel.gd", "TRAIT_NAMES/", "label")
@@ -259,7 +264,14 @@ func _add_passengers() -> void:
 func _add_hints() -> void:
 	section("6. Feature hints, as the player meets each")
 	for hint: String in [
-		"business", "returning", "quests", "heat_zone", "asteroid_field", "warp_drive", "vip"
+		"business",
+		"returning",
+		"quests",
+		"heat_zone",
+		"asteroid_field",
+		"warp_drive",
+		"vip",
+		"gate_mover",
 	]:
 		hint(hint)
 

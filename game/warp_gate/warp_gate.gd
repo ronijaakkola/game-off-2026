@@ -4,7 +4,9 @@ extends Node3D
 ## the bus docked at that planet spends [member fuel_share] of a full tank to go through,
 ## coming out of [member partner] beside the other planet ([GateService]). It keeps beside
 ## the planet as it orbits, on the side away from the star, and turns slowly. It builds its
-## meshes in code, so the scene saves only its exports.
+## meshes in code, so the scene saves only its exports. A gate the player moves
+## ([GateMover]) grows in where it goes ([method appear]) as a copy of it shrinks away where
+## it stood ([method vanish]); a [member ghost] marks where one could go.
 
 ## The group every gate is in, so a planet's gate can be found from it.
 const GROUP := &"warp_gates"
@@ -24,6 +26,14 @@ const CORE_RADIUS := 0.11
 const GLOW_SIZE := 0.9
 ## How far past the ring's frame the pointer still counts as on it, in units.
 const PICK_SLACK := 0.1
+## A ghost's opacity at its brightest, as a share of a gate's, how far under that it dips
+## as it breathes, and the seconds a breath takes.
+const GHOST_OPACITY := 0.45
+const GHOST_DIP := 0.4
+const GHOST_BREATH_SECONDS := 1.6
+## Seconds it takes to grow in, overshooting a little, or to shrink away.
+const APPEAR_SECONDS := 0.6
+const VANISH_SECONDS := 0.35
 
 ## The planet it floats beside.
 @export var planet: Planet
@@ -31,8 +41,20 @@ const PICK_SLACK := 0.1
 @export var partner: WarpGate
 ## What going through costs: this share of a full tank of fuel.
 @export_range(0.0, 1.0, 0.05) var fuel_share := 0.5
+## How far round the planet from the side away from the star it floats, in degrees, as
+## beside a planet whose stargate takes that side.
+@export_range(-180.0, 180.0, 1.0) var side_degrees := 0.0
+
+## Whether it only marks where a gate could go, see-through and breathing: it leads nowhere,
+## and [method of] and [method under] never find it. Set before it enters the tree.
+var ghost := false
 
 var _ring: MeshInstance3D
+# Its materials and each one's own opacity, which a ghost breathes under.
+var _materials: Array[StandardMaterial3D] = []
+var _opacities: Array[float] = []
+var _time := 0.0
+var _growing: Tween
 
 
 ## The gate beside [param at], or null when it has none.
@@ -65,7 +87,8 @@ static func twin_of(at: Planet) -> Planet:
 
 
 func _ready() -> void:
-	add_to_group(GROUP)
+	if not ghost:
+		add_to_group(GROUP)
 	_build()
 
 
@@ -76,8 +99,55 @@ func _process(delta: float) -> void:
 	# The planet's star system tells the planet where its star is every frame.
 	var star := planet.light_source
 	var out := Vector3(body.x - star.x, 0.0, body.z - star.z).normalized()
+	out = out.rotated(Vector3.UP, deg_to_rad(side_degrees))
 	global_position = body + out * DISTANCE
 	_ring.rotate_object_local(Vector3.UP, TAU * delta / TURN_SECONDS)
+	if ghost:
+		_time += delta
+		_breathe()
+
+
+## Whether its ring covers [param pointer] on screen, seen through [param camera].
+func covers(camera: Camera3D, pointer: Vector2) -> bool:
+	return ScreenPick.covers(camera, global_position, RING_RADIUS + FRAME + PICK_SLACK, pointer)
+
+
+## Builds it as the player watches: it grows out of nothing, overshooting a little. Under
+## Reduce motion it is there at once.
+func appear() -> void:
+	if _growing:
+		_growing.kill()
+	scale = Vector3.ONE
+	if Settings.reduce_motion:
+		return
+	scale = Vector3.ONE * 0.001
+	_growing = create_tween()
+	(
+		_growing
+		. tween_property(self, ^"scale", Vector3.ONE, APPEAR_SECONDS)
+		. set_trans(Tween.TRANS_BACK)
+		. set_ease(Tween.EASE_OUT)
+	)
+
+
+## Takes it away as the player watches: it leads nowhere from the start, shrinks to nothing
+## and frees itself. Under Reduce motion it goes at once.
+func vanish() -> void:
+	remove_from_group(GROUP)
+	partner = null
+	if _growing:
+		_growing.kill()
+	if Settings.reduce_motion or not is_inside_tree():
+		queue_free()
+		return
+	_growing = create_tween()
+	(
+		_growing
+		. tween_property(self, ^"scale", Vector3.ONE * 0.001, VANISH_SECONDS)
+		. set_trans(Tween.TRANS_BACK)
+		. set_ease(Tween.EASE_IN)
+	)
+	_growing.tween_callback(queue_free)
 
 
 ## Where the bus comes out of this gate.
@@ -118,7 +188,20 @@ func _flat(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.albedo_color = color
+	if ghost:
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_materials.append(material)
+	_opacities.append(color.a)
 	return material
+
+
+# A ghost's opacity breathes, and holds at its brightest under Reduce motion.
+func _breathe() -> void:
+	var dip := 0.0
+	if not Settings.reduce_motion:
+		dip = GHOST_DIP * (0.5 - 0.5 * cos(TAU * _time / GHOST_BREATH_SECONDS))
+	for i: int in _materials.size():
+		_materials[i].albedo_color.a = _opacities[i] * GHOST_OPACITY * (1.0 - dip)
 
 
 # A soft round glow that always faces the camera, adding light to what is behind it.

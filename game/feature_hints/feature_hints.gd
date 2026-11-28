@@ -91,6 +91,17 @@ const HINTS := {
 		),
 		side = GuideCard.Side.LEFT,
 	},
+	&"gate_mover":
+	{
+		title = "Moving warp gates",
+		text =
+		(
+			"You can now move this system's warp gate here. Click here, then click a planet "
+			+ "on the map for its other end. Once moved, the gate can only move again after "
+			+ "a while."
+		),
+		side = GuideCard.Side.LEFT,
+	},
 	&"goals":
 	{
 		title = "Goals",
