@@ -43,6 +43,8 @@ var _goal_fade: Tween
 var _fade: Tween
 # Whether the bus bars and the notices are out, after hide_all().
 var _bars_out := false
+# How many reveals, of panels or of the bars, are bringing parts in now.
+var _revealing := 0
 
 
 func _process(_delta: float) -> void:
@@ -121,6 +123,7 @@ func reveal(parts: Array[Part]) -> void:
 			hidden.append(control)
 	if hidden.is_empty():
 		return
+	_revealing += 1
 	for control: Control in hidden:
 		control.modulate.a = 0.0
 		control.show()
@@ -137,6 +140,13 @@ func reveal(parts: Array[Part]) -> void:
 			tween.tween_property(control, "position:y", rest, REVEAL_SECONDS).set_delay(delay)
 		delay += REVEAL_STEP
 	await tween.finished
+	_revealing -= 1
+
+
+## Whether [method reveal] or [method reveal_bars] is bringing parts in: shown, but not
+## yet in place or opaque.
+func is_revealing() -> bool:
+	return _revealing > 0
 
 
 ## Takes out every panel showing, the bus bars and the notices, one after another, each
@@ -203,6 +213,7 @@ func reveal_bars() -> void:
 	if not _bars_out:
 		return
 	_bars_out = false
+	_revealing += 1
 	var pause := %PauseButton as Control
 	pause.show()
 	var tween := create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
@@ -215,6 +226,7 @@ func reveal_bars() -> void:
 		pause.position.y = rest + REVEAL_DROP
 		tween.tween_property(pause, "position:y", rest, REVEAL_SECONDS)
 	await tween.finished
+	_revealing -= 1
 
 
 # Puts the bus bars [param drop] pixels below their place on the bottom edge, at the height
