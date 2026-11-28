@@ -42,7 +42,7 @@ signal zoomed_out
 ## CameraRig.get_view_scale]).
 @export_range(0.5, 1.0, 0.01) var fit_height := 0.94
 ## Seconds it holds at the whole map before the camera is the player's again.
-@export_range(0.0, 20.0, 0.1) var settle_seconds := 4.0
+@export_range(0.0, 20.0, 0.1) var settle_seconds := 2.0
 
 # The world's scale now: zoom while zoomed in, 1 once zoomed out.
 var _scale := 1.0
