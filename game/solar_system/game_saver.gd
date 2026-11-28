@@ -75,6 +75,8 @@ const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
 @export var vips: VipCalls
 ## How many passengers have been delivered towards the mechanic's next call.
 @export var mechanic: MechanicCall
+## How many passengers have been delivered towards each request's feature hint.
+@export var request_hints: Array[RequestHint] = []
 ## Which upgrades are researched, whether research and which stages are open, and every
 ## research tree.
 @export var research_lab: ResearchLab
@@ -261,6 +263,7 @@ func _write(at: Planet = null) -> void:
 		"quests": quest_giver.to_save(cabin.get_passengers()) if quest_giver else [],
 		"vips": vips.to_save() if vips else {},
 		"mechanic": mechanic.to_save() if mechanic else {},
+		"request_hints": _save_request_hints(),
 		"boss_pick_up": boss_pick_up.to_save() if boss_pick_up else {},
 	}
 	SaveGame.write(run)
@@ -328,6 +331,9 @@ func _restore() -> void:
 		vips.load_save(_saved.get("vips", {}))
 	if mechanic:
 		mechanic.load_save(_saved.get("mechanic", {}))
+	var saved_hints: Dictionary = _saved.get("request_hints", {})
+	for request_hint: RequestHint in request_hints:
+		request_hint.load_save(saved_hints.get(String(request_hint.hint), {}))
 	var saved_goals: Array = _saved.get("goals", [])
 	var tracked := goals.get_goals()
 	for i: int in mini(saved_goals.size(), tracked.size()):
@@ -338,6 +344,14 @@ func _restore() -> void:
 		quest_giver.load_save(quests, cabin.get_passengers(), by_name)
 	if boss_pick_up:
 		boss_pick_up.load_save(_saved.get("boss_pick_up", {}))
+
+
+# How many passengers have been delivered towards each request's feature hint, by the hint.
+func _save_request_hints() -> Dictionary:
+	var saved := {}
+	for request_hint: RequestHint in request_hints:
+		saved[String(request_hint.hint)] = request_hint.to_save()
+	return saved
 
 
 func _get_planets_by_name() -> Dictionary[String, Planet]:
