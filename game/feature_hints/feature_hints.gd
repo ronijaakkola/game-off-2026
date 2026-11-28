@@ -46,7 +46,17 @@ const HINTS := {
 		text =
 		(
 			"To keep your passengers happy, you need to serve them during their trip. This "
-			+ "one wants something. Press and hold this button to hand it to them!"
+			+ "one is hungry. Press and hold this button to hand them a snack!"
+		),
+		side = GuideCard.Side.RIGHT,
+	},
+	&"drinks":
+	{
+		title = "Thirsty passengers",
+		text =
+		(
+			"Passengers want drinks too, now. A drink isn't handed over like a snack: drag "
+			+ "the slider all the way to the right to pour it!"
 		),
 		side = GuideCard.Side.RIGHT,
 	},

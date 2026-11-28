@@ -45,10 +45,12 @@ func rest(need: Need, seconds: float) -> void:
 		_timers[index] = seconds + _interval(need)
 
 
-## Makes what is left of every wait [param scale] times as long.
-func delay(scale: float) -> void:
+## Makes what is left of every wait [param scale] times as long, or only of
+## [param need]'s.
+func delay(scale: float, need: Need = null) -> void:
 	for i: int in _timers.size():
-		_timers[i] *= scale
+		if not need or _needs[i] == need:
+			_timers[i] *= scale
 
 
 ## The seconds left of each wait, for a save game ([method load_save]).
