@@ -223,6 +223,10 @@ _Never_: wallet
 The main menu's screen naming the people who made the game, opened by its Credits button. Not the player's credits, the money the resource bar shows. In `ui/credits/`.
 _Avoid_: about screen
 
+**End screen**:
+What shows once the player has made the last choice, to kill The Boss or save them, before the main menu: the ending (what happened next, and what the other players chose), the credits and a thank-you, three steps over the ending's picture. In `ui/end_screen/`.
+_Avoid_: game over screen, outro
+
 **Research tree**:
 The upgrades for one part of the bus, linked by which ones each needs first, split into three **stages** by row. Every tree opens at once, with the **mechanic's** first call. The player researches from every tree at any planet with a **lab**, while the bus is docked or charging there. `ResearchTree` in code; `Research` keeps which upgrades are researched, and whether research and which stages are open.
 _Never_: tech tree, skill tree

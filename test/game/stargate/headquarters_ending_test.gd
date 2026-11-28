@@ -16,7 +16,8 @@ func after() -> void:
 
 
 func before_test() -> void:
-	# The endings change to the main menu, which would take the test's scene with it: a
+	SaveGame.delete()
+	# The endings change to the end screen, which would take the test's scene with it: a
 	# scene change already under way ignores that call.
 	SceneFlow._busy = true
 
@@ -52,6 +53,7 @@ func test_kicking_throws_the_boss_out_and_the_hole_takes_them() -> void:
 	var thrown := func() -> bool: return is_instance_valid(ending._figure)
 	assert_bool(await PauseProofWait.for_condition(thrown, 10000)).is_true()
 	assert_bool(get_tree().paused).is_false()
+	assert_int(Campaign.get_ending()).is_equal(Campaign.Ending.KILLED)
 	var from := ending._figure.global_position.distance_to(hole.global_position)
 	await runner.simulate_frames(120)
 	if is_instance_valid(ending._figure):
@@ -70,6 +72,7 @@ func test_fleeing_jumps_the_bus_out_for_good() -> void:
 
 	assert_bool(await PauseProofWait.for_signal(jump.left, 20000)).is_true()
 	assert_bool(jump.is_jumping()).is_true()
+	assert_int(Campaign.get_ending()).is_equal(Campaign.Ending.SAVED)
 
 
 # Opens the choice, as the CEO's call closing does.

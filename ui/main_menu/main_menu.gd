@@ -7,7 +7,8 @@ extends Control
 ## the background to its other half as they open. On the web the [TitleCard] comes first,
 ## over the background's right half, because browsers start audio only after a click in the
 ## game; once the player starts, its logo fades, the background pans to the bus, and the
-## menu's logo and plates stagger in as the pan settles.
+## menu's logo and plates stagger in as the pan settles. Once the player has seen an ending,
+## the background is that ending's render ([method Campaign.get_ending]).
 ## The debug panel's Delete save resets the campaign and forgets the tutorial, so the game
 ## starts as on a first visit, its Reset settings puts every setting back to its default,
 ## its Voice lab opens the scene for trying the alien voices, and its Mixer opens the scene
@@ -20,13 +21,25 @@ const SERVE_LAB_SCENE := "res://game/passengers/serve_minigame_lab_prototype.tsc
 const VOICE_LAB_SCENE := "res://game/transmissions/voice_lab.tscn"
 const MIXER_SCENE := "res://ui/mixer/mixer.tscn"
 const MUSIC := preload("res://ui/audio/bgm1.ogg")
+## The background once the player has seen each ending: the bus at Horizon's black hole, as
+## the end screen showed it, over the same two halves as the usual one. Loaded only for the
+## ending the player saw.
+const ENDING_BACKGROUNDS: Dictionary[Campaign.Ending, String] = {
+	Campaign.Ending.KILLED: "res://ui/main_menu/background_killed.jpg",
+	Campaign.Ending.SAVED: "res://ui/main_menu/background_saved.jpg",
+}
 
 # Survives scene changes, so coming back to the menu doesn't ask for the click again.
 static var _music_started := false
 
+# The background before the player has seen an ending.
+var _usual_background: Texture2D
+
 
 func _ready() -> void:
 	%QuitButton.visible = not OS.has_feature("web")
+	_usual_background = (%Background as TextureRect).texture
+	_show_background()
 	_show_level_buttons()
 	DebugPanel.add_button("Delete save", _debug_delete_save, self)
 	DebugPanel.add_button("Reset settings", Settings.reset, self)
@@ -139,6 +152,15 @@ func _on_credits_button_pressed() -> void:
 # Settings button keeps focus for when the screen closes.
 func _on_settings_menu_campaign_reset() -> void:
 	_show_level_buttons()
+	_show_background()
+
+
+# The ending's render once the player has seen one, else the usual picture.
+func _show_background() -> void:
+	var ending := Campaign.get_ending()
+	(%Background as TextureRect).texture = (
+		_usual_background if ending == Campaign.Ending.NONE else load(ENDING_BACKGROUNDS[ending])
+	)
 
 
 func _on_panned_screen_visibility_changed() -> void:
@@ -155,6 +177,7 @@ func _on_panned_screen_visibility_changed() -> void:
 func _debug_delete_save() -> void:
 	Campaign.reset()
 	_show_level_buttons()
+	_show_background()
 	FocusRing.grab(_first_button())
 
 

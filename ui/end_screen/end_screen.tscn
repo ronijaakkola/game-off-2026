@@ -1,0 +1,352 @@
+[gd_scene format=3 uid="uid://bq3d407uwlahw"]
+
+[ext_resource type="Script" uid="uid://cuh67dprrnxvj" path="res://ui/end_screen/end_screen.gd" id="1_screen"]
+[ext_resource type="Script" uid="uid://b5eb6ce3prea4" path="res://ui/slant_column.gd" id="2_column"]
+[ext_resource type="Theme" uid="uid://67yr7b2dkwjh" path="res://ui/theme.tres" id="3_theme"]
+[ext_resource type="PackedScene" uid="uid://1q2tmncwvq81" path="res://ui/end_screen/choice_plate.tscn" id="4_plate"]
+[ext_resource type="PackedScene" uid="uid://ds6jncdwe0hp1" path="res://ui/credits/creator_studio.tscn" id="5_studio"]
+[ext_resource type="PackedScene" uid="uid://cobtre0mebax0" path="res://ui/credits/creator_row.tscn" id="6_row"]
+[ext_resource type="Texture2D" uid="uid://c4uux1l5frsej" path="res://ui/icons/arrow_right.svg" id="7_arrow"]
+[ext_resource type="Texture2D" uid="uid://b47f2rgt285tw" path="res://ui/icons/thumbs_up.svg" id="8_thumbs"]
+[ext_resource type="Texture2D" uid="uid://u15ur5whj6ft" path="res://ui/icons/folder_plus.svg" id="9_folder"]
+[ext_resource type="Texture2D" uid="uid://drs0twyukrnss" path="res://ui/end_screen/ending_killed.jpg" id="10_picture"]
+
+[sub_resource type="Gradient" id="Gradient_shade"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.043, 0.035, 0.125, 0.9, 0.043, 0.035, 0.125, 0.7, 0.043, 0.035, 0.125, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_shade"]
+gradient = SubResource("Gradient_shade")
+width = 128
+height = 4
+
+[sub_resource type="Theme" id="Theme_shadow"]
+Label/colors/font_shadow_color = Color(0.043, 0.035, 0.125, 0.5)
+Label/constants/shadow_offset_x = 0
+Label/constants/shadow_offset_y = 1
+Label/constants/shadow_outline_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tile"]
+bg_color = Color(0.122, 0.102, 0.278, 0.8)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="EndScreen" type="Control" unique_id=680241250]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("1_screen")
+
+[node name="Picture" type="TextureRect" parent="." unique_id=1757480969]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("10_picture")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="TextureRect" parent="." unique_id=730613423]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.66
+anchor_bottom = 1.0
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_shade")
+expand_mode = 1
+
+[node name="Black" type="ColorRect" parent="." unique_id=1672319319]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Studio" parent="." unique_id=875710029 instance=ExtResource("5_studio")]
+unique_name_in_owner = true
+
+[node name="Content" type="MarginContainer" parent="." unique_id=1287196061]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_shadow")
+theme_override_constants/margin_left = 147
+
+[node name="Center" type="VBoxContainer" parent="Content" unique_id=1940925421]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Lean" type="Control" parent="Content/Center" unique_id=1486337056]
+custom_minimum_size = Vector2(560, 450)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+
+[node name="EndingRows" type="Container" parent="Content/Center/Lean" unique_id=101153147]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("2_column")
+separation = 0
+
+[node name="Title" type="Label" parent="Content/Center/Lean/EndingRows" unique_id=1656846460]
+layout_mode = 2
+theme_type_variation = &"SlantTitleLabel"
+text = "Last stop"
+
+[node name="Headline" type="Label" parent="Content/Center/Lean/EndingRows" unique_id=2128507050]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SlantLabel"
+theme_override_font_sizes/font_size = 26
+text = "You became The Boss"
+
+[node name="Line1" type="Label" parent="Content/Center/Lean/EndingRows" unique_id=28541189]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_type_variation = &"BodyTextLabel"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.957, 0.945, 1, 0.651)
+
+[node name="Line2" type="Label" parent="Content/Center/Lean/EndingRows" unique_id=1108447530]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_type_variation = &"BodyTextLabel"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.957, 0.945, 1, 0.651)
+
+[node name="Line3" type="Label" parent="Content/Center/Lean/EndingRows" unique_id=65900424]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_type_variation = &"BodyTextLabel"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.957, 0.945, 1, 0.651)
+
+[node name="EpilogueGap" type="Control" parent="Content/Center/Lean/EndingRows" unique_id=1184103045]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ChoicesHeading" type="Label" parent="Content/Center/Lean/EndingRows" unique_id=557389878]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.957, 0.945, 1, 0.651)
+text = "What other players chose"
+
+[node name="HeadingGap" type="Control" parent="Content/Center/Lean/EndingRows" unique_id=752664044]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Kill" parent="Content/Center/Lean/EndingRows" unique_id=262893422 instance=ExtResource("4_plate")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ChoiceGap" type="Control" parent="Content/Center/Lean/EndingRows" unique_id=1052023982]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Save" parent="Content/Center/Lean/EndingRows" unique_id=1293374508 instance=ExtResource("4_plate")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CreditsRows" type="Container" parent="Content/Center/Lean" unique_id=515878563]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("2_column")
+separation = 0
+
+[node name="Title" type="Label" parent="Content/Center/Lean/CreditsRows" unique_id=1016324354]
+layout_mode = 2
+theme_type_variation = &"SlantTitleLabel"
+text = "Credits"
+
+[node name="TitleGap" type="Control" parent="Content/Center/Lean/CreditsRows" unique_id=532166677]
+custom_minimum_size = Vector2(0, 11)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Roni" parent="Content/Center/Lean/CreditsRows" unique_id=1714776464 instance=ExtResource("6_row")]
+unique_name_in_owner = true
+layout_mode = 2
+display_name = "Roni Helppi"
+roles = "Game design, programming, art & UX/UI design"
+tilt = -1.5
+
+[node name="RoniGap" type="Control" parent="Content/Center/Lean/CreditsRows" unique_id=1015592068]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Marko" parent="Content/Center/Lean/CreditsRows" unique_id=890885618 instance=ExtResource("6_row")]
+unique_name_in_owner = true
+layout_mode = 2
+creator = 1
+display_name = "Marko Tuominen"
+roles = "Programming & game design"
+tilt = 2.0
+
+[node name="MarkoGap" type="Control" parent="Content/Center/Lean/CreditsRows" unique_id=1231341203]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Sami" parent="Content/Center/Lean/CreditsRows" unique_id=1412145116 instance=ExtResource("6_row")]
+unique_name_in_owner = true
+layout_mode = 2
+creator = 2
+display_name = "Sami Mäkelä"
+roles = "Audio, SFX & game design"
+tilt = -1.0
+guest_name = "Henna Mäkelä"
+guest_roles = "Voice acting"
+
+[node name="ThanksRows" type="Container" parent="Content/Center/Lean" unique_id=1826520294]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("2_column")
+separation = 0
+
+[node name="Title" type="Label" parent="Content/Center/Lean/ThanksRows" unique_id=1982607004]
+layout_mode = 2
+theme_type_variation = &"SlantTitleLabel"
+theme_override_font_sizes/font_size = 58
+text = "Thanks for playing!"
+
+[node name="TitleGap" type="Control" parent="Content/Center/Lean/ThanksRows" unique_id=1557330347]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Line1" type="Label" parent="Content/Center/Lean/ThanksRows" unique_id=157111220]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_type_variation = &"BodyTextLabel"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.957, 0.945, 1, 0.651)
+text = "Redshift Transit is our game for Game Off 2026."
+
+[node name="Line2" type="Label" parent="Content/Center/Lean/ThanksRows" unique_id=1393779313]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_type_variation = &"BodyTextLabel"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.957, 0.945, 1, 0.651)
+text = "If you liked the ride, we hope you will:"
+
+[node name="LinesGap" type="Control" parent="Content/Center/Lean/ThanksRows" unique_id=666083924]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Rate" type="HBoxContainer" parent="Content/Center/Lean/ThanksRows" unique_id=82499820]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Tile" type="PanelContainer" parent="Content/Center/Lean/ThanksRows/Rate" unique_id=517088853]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tile")
+
+[node name="Icon" type="TextureRect" parent="Content/Center/Lean/ThanksRows/Rate/Tile" unique_id=225824528]
+modulate = Color(0.961, 0.78, 0.29, 1)
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_thumbs")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Content/Center/Lean/ThanksRows/Rate" unique_id=917933546]
+layout_mode = 2
+theme_type_variation = &"BodyTextLabel"
+theme_override_font_sizes/font_size = 18
+text = "Rate the game on itch.io"
+vertical_alignment = 1
+
+[node name="AskGap" type="Control" parent="Content/Center/Lean/ThanksRows" unique_id=1404389370]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Collect" type="HBoxContainer" parent="Content/Center/Lean/ThanksRows" unique_id=523293457]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Tile" type="PanelContainer" parent="Content/Center/Lean/ThanksRows/Collect" unique_id=1078874476]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tile")
+
+[node name="Icon" type="TextureRect" parent="Content/Center/Lean/ThanksRows/Collect/Tile" unique_id=1219642290]
+modulate = Color(0.6, 0.949, 1, 1)
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("9_folder")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Content/Center/Lean/ThanksRows/Collect" unique_id=58397300]
+layout_mode = 2
+theme_type_variation = &"BodyTextLabel"
+theme_override_font_sizes/font_size = 18
+text = "Add it to your collection"
+vertical_alignment = 1
+
+[node name="ContinueButton" type="Button" parent="Content/Center/Lean" unique_id=2036984762]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(310, 54)
+layout_mode = 0
+offset_left = -74.0
+offset_top = 396.0
+offset_right = 236.0
+offset_bottom = 450.0
+theme_type_variation = &"SlantPrimaryButton"
+text = "Continue"
+icon = ExtResource("7_arrow")
+alignment = 0
+icon_alignment = 2
+
+[connection signal="pressed" from="Content/Center/Lean/ContinueButton" to="." method="_on_continue_button_pressed"]
