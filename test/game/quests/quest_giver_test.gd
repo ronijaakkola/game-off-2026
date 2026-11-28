@@ -1,9 +1,15 @@
 extends GdUnitTestSuite
 ## Quests in the solar system: what ends one as the bus docks, what that costs the
-## passenger who asked, and that one of any kind under way comes back from a save.
+## passenger who asked, and that one of any kind under way comes back from a save. Calls
+## that hold the line while they ring hand it back whichever ends first.
 
 const SCENE := "res://game/solar_system/solar_system.tscn"
 const VIP_TOUR := preload("res://game/quests/vip_tour_quest.gd")
+const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
+
+
+func after_test() -> void:
+	get_tree().paused = false
 
 
 func test_docking_at_their_destination_first_fails_an_errand_before_they_rate() -> void:
@@ -119,6 +125,38 @@ func test_every_kind_of_quest_under_way_comes_back_from_a_save() -> void:
 		assert_bool(rocks).is_equal(quest is RockRideQuest)
 		var heat := cabin.fondness.has(passenger, Fondness.Kind.HEAT)
 		assert_bool(heat).is_equal(quest is SaunaQuest)
+
+
+func test_two_calls_ringing_at_once_hand_the_line_back_in_either_order() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	(runner.find_child("FirstShiftCall") as FirstShiftCall).cancel()
+	var giver := runner.find_child("QuestGiver") as QuestGiver
+	var notices := runner.find_child("Notices") as NoticeStack
+	var panel := runner.find_child("TransmissionPanel") as TransmissionPanel
+	var closed := func() -> bool: return not panel.is_open()
+	assert_bool(giver.is_line_free()).is_true()
+
+	(runner.find_child("MechanicCall") as MechanicCall).ring()
+	var mechanic := notices.get_notices().back() as Notice
+	(runner.find_child("GoalsMetCall") as GoalsMetCall).ring(false)
+	var boss: Notice = null
+	for notice: Notice in notices.get_notices():
+		if notice != mechanic and notice.get_text() == NoticeStack.CALL_TEXT:
+			boss = notice
+	assert_object(boss).is_not_null()
+	assert_bool(giver.is_line_free()).is_false()
+
+	# The one that rang first ends first.
+	mechanic.action_pressed.emit()
+	panel.accept()
+	assert_bool(await PauseProofWait.for_condition(closed, 4000)).is_true()
+	assert_bool(giver.is_line_free()).is_false()
+	boss.action_pressed.emit()
+	panel.close()
+	assert_bool(await PauseProofWait.for_condition(closed, 4000)).is_true()
+
+	assert_bool(giver.is_line_free()).is_true()
 
 
 # Someone waiting where the bus is docked, on board, with nobody calling meanwhile.

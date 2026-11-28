@@ -46,8 +46,6 @@ var _own_text := ""
 var _notice: Notice
 # Seconds of play the call notice has shown unanswered.
 var _ringing_seconds := 0.0
-# Whether the quest giver had calls on before The Boss's call held them.
-var _quests_were_enabled := false
 
 
 func _process(delta: float) -> void:
@@ -76,9 +74,8 @@ func ring(joins: bool, text := "") -> void:
 	_ringing = true
 	_joins = joins
 	_own_text = text
-	_quests_were_enabled = quest_giver and quest_giver.enabled
 	if quest_giver:
-		quest_giver.enabled = false
+		quest_giver.hold(self)
 	_ringing_seconds = 0.0
 	_notice = notices.announce_transmission(_boss())
 	_notice.action_pressed.connect(_open.bind("" if _own_text else TEXT))
@@ -99,7 +96,7 @@ func _open(opening: String) -> void:
 	transmission_panel.open(call)
 	var jumps: bool = await transmission_panel.answered
 	if quest_giver:
-		quest_giver.enabled = _quests_were_enabled
+		quest_giver.release(self)
 	_ringing = false
 	answered.emit(jumps or _joins)
 
