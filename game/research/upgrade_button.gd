@@ -86,9 +86,6 @@ const BADGE_ICON_SIZE := 10.0
 const DOLLAR := preload("res://shared/icons/dollar_sign.svg")
 const FLASK := preload("res://shared/icons/flask_conical.svg")
 const TOOLTIP := preload("res://ui/tooltip/tooltip.tscn")
-## Placeholder clicks: once a hold completes, and for a press it can't act on.
-const HELD_SOUND := preload("res://ui/audio/ui_click.ogg")
-const REFUSED_SOUND := preload("res://ui/audio/key_click.ogg")
 const ROMAN := ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"]
 
 ## The race whose shades it shows in, its tree's ([member ResearchTree.palette]).
@@ -230,6 +227,8 @@ func _gui_input(event: InputEvent) -> void:
 	if not click or click.button_index != MOUSE_BUTTON_LEFT:
 		return
 	accept_event()
+	if click.pressed:
+		Feedback.click_sound()
 	if click.pressed and _state != Research.State.AVAILABLE:
 		_nudge_tile()
 	_set_holding(click.pressed and _state == Research.State.AVAILABLE)
@@ -246,7 +245,7 @@ func _process(delta: float) -> void:
 	_holding = false
 	set_process(false)
 	_researching = true
-	Audio.play_sfx(HELD_SOUND)
+	Feedback.click_sound()
 	held.emit()
 	_drain_fill(DONE_SECONDS)
 
@@ -316,7 +315,6 @@ func _pop_tile() -> void:
 # A press it can't act on: the border flashes, and the badge of one the player can't afford
 # pulses, so the player looks at what is lacking.
 func _nudge_tile() -> void:
-	Audio.play_sfx(REFUSED_SOUND)
 	if _nudge:
 		_nudge.kill()
 	_nudge = create_tween().set_parallel()
@@ -472,6 +470,8 @@ func _badge_center() -> Vector2:
 
 
 func _on_mouse_entered() -> void:
+	if _state == Research.State.AVAILABLE:
+		Feedback.hover_sound()
 	_hover = true
 	queue_redraw()
 

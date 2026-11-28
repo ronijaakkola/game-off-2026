@@ -29,6 +29,8 @@ func _ready() -> void:
 	(%GuestRoles as Label).text = guest_roles
 	(%Frame as Control).rotation = deg_to_rad(-tilt)
 	(%Frame as Control).gui_input.connect(_on_frame_gui_input)
+	# It only hovers: its click is answered in the creator's voice.
+	(%Frame as Control).mouse_entered.connect(Feedback.hover_sound)
 	var backdrop := (%Backdrop as ColorRect).material as ShaderMaterial
 	var race := CreatorPortrait.RACES[creator]
 	backdrop.set_shader_parameter(&"backdrop_color", Race.BACKDROP_COLORS[race])

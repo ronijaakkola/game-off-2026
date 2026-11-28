@@ -20,8 +20,7 @@ What plays, what is missing, and what each clip is. Levels are the mixer's table
 |---|---|---|---|
 | `game/bus/flying.ogg` | The bus flies: fades in over 0.5 s, loops in step with the music (4 beats long, starting where the music is in its 4 beats) and fades out over 0.5 s when the flight ends. No pitch or speed change | 0.7 | Done |
 | `game/bus/arrival.ogg` | The bus docks | 0.8 | Done |
-| `ui/audio/key_click.ogg` | A bus key goes down, Space working the Frameshift key included. Also the refused click on a research tile that can't be researched | 1.0 | Placeholder |
-| `game/asteroid_field/thunk.ogg` | A rock knocks the bus, as it and the camera shake: about every 0.8 s among the rocks. Its pitch varies at random by up to 15%, and a harder knock is louder, the lightest at 40% of the hardest | 0.7 | Done |
+| `game/asteroid_field/asteroid01.ogg`, `asteroid02.ogg` | A rock knocks the bus, as it and the camera shake: about every 0.8 s among the rocks. Each knock plays one of the two at random. Its pitch varies at random by up to 15%, and its volume with how hard the knock is, picked at random too, the lightest at 40% of the hardest | 0.52 and 0.45 | Done |
 | `game/bus/tow.ogg` | The tow ship flies: fades in over 0.5 s as it shifts in, loops in step with the music as `flying.ogg` does (2 beats long) and fades out over 0.5 s as it shifts out again. While it tows, the bus's `flying.ogg` plays too | 0.5 | Done |
 
 ### Warping
@@ -38,11 +37,14 @@ What plays, what is missing, and what each clip is. Levels are the mixer's table
 | `game/solar_system/fuel.ogg` | The fuel pump, for as long as fuel flows | 0.35 | Done |
 | `game/solar_system/ringtone.ogg` | A call notice shows: 2 beats at 88 bpm, looped from the music's next beat, fading out in 0.15 s as the call is answered or goes. Silent while the notices are hidden or the game is paused | 0.15 | Done |
 
-### Menus and research
+### Buttons and clicks
+
+The two don't stack: a new click or hover fades out the one still playing over 0.08 s.
 
 | File | Plays when | Level | Status |
 |---|---|---|---|
-| `ui/audio/ui_click.ogg` | The SFX slider moves in Settings, and a research hold completes. No menu button plays it | 1.0 | Placeholder |
+| `core/feedback/btn.ogg` | Anything clickable is pressed down: every button, in the menus and in the game (the bus keys, with Space on the Frameshift key, and the held fuel, serve and reset buttons included), a research tile (again as its hold completes, and for one that can't be researched), a waiting passenger's row, a stop's remove badge and the web build's title card. Also when the SFX slider is let go in Settings. The mixer's play buttons are silent | 0.94 | Done |
+| `core/feedback/hover.ogg` | The mouse moves onto any of those that can be pressed (the title card apart), or onto a creator's photo on the Credits screen. Silent for a touch, for focus moved with the keys, and for what slides under a still pointer | 0.93 | Done |
 
 ### Alien voices
 
@@ -54,61 +56,58 @@ What plays, what is missing, and what each clip is. Levels are the mixer's table
 
 Clicking or tapping a photo on the Credits screen plays a happy stinger, and from the 4th tap of a run (taps no more than 2.5 s apart) an annoyed one: Roni in Blue's voice at a pitch of 1.0, Marko in Green's at 0.8, Sami in Orange's at 0.7 and Henna in Orange's at 1.25, each at the voice's volume.
 
-A kicked passenger screams one of their race's kicked clips (`k`), at their pitch times the voice's `kicked_pitch`, fading out over `kicked_fade`, at the voice's volume times `kicked_volume`. The kick is off in the game: hear it in the voice lab's Kicked button or the mixer's Kicked line.
+A kicked passenger screams one of their race's kicked clips (`k`), at their pitch times the voice's `kicked_pitch`, fading out over `kicked_fade`, at the voice's volume times `kicked_volume`. It happens when a VIP boards without enough free seats, and when The Boss clears the bus to board at Earth, one passenger at a time. Major Tim screams the same way as they come out of a capsule, as they are turned down and as they hop out of the bus. The player's own Kick button is off. To try a scream on its own, use the voice lab's Kicked button or the mixer's Kicked line.
 
 ## What is still silent
 
-Nothing in the specs asks for these, so none is a bug. Every event below makes no sound today. Ordered by how often a player meets it, most first.
+Nothing in the specs asks for these, so none is a bug. No event below has a sound of its own today, though a button pressed along the way clicks. Ordered by how often a player meets it, most first.
 
 ### Most often heard
 
 - **Money.** Credits gained on a delivery (the gain chip), credits spent on fuel, an upgrade or the tow.
 - **Boarding and getting off.** A passenger picked up, a passenger paid out, and a rating (a 5-star ride deserves more than a 3).
 - **Serving.** The hold that serves a snack request (1.2 s, like the fuel pump), the slide that pours a drink, and the request done.
-- **Setting a course.** A stop added to the route, a stop removed, the route cleared, the route set.
+- **Setting a course.** A stop added to the route with a right click, a stop removed, the route cleared, the route set.
 - **The drive.** Holding the Frameshift key charges the drive (the charge builds over 1.5 s), letting go drains it, and the bus leaves. Warm drive. The quick stop's window.
-- **Every menu button.** Hover and press on the main menu, the pause menu, Settings, Controls, Credits and the campaign screen, the Back buttons, the toggles and the Hold to reset button as it fills. Only the SFX slider clicks today.
-- **Notices.** An info notice showing ("The bus is already full!"), a warning, a goal done. A decline button hanging up a call.
+- **Notices.** An info notice showing ("The bus is already full!"), a warning, a goal done. A call being hung up.
 - **The transmission.** The modal opening and closing, the tube turning on.
 
 ### Moments
 
 - **Goals.** A milestone done, a standing goal met, The Boss's call that every goal holds, a promotion, and, as the player stays, the goals giving way to the jump card.
 - **The jump to the next star system.** The black circle closing. The bus leaving and coming out has its own sounds.
-- **Warp gates.** The ring's hum and the warp drive row pressed.
-- **Travel between stars.** The stargate's star chart pulling back, the bus flying to another star, and the chart closing in again.
-- **Quests.** A call answered, accepted, declined, done (and the caller's dance), failed. The ride quests' own moments: a fly past or a photo stop done, a warp through a gate with the caller on board, a rock ride among the asteroids.
-- **Capsules.** One appearing and emerging from nothing, its beacon blinking, and drifting off; the bus collecting one (credits, research points, fuel, or the castaway); Major Tim coming out of their capsule, and boarding once their quest is accepted; one shrinking away uncollected. Every capsule looks alike, so the collecting sound is what tells the player what was inside.
+- **Warp gates.** The ring's hum, the fuel the warp takes as the bus comes out, and the warning when the tank is too low for it.
+- **The Boss's story.** The lights coming on over The Boss as they meet the player, the stargate appearing beside Earth, and the briefcase and the bowtie fetched. The passengers thrown off as The Boss boards do scream.
+- **Travel between stars.** The star chart pulling back, a star picked, the bus flying to another star, and the chart closing in again.
+- **Quests.** A call answered, accepted, declined, done (and the caller's dance), failed. The ride quests' own moments: a fly past or a photo stop done, a warp through a gate with the caller on board, a rock ride among the asteroids. A VIP's tour: a stop of it reached, and the tour done or failed.
+- **Capsules.** One appearing and emerging from nothing, its beacon blinking, and drifting off; the bus collecting one (credits, research points, fuel, or the castaway); Major Tim boarding once their quest is accepted; one shrinking away uncollected. Every capsule looks alike, so the collecting sound is what tells the player what was inside.
 - **A returning passenger.** Someone who rated a five-star ride boarding again, and the castaway coming back.
-- **Research.** The screen opening, a research completing, the badge nudging for a new upgrade.
-- **Hints and the tutorial.** A feature hint's card appearing, Got it, a tutorial step finishing, the way-home waypoint being set.
-- **Levels.** A level's loading screen, its bar filling, the Start button dropping in and being pressed, a level completed, a scene fade.
+- **Research.** The screen opening, a research completing, the badge nudging for a new upgrade, a trade with the Research grant.
+- **Hints and the tutorial.** A feature hint's card appearing, a tutorial step finishing, the way-home waypoint being set.
+- **Levels.** A level's loading screen, its bar filling, the Start button dropping in, a level completed, a scene fade.
 
 ### Trouble
 
-- **Heat.** The bus getting too hot (above 32°), overheating and coasting to a stop, the smoke.
-- **Fuel.** The tank running low, and empty.
+- **Heat.** The bus getting too hot (above 32°), overheating and coasting to a stop, the smoke. Sol's unstable sun swelling and shrinking back.
+- **Fuel.** The tank running low (the gauge sends out red rings), and empty.
 - **The tow.** The tow ship's frameshifts in and out, the cable hitching and twanging taut, the beacon and the cable reeling in. Its flying has a sound.
 - **The asteroid field.** Rocks slowing the bus.
 - **Passengers.** One leaving the line after 60 s, one losing a lot of happiness at once (a shock), and the mood changing to furious.
 
 ### Passenger life
 
-- **Amenities.** The Food Dispenser, Waiter Droids, In-Flight Movies, Karaoke, Space Invaders, Pillows and Sleeping pods, a passenger dozing off. The Honk and the Door chime are sounds by their own name, which the player buys.
-- **Drive upgrades.** Quick charge and the Warm drive (a faster charge), a Slingshot, the Reserve tank starting up, Solar fuel, Faster pumps and Pit crew (a faster, bigger pump), the Warp gate opening.
+- **Amenities.** The Food Dispenser, Waiter Droids, In-Flight Movies, Space Invaders, Pillows and Sleeping pods, a passenger dozing off. The Door chime is named for a sound the player buys, and only adds the waiting markers.
+- **Drive upgrades.** Quick charge and the Warm drive (a faster charge), the Reserve tank starting up, Faster pumps and Pit crew (a faster, bigger pump).
+- **Not built yet.** Karaoke and Honk will want sounds once they are in.
 
 ### Music and ambience
 
 - **Menu music.** `menu_music.ogg` is in the project and unused, and left out of the itch.io build. The menus play the game's track. Take it off the Web preset's `exclude_filter` when something plays it.
-- **A track for Level 3** (Sol), which plays Level 1's for now, and one for the tutorial and the joined systems at the end.
+- **A track for Level 3** (Sol), which plays Level 1's for now, and one for the tutorial.
 - **A level-complete jingle.**
 - **Space ambience** under the map, and the heat zone.
 
 ### Voices and the rest
 
-- **The Boss needs a voice.** The Boss is a shadowy figure in the dark, and every one of their calls is in Orange's voice (`BOSS_RACE` in `transmission.gd`), so they sound like any Orange passenger. A voice set of their own would set them apart and make their calls (the first shift, the promotion, the trial, the end) land. It is a full set like a race's: blips, long, question, exclaim, annoyed, happy and scared stingers (no kicked), and a stern, slower, lower delivery. It needs a letter of its own in the voice README's table, a `boss.tres`, and a way for a transmission to name a voice other than a race's.
+- **The Boss needs a voice.** The Boss is a shadowy figure in the dark, and every one of their calls is in Orange's voice (`BOSS_RACE` in `transmission.gd`), so they sound like any Orange passenger. A voice set of their own would set them apart and make their calls land: the two about the tutorial's trial period, the first shift, the promotions, and the meeting at Earth and what follows. It is a full set like a race's: blips, long, question, exclaim, annoyed, happy and scared stingers (no kicked), and a stern, slower, lower delivery. It needs a letter of its own in the voice README's table, a `boss.tres`, and a way for a transmission to name a voice other than a race's.
 - **The mechanic** (Rusty) speaks in Blue's voice (`MECHANIC_RACE`) and may want a voice of their own too.
-
-### Placeholders to replace before release
-
-`key_click.ogg` and `ui_click.ogg`.

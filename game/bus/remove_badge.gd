@@ -26,6 +26,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	mouse_entered.connect(_set_over.bind(true))
+	mouse_entered.connect(Feedback.hover_sound)
 	mouse_exited.connect(_set_over.bind(false))
 	_tooltip = TOOLTIP.instantiate() as Tooltip
 	_tooltip.target = self
@@ -39,6 +40,7 @@ func _gui_input(event: InputEvent) -> void:
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
 		_tooltip.close()
+		Feedback.click_sound()
 		pressed.emit()
 
 
