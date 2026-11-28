@@ -11,7 +11,7 @@ func _ready() -> void:
 	notices.push("Right-click a planet to add it to the route.", Notice.Kind.TUTORIAL, true)
 	var info := notices.push("The tank is full.")
 	notices.push("Fuel is running low.", Notice.Kind.WARNING)
-	notices.offer_tow("%d credits" % TowDispatch.TOW_FEE)
+	notices.offer_tow(TowDispatch.TOW_FEE)
 	var boss := Transmission.from_boss()
 	boss.caller_name = "Your Boss"
 	notices.announce_transmission(boss)

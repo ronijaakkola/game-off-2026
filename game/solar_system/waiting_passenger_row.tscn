@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://cn5rxpywaqxlf" path="res://game/passengers/planet_icon.gd" id="3_icon"]
 [ext_resource type="PackedScene" uid="uid://c4ts4i4v8a1kd" path="res://game/passengers/passenger_photo.tscn" id="5_photo"]
 [ext_resource type="Texture2D" uid="uid://c1lifb3j2j53u" path="res://game/solar_system/icons/arrow_big_right.svg" id="20_arrow"]
+[ext_resource type="Texture2D" uid="uid://b2w4upsxpmhrb" path="res://shared/icons/dollar_sign.svg" id="21_dollar"]
 
 [node name="WaitingPassengerRow" type="Control" unique_id=1646157411]
 layout_mode = 3
@@ -83,10 +84,25 @@ layout_mode = 2
 theme_type_variation = &"TinyLabel"
 text = "?"
 
-[node name="FareLabel" type="Label" parent="Panel/Columns" unique_id=343032844]
-unique_name_in_owner = true
+[node name="Fare" type="HBoxContainer" parent="Panel/Columns" unique_id=1964296139]
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 2
+
+[node name="DollarIcon" type="TextureRect" parent="Panel/Columns/Fare" unique_id=499321894]
+self_modulate = Color(1, 0.831, 0.361, 1)
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("21_dollar")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FareLabel" type="Label" parent="Panel/Columns/Fare" unique_id=343032844]
+unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"SmallLabel"
-text = "0 credits"
-horizontal_alignment = 2
+text = "0"

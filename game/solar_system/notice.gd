@@ -76,6 +76,9 @@ const PANELS: Dictionary[Kind, StringName] = {
 # From 1 while it shows to 0 once its gap has closed.
 var _open := 1.0
 var _kind := Kind.INFO
+# What the action button reads, and the credits it costs, or 0 for none.
+var _action := ""
+var _action_price := 0
 # Seconds until it closes by itself, or 0 for never.
 var _seconds := 0.0
 var _leaving := false
@@ -129,14 +132,37 @@ func setup(kind: Kind, text: String, closable: bool, seconds: float, action: Str
 		card.material = glass
 	(%Glow as Control).visible = kind == Kind.CALL
 	(%Label as Label).text = text
-	var button := %ActionButton as Button
-	button.text = action
-	button.visible = not action.is_empty()
 	(%CloseButton as Button).visible = closable
-	# Without a button the text keeps the card's full padding on the right.
-	(%End as Control).visible = action.is_empty() and not closable
+	show_action(action)
 	_kind = kind
 	_seconds = seconds
+
+
+## Has the action button read [param action], or takes it away when empty, keeping any
+## price [method price_action] gave it.
+func show_action(action: String) -> void:
+	_action = action
+	_write_action()
+
+
+## Has the action button show [param credits] after its label, by a gold dollar sign, as
+## what pressing it costs: "Tow $100".
+func price_action(credits: int) -> void:
+	_action_price = credits
+	_write_action()
+
+
+func _write_action() -> void:
+	var button := %ActionButton as InlineIconButton
+	button.clear_line()
+	button.add_text(_action)
+	if _action_price > 0:
+		button.add_text(" ")
+		button.add_icon(CreditsCounter.DOLLAR, CreditsCounter.COLOR, "$")
+		button.add_text(CreditsCounter.group_digits(_action_price))
+	button.visible = not _action.is_empty()
+	# Without a button the text keeps the card's full padding on the right.
+	(%End as Control).visible = _action.is_empty() and not (%CloseButton as Button).visible
 
 
 ## Shows who calls, on a call [method setup] made: [param caller]'s photo, rendered in

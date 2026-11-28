@@ -218,6 +218,7 @@ func test_with_the_boss_on_board_fuel_and_a_tow_cost_nothing_and_say_boss_pays()
 
 	bus.ran_out_of_fuel.emit()
 	var offer := notices.get_notices()[0]
-	assert_str((offer.find_child("ActionButton") as Button).text).is_equal("Tow (Boss pays)")
+	var tow := offer.find_child("ActionButton") as InlineIconButton
+	assert_str(tow.get_line_text()).is_equal("Tow (Boss pays)")
 	offer.action_pressed.emit()
 	assert_int(ledger.credits).is_equal(0)

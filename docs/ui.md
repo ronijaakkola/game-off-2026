@@ -311,10 +311,10 @@ The planet's station: it hangs under the goal panel in the top right corner whil
 
 ### Fuel button
 
-In the dock panel: "Hold to fuel (51 credits)", with what filling the tank costs there, or "Hold to fuel (Boss pays)" while The Boss is on board.
+In the dock panel: "Hold to fuel", centred, and at the button's right edge what filling the tank costs there by a 12 px gold dollar sign, 3 px before the number ("$ 51"); or "Hold to fuel (Boss pays)", with no price, while The Boss is on board.
 
 - It is the tank's gauge too: a faint fill behind the label, as wide as the share of a full tank the bus holds, in the fuel's colour, amber at a quarter of a tank or less as the bus bar's gauge is. Off, the fill is about a third as strong and the label stays readable, so the button is quieter than an enabled one.
-- Held, the label morphs into the fuel's percentage, counting up, and morphs back when let go.
+- Held, the label morphs into the fuel's percentage, counting up, and morphs back when let go. The cost fades out over 0.12 s as it goes, and back in over 0.24 s as the words return.
 - Off, it reads why: "Tank full" or "Not enough credits".
 - The bill shows as a loss under the credits when the pump stops.
 
@@ -341,7 +341,7 @@ Cards stacked above the bus bars, centred, 438 px wide, the width of the bus bar
 - **Overheated.** An error notice for the length of the cooldown: "The bus overheated. Cooling down..."
 - **Cooled down.** Once the cooldown is over, an info notice for 6 s: "The bus has now cooled down. You can charge your frameshift drive again."
 - **Bus full.** A click on a Board button while every seat is taken: an info notice for 2.5 s, "The bus is already full!". Another click while it shows starts its 2.5 s over rather than adding a second.
-- **Out of fuel.** An error notice: "You ran out of fuel" and a "Tow (100 credits)" button, with what the tow costs now, or "Tow (Boss pays)" while The Boss is on board.
+- **Out of fuel.** An error notice: "You ran out of fuel" and a "Tow $ 100" button, with what the tow costs now by a 12 px gold dollar sign, 3 px before the number, or "Tow (Boss pays)" while The Boss is on board.
 - **Incoming transmission.** A call, 44 px tall: on the left the caller's 36 px photo, inset 4 px as the Answer button is on the right; beside it their name in the guide cards' 14 px bold title, and under it the phone, 11 px, and "Incoming transmission..." in the dim 11 px label; then an Answer button. The photo is a rounded square of their portrait, dressed and backed as on the transmission screen, in a 1 px frame of their skin colour. A caller the player doesn't know yet is "Unknown caller": their real outline in the dark, as The Boss sits in the dark room, with a pale lilac question mark over it (`#CFBEFF`, 22 px, dark outline). A VIP's call is unknown every time, named "Someone very important" instead: who it is shows once the player answers. A passenger's call has a decline button left of Answer: a 24 px square in a soft red tint with a hung-up phone. Every 1.6 s the phone rattles: it tips side to side, wide first then dying out, for about 0.4 s. Its ringtone, two beats long at the music's 88 bpm, plays on a loop while it shows at its mixed level, starting on the music's next beat so the two keep time, and fades out in 0.15 s as the call is answered or goes; it is silent while the notices are hidden or the game is paused, then starts again on a beat, and plays under Reduce motion too. A passenger with a quest calls this way; it goes unanswered when its caller leaves the bus or the bus reaches a planet.
 - **A quest ending.** "Quest done: Stop at Moon for Sufoi" as info, or "Quest failed: Stop at Moon for Sufoi" as a warning, each closing by itself after 4 s.
 - **Coming in,** a card rises 8 px into place, growing from 96 % and fading in, over 0.3 s with a strong ease-out. A new one goes on top of the cards staying, so they never move, but under any still leaving, so one that replaces another (each tutorial step) comes in where it rests and never drops as the old one's gap closes.
@@ -460,7 +460,7 @@ A frosted-glass modal, 552 px wide, in the middle of the screen over a dark scri
 The planet's icon and name, and a Close button.
 
 - **Header:** the name, and under it the planet's tagline, dim.
-- **Services:** a row for each passenger waiting there, longest waiting first (portrait, name over destination, fare). Anything else a planet offers goes here.
+- **Services:** a row for each passenger waiting there, longest waiting first (portrait, name over destination, fare by a 12 px gold dollar sign at the right). Anything else a planet offers goes here.
 - A passenger who turns up while it is open slides in from the right.
 - **Lore** sits at the foot, over the Close button, under a rule: a few sentences about the planet in dim body text, about 40 words, so it fits under three rows. It keeps room for four lines, with space above and below, so its rule stays put from planet to planet. A planet without lore shows neither.
 
@@ -469,7 +469,7 @@ The planet's icon and name, and a Close button.
 A modal over the whole screen, the game paused and dimmed under it: one frosted sheet 24 px in from the sides, as tall as what it shows and centred top to bottom.
 
 - **Header:** a flask and "Research", a "Game paused" tag with a pause icon, the resource bar in the middle, and a Close button with an ✕. Esc closes it too, unless the pause menu is open over it. Until the first upgrade is researched, the Close button is off, and the pointer resting on it opens a tooltip under it: "Rusty wants you to research something before you move on."
-- **The Research grant's buttons.** With the Research grant, left of the Close button, two plain buttons 32 px tall: a 14 px flask and "+1 point for 200 credits", then a 14 px dollar sign and "+200 credits for 1 point". Each press makes one trade: what goes out shows as a loss and what comes in as a gain under its count, and both leave 0.6 s later, as a fare's do once everyone has got off. Buying is off while the player has fewer credits, selling while they have no point. They show as soon as the grant is researched, the screen still open.
+- **The Research grant's buttons.** With the Research grant, left of the Close button, two plain buttons 32 px tall: a violet flask, "+1 for", a gold dollar sign and "200", then a gold dollar sign, "+200 for", a violet flask and "1", the icons 14 px. Each press makes one trade: what goes out shows as a loss and what comes in as a gain under its count, and both leave 0.6 s later, as a fare's do once everyone has got off. Buying is off while the player has fewer credits, selling while they have no point. They show as soon as the grant is researched, the screen still open.
 - **Opening** fades it in over 0.2 s while the sheet grows from 97 % to full size in 0.25 s. **Closing** lets the game run at once and fades it out in 0.15 s. Under Reduce motion it only fades.
 - While it is open, the HUD's resource bar hides; the header has its own.
 - **The trees** stand side by side, centred, each on a faint card with its icon and name (a rocket and "Performance", a globe and "Planets", a heart and "Comfort") and a chip in its colour counting what is researched of all it has ("3/15"). The icon is 14 px in the tree's colour, 6 px before the name, its middle level with the middle of the name's capitals. Before research opens no tree is there, and the rows of a stage that isn't open never are: the cards end 16 px under the last open row.
