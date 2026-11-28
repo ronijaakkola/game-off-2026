@@ -86,8 +86,6 @@ var _call: Notice
 var _ring_left := 0.0
 var _offer: VipTourQuest
 var _quest: VipTourQuest
-# Whether passengers called before a VIP's call silenced them.
-var _quests_were_enabled := true
 
 
 func _ready() -> void:
@@ -126,8 +124,7 @@ func _process(delta: float) -> void:
 			_custom = null
 		_until_call = RETRY_SECONDS
 		return
-	_quests_were_enabled = quest_giver.enabled
-	quest_giver.enabled = false
+	quest_giver.hold(self)
 	_ring_left = RING_SECONDS
 	var caller := Transmission.from_passenger(_offer.passenger)
 	caller.unknown_name = UNKNOWN_NAME
@@ -308,7 +305,7 @@ func _end_call() -> void:
 	_offer = null
 	_call_asked = false
 	_custom = null
-	quest_giver.enabled = _quests_were_enabled
+	quest_giver.release(self)
 	_until_call = _rng.randf_range(CALL_MIN_SECONDS, CALL_MAX_SECONDS)
 
 

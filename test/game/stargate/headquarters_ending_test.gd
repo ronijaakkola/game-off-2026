@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 ## The last choice: it opens paused with both callers on the line, and each answer plays
 ## its ending. Kicking throws The Boss out, and the hole takes them; fleeing jumps the bus
-## out for good.
+## out for good. The choice ends the run the main menu started, and a scene run on its own
+## leaves the save alone.
 
 const HORIZON := "res://test/previews/horizon_preview.tscn"
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
@@ -43,6 +44,7 @@ func test_the_choice_pauses_the_game_with_both_callers_on_the_line() -> void:
 
 
 func test_kicking_throws_the_boss_out_and_the_hole_takes_them() -> void:
+	_continue_at_terminus()
 	var runner := scene_runner(HORIZON)
 	var panel := await _ask(runner)
 	var ending := runner.find_child("HeadquartersEnding") as HeadquartersEnding
@@ -64,6 +66,7 @@ func test_kicking_throws_the_boss_out_and_the_hole_takes_them() -> void:
 
 
 func test_fleeing_jumps_the_bus_out_for_good() -> void:
+	_continue_at_terminus()
 	var runner := scene_runner(HORIZON)
 	var panel := await _ask(runner)
 	var jump := runner.find_child("SystemJump") as SystemJump
@@ -73,6 +76,23 @@ func test_fleeing_jumps_the_bus_out_for_good() -> void:
 	assert_bool(await PauseProofWait.for_signal(jump.left, 20000)).is_true()
 	assert_bool(jump.is_jumping()).is_true()
 	assert_int(Campaign.get_ending()).is_equal(Campaign.Ending.SAVED)
+
+
+func test_a_scene_run_on_its_own_leaves_the_save_alone() -> void:
+	var runner := scene_runner(HORIZON)
+	var panel := await _ask(runner)
+	var jump := runner.find_child("SystemJump") as SystemJump
+
+	panel.choose(false)
+
+	assert_bool(await PauseProofWait.for_signal(jump.left, 20000)).is_true()
+	assert_bool(SaveGame.has_save()).is_false()
+	assert_int(Campaign.get_ending()).is_equal(Campaign.Ending.NONE)
+
+
+# The run continues docked at Terminus, as the main menu's Continue would have it.
+func _continue_at_terminus() -> void:
+	SaveGame.start_run({"bus_planet": "Terminus"})
 
 
 # Opens the choice, as the CEO's call closing does.

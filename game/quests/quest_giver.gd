@@ -74,7 +74,8 @@ const COMPLETED_ICON := preload("res://shared/icons/circle_check.svg")
 const FAILED_TEXT := "Quest failed!"
 const FAILED_ICON := preload("res://shared/icons/circle_x.svg")
 
-## Whether anyone calls. A quest under way carries on either way.
+## Whether anyone calls. A quest under way carries on either way. Another call can also
+## hold calls off while it rings ([method hold]).
 @export var enabled := true
 ## What a done quest adds to the caller's happiness at once, and to the most they can reach
 ## for the rest of their ride ([method Passenger.admire]): enough to lift a clean ride on a
@@ -126,6 +127,8 @@ var _rescued: Passenger
 var _rescue_wait := 0.0
 # Seconds each finished quest still shows.
 var _shown: Dictionary[Quest, float] = {}
+# Whoever holds calls off for now, as while their own call rings.
+var _holders: Dictionary[Object, bool] = {}
 
 
 func _ready() -> void:
@@ -153,7 +156,7 @@ func _process(delta: float) -> void:
 	if _offer:
 		_watch_offer()
 		return
-	if _quest or not enabled:
+	if _quest or not _is_on():
 		return
 	if _rescued:
 		_call_rescued(delta)
@@ -199,7 +202,19 @@ func can_rescue() -> bool:
 ## the way, whatever quests are under way.
 func is_line_free() -> bool:
 	var busy := _call != null or _offer != null or _rescued != null
-	return enabled and not busy and not transmission_panel.is_open()
+	return _is_on() and not busy and not transmission_panel.is_open()
+
+
+## Holds calls off for [param holder], as while its own call rings, until it lets go
+## ([method release]). However many hold them, and whichever lets go first, calls come
+## again once none does.
+func hold(holder: Object) -> void:
+	_holders[holder] = true
+
+
+## [param holder] no longer holds calls off ([method hold]).
+func release(holder: Object) -> void:
+	_holders.erase(holder)
 
 
 ## The quest a passenger asked for under way, or null.
@@ -495,3 +510,8 @@ func _rest() -> void:
 		_until_call = _rng.randf_range(CALL_MIN_SECONDS, CALL_MAX_SECONDS)
 	if vips_call:
 		_until_call *= VIP_LEVEL_WAIT
+
+
+# Whether anyone may call: calls are on and nobody holds them off.
+func _is_on() -> bool:
+	return enabled and _holders.is_empty()

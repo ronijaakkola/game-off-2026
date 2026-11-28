@@ -7,9 +7,10 @@ extends Node
 ## again, a goal to find the HQ joins The Boss's ([SpotGoal]), and a spot beside the black
 ## hole, in its hot zone, shows as a castaway's hop location does ([FlybyZone]). The hole
 ## itself stops the bus short of it, as any star does ([HeatZone]).
-## The moment the bus is in the spot it stops, and stays out of the player's hands. Someone
-## the player doesn't know calls: the notice's Answer opens their transmission, and left
-## for [constant ANSWER_SECONDS] it opens by itself. It is the CEO, in three parts on one
+## The moment the bus is in the spot under its own power, not towed through it, it stops,
+## and stays out of the player's hands. Someone the player doesn't know calls: the
+## notice's Answer opens their transmission, and left for [constant ANSWER_SECONDS] it
+## opens by itself. It is the CEO, in three parts on one
 ## screen; once the last is answered [signal call_closed] says so, for what comes next.
 ## A save keeps whether the spot is marked ([signal changed]); a run saves only at a
 ## planet, so one continued has the bus back there with the spot still to find.
@@ -137,7 +138,7 @@ func _meet() -> void:
 # The goal to find the HQ joins The Boss's, and its spot shows beside the black hole.
 func _search() -> void:
 	var spot := get_spot()
-	var goal := SpotGoal.new(GOAL_TEXT, spot, SPOT_RADIUS)
+	var goal := SpotGoal.new(GOAL_TEXT, spot, SPOT_RADIUS, bus)
 	goal.completed.connect(_on_found)
 	goals.add(goal)
 	zone.mark(spot, SPOT_RADIUS)

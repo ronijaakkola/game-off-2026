@@ -96,8 +96,6 @@ var _notice: Notice
 var _ringing_seconds := 0.0
 # Whether the transmission is open.
 var _talking := false
-# Whether the quest giver had calls on before the mechanic's call held them.
-var _quests_were_enabled := false
 # Whether the debug panel asked for the call that opens research, whatever is delivered.
 var _debug_due := false
 # How many rides the run had rated as the bus came into the system it works in.
@@ -165,8 +163,7 @@ func load_save(saved: Dictionary) -> void:
 func ring() -> void:
 	if is_calling() or _opens_nothing():
 		return
-	_quests_were_enabled = quest_giver.enabled
-	quest_giver.enabled = false
+	quest_giver.hold(self)
 	_ringing_seconds = 0.0
 	bus.grounded = not _opens_stage() and _is_at_lab()
 	var known := _research().is_opened()
@@ -241,7 +238,7 @@ func _open() -> void:
 	transmission_panel.open(call)
 	await transmission_panel.answered
 	_talking = false
-	quest_giver.enabled = _quests_were_enabled
+	quest_giver.release(self)
 	bus.grounded = false
 	var had_none := not _research().is_opened()
 	if stage:
