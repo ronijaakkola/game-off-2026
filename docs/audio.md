@@ -22,6 +22,7 @@ What plays, what is missing, and what each clip is. Levels are the mixer's table
 | `game/bus/arrival.ogg` | The bus docks | 0.8 | Done |
 | `ui/audio/key_click.ogg` | A bus key goes down, Space working the Frameshift key included. Also the refused click on a research tile that can't be researched | 1.0 | Placeholder |
 | `game/asteroid_field/thunk.ogg` | A rock knocks the bus, as it and the camera shake: about every 0.8 s among the rocks. Its pitch varies at random by up to 15%, and a harder knock is louder, the lightest at 40% of the hardest | 0.7 | Done |
+| `game/bus/honk.ogg` | The Honk key goes down, after the key's click. Synthesised: one reedy note that sags as it ends, 0.42 s | 0.6 | Placeholder |
 | `game/bus/tow.ogg` | The tow ship flies: fades in over 0.5 s as it shifts in, loops in step with the music as `flying.ogg` does (2 beats long) and fades out over 0.5 s as it shifts out again. While it tows, the bus's `flying.ogg` plays too | 0.5 | Done |
 
 ### Warping
@@ -94,7 +95,7 @@ Nothing in the specs asks for these, so none is a bug. Every event below makes n
 
 ### Passenger life
 
-- **Amenities.** The Food Dispenser, Waiter Droids, In-Flight Movies, Karaoke, Space Invaders, Pillows and Sleeping pods, a passenger dozing off. The Honk and the Door chime are sounds by their own name, which the player buys.
+- **Amenities.** The Food Dispenser, Waiter Droids, In-Flight Movies, Karaoke, Space Invaders, Pillows and Sleeping pods, a passenger dozing off. The Door chime is a sound by its own name, which the player buys; the Honk has a placeholder.
 - **Drive upgrades.** Quick charge and the Warm drive (a faster charge), a Slingshot, the Reserve tank starting up, Solar fuel, Faster pumps and Pit crew (a faster, bigger pump), the Warp gate opening.
 
 ### Music and ambience

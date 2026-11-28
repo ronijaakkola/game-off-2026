@@ -28,13 +28,11 @@ const LAMP_DIM_COLOR := Color(0.45, 0.4, 0.75)
 ## Seconds from one blink of its beacon to the next, and how long the lamp stays lit.
 const BLINK_SECONDS := 1.6
 const LAMP_SECONDS := 0.35
-## The ring a blink sends out: how far it spreads, how thick its line is, how long it takes
-## and how solid it starts.
+## The ring a blink sends out ([PingRing]): how far it spreads, how thick its line is and
+## how long it takes.
 const PING_RADIUS := 0.6
-const PING_START := 0.3
 const PING_WIDTH := 0.012
 const PING_SECONDS := 1.1
-const PING_ALPHA := 0.7
 ## Radians a second it tumbles about its own axis.
 const TUMBLE_SPEED := 0.25
 ## Seconds it takes to grow to its size as it appears, and to shrink away at the end of
@@ -76,8 +74,7 @@ var _tumble_axis := Vector3.UP
 var _body: Node3D
 var _materials: Array[ShaderMaterial] = []
 var _lamp_material: StandardMaterial3D
-var _ping: Node3D
-var _ping_material: StandardMaterial3D
+var _ping: PingRing
 
 
 func _ready() -> void:
@@ -112,11 +109,7 @@ func _process(delta: float) -> void:
 	var beat := fposmod(_age, BLINK_SECONDS)
 	var lit := 1.0 if _released_for >= 0.0 else 1.0 - smoothstep(0.0, LAMP_SECONDS, beat)
 	_lamp_material.albedo_color = LAMP_DIM_COLOR.lerp(LAMP_COLOR, lit)
-	var spread := ease(clampf(beat / PING_SECONDS, 0.0, 1.0), 0.35)
-	# Under Reduce motion the ring fades where it is.
-	var size := 1.0 if Settings.reduce_motion else lerpf(PING_START, 1.0, spread)
-	_ping.scale = Vector3(size, 1.0, size)
-	_ping_material.albedo_color.a = PING_ALPHA * (1.0 - spread)
+	_ping.show_spread(ease(clampf(beat / PING_SECONDS, 0.0, 1.0), 0.35))
 
 
 ## How far it has emerged, as a share of its size: from 0 as it appears to 1 over
@@ -191,27 +184,8 @@ func _build() -> void:
 			_materials.append(material)
 			part.set_surface_override_material(surface, material)
 	# The ring lies on the orbit plane and doesn't tumble.
-	var ring := TorusMesh.new()
-	ring.inner_radius = PING_RADIUS - PING_WIDTH
-	ring.outer_radius = PING_RADIUS + PING_WIDTH
-	ring.rings = 48
-	ring.ring_segments = 4
-	_ping_material = make_ping_material()
-	ring.material = _ping_material
-	var ping := MeshInstance3D.new()
-	ping.mesh = ring
-	ping.scale.y = 0.01
-	_ping = Node3D.new()
-	_ping.add_child(ping)
+	_ping = PingRing.new(PING_RADIUS, PING_WIDTH)
 	add_child(_ping, false, Node.INTERNAL_MODE_FRONT)
-
-
-## The ping ring's material, each capsule's own, since it fades. [CapsuleField] keeps one
-## from the start, so its shader is compiled before the first capsule shows.
-static func make_ping_material() -> StandardMaterial3D:
-	var material := _flat(Color(LAMP_COLOR, PING_ALPHA))
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	return material
 
 
 static func _flat(color: Color) -> StandardMaterial3D:

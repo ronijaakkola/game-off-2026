@@ -266,6 +266,7 @@ Two bars on the bottom edge of the screen, centred: the route bar on top, the bu
 - While the bus flies under its own power it is the red Stop key, which slows the bus to a stop in space. Not while it brakes in to dock: then it is dim.
 - Otherwise it is dim. Out of fuel, or while the bus cools down after overheating, it is off.
 - Pressing the Frameshift key as Stop clears the whole route; Backspace takes off only the last stop. Stop acts on the press, not the release, so a key still held as the bus leaves doesn't stop it.
+- **The Honk key** shows once Honk is researched, 4 px left of the Frameshift key: a small square key, 42 px wide, with a bulb horn sounding in off-white at 16 px, the project's own icon drawn as Lucide's are. Its tooltip, above it: "Honk", "Near a planet, someone new may turn up to wait there." Pressed, the horn sounds and a thin white ring spreads from the bus on the orbit plane, as a capsule's does, out to 2.0 units, as far as the honk is heard, over 1.1 s, following the bus; it holds its strength until four fifths of the way out and fades over the rest, so it is seen as far as the honk is heard. Every honk sends its own ring, so quick honks ripple, and each honk within 1.1 s of the last goes 0.2 units farther than it did, up to 3.0 units, at the same speed. Under Reduce motion the ring fades at its full size without spreading.
 - Pressing a bus key down plays a click.
 
 ### Goal panel
