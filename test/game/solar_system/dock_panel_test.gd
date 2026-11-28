@@ -11,11 +11,11 @@ func test_a_locked_fuel_button_is_off_even_when_fuel_can_be_bought() -> void:
 	var button := runner.find_child("FuelButton") as BaseButton
 
 	panel.fuel_locked = true
-	panel.show_fuel(0.5, 8, true, "")
+	panel.show_fuel(0.5, "8 credits", true, "")
 	assert_bool(button.disabled).is_true()
 
 	panel.fuel_locked = false
-	panel.show_fuel(0.5, 8, true, "")
+	panel.show_fuel(0.5, "8 credits", true, "")
 	assert_bool(button.disabled).is_false()
 
 

@@ -266,12 +266,13 @@ bus = NodePath("../Bus")
 pivot = NodePath("../World/Vela/Terra")
 rig = NodePath("../CameraRig")
 
-[node name="TowDispatch" type="Node" parent="." unique_id=1140975013 node_paths=PackedStringArray("bus", "cabin", "notices")]
+[node name="TowDispatch" type="Node" parent="." unique_id=1140975013 node_paths=PackedStringArray("bus", "cabin", "notices", "boss_pick_up")]
 unique_name_in_owner = true
 script = ExtResource("111_tow")
 bus = NodePath("../Bus")
 cabin = NodePath("../Cabin")
 notices = NodePath("../Hud/Notices")
+boss_pick_up = NodePath("../BossPickUp")
 
 [node name="Tutorial" type="Node" parent="." unique_id=2043270291 node_paths=PackedStringArray("bus", "cabin", "intro", "dock_panel", "passenger_panel", "portrait_studio", "bus_bars", "resource_bar", "trip_arc", "home", "destination", "hud", "rig", "capsules", "lab_badges", "pause_menu", "guide")]
 unique_name_in_owner = true
@@ -486,12 +487,13 @@ dock_panel = NodePath("../Hud/TopRight/Stack/DockPanel")
 cabin = NodePath("../Cabin")
 system_jump = NodePath("../SystemJump")
 
-[node name="FuelPump" type="Node" parent="." unique_id=2138476615 node_paths=PackedStringArray("bus", "dock_panel")]
+[node name="FuelPump" type="Node" parent="." unique_id=2138476615 node_paths=PackedStringArray("bus", "dock_panel", "boss_pick_up")]
 unique_name_in_owner = true
 script = ExtResource("27_pump")
 sound = ExtResource("106_fuel_sound")
 bus = NodePath("../Bus")
 dock_panel = NodePath("../Hud/TopRight/Stack/DockPanel")
+boss_pick_up = NodePath("../BossPickUp")
 
 [node name="GameSaver" type="Node" parent="." unique_id=2038057326 node_paths=PackedStringArray("bus", "new_run_planet", "cabin", "goals", "quest_giver", "vips", "mechanic", "research_lab", "star_map", "capsules", "fast_forward", "boss_pick_up", "headquarters_trip", "headquarters_search", "request_hints")]
 unique_name_in_owner = true

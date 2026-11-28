@@ -2,7 +2,8 @@ class_name FuelButton
 extends Button
 ## A button to hold down to refuel that is also the tank's gauge: a faint fill behind the
 ## label, as wide as the share of a full tank the bus holds, which grows as fuel flows in.
-## It reads "Hold to fuel" with what filling the tank costs, as "Hold to fuel (51 credits)";
+## It reads "Hold to fuel" with what filling the tank costs, as "Hold to fuel (51 credits)"
+## or "Hold to fuel (Boss pays)";
 ## held, the label morphs into the fuel's percentage, which counts up as the tank fills,
 ## and back when let go. Off, it reads why instead. Low fuel fills in
 ## the bus status's low colour, at the same share of a tank. The parent pumps while
@@ -10,7 +11,7 @@ extends Button
 ## The button's own text stays empty: a child label draws it, over the fill. The fill has
 ## the button's shape, so a full tank fills it exactly.
 
-const IDLE_TEXT := "Hold to fuel (%d credits)"
+const IDLE_TEXT := "Hold to fuel (%s)"
 ## How opaque the fill is, so the label stays readable over a full tank. Off, it is about a
 ## third of that, so a button that can't be pressed is quieter than one that can.
 const FILL_ALPHA := 0.35
@@ -20,7 +21,7 @@ const LABEL_ALPHA_OFF := 0.65
 
 var _held := false
 var _fraction := 1.0
-var _cost := 0
+var _cost := "0 credits"
 # The fill's colour, and the button's corners, which it follows.
 var _fill_color := Color.TRANSPARENT
 var _corner_radius := 0.0
@@ -58,9 +59,9 @@ func is_held() -> bool:
 
 
 ## Shows [param fraction] of a full tank in the fill and, while held, as the label, and
-## [param cost], the credits to fill the tank, while not. With [param can_fuel] false the
-## button is off, lets go and reads [param reason].
-func show_fuel(fraction: float, cost: int, can_fuel: bool, reason: String) -> void:
+## [param cost], what filling the tank costs, as "51 credits", while not. With
+## [param can_fuel] false the button is off, lets go and reads [param reason].
+func show_fuel(fraction: float, cost: String, can_fuel: bool, reason: String) -> void:
 	_fraction = clampf(fraction, 0.0, 1.0)
 	_cost = cost
 	disabled = not can_fuel
