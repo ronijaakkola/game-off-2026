@@ -138,14 +138,14 @@ func get_music() -> AudioStream:
 	return _music
 
 
-## Plays [param stream] once at its [method get_clip_volume], its pitch varied at random by
-## up to [param pitch_jitter] (0.1 is ±10%). With every player busy, the oldest sound is
-## cut off.
-func play_sfx(stream: AudioStream, pitch_jitter := 0.0) -> void:
+## Plays [param stream] once at its [method get_clip_volume] times [param volume_scale], its
+## pitch varied at random by up to [param pitch_jitter] (0.1 is ±10%). With every player busy,
+## the oldest sound is cut off.
+func play_sfx(stream: AudioStream, pitch_jitter := 0.0, volume_scale := 1.0) -> void:
 	var player := _sfx_players[_next_sfx]
 	_next_sfx = (_next_sfx + 1) % SFX_PLAYERS
 	player.stream = stream
-	player.volume_linear = get_clip_volume(stream)
+	player.volume_linear = get_clip_volume(stream) * volume_scale
 	player.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
 	player.play()
 

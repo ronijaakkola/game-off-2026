@@ -238,7 +238,7 @@ A band of rows across every research tree, opened one at a time: the first with 
 The company's mechanic, who calls in a **transmission** to open research: every research tree at once in Vela, then the next **stage** of every tree in each star system after it. `MechanicCall` in code.
 
 **Lab**:
-What lets a planet research: docked or charging there, the player opens the research screen on every tree. `Planet.has_lab` in code.
+What lets a planet research: docked or charging there, the player opens the research screen on every tree. With the Remote terminal upgrade every planet can, lab or not. `Planet.has_lab` in code, and `ResearchLab.can_research_at()` for where the player can research.
 
 **Promotion**:
 What the player earns by meeting every goal a star system gives at once, with The Boss's call: it opens the next star system and jumps there, or joins every system after the last one. `Progression.advance()` in code, which calls `promote()`.
@@ -246,6 +246,10 @@ What the player earns by meeting every goal a star system gives at once, with Th
 **Star system**:
 A star and the planets round it, one of several in the same space: Vela, Lyra and Sol. The bus works in one at a time until a promotion in the last one **joins** them, and then flies between them. `StarSystem` in code, kept in order by the `StarMap`. The game's scene, which holds them all, is still `SolarSystem`.
 _Avoid_: level (the stage of the run played in one), galaxy, sector, stage (a band of research rows)
+
+**Headquarters**:
+The company's star system, where The Boss is going for their promotion: Horizon, a black hole with one planet, Terminus. It is no level and no promotion opens it; The Boss sends its coordinates once their briefcase and bowtie are fetched, and it then shows on the **star chart** before Vela. "HQ" in what The Boss and the goals say. `StarMap.headquarters` in code; the story from the last thing fetched to the bus docking there is `HeadquartersTrip`, from there to the CEO's call, `HeadquartersSearch`, and the last choice and its two endings, `HeadquartersEnding`.
+_Avoid_: final level, end system, home base
 
 **Level**:
 The stage of the run played in one star system: Level 1 in Vela, Level 2 in Lyra, Level 3 in Sol. It is **done** once a promotion there opens the next system, and the next level is **open** once the one before is done. `Level` in code, a resource in `shared/level_art/` with its name and picture.
@@ -260,11 +264,11 @@ The map pulled back until the star systems the bus has been to show as stars alo
 _Avoid_: galaxy map, star map (the `StarMap` keeps the systems and how far the player has got)
 
 **Stargate**:
-What The Boss has built beside Earth once the player has picked them up there: a ring the bus goes through from one star to another. It isn't there before. `Stargate` in code; the story that builds it, from The Boss's call to the star chart, is The Boss's pick-up, `BossPickUp`.
+What The Boss has built beside Earth once the player has picked them up there: a ring the bus goes through from one star to another, with one like it beside a planet in each other star system. None is there before. `Stargate` in code; the story that builds it, from The Boss's call to the star chart, is The Boss's pick-up, `BossPickUp`.
 _Avoid_: portal, warp gate (the pair inside one star system)
 
 **Jump**:
-The bus's frameshift from one star system to the next, once a promotion opens it: it leaves from wherever the bus is, without whoever is on board, and comes out at the next system's home planet. `SystemJump` in code; the stretch and streak it shares with the tow ship are `FrameshiftShift`.
+The bus's frameshift from one star system to the next, once a promotion opens it: it leaves from wherever the bus is, without whoever is on board, and comes out at the next system's home planet. Through the **stargate** the bus also jumps, from the **star chart**, to a star one link away, with whoever is on board (`StarTravel` in code). `SystemJump` in code; the stretch and streak it shares with the tow ship are `FrameshiftShift`.
 _Avoid_: warp, hyperspace, travel (a trip between planets)
 
 **Warp gate**:

@@ -75,6 +75,9 @@ var _debug_buttons: Array[Button] = []
 var _met_seconds := 0.0
 # Whether The Boss's call that rings is the one that starts their pick-up.
 var _picking_up := false
+# The system the bus has jumped into, while it flies in to dock there before The Boss's
+# call about it, or null.
+var _arriving: StarSystem
 
 
 func _ready() -> void:
@@ -83,6 +86,7 @@ func _ready() -> void:
 		goal_panel.jump_pressed.connect(advance)
 	system_jump.crossed.connect(_on_crossed)
 	system_jump.finished.connect(_on_jumped)
+	bus.docked.connect(_on_bus_docked)
 	arrival_call.closed.connect(_on_arrival_call_closed)
 	if vips:
 		vips.unlocked.connect(_add_vip_goal)
@@ -110,6 +114,8 @@ func _process(delta: float) -> void:
 		and goals.are_all_met()
 		# In the last system The Boss calls once, with someone to pick up.
 		and not (_is_last() and (not boss_pick_up or boss_pick_up.is_under_way()))
+		# Nor once the bus goes between stars with The Boss on board.
+		and not (boss_pick_up and boss_pick_up.is_under_way())
 	)
 	_met_seconds = _met_seconds + delta if counting else 0.0
 	if _met_seconds >= CALL_DELAY and not quest_giver.is_calling():
@@ -161,6 +167,7 @@ func advance() -> void:
 		await cabin.stop_finished
 		if system_jump.is_jumping():
 			return
+	_stop_arriving()
 	arrival_call.cancel()
 	jump_started.emit()
 	system_jump.start(star_map.get_jump_target())
@@ -209,7 +216,8 @@ func _offer_jump(animated := false) -> void:
 func _start_quests(planets: Array[Planet]) -> void:
 	var systems := star_map.get_systems()
 	var level := systems.find(star_map.get_current())
-	if star_map.is_joined():
+	# The headquarters is none of them: it is still the last system's level.
+	if star_map.is_joined() or level < 0:
 		level = systems.size() - 1
 	quest_giver.start(planets, ledger, waiting, level)
 	if vips:
@@ -236,14 +244,15 @@ func _add_goals() -> void:
 	var deliveries := star_map.joined_deliveries
 	var rating := star_map.joined_rating
 	if not star_map.is_joined():
-		deliveries = star_map.get_current().deliveries
-		rating = star_map.get_current().rating
-	goals.add(DeliveryCountGoal.new(deliveries))
-	if not star_map.is_joined() and star_map.get_current().business_deliveries > 0:
-		var business := star_map.get_current().business_deliveries
+		deliveries = star_map.get_furthest().deliveries
+		rating = star_map.get_furthest().rating
+	if deliveries > 0:
+		goals.add(DeliveryCountGoal.new(deliveries))
+	if not star_map.is_joined() and star_map.get_furthest().business_deliveries > 0:
+		var business := star_map.get_furthest().business_deliveries
 		goals.add(DeliveryCountGoal.new(business, waiting.business))
-	if not star_map.is_joined() and star_map.get_current().credits > 0:
-		goals.add(EarnCreditsGoal.new(star_map.get_current().credits))
+	if not star_map.is_joined() and star_map.get_furthest().credits > 0:
+		goals.add(EarnCreditsGoal.new(star_map.get_furthest().credits))
 	if rating > 0.0:
 		goals.add(RatingGoal.new(rating))
 	if vips and vips.is_unlocked():
@@ -253,20 +262,21 @@ func _add_goals() -> void:
 # Once VIPs call in the system the bus works in, its goals ask for some of them delivered on
 # time, when it has such a goal.
 func _add_vip_goal() -> void:
-	if star_map.is_joined() or goals.frozen or star_map.get_current().vip_deliveries <= 0:
+	if star_map.is_joined() or goals.frozen or star_map.get_furthest().vip_deliveries <= 0:
 		return
-	goals.add(DeliveryCountGoal.new(star_map.get_current().vip_deliveries, Vip.TYPE, true))
+	goals.add(DeliveryCountGoal.new(star_map.get_furthest().vip_deliveries, Vip.TYPE, true))
 
 
 # The camera is over the new system: it becomes the one the bus works in, and its lines
 # start empty, its planets start where its layout puts them, its star's swell holds at
-# rest until the mechanic calls there, and the bus's tank is full.
+# rest until the mechanic calls there, and the bus's tank is full. The planets are there at
+# once, so the bus comes out beside the one it docks at.
 # Whoever was still on board is gone, out of sight, paying and rating nothing.
 func _on_crossed(system: StarSystem) -> void:
 	if goal_panel:
 		goal_panel.offer_jump(null)
 	for planet: Planet in system.get_planets():
-		planet.orbit_time = 0.0
+		planet.restart_orbit()
 	system.hold_swell()
 	for passenger: Passenger in cabin.get_passengers():
 		cabin.leave_behind(passenger)
@@ -276,12 +286,29 @@ func _on_crossed(system: StarSystem) -> void:
 	_start_quests(system.get_planets())
 
 
+# The bus is out of the jump, flying in to dock, its route its own until it has.
 func _on_jumped(system: StarSystem) -> void:
 	waiting.add_starting_passengers(system.home)
 	_add_goals()
-	# Nothing saves until The Boss's call is over, so a run continued from before it starts
-	# from before the jump, and gets the jump again.
+	_arriving = system
+	bus.route_locked = true
+
+
+# Docked after the jump, The Boss calls about the system. Nothing saves until that call is
+# over, so a run continued from before it starts from before the jump, and gets the jump
+# again.
+func _on_bus_docked(_planet: Planet) -> void:
+	var system := _arriving
+	if not system:
+		return
+	_stop_arriving()
 	arrival_call.arrive(system)
+
+
+func _stop_arriving() -> void:
+	if _arriving:
+		_arriving = null
+		bus.route_locked = false
 
 
 func _on_arrival_call_closed() -> void:

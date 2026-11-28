@@ -41,7 +41,7 @@ layout_mode = 0
 offset_right = 82.0
 offset_bottom = 82.0
 pivot_offset = Vector2(41, 41)
-mouse_filter = 2
+mouse_default_cursor_shape = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
 
 [node name="Backdrop" type="ColorRect" parent="PhotoSpace/Frame" unique_id=634769798]

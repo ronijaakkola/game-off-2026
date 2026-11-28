@@ -27,6 +27,9 @@ const MAIN_MENU_SCENE := "res://ui/main_menu/main_menu.tscn"
 ## Where the game is, to know which level Restart level starts over. Without it, as in the
 ## menu's own scene, it is the saved run's level.
 @export var star_map: StarMap
+## What saves the run, to say under the buttons how long ago it last saved. Without it, as
+## in the menu's own scene, nothing says so.
+@export var game_saver: GameSaver
 
 ## Whether the window shrinking opens the menu. In browser fullscreen, Esc only leaves
 ## fullscreen and the game never receives it, so leaving fullscreen opens the menu, as that Esc
@@ -106,7 +109,34 @@ func open() -> void:
 	var fade := root.create_tween()
 	fade.tween_property(root, ^"modulate:a", 1.0, FADE_IN_SECONDS).set_ease(Tween.EASE_OUT)
 	FocusRing.grab(%ResumeButton as Control)
+	_show_last_save()
 	hold(self)
+
+
+# Under the title, how long ago the autosave last saved the run, or that it starts after the
+# tutorial. A run that isn't saved, as one the scene runs on its own, says nothing.
+func _show_last_save() -> void:
+	var text := ""
+	if game_saver and game_saver.is_saved_run():
+		var seconds := game_saver.get_seconds_since_save()
+		if offers_skip_tutorial:
+			text = "Autosave starts after the tutorial"
+		elif seconds >= 0.0:
+			text = "Autosaved %s" % _ago(seconds)
+	var label := %LastSaveLabel as Label
+	label.text = text
+	label.visible = not text.is_empty()
+
+
+# [param seconds] as "just now", "1 minute ago", "5 minutes ago", "2 hours ago".
+static func _ago(seconds: float) -> String:
+	var minutes := int(seconds / 60.0)
+	if minutes < 1:
+		return "just now"
+	if minutes < 60:
+		return "1 minute ago" if minutes == 1 else "%d minutes ago" % minutes
+	var hours := int(minutes / 60.0)
+	return "1 hour ago" if hours == 1 else "%d hours ago" % hours
 
 
 ## Hides the menu, and any screen open over it, and unpauses the game.
@@ -157,7 +187,7 @@ func _on_restart_dialog_confirmed() -> void:
 
 # The level the game is in.
 func _level() -> Level:
-	var level := Campaign.find(String(star_map.get_current().name)) if star_map else null
+	var level := Campaign.find(String(star_map.get_furthest().name)) if star_map else null
 	if level == null:
 		level = Campaign.get_in_progress()
 	return level if level else Campaign.LEVELS[0]

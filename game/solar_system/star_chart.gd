@@ -12,6 +12,13 @@ extends Node
 ## the start, and come into view as the camera rises. [method close] plays it back. The HUD
 ## stays, and takes no clicks but on the notices and the pause button while the chart is
 ## open, as pan and zoom wait. Under Reduce motion both cut.
+## Open, the bus can go to another star ([method travel]): its model flies there over the
+## chart, and the chart then closes into that star's system.
+## While it is in use the bus's temperature holds ([member HeatZone.held]), and so do the
+## stars' pulses and an unstable star's swell ([member StarSystem.held]).
+## Once the headquarters' star is on it, the open chart is wider than the screen may be,
+## so the player pans it sideways with the pan keys, the pointer at the screen's edge or a
+## drag, from one end star to the other; it closes and travels from where they left it.
 
 ## The camera is over the stars.
 signal opened
@@ -47,6 +54,8 @@ const DEBUG_CLOSE_TEXT := "Close star chart"
 @export_range(0.1, 20.0, 0.1) var open_seconds := 2.0
 ## Seconds the way back in takes.
 @export_range(0.1, 20.0, 0.1) var close_seconds := 1.5
+## Seconds the bus's model takes to fly from one star to another.
+@export_range(0.1, 20.0, 0.1) var travel_seconds := 1.8
 
 @export_group("Timing")
 ## How far through the pull back the orbit lines are gone, from 0 to 1.
@@ -73,8 +82,11 @@ var _from_distance := 0.0
 var _max_distance := 0.0
 var _bounds_center := Vector3.ZERO
 var _bounds_radius := 0.0
-# Where the camera ends: over the middle of the stars.
+# Where the camera ends: over the middle of the stars, _center, or as far to the side of
+# it as the player has panned, _pan.
 var _to := Vector3.ZERO
+var _center := Vector3.ZERO
+var _pan := Vector3.ZERO
 # The sky's colours as they were: background, fog, accent and stars.
 var _sky_colors: Array[Color] = []
 # The systems on the chart, and whether each showed on the map.
@@ -84,6 +96,10 @@ var _contents: Array[Node3D] = []
 var _planets: Array[Planet] = []
 # How far the pull back has got, from 0 to 1.
 var _progress := 0.0
+# Where the bus's model flies from on its way to another star, and how far it has got,
+# from 0 to 1. Not finite while it stays beside its star.
+var _travel_from := Vector3.INF
+var _travel := 1.0
 # Null with the debug panel off.
 var _debug_button: Button
 
@@ -113,13 +129,34 @@ func open(seconds := 0.0) -> void:
 	rig.release_focus()
 	rig.locked = true
 	hud.cover()
+	_pan = Vector3.ZERO
 	_remember()
 	if Settings.reduce_motion:
 		_step(1.0)
 	else:
 		_tween_step(0.0, 1.0, seconds if seconds > 0.0 else open_seconds)
 		await _motion.finished
+	if star_map.is_headquarters_shown():
+		_set_pan(true)
 	opened.emit()
+
+
+## Slides the open chart sideways over [param seconds] until the camera is over
+## [param point], or as near as it pans. Nothing unless it is open, still and pans.
+func pan_to(point: Vector3, seconds: float) -> void:
+	if not is_still() or not rig.sideways_only:
+		return
+	rig.locked = true
+	var from := rig.position
+	if Settings.reduce_motion:
+		rig.move_to(point)
+	else:
+		_motion = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_motion.tween_method(
+			func(along: float) -> void: rig.move_to(from.lerp(point, along)), 0.0, 1.0, seconds
+		)
+		await _motion.finished
+	rig.locked = false
 
 
 ## Brings the camera back to where it was ([signal closed] once there).
@@ -127,6 +164,7 @@ func open(seconds := 0.0) -> void:
 func close() -> void:
 	if not _in_use or _systems.is_empty() or (_motion and _motion.is_running()):
 		return
+	_set_pan(false)
 	if Settings.reduce_motion:
 		_step(0.0)
 	else:
@@ -139,6 +177,56 @@ func close() -> void:
 		_debug_button.text = DEBUG_OPEN_TEXT
 	hud.uncover()
 	closed.emit()
+
+
+## How far the pull back has got, from 0 (the map) to 1 (the chart).
+func get_progress() -> float:
+	return _progress
+
+
+## Whether the bus's model is flying to another star ([method travel]).
+func is_travelling() -> bool:
+	return _travel_from.is_finite()
+
+
+## Whether the chart is open with nothing moving, so the bus can go to another star.
+func is_still() -> bool:
+	return _in_use and _progress >= 1.0 and not (_motion and _motion.is_running())
+
+
+## The bus goes to another star while the chart is open and still. [param enter] makes that
+## star's system the one the bus works in and puts the bus there; the chart is then that
+## system's, and the bus's model flies from beside the star it left to beside the new one.
+## It returns once the model is there; [method close] then closes into the new system.
+func travel(enter: Callable) -> void:
+	if not is_still():
+		return
+	_set_pan(false)
+	var from := bus.get_model().global_position
+	# The map as it was, so the chart can keep the new system's in its place.
+	_step(0.0)
+	_restore()
+	enter.call()
+	rig.move_to(star_map.get_current().position)
+	# Within what the new system lets the camera zoom out to, at once.
+	rig.set_distance(rig.distance)
+	_remember()
+	_travel_from = from
+	_travel = 0.0
+	_step(1.0)
+	if not Settings.reduce_motion:
+		if _motion:
+			_motion.kill()
+		_motion = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_motion.tween_method(_set_travel, 0.0, 1.0, travel_seconds)
+		await _motion.finished
+	_travel_from = Vector3.INF
+	_travel = 1.0
+
+
+func _set_travel(along: float) -> void:
+	_travel = along
+	_place_bus()
 
 
 ## How much of their orbit speed the planets run at: all of it on the map, less and less as
@@ -162,11 +250,13 @@ func _remember() -> void:
 	_bounds_center = rig.bounds_center
 	_bounds_radius = rig.bounds_radius
 	_sky_colors = [sky.background_color, sky.fog_color, sky.fog_accent_color, sky.star_color]
-	_to = Vector3.ZERO
+	heat_zone.held = true
+	_center = Vector3.ZERO
 	var visited := star_map.get_visited()
 	for system: StarSystem in visited:
-		_to += system.position / visited.size()
+		_center += system.position / visited.size()
 		_systems[system] = system.visible
+		system.held = true
 		for node: Node3D in system.get_contents():
 			if not node.visible:
 				continue
@@ -178,15 +268,50 @@ func _remember() -> void:
 		system.visible = true
 	if capsules.visible:
 		_contents.append(capsules)
+	_to = _center + _pan
 	rig.max_distance = maxf(_max_distance, chart_distance)
 	rig.bounds_center = _to
 	rig.bounds_radius = _to.distance_to(_from) + 1.0
+
+
+# Lets the player pan the open chart sideways, as far as the end stars, or takes the
+# camera back, keeping it where they left it.
+func _set_pan(on: bool) -> void:
+	if on:
+		var right := Vector3(rig.basis.x.x, 0.0, rig.basis.x.z).normalized()
+		var reach := 0.0
+		for system: StarSystem in _systems:
+			reach = maxf(reach, absf((system.position - _center).dot(right)))
+		rig.bounds_center = _center
+		rig.bounds_radius = reach
+		rig.sideways_only = true
+		rig.locked = false
+	elif rig.sideways_only:
+		rig.locked = true
+		rig.sideways_only = false
+		_pan = rig.position - _center
+		_to = rig.position
+		rig.bounds_center = _to
+		rig.bounds_radius = _to.distance_to(_from) + 1.0
+
+
+# A press on the open chart drags it sideways: the HUD's cover takes the click itself.
+func _input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if not button or not button.pressed or not rig.sideways_only or not is_still():
+		return
+	if button.button_index == MOUSE_BUTTON_LEFT:
+		rig.grab(button.position)
+	elif button.is_action(&"camera_drag"):
+		rig.grab(button.position, true)
 
 
 # Puts the map back as _remember() found it.
 func _restore() -> void:
 	for system: StarSystem in _systems:
 		system.visible = _systems[system]
+		system.held = false
+	heat_zone.held = false
 	for node: Node3D in _contents:
 		node.visible = true
 	_progress = 0.0
@@ -245,7 +370,10 @@ func _place_bus() -> void:
 	var out := bus.global_position - star
 	out = Vector3(out.x, 0.0, out.z)
 	var side := out.normalized() if out.length() > 0.01 else Vector3.RIGHT
-	model.shown_at = bus.global_position.lerp(star + side * bus_star_distance, along)
+	var beside := star + side * bus_star_distance
+	if _travel_from.is_finite():
+		beside = _travel_from.lerp(beside, _travel)
+	model.shown_at = bus.global_position.lerp(beside, along)
 	# The rig has just put the shot where the camera will be.
 	var back := rig.global_basis.z
 	var eye := rig.global_position + back * rig.distance * rig.get_view_scale()

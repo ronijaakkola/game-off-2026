@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://ddvccqtdkw6wu" path="res://game/bus/bus_model.gd" id="2_model"]
 [ext_resource type="PackedScene" uid="uid://kuviy8ptdstj" path="res://game/bus/models/tow_ship.glb" id="3_glb"]
 [ext_resource type="PackedScene" uid="uid://dsx7t06sbogl0" path="res://game/bus/frameshift_shift.tscn" id="4_shift"]
+[ext_resource type="Script" uid="uid://cj7if2d4jqk3g" path="res://game/bus/tow_sound.gd" id="5_sound"]
+[ext_resource type="AudioStream" uid="uid://dxjleiy5ekakg" path="res://game/bus/tow.ogg" id="6_tow"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_beacon"]
 shading_mode = 0
@@ -55,3 +57,8 @@ mesh = SubResource("BoxMesh_hook")
 
 [node name="Shift" parent="." unique_id=2121048193 instance=ExtResource("4_shift")]
 unique_name_in_owner = true
+
+[node name="TowSound" type="Node" parent="." unique_id=850375500 node_paths=PackedStringArray("ship")]
+script = ExtResource("5_sound")
+ship = NodePath("..")
+sound = ExtResource("6_tow")

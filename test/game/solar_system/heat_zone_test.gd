@@ -2,8 +2,9 @@ extends GdUnitTestSuite
 ## The heat zone keeping the bus out of the star: a bus sent straight at it brakes to a stop
 ## short of its surface and overheats there, its route kept. The route waits there for a
 ## charge until it has cooled. A swelling star's heat reaches a bus docked past its resting
-## zone only while swollen, and one parked there through a swell overheats. Driven frame by
-## frame with a fixed step.
+## zone only while swollen, and one parked there through a swell overheats. A black hole
+## heats nothing: it scrambles the readouts nearer in, and a bus stopped short of it gives
+## up its course. Driven frame by frame with a fixed step.
 
 const BUS := "res://game/bus/bus.tscn"
 const HEAT_SHADER := "res://game/solar_system/heat_zone.gdshader"
@@ -181,6 +182,52 @@ func test_a_bus_parked_through_a_swell_overheats() -> void:
 	assert_bool(swelled).is_true()
 	assert_int(_bus.state).is_equal(FrameshiftBus.State.DOCKED)
 	assert_int(overheats[0]).is_greater(0)
+
+
+func test_a_black_hole_scrambles_the_readouts_and_a_bus_stopped_short_gives_up() -> void:
+	_star.scrambles_gauges = true
+	var temperature := _bus.temperature
+	var at_rest := temperature.temperature
+	_step()
+	assert_float(temperature.interference).is_equal(0.0)
+
+	_bus.plot_course(RouteStop.at_planet(_far))
+	var nearest := INF
+	var stopped := false
+	for i: int in MAX_STEPS:
+		_step()
+		nearest = minf(nearest, _distance())
+		if _bus.get_route_planets().is_empty():
+			stopped = true
+			break
+	assert_bool(stopped).override_failure_message("The bus never gave up its course").is_true()
+	assert_float(nearest).is_greater(temperature.star_radius + FrameshiftBus.RADIUS)
+	assert_float(temperature.temperature).is_equal(at_rest)
+	assert_bool(temperature.is_cooling()).is_false()
+	# Stopped in the hot zone, the readouts are scrambled all the time.
+	assert_float(temperature.interference).is_equal(1.0)
+
+
+func test_a_course_past_a_black_hole_flies_on_and_heats_nothing() -> void:
+	_star.scrambles_gauges = true
+	var temperature := _bus.temperature
+	var at_rest := temperature.temperature
+	# The straight way there passes about 3.3 from the hole's centre, deep in the hot zone.
+	var beside := _planet(_far.get_parent() as Node3D, Vector3(-12.0, 0.0, 6.9))
+	_bus.plot_course(RouteStop.at_planet(beside))
+	_bus.frameshift_held = true
+	var most := 0.0
+	var docked := false
+	for i: int in MAX_STEPS:
+		_step()
+		most = maxf(most, temperature.interference)
+		if _bus.state == FrameshiftBus.State.DOCKED:
+			docked = true
+			break
+	assert_bool(docked).is_true()
+	assert_float(most).is_equal(1.0)
+	assert_float(temperature.interference).is_equal(0.0)
+	assert_float(temperature.temperature).is_equal(at_rest)
 
 
 func _step_swelling() -> void:

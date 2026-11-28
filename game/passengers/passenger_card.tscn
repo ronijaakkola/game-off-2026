@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://dl6jwib3kd3a0" path="res://game/passengers/morph_label.gd" id="4_morph"]
 [ext_resource type="PackedScene" uid="uid://c4ts4i4v8a1kd" path="res://game/passengers/passenger_photo.tscn" id="4_photo"]
 [ext_resource type="Script" uid="uid://itg4wk4y13k" path="res://game/passengers/star_icon.gd" id="5_stars"]
-[ext_resource type="Texture2D" uid="uid://dis4faq8oc0vt" path="res://game/passengers/kick_icon.svg" id="6_kick"]
+[ext_resource type="Texture2D" uid="uid://dis4faq8oc0vt" path="res://shared/icons/kick_icon.svg" id="6_kick"]
 [ext_resource type="Script" uid="uid://cucadeex8lgly" path="res://game/passengers/serve_button.gd" id="7_serve"]
 [ext_resource type="Script" uid="uid://bqo5syprxwynd" path="res://game/passengers/trend_chevrons.gd" id="8_trend"]
 [ext_resource type="Script" uid="uid://dh4pg5hem25kd" path="res://game/passengers/happiness_cap.gd" id="9_cap"]
@@ -197,3 +197,4 @@ script = ExtResource("12_speaker")
 
 [connection signal="pressed" from="Options/OptionButtons/KickButton" to="." method="_on_kick_button_pressed"]
 [connection signal="hold_changed" from="Clip/Panel/Layout/Rows/Activity/ServeButton" to="." method="_on_serve_button_hold_changed"]
+[connection signal="fed" from="Clip/Panel/Layout/Rows/Activity/ServeButton" to="." method="_on_serve_button_fed"]
