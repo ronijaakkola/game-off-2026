@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## The bus status panel in the solar system: it says what the bus is doing and how much
 ## fuel is left, and holding its Frameshift key charges the drive, but not while the bus
-## cools down after overheating.
+## cools down after overheating. Near a black hole its readouts scramble.
 
 const SCENE := "res://game/solar_system/solar_system.tscn"
 
@@ -111,6 +111,31 @@ func test_shows_the_fuel_left_and_says_when_it_runs_out_at_a_planet() -> void:
 
 	assert_str(_text(runner, "FuelAmount")).is_equal("0%")
 	assert_str(_text(runner, "StateLabel")).is_equal("Out of fuel: refuel here")
+
+
+func test_near_a_black_hole_the_readouts_scramble_but_the_fuel_and_heat_are_untouched() -> void:
+	var reduce_motion := Settings.reduce_motion
+	# Under Reduce motion the scramble holds still on ERR, so it can be read.
+	Settings.reduce_motion = true
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var bus := runner.find_child("Bus") as FrameshiftBus
+	var system := (runner.find_child("StarMap") as StarMap).get_current()
+	system.scrambles_gauges = true
+	var heat := bus.temperature
+	var degrees := heat.temperature
+	bus.global_position = system.global_position + Vector3.RIGHT * (heat.star_radius + 1.0)
+	await runner.simulate_frames(3)
+
+	assert_str(_text(runner, "FuelAmount")).is_equal("ERR")
+	assert_str(_text(runner, "TemperatureAmount")).is_equal("ERR")
+	assert_float(bus.get_fuel_tank().get_fraction()).is_equal(1.0)
+	assert_float(heat.temperature).is_equal(degrees)
+
+	system.scrambles_gauges = false
+	await runner.simulate_frames(1)
+	assert_str(_text(runner, "FuelAmount")).is_equal("100%")
+	Settings.reduce_motion = reduce_motion
 
 
 func test_overheated_a_course_can_be_set_but_the_key_is_off_until_it_cools_down() -> void:

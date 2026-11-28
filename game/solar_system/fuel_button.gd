@@ -66,8 +66,7 @@ func show_fuel(fraction: float, cost: int, can_fuel: bool, reason: String) -> vo
 	disabled = not can_fuel
 	if not can_fuel:
 		_held = false
-	var low := _fraction <= BusStatusPanel.FUEL_LOW
-	var color := BusStatusPanel.FUEL_LOW_COLOR if low else BusStatusPanel.FUEL_COLOR
+	var color := BusStatusPanel.fuel_color(_fraction)
 	_fill_color = Color(color, FILL_ALPHA_OFF if disabled else FILL_ALPHA)
 	queue_redraw()
 	var label := %Label as MorphLabel

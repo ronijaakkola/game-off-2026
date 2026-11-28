@@ -3,7 +3,8 @@ extends Node
 ## or with `revealed` in the light; with `quest` a passenger's quest with a reward and Yes
 ## and No; with `vip` a VIP's call with their tour; or with `goals_met` The Boss's call
 ## once every goal is met (`unanswered` for the
-## call left ringing); or with `mechanic` the mechanic's first call. `skip` shows it all
+## call left ringing); or with `mechanic` the mechanic's first call; or with `ceo` the
+## CEO's call from the dark. `skip` shows it all
 ## at once, as a click on the modal does.
 
 
@@ -43,6 +44,9 @@ func _ready() -> void:
 		transmission.decline_text = MechanicCall.RESEARCH_ANSWERS[0]
 		transmission.accept_text = MechanicCall.RESEARCH_ANSWERS[1]
 		transmission.answers_alike = true
+	elif "ceo" in args:
+		transmission = Transmission.from_ceo()
+		transmission.text = "So you are the driver I keep hearing about. We should talk."
 	else:
 		transmission = Transmission.from_boss("revealed" in args)
 		transmission.mood = Passenger.Mood.HAPPY

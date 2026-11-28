@@ -46,6 +46,9 @@ signal overheated
 
 ## The temperature now, in degrees.
 var temperature := rest_temperature
+## From 0 to 1: how scrambled the bus's readouts are, near a black hole
+## ([member StarSystem.scrambles_gauges]). The [BusStatusPanel] shows it.
+var interference := 0.0
 
 var _cooldown_left := 0.0
 # Whether it has cooled down and the bus hasn't left the heat zone since.

@@ -216,7 +216,8 @@ func _offer_jump(animated := false) -> void:
 func _start_quests(planets: Array[Planet]) -> void:
 	var systems := star_map.get_systems()
 	var level := systems.find(star_map.get_current())
-	if star_map.is_joined():
+	# The headquarters is none of them: it is still the last system's level.
+	if star_map.is_joined() or level < 0:
 		level = systems.size() - 1
 	quest_giver.start(planets, ledger, waiting, level)
 	if vips:

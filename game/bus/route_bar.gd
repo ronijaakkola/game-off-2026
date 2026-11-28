@@ -229,7 +229,7 @@ func _show_status(open: bool) -> void:
 	var icon_color := DIM_ICON_COLOR
 	if text.begins_with("Out of fuel"):
 		icon = FUEL_ICON
-		color = BusStatusPanel.FUEL_LOW_COLOR
+		color = BusStatusPanel.ERROR_COLOR
 		icon_color = color
 	elif _complete_left > 0.0:
 		icon = DONE_ICON
@@ -284,7 +284,7 @@ func _show_totals() -> void:
 	var burn := FuelForecast.estimate(bus)
 	_set_text(%FuelLabel, "%d%%" % ceili(burn / tank.capacity * 100.0))
 	var short := burn > tank.fuel
-	var color := BusStatusPanel.FUEL_LOW_COLOR if short else BusStatusPanel.FUEL_COLOR
+	var color := BusStatusPanel.ERROR_COLOR if short else BusStatusPanel.FUEL_COLOR
 	(%FuelIcon as CanvasItem).self_modulate = color
 	var label := %FuelLabel as Label
 	if short:
