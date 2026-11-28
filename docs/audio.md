@@ -64,7 +64,7 @@ Nothing in the specs asks for these, so none is a bug. Every event below makes n
 
 - **Money.** Credits gained on a delivery (the gain chip), credits spent on fuel, an upgrade or the tow.
 - **Boarding and getting off.** A passenger picked up, a passenger paid out, and a rating (a 5-star ride deserves more than a 3).
-- **Serving.** The hold that serves a food or drink request (1.2 s, like the fuel pump), and the request done.
+- **Serving.** The hold that serves a snack request (1.2 s, like the fuel pump), the slide that pours a drink, and the request done.
 - **Setting a course.** A stop added to the route, a stop removed, the route cleared, the route set.
 - **The drive.** Holding the Frameshift key charges the drive (the charge builds over 1.5 s), letting go drains it, and the bus leaves. Warm drive. The quick stop's window.
 - **Every menu button.** Hover and press on the main menu, the pause menu, Settings, Controls, Credits and the campaign screen, the Back buttons, the toggles and the Hold to reset button as it fills. Only the SFX slider clicks today.
