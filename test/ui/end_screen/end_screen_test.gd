@@ -64,6 +64,24 @@ func test_continue_steps_to_the_credits_then_the_thank_you() -> void:
 	assert_float(credits.modulate.a).is_equal(0.0)
 
 
+# The step turned to the thank-you at the press, while the plate still said Continue until
+# the credits had left, so a second quick press went to the main menu.
+func test_a_quick_second_press_on_the_credits_still_shows_the_thank_you() -> void:
+	var runner := scene_runner(END_SCREEN)
+	var button := runner.find_child("ContinueButton") as Button
+	await assert_func(self, "_alpha", [button]).wait_until(3000).is_equal(1.0)
+	button.pressed.emit()
+	var credits := runner.find_child("CreditsRows").find_child("Title") as Control
+	await assert_func(self, "_alpha", [credits]).wait_until(3000).is_equal(1.0)
+
+	button.pressed.emit()
+	button.pressed.emit()
+	assert_bool(SceneFlow.is_busy()).is_false()
+	var thanks := runner.find_child("ThanksRows").find_child("Title") as Control
+	await assert_func(self, "_alpha", [thanks]).wait_until(3000).is_equal(1.0)
+	assert_bool(SceneFlow.is_busy()).is_false()
+
+
 func test_both_choices_show_without_numbers_too() -> void:
 	var runner := scene_runner(END_SCREEN)
 	var screen := runner.scene() as EndScreen

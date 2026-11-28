@@ -72,6 +72,9 @@ const EPILOGUES: Dictionary[Campaign.Ending, String] = {
 # The Boss killed.
 var _ending := Campaign.Ending.KILLED
 var _step := Step.ENDING
+# Whether the light plate says Main menu yet: it does once the credits have left, and a
+# press before then does nothing, so a quick second one never skips the thank-you.
+var _offers_main_menu := false
 var _motion: Tween
 
 
@@ -185,6 +188,7 @@ func _hand_over(step: Step) -> void:
 		button.text = "Main menu"
 		button.icon = MAIN_MENU_ICON
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_offers_main_menu = true
 
 
 # [param step]'s rows shown, top to bottom. The gaps between them are plain Controls, which
@@ -200,6 +204,7 @@ func _rows(step: Step) -> Array[Control]:
 
 func _on_continue_button_pressed() -> void:
 	if _step == Step.THANKS:
-		SceneFlow.go_to(MAIN_MENU_SCENE)
+		if _offers_main_menu:
+			SceneFlow.go_to(MAIN_MENU_SCENE)
 		return
 	_go_to((_step + 1) as Step)
