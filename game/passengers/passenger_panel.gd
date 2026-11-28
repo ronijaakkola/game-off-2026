@@ -143,7 +143,7 @@ func _add_card(passenger: Passenger) -> PassengerCard:
 	# PROTOTYPE: a serve minigame's move serves that much more of their open request.
 	card.serve_fed.connect(_on_serve_fed.bind(passenger))
 	card.kick_pressed.connect(func() -> void: cabin.kick(passenger))
-	card.cheered.connect(_on_card_cheered)
+	card.cheered.connect(_on_card_cheered.bind(card))
 	var on_rerouted := _on_rerouted.bind(passenger)
 	if not passenger.rerouted.is_connected(on_rerouted):
 		passenger.rerouted.connect(on_rerouted)
@@ -210,10 +210,12 @@ func _on_getting_off(passenger: Passenger) -> void:
 
 
 # A card's last star has filled on five: a stamp over the bus too, where the player looks
-# as it docks, one for each.
-func _on_card_cheered() -> void:
+# as it docks, one for each, and the passenger sounds happy as theirs lands.
+func _on_card_cheered(card: PassengerCard) -> void:
+	var wait := 0.0
 	if quick_text:
-		quick_text.stamp(FIVE_STARS, FIVE_STARS_ICON, BusQuickText.Kind.REMARK)
+		wait = quick_text.stamp(FIVE_STARS, FIVE_STARS_ICON, BusQuickText.Kind.REMARK)
+	card.speak(Voice.Stinger.HAPPY, wait)
 
 
 func _on_delivered(passenger: Passenger, _payout: int) -> void:

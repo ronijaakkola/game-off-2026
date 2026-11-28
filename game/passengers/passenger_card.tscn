@@ -202,4 +202,5 @@ script = ExtResource("12_speaker")
 [connection signal="pressed" from="Options/OptionButtons/KickButton" to="." method="_on_kick_button_pressed"]
 [connection signal="fed" from="Clip/Panel/Layout/Rows/Activity/ServeButton" to="." method="_on_serve_button_fed"]
 [connection signal="hold_changed" from="Clip/Panel/Layout/Rows/Activity/ServeButton" to="." method="_on_serve_button_hold_changed"]
+[connection signal="filled" from="Clip/Panel/Layout/Rows/Middle" to="." method="_on_middle_filled"]
 [connection signal="cheered" from="Clip/Panel/Layout/Rows/Middle" to="." method="_on_middle_cheered"]

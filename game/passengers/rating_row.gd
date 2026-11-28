@@ -9,6 +9,8 @@ extends Control
 ## card cheer along. Under Reduce motion the row only crossfades, and the stars only
 ## change colour.
 
+## The stars have filled up to [param rating].
+signal filled(rating: float)
 ## The stars filled to five and cheered.
 signal cheered
 
@@ -66,8 +68,13 @@ func reveal(rating: float) -> void:
 	)
 	var filled := clampf(rating, 0.0, stars.count)
 	_play.chain().tween_property(stars, ^"fill", filled, rating * STAR_FILL_SECONDS)
-	if filled >= Passenger.MAX_STARS:
-		_play.chain().tween_callback(_cheer)
+	_play.chain().tween_callback(_on_filled.bind(filled))
+
+
+func _on_filled(rating: float) -> void:
+	filled.emit(rating)
+	if rating >= Passenger.MAX_STARS:
+		_cheer()
 
 
 # The stars flash and settle to gold, and the row jumps from its left end and springs

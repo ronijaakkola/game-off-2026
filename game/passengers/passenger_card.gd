@@ -79,6 +79,8 @@ const LINGER_SECONDS := 2.2
 const FIVE_STAR_LINGER_SECONDS := 3.0
 ## What the activity says once five stars cheer, in the stars' gold.
 const FIVE_STAR_TEXT := "Five-star ride!"
+## A rating this low or lower says so in the annoyed stinger as its stars finish filling.
+const GRUMBLE_STARS := 1.0
 
 const MOOD_COLORS: Dictionary[Passenger.Mood, Color] = {
 	Passenger.Mood.HAPPY: Color(0.549, 0.851, 0.4),
@@ -416,12 +418,27 @@ func _show() -> void:
 		button.show_request(label, passenger.request.icon)
 
 
-# The passenger asks for something: they call out in their race's annoyed stinger, at their own
-# pitch. A race with no voice yet is silent.
-func _call_out() -> void:
+## The passenger sounds [param stinger] in their race's voice, at their own pitch, after
+## [param delay] seconds, unless the card has gone by then. A race with no voice yet is
+## silent.
+func speak(stinger: Voice.Stinger, delay := 0.0) -> void:
+	if delay <= 0.0:
+		_say(stinger)
+		return
+	get_tree().create_timer(delay).timeout.connect(_say.bind(stinger))
+
+
+func _say(stinger: Voice.Stinger) -> void:
+	if not passenger:
+		return
 	var speaker := %Speaker as VoiceSpeaker
 	speaker.begin(passenger.race, passenger.name)
-	speaker.play_stinger(Voice.Stinger.ANNOYED)
+	speaker.play_stinger(stinger)
+
+
+# The passenger asks for something: they call out in the annoyed stinger.
+func _call_out() -> void:
+	speak(Voice.Stinger.ANNOYED)
 
 
 # The trail behind the bar: a drop of TRAIL_JUMP or more holds it where it was for
@@ -461,6 +478,12 @@ func _on_serve_button_hold_changed(held: bool) -> void:
 
 func _on_serve_button_fed(amount: float) -> void:
 	serve_fed.emit(amount)
+
+
+# One star or none: they grumble as the stars finish filling.
+func _on_middle_filled(rating: float) -> void:
+	if rating <= GRUMBLE_STARS:
+		speak(Voice.Stinger.ANNOYED)
 
 
 func _on_middle_cheered() -> void:

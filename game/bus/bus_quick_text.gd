@@ -123,8 +123,9 @@ func show_text(text: String, icon: Texture2D, kind := Kind.REMARK) -> void:
 
 ## Shows [param text] as [method show_text] does, but quicker and tilted a little
 ## differently from the last. One called while another is still landing waits until
-## [constant STAMP_GAP] after it, so several at once land one after another.
-func stamp(text: String, icon: Texture2D, kind := Kind.REMARK) -> void:
+## [constant STAMP_GAP] after it, so several at once land one after another. Returns the
+## seconds until it lands, so something can land with it.
+func stamp(text: String, icon: Texture2D, kind := Kind.REMARK) -> float:
 	var now := Time.get_ticks_msec()
 	var wait := _last_stamp_at + roundi(STAMP_GAP * 1000.0) - now
 	_last_stamp_at = now + maxi(wait, 0)
@@ -132,6 +133,7 @@ func stamp(text: String, icon: Texture2D, kind := Kind.REMARK) -> void:
 		get_tree().create_timer(wait / 1000.0).timeout.connect(_land_stamp.bind(text, icon, kind))
 	else:
 		_land_stamp(text, icon, kind)
+	return maxi(wait, 0) / 1000.0
 
 
 func _land_stamp(text: String, icon: Texture2D, kind: Kind) -> void:

@@ -142,6 +142,28 @@ func test_under_reduce_motion_five_stars_cheer_without_jumping() -> void:
 	assert_str(activity.text).is_equal(PassengerCard.FIVE_STAR_TEXT)
 
 
+func test_one_star_grumbles_as_the_stars_finish_filling() -> void:
+	var card := _card(0.1)
+	await await_idle_frame()
+
+	card.show_rating(1.0)
+	await await_idle_frame()
+	assert_bool(_stinger_playing(card)).is_false()
+	await get_tree().create_timer(RatingRow.SWAP_STAGGER + RatingRow.SWAP_SECONDS + 0.3).timeout
+
+	assert_bool(_stinger_playing(card)).is_true()
+
+
+func test_two_stars_say_nothing() -> void:
+	var card := _card(0.3)
+	await await_idle_frame()
+
+	card.show_rating(2.0)
+	await get_tree().create_timer(1.5).timeout
+
+	assert_bool(_stinger_playing(card)).is_false()
+
+
 func test_once_rated_the_card_stops_following_the_passenger() -> void:
 	var card := _card(1.0)
 	await await_idle_frame()
@@ -301,8 +323,8 @@ func _hush() -> void:
 			(node as AudioStreamPlayer).stop()
 
 
-func _stinger_playing(card: PassengerCard) -> bool:
-	var stingers := VoiceSpeaker.VOICES[card.passenger.race].get_stingers(Voice.Stinger.ANNOYED)
+func _stinger_playing(card: PassengerCard, stinger := Voice.Stinger.ANNOYED) -> bool:
+	var stingers := VoiceSpeaker.VOICES[card.passenger.race].get_stingers(stinger)
 	for node: Node in card.get_children():
 		if node is VoiceSpeaker:
 			for player: Node in node.get_children():

@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## The quick text over the bus: a stamp goes sooner than a text, several stamps at once
 ## land one after another, and a passenger rating the ride five stars gets one as their
-## card's last star fills.
+## card's last star fills, in a happy voice.
 
 const SCENE := "res://game/solar_system/solar_system.tscn"
 const ICON := preload("res://shared/icons/star.svg")
@@ -70,6 +70,8 @@ func test_five_stars_stamp_over_the_bus_as_the_card_s_last_star_fills() -> void:
 	await await_millis(500)
 	assert_bool(quick.visible).is_false()
 	await assert_func(quick, "is_visible").wait_until(2000).is_true()
+	# And they sound happy as it lands.
+	assert_bool(_happy_stinger_playing(runner, happy)).is_true()
 
 
 func test_fewer_stars_stamp_nothing() -> void:
@@ -89,3 +91,17 @@ func test_fewer_stars_stamp_nothing() -> void:
 	await await_millis(2500)
 
 	assert_bool(quick.visible).is_false()
+
+
+# Whether [param passenger]'s card is playing one of their race's happy stingers.
+func _happy_stinger_playing(runner: GdUnitSceneRunner, passenger: Passenger) -> bool:
+	var stingers := VoiceSpeaker.VOICES[passenger.race].get_stingers(Voice.Stinger.HAPPY)
+	for card: Node in runner.scene().find_children("*", "PassengerCard", true, false):
+		if (card as PassengerCard).passenger != passenger:
+			continue
+		for speaker: Node in card.find_children("*", "VoiceSpeaker", true, false):
+			for player: Node in speaker.get_children():
+				var sound := player as AudioStreamPlayer
+				if sound and sound.playing and sound.stream in stingers:
+					return true
+	return false
