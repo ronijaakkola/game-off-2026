@@ -109,7 +109,7 @@ The setting holds everywhere. As a rule: a slide becomes a fade in place, and no
 - **Trail.** In flight, a flat pale cyan trail on the orbit plane that narrows and fades over 2.5 s.
 - **Docked,** it floats beside its planet with a barely visible bob and sway.
 - **Charging,** the bus shakes slightly. It pulls out a little from the planet as it turns, so its tail clears it.
-- **Docking** rings a bell.
+- **Docking** plays the arrival sound.
 - **Heating up.** From 40°, thin pale lilac-grey wisps puff up off the bus's roof, thicker and more opaque as it nears 60°: small faceted puffs that rise, grow to about three times their size and fade in under 2 s, left behind as the bus moves.
 - **Overheated.** A burst of smoke goes out all at once, wider and faster than the wisps. For the length of the cooldown the whole bus pulses red, 2.5 times a second, the red fading as it cools, and the smoke stays thick; it stops a little before the cooldown ends. Under Reduce motion the red holds steady rather than pulsing.
 - **Hover.** None for now, while a left click doesn't open the bus. When it comes back: a white border as wide on screen as a planet's, only past its silhouette, not while the bus is open.
@@ -149,7 +149,7 @@ A stamp of a few words with an icon that lands over the bus when something about
 - It frameshifts out as the tow ship does: stretched long and thin along its heading, leaving the same streak. Meanwhile black closes in on a circle round where it was, over 0.9 s, easing in, until the screen is black.
 - In the black, the next level's loading screen fades in and fills its bar over 2 s though nothing loads (Menus, a level's loading screen), and the game waits, paused, until the player presses Start; it fades back to black. A level with no picture yet shows none. The screen then stays black for 0.4 s while the old system hides and the camera cuts to the new one. Anyone still on board is gone then, their cards out of the On board panel when the HUD comes back.
 - A circle opens from where the bus will come out, over 0.9 s, easing out, 1 unit off the planet it docks at, on the side away from the star. 0.35 s in, the bus frameshifts in there, heading for the planet.
-- It flies in, parks and docks with the bell, while the camera eases back out to the map, to halfway between the star and where the bus came out. Once it has docked the bus bars come back, and The Boss's call about the system rings over them, as on the first shift; the rest of the HUD comes in once it closes.
+- It flies in, parks and docks with the arrival sound, while the camera eases back out to the map, to halfway between the star and where the bus came out. Once it has docked the bus bars come back, and The Boss's call about the system rings over them, as on the first shift; the rest of the HUD comes in once it closes.
 - Under Reduce motion the camera cuts, the bus doesn't turn or shift, and the screen fades to black and back over 0.5 s each way.
 - **The join**, in the last system, is the first time two systems show at once: every system appears, and the camera pulls back over 5 s, easing in and out, from where it is to over the middle of them all at its farthest zoom, zooming by the same factor every step so it reads as a steady rise. Pan and zoom wait until it ends. Under Reduce motion it cuts there.
 - Under Reduce motion the camera and the bus cut straight there, and the bus flies in from where it comes out.

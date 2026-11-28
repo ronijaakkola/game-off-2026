@@ -2,15 +2,13 @@ class_name FlightSound
 extends Node
 ## The bus's flying sound: [member sound] fades in as the bus starts to fly, loops while it
 ## does, and fades out when it stops, always at its own pitch and speed.
-## The clip is 4 beats of the music long ([constant Audio.MUSIC_BPM]) and loops as the music
-## does, so it starts in the middle of the clip where the music is in its bar, not at the
-## top of it, and the two stay together. The music plays through a pause and the sound
-## doesn't, so it finds its place again once the game resumes.
+## The clip is a whole number of the music's beats long ([constant Audio.MUSIC_BPM]) and loops
+## as the music does, so it starts in the middle of the clip where the music is in as many
+## beats, not at the top of it, and the two stay together. The music plays through a pause and
+## the sound doesn't, so it finds its place again once the game resumes. [TowSound] plays the
+## tow ship's the same way.
 
-## How many beats long the clip is.
-const CLIP_BEATS := 4.0
-
-## The clip, 4 beats long. Its import loops it.
+## The clip, a whole number of beats long. Its import loops it.
 @export var sound: AudioStream
 ## The bus whose flight it follows.
 @export var bus: FrameshiftBus
@@ -39,14 +37,19 @@ func _notification(what: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	var flying := bus != null and bus.state == FrameshiftBus.State.FLYING
+	var flying := _should_play()
 	if flying != _flying:
 		_set_flying(flying)
 
 
-## Whether the bus is flying, so the sound is meant to be heard. It fades out after.
+## Whether what it follows is flying, so the sound is meant to be heard. It fades out after.
 func is_flying() -> bool:
 	return _flying
+
+
+# Whether what it follows is flying now.
+func _should_play() -> bool:
+	return bus != null and bus.state == FrameshiftBus.State.FLYING
 
 
 func _set_flying(flying: bool) -> void:
@@ -74,8 +77,9 @@ func _fade_to(volume: float, seconds: float, playing: bool) -> void:
 		_fade.tween_callback(_player.stop)
 
 
-# Seconds into the clip where the music is in its 4 beats, so the clip starts in step. 0
-# when no music plays.
+# Seconds into the clip where the music is in as many beats as the clip is long, so the clip
+# starts in step. 0 when no music plays.
 func _music_place() -> float:
 	var length := sound.get_length()
-	return fposmod(length - Audio.seconds_to_beat(CLIP_BEATS), length)
+	var beats := roundf(length * Audio.MUSIC_BPM / 60.0)
+	return fposmod(length - Audio.seconds_to_beat(beats), length)

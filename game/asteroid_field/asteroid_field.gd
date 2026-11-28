@@ -26,6 +26,8 @@ signal bumped
 
 const ALERT := preload("res://shared/icons/triangle_alert.svg")
 const ROUGH_RIDE := "Rough ride!"
+## The lightest knock's share of the hardest one's strength.
+const LIGHTEST_BUMP := 0.35
 
 ## Where the rocks are and where the gaps are.
 @export var belt: AsteroidBelt
@@ -66,6 +68,14 @@ const ROUGH_RIDE := "Rough ride!"
 ## How much further the bus may stray past a gap's side, among its first rocks, before they
 ## count: a gap flies this much wider on each side than it looks.
 @export_range(0.0, 2.0, 0.01) var gap_leeway := 0.5
+@export_group("Sound")
+## Each knock's sound. None is silent.
+@export var bump_sound: AudioStream
+## How far its pitch strays at random from knock to knock (0.15 is ±15%).
+@export_range(0.0, 0.5, 0.01) var bump_pitch_jitter := 0.15
+## How loud the lightest knock sounds, as a share of the hardest one: in between, a harder
+## knock is louder.
+@export_range(0.0, 1.0, 0.05) var light_bump_volume := 0.4
 @export_group("Look")
 @export var rock_seed := 7
 @export_range(0, 10000) var rock_count := 350
@@ -169,11 +179,15 @@ func _bump() -> void:
 	if cabin:
 		cabin.bump(bump_shock * (absorbed_share if _absorbs() else 1.0))
 	# From one side or the other, a light knock or a hard one.
-	var side := randf_range(0.35, 1.0) * (1.0 if randf() < 0.5 else -1.0)
+	var strength := randf_range(LIGHTEST_BUMP, 1.0)
+	var side := strength * (1.0 if randf() < 0.5 else -1.0)
 	bus.felt_push.jolt(Vector2(side, randf_range(-0.5, 0.5)) * bump_jolt)
 	bus.get_model().jolt(side * bump_jolt / FeltPush.MAX)
 	var heading := bus.global_basis.z
 	Feedback.shake(bump_shake, Vector2(heading.x, heading.z))
+	if bump_sound:
+		var volume := remap(strength, LIGHTEST_BUMP, 1.0, light_bump_volume, 1.0)
+		Audio.play_sfx(bump_sound, bump_pitch_jitter, volume)
 	bumped.emit()
 
 

@@ -10,10 +10,14 @@ extends RefCounted
 ## Level by the clip's path from the project root, in path order. It is a table of data, not
 ## a use of the clips: the clips stay in the folder of the feature that plays them.
 const LEVELS: Dictionary[String, float] = {
-	"game/bus/dock_bell.ogg": 0.5,
+	"game/asteroid_field/thunk.ogg": 0.7,
+	"game/bus/arrival.ogg": 0.8,
 	"game/bus/flying.ogg": 0.7,
+	"game/bus/tow.ogg": 0.5,
 	"game/solar_system/fuel.ogg": 0.35,
 	"game/solar_system/ringtone.ogg": 0.15,
+	"game/solar_system/warp_in.ogg": 0.5,
+	"game/solar_system/warp_out.ogg": 0.5,
 	"ui/audio/bgm1.ogg": 0.7,
 	"ui/audio/bgm2.ogg": 0.7,
 	"ui/audio/key_click.ogg": 1.0,

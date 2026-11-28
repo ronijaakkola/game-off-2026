@@ -23,6 +23,8 @@ extends Node
 ## bus comes out where on screen it left, and pan and zoom wait until it is out; under
 ## Reduce motion it cuts there as the bus comes out. The HUD stays up but takes no clicks
 ## until the bus is out. It sends only [signal came_through], as the bus comes out.
+## [WarpSound] sounds both: leaving shortly after the bus starts to turn, and coming out as
+## the iris starts to open, or through a gate a set time after leaving.
 
 ## The screen is black: the bus is about to come out at [param system].
 signal crossed(system: StarSystem)
@@ -102,6 +104,7 @@ func _process(delta: float) -> void:
 				_time = 0.0
 				_start_heading = bus.rotation.y
 				_phase = Phase.TURNING
+				_sound_leaving()
 				if Settings.reduce_motion:
 					_leave()
 		Phase.TURNING:
@@ -161,6 +164,16 @@ func _face(toward: Vector3) -> void:
 	bus.process_mode = Node.PROCESS_MODE_DISABLED
 
 
+# Through a gate the bus's coming out sounds on from its leaving. Into another system it
+# waits for the iris to open, as the loading screen between them waits for the player.
+func _sound_leaving() -> void:
+	var sound := %WarpSound as WarpSound
+	if _exit:
+		sound.play_through()
+	else:
+		sound.play_in()
+
+
 # Swings the bus round to face the next system, banking into the turn.
 func _turn(delta: float) -> void:
 	var before := bus.rotation.y
@@ -207,6 +220,8 @@ func _leave() -> void:
 		return
 	await (%Iris as JumpIris).close(_on_screen(anchor.global_position))
 	if shows_loading_screen:
+		# Under Reduce motion the screen comes before the sound is over.
+		(%WarpSound as WarpSound).keep_in_playing()
 		await SceneFlow.show_loading_screen(Campaign.find(String(_target.name)))
 	crossed.emit(_target)
 	var arrival := _arrival_point()
@@ -255,6 +270,7 @@ func _arrive_in(arrival: Vector3) -> void:
 	_phase = Phase.ARRIVING
 	var iris := %Iris as JumpIris
 	iris.open(_on_screen(arrival))
+	(%WarpSound as WarpSound).play_out()
 	if Settings.reduce_motion:
 		bus.get_model().show()
 		await iris.opened
