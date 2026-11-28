@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 
 const AudioScript := preload("res://core/audio/audio.gd")
 const MUSIC := preload("res://ui/audio/bgm1.ogg")
-const SFX := preload("res://ui/audio/ui_click.ogg")
+const SFX := preload("res://core/feedback/btn.ogg")
 const OTHER_SFX := preload("res://game/bus/arrival.ogg")
 const RINGTONE := preload("res://game/solar_system/ringtone.ogg")
 

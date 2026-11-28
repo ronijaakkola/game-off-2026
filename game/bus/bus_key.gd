@@ -3,7 +3,7 @@ extends Button
 ## A physical key in the bus bar: a cap that sits proud in a dark well and sinks while it is
 ## pressed. Disabled, the cap is dim. It draws itself; the button's own text and styles stay
 ## empty. A small key shows its [member symbol] on the cap; [FrameshiftKey] adds a label and
-## an outline. Pressing it down clicks.
+## an outline.
 
 # The well around the cap, and how far the cap sits above its sunk place.
 const WELL_PAD := 3.0
@@ -17,7 +17,6 @@ const FACE_RAISED_COLOR := Color(0.271, 0.247, 0.431)
 const EDGE_COLOR := Color(1.0, 1.0, 1.0, 0.3)
 const SYMBOL_SIZE := 16.0
 const SYMBOL_COLOR := Color(0.957, 0.945, 1.0)
-const CLICK := preload("res://ui/audio/key_click.ogg")
 
 ## The icon in the middle of the cap, which sinks with it, or none for a blank cap.
 @export var symbol: Texture2D
@@ -42,7 +41,6 @@ func _ready() -> void:
 	mouse_entered.connect(queue_redraw)
 	mouse_exited.connect(queue_redraw)
 	button_down.connect(queue_redraw)
-	button_down.connect(Audio.play_sfx.bind(CLICK))
 	button_up.connect(queue_redraw)
 
 
