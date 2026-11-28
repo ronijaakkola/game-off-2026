@@ -320,7 +320,7 @@ Upgrades for the bus, bought with credits and research points.
 
 - **Research trees aren't tied to planets.** Each is the upgrades for one part of the bus, linked by what each needs first.
 - **Researching happens only while the bus is docked or charging at a planet with a lab,** as refuelling does, and there the player researches from every tree. With the Remote terminal (The trees), any planet will do.
-- **Research opens a part at a time,** so the first research screen isn't a wall of upgrades. Each tree splits into three stages by row: rows 1 and 2, rows 3 and 4, and the rest. An upgrade is open once research and its stage both are, and the research screen shows nothing that isn't.
+- **Research opens a part at a time,** so the first research screen isn't a wall of upgrades. Each tree splits into three stages by row: rows 1 and 2, rows 3 and 4, and the rest. An upgrade is open once research and its stage both are. Once research is, the research screen shows every stage, one that isn't open as silhouettes behind a "Requires promotion" line, so the player sees there is more to come but not what.
 - **The mechanic opens it, with a call** as a passenger calls: a transmission that only says something, with two answers that mean the same; left ringing for 10 s of play, it opens by itself. What it brings opens once the player closes it.
   - **In Vela the first call opens research,** every tree on its first stage, once the player has delivered 10 passengers, the tutorial's one counted, and the bus is docked at a planet with a lab, so the player learns to research where they can do it. From the call ringing until it closes, the bus can't leave. Until then there is nothing to research: no lab badges, no Research button and no research points in the resource bar, though deliveries still earn them, so the player comes to the first lab with points to spend. It is no worse than research open from the start: over 24 seeds the scripted player, whose count leaves out the tutorial's ride, researches its first upgrade 2.7 minutes in rather than 0.6, and earns 242 credits a minute against 240, rates 4.00 against 3.98 and has 12 upgrades by minute 10 either way.
   - **Each system after Vela opens the next stage in every tree,** with a call once the player has delivered 3 passengers there, wherever the bus is, so Lyra opens on the first stage alone and its second comes a few rides in, and the third likewise in Sol, where the call also warns of its sun's swell (Star systems). Research is open from the start in every system after Vela: a player promoted before the first call gets it on the first stage with no call and no research guide, as the bus jumps. A promotion opens no other research, and nor does joining the systems.
@@ -338,7 +338,7 @@ An upgrade is in one of six states:
 
 | State | When |
 |---|---|
-| Shut | Research or its stage isn't open. The research screen leaves it out |
+| Shut | Research or its stage isn't open. Before research opens the research screen leaves it out; after, it shows as Hidden does |
 | Hidden | Marked hidden, and nothing it needs is researched. Its name, description and cost don't show |
 | Locked | Nothing it needs is researched |
 | Available | Something it needs is researched and the player can pay |
