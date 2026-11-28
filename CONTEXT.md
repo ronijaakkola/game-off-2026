@@ -243,6 +243,10 @@ What the player earns by meeting every goal a star system gives at once, with Th
 A star and the planets round it, one of several in the same space: Vela, Lyra and Sol. The bus works in one at a time until a promotion in the last one **joins** them, and then flies between them. `StarSystem` in code, kept in order by the `StarMap`. The game's scene, which holds them all, is still `SolarSystem`.
 _Avoid_: level (the stage of the run played in one), galaxy, sector, stage (a band of research rows)
 
+**Headquarters**:
+The company's star system, where The Boss is going for their promotion: Horizon, a black hole with one planet, Terminus. It is no level and no promotion opens it; The Boss sends its coordinates once their briefcase and bowtie are fetched, and it then shows on the **star chart** before Vela. "HQ" in what The Boss and the goals say. `StarMap.headquarters` in code; the story from the last thing fetched to the bus docking there is `HeadquartersTrip`, from there to the CEO's call, `HeadquartersSearch`, and the last choice and its two endings, `HeadquartersEnding`.
+_Avoid_: final level, end system, home base
+
 **Level**:
 The stage of the run played in one star system: Level 1 in Vela, Level 2 in Lyra, Level 3 in Sol. It is **done** once a promotion there opens the next system, and the next level is **open** once the one before is done. `Level` in code, a resource in `shared/level_art/` with its name and picture.
 _Avoid_: mission, stage (a band of research rows), chapter

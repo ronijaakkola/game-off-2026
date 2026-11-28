@@ -85,6 +85,10 @@ const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
 @export var fast_forward: FastForward
 ## How far The Boss's pick-up has got.
 @export var boss_pick_up: BossPickUp
+## How far the trip to the company headquarters has got.
+@export var headquarters_trip: HeadquartersTrip
+## Whether the spot beside the black hole is marked.
+@export var headquarters_search: HeadquartersSearch
 
 ## Who waits at each planet. The parent sets it before [method start].
 var waiting: WaitingPassengers
@@ -190,6 +194,10 @@ func start() -> void:
 		star_map.changed.connect(_on_changed)
 	if boss_pick_up:
 		boss_pick_up.changed.connect(_on_changed)
+	if headquarters_trip:
+		headquarters_trip.changed.connect(_on_changed)
+	if headquarters_search:
+		headquarters_search.changed.connect(_on_changed)
 	research_lab.get_research().researched.connect(_on_changed.unbind(1))
 	research_lab.get_research().stage_opened.connect(_on_changed.unbind(1))
 	research_lab.get_research().opened.connect(_on_changed)
@@ -250,6 +258,8 @@ func _write() -> void:
 		"quests": quest_giver.to_save(cabin.get_passengers()) if quest_giver else [],
 		"vips": vips.to_save() if vips else {},
 		"boss_pick_up": boss_pick_up.to_save() if boss_pick_up else {},
+		"headquarters_trip": headquarters_trip.to_save() if headquarters_trip else {},
+		"headquarters_search": headquarters_search.to_save() if headquarters_search else {},
 	}
 	SaveGame.write(run)
 	if star_map:
@@ -324,6 +334,10 @@ func _restore() -> void:
 		quest_giver.load_save(quests, cabin.get_passengers(), by_name)
 	if boss_pick_up:
 		boss_pick_up.load_save(_saved.get("boss_pick_up", {}))
+	if headquarters_trip:
+		headquarters_trip.load_save(_saved.get("headquarters_trip", {}))
+	if headquarters_search:
+		headquarters_search.load_save(_saved.get("headquarters_search", {}))
 
 
 func _get_planets_by_name() -> Dictionary[String, Planet]:

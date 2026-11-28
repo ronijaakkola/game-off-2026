@@ -61,6 +61,9 @@ const UNREST_PULSE := 0.035
 @export_range(0.0, 50.0, 0.1) var zone_radius := 6.3
 @export_range(0.0, 50.0, 0.1) var hot_zone_radius := 4.5
 @export_range(0.0, 50.0, 0.1) var star_radius := 2.4
+## Whether the star is a black hole: its heat zone leaves the bus's temperature alone and
+## scrambles the fuel and temperature readouts instead, the more the nearer the bus is.
+@export var scrambles_gauges := false
 ## The heat zone's glow, where the hot zone starts, and its smoke. Their alpha is how
 ## strongly each shows.
 @export var zone_color := Color(0.98, 0.72, 0.38, 0.07)
@@ -98,6 +101,14 @@ const UNREST_PULSE := 0.035
 @export var fog_accent_color := Color(0.17, 0.1, 0.26)
 @export var sky_star_color := Color(0.9, 0.88, 1.0)
 
+## Whether the swell's cycle and the star's pulse hold, the star at its plain size, as
+## while the star chart shows it.
+var held := false:
+	set(value):
+		held = value
+		if held and star and swells():
+			star.scale = Vector3.ONE
+
 var _planets: Array[Planet] = []
 # Seconds into the swell's cycle.
 var _swell_time := 0.0
@@ -116,7 +127,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	for planet: Planet in _get_planets():
 		planet.light_source = global_position
-	if not swells():
+	if not swells() or held:
 		return
 	if _swelling:
 		_swell_time = fmod(_swell_time + delta, _get_cycle_seconds())

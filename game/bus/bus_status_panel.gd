@@ -9,7 +9,8 @@ extends VBoxContainer
 ## leaves. While the bus flies under its own power the key is Stop, except while it brakes
 ## in to dock, and it is off otherwise. It reads [member bus] every frame. It stays anchored
 ## to the bottom edge as the route bar opens and closes. While the bus's route is locked
-## ([member FrameshiftBus.route_locked]), it never stops the bus.
+## ([member FrameshiftBus.route_locked]), it never stops the bus. Near a black hole the
+## fuel and temperature readouts scramble ([member BusTemperature.interference]).
 
 const FUEL_COLOR := Color(0.6, 0.95, 1.0, 1.0)
 const FUEL_LOW_COLOR := Color(0.95, 0.3, 0.4, 1.0)
@@ -20,6 +21,10 @@ const TEMPERATURE_HIGH_COLOR := Color(0.98, 0.8, 0.38, 1.0)
 ## Degrees from which the temperature shows in TEMPERATURE_HIGH_COLOR and a warning shows.
 ## Overheated, it shows in FUEL_LOW_COLOR until it has cooled down.
 const TEMPERATURE_HIGH := 45.0
+## What a scrambled readout shows in place of its number, and seconds each one holds.
+const FUEL_NOISE: Array[String] = ["ERR", "---", "NaN%", "999%", "-12%", "0%"]
+const TEMPERATURE_NOISE: Array[String] = ["ERR", "---", "NaN°", "-273°", "9999°", "0°"]
+const SCRAMBLE_STEP := 0.09
 
 ## The bus whose status it shows.
 @export var bus: FrameshiftBus:
@@ -31,6 +36,13 @@ const TEMPERATURE_HIGH := 45.0
 var _temperature_color := TEMPERATURE_COLOR
 # Whether the bus waited to leave last frame, to pop the key up the moment it does.
 var _was_waiting := false
+# Seconds until the scrambled readouts change, and what each shows now in place of its
+# number, with where its bar stands from 0 to 1: empty while it reads true.
+var _scramble_left := 0.0
+var _fuel_noise := ""
+var _fuel_noise_share := 0.0
+var _temperature_noise := ""
+var _temperature_noise_share := 0.0
 
 
 func _ready() -> void:
@@ -38,7 +50,8 @@ func _ready() -> void:
 	_show()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_scramble(delta)
 	_show()
 	# Anchored to the bottom, it grows up as the route bar opens, and shrinks back down.
 	# Any room left over sits above the bars (alignment end), so the bus bar never lifts
@@ -84,21 +97,54 @@ func _show() -> void:
 	# A charge that hasn't moved yet still latches the key.
 	key.charge = maxf(bus.get_charge_progress(), 0.02) if charging else 0.0
 	key.warmth = bus.get_warmth()
-	(%FuelGauge as FuelGauge).fraction = bus.get_fuel_tank().get_fraction()
+	var fuel := %FuelGauge as FuelGauge
+	fuel.noise = _fuel_noise
+	fuel.fraction = _fuel_noise_share if _fuel_noise else bus.get_fuel_tank().get_fraction()
 	_show_temperature()
+
+
+# Near a black hole ([member BusTemperature.interference]) each readout shows nonsense in
+# place of its number, more of the time the nearer the bus is, changing every
+# SCRAMBLE_STEP. Under Reduce motion it holds on ERR with its bar where it truly stands.
+func _scramble(delta: float) -> void:
+	var interference := bus.temperature.interference if bus else 0.0
+	if interference <= 0.0:
+		_fuel_noise = ""
+		_temperature_noise = ""
+		return
+	if Settings.reduce_motion:
+		_fuel_noise = FUEL_NOISE[0]
+		_fuel_noise_share = bus.get_fuel_tank().get_fraction()
+		_temperature_noise = TEMPERATURE_NOISE[0]
+		_temperature_noise_share = -1.0
+		return
+	_scramble_left -= delta
+	if _scramble_left > 0.0:
+		return
+	_scramble_left = SCRAMBLE_STEP
+	_fuel_noise = FUEL_NOISE.pick_random() if randf() < interference else ""
+	_fuel_noise_share = randf()
+	_temperature_noise = TEMPERATURE_NOISE.pick_random() if randf() < interference else ""
+	_temperature_noise_share = randf()
 
 
 func _show_temperature() -> void:
 	var temperature := bus.temperature
 	var gauge := %TemperatureBar as TemperatureGauge
 	gauge.band_high = temperature.comfortable_temperature
-	gauge.degrees = temperature.temperature
+	var degrees := temperature.temperature
+	var text := "%d°" % roundi(degrees)
+	if _temperature_noise:
+		if _temperature_noise_share >= 0.0:
+			degrees = lerpf(gauge.minimum, gauge.maximum, _temperature_noise_share)
+		text = _temperature_noise
+	gauge.degrees = degrees
 	var amount := %TemperatureAmount as Label
-	_set_text(amount, "%d°" % roundi(temperature.temperature))
+	_set_text(amount, text)
 	var color := TEMPERATURE_COLOR
 	if temperature.is_cooling():
 		color = FUEL_LOW_COLOR
-	elif temperature.temperature >= TEMPERATURE_HIGH:
+	elif degrees >= TEMPERATURE_HIGH:
 		color = TEMPERATURE_HIGH_COLOR
 	if color == _temperature_color:
 		return

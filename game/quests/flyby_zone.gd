@@ -11,6 +11,8 @@ extends MeshInstance3D
 ## of dashes turns slowly, and holds still under Reduce motion. While the pointer is on the
 ## quest's row in the goal panel it pulses brighter, so the player sees where the row sends
 ## them; under Reduce motion it brightens without pulsing.
+## With no quest, it shows a spot someone has the player find ([method mark]), as a hop
+## location's.
 ## It stays visible and only fades, so the scene's first draw compiles its shader.
 
 ## Seconds it takes to fade in or out.
@@ -31,6 +33,10 @@ const OPEN_EASE := 2.5
 # The planet it is round, or null for a hop quest's spot in open space, [member _spot].
 var _planet: Planet
 var _spot := Vector3.ZERO
+# Whether it shows a spot with no quest, and that spot.
+var _marked := false
+var _mark := Vector3.ZERO
+var _mark_reach := 0.0
 var _reach := 0.0
 var _shown := 0.0
 var _open := 1.0
@@ -38,6 +44,18 @@ var _turn := 0.0
 # How strong the pulse is now, and how long it has run.
 var _flash := 0.0
 var _time := 0.0
+
+
+## Shows a spot in open space, [param reach] units round [param spot], with no quest,
+## until [method unmark]. A quest's own zone shows in its place while one is under way.
+func mark(spot: Vector3, reach: float) -> void:
+	_marked = true
+	_mark = spot
+	_mark_reach = reach
+
+
+func unmark() -> void:
+	_marked = false
 
 
 func _process(delta: float) -> void:
@@ -52,10 +70,14 @@ func _process(delta: float) -> void:
 		_planet = null
 		_spot = hop.get_spot()
 		_reach = hop.radius
+	elif _marked:
+		_planet = null
+		_spot = _mark
+		_reach = _mark_reach
 	(%WindowArc as HopWindowArc).show_window(hop as WindowHopGoal, delta)
 	_open = move_toward(_open, 0.0 if hop and not hop.is_open() else 1.0, OPEN_EASE * delta)
 	ShaderValues.show(material, &"open", _open)
-	var wanted := 1.0 if goal or hop else 0.0
+	var wanted := 1.0 if goal or hop or _marked else 0.0
 	_shown = move_toward(_shown, wanted, delta / FADE_SECONDS)
 	ShaderValues.show(material, &"opacity", _shown)
 	if _shown <= 0.0 or _reach <= 0.0:
