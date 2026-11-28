@@ -239,6 +239,8 @@ func _answer(accepted: bool) -> void:
 # The answered transmission's text and buttons fade out, and the caller says [param next]
 # on the same screen, in the same voice.
 func _say_next(next: Transmission) -> void:
+	# A new line for the voice: what the last one's blips covered doesn't hush this one.
+	get_voice().begin(_transmission.race, _transmission.caller_name)
 	_transmission = next
 	_set_buttons_live(false)
 	if _typing:
