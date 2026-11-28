@@ -2,11 +2,16 @@ extends Node
 ## The solar system with the bus status panel mid-trip, for capturing it: 8 seats, 3 of
 ## them taken, and the bus already flying from Ember to Terra, since the drive charges
 ## at once and the key is held. With "ready" after `--`, the key isn't held, so the bus
-## waits at Ember with its course set. With "low", the tank is down to a tenth. With
-## "honk", the bus has its horn and has just honked, its ring part of the way out.
+## waits at Ember with its course set. With "low", the tank is down to a tenth, and with
+## "empty", dry. With "hot",
+## the temperature holds past where the gauge warns; with "overheated", the bus cools down.
+## With "honk", the bus has its horn and has just honked, its ring starting out.
 
 const SEATS := 8
 const ON_BOARD := 3
+
+# The bus to hold hot, with "hot".
+var _bus: FrameshiftBus
 
 
 func _ready() -> void:
@@ -28,3 +33,15 @@ func _ready() -> void:
 	if "low" in args:
 		var tank := bus.get_fuel_tank()
 		tank.fuel = tank.capacity * 0.1
+	elif "empty" in args:
+		bus.get_fuel_tank().fuel = 0.0
+	if "overheated" in args:
+		bus.temperature.set_temperature(bus.temperature.overheat_temperature)
+	elif "hot" in args:
+		_bus = bus
+
+
+# Hot, it holds the temperature where the gauge warns, however far the bus is from the star.
+func _process(_delta: float) -> void:
+	if _bus:
+		_bus.temperature.set_temperature(BusStatusPanel.TEMPERATURE_HIGH + 5.0)

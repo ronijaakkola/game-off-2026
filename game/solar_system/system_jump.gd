@@ -25,11 +25,16 @@ extends Node
 ## until the bus is out. It sends only [signal came_through], as the bus comes out.
 ## [WarpSound] sounds both: leaving shortly after the bus starts to turn, and coming out as
 ## the iris starts to open, or through a gate a set time after leaving.
+## [method leave] plays the jump out and nothing after it: the bus turns to face where it
+## is sent, winds up and shifts out as the iris closes, and [signal left] comes with the
+## screen black, the bus gone for good.
 
 ## The screen is black: the bus is about to come out at [param system].
 signal crossed(system: StarSystem)
 ## The bus has come out of the jump at [param system] and is flying in to where it stops.
 signal finished(system: StarSystem)
+## The bus has shifted out for good ([method leave]) and the screen is black.
+signal left
 ## The bus has come out of [param gate] on a warp ([method warp]) and is flying in to dock.
 signal came_through(gate: WarpGate)
 
@@ -77,6 +82,8 @@ var _target: StarSystem
 var _exit: WarpGate
 # The gate it goes in through on a warp.
 var _entry: WarpGate
+# Whether the bus leaves for good, with nowhere to come out.
+var _leaving := false
 # Whether the camera goes to the far gate on this warp, and whether it is gliding there now
 # from _glide_from, _glide_time seconds in.
 var _camera_follows := false
@@ -125,6 +132,16 @@ func start(target: StarSystem) -> void:
 	_target = target
 	_exit = null
 	_begin(_destination().get_target(bus.global_position, 0.0))
+
+
+## Jumps the bus out toward [param toward], a point in global space, to come out nowhere.
+func leave(toward: Vector3) -> void:
+	if is_jumping():
+		return
+	_target = null
+	_exit = null
+	_leaving = true
+	_begin(toward)
 
 
 ## Warps the bus through [param from], the gate beside the planet it is docked at, and out
@@ -219,6 +236,9 @@ func _leave() -> void:
 		_warp_out()
 		return
 	await (%Iris as JumpIris).close(_on_screen(anchor.global_position))
+	if _leaving:
+		left.emit()
+		return
 	if shows_loading_screen:
 		# Under Reduce motion the screen comes before the sound is over.
 		(%WarpSound as WarpSound).keep_in_playing()

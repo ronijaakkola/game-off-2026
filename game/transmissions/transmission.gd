@@ -16,6 +16,12 @@ const MECHANIC_HEAD := preload("res://game/transmissions/models/head_mechanic.gl
 const MECHANIC_SKIN := Color(0.52, 0.33, 0.2)
 const MECHANIC_BACKDROP := Color(0.3, 0.5, 0.56)
 const MECHANIC_RACE := Race.Type.BLUE
+## Who the company's CEO is: a wide, peaked cap of a head on a long thin neck, over narrow
+## shoulders with a high pointed collar. Nobody ever sees more than the outline; they talk
+## in the green race's voice.
+const CEO_NAME := "The CEO"
+const CEO_HEAD := preload("res://game/transmissions/models/head_ceo.glb")
+const CEO_RACE := Race.Type.GREEN
 
 ## Who calls, and how their portrait looks.
 var caller_name := ""
@@ -119,6 +125,17 @@ static func from_mechanic() -> Transmission:
 	transmission.race = MECHANIC_RACE
 	transmission.backdrop_color = MECHANIC_BACKDROP
 	transmission.mood = Passenger.Mood.HAPPY
+	return transmission
+
+
+## A transmission from the company's CEO, who sits in the dark and stays there.
+static func from_ceo() -> Transmission:
+	var transmission := Transmission.new()
+	transmission.caller_name = CEO_NAME
+	transmission.look = AlienLook.new()
+	transmission.look.head = CEO_HEAD
+	transmission.race = CEO_RACE
+	transmission.shadowed = true
 	return transmission
 
 

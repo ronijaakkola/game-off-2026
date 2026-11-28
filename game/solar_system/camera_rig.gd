@@ -85,6 +85,10 @@ var locked := false:
 		locked = value
 		_dragging = _dragging and not value
 
+## While set, the look-at point moves only sideways, along screen right through
+## [member bounds_center] and no further than [member bounds_radius] either way, and the
+## wheel doesn't zoom: how the star chart pans.
+var sideways_only := false
 var _target_position := Vector3.ZERO
 var _target_distance := 0.0
 # How fast the look-at point eases to its target: drag_smoothing after a drag, smoothing
@@ -163,7 +167,7 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var wheel := event as InputEventMouseButton
-	if not wheel or not wheel.pressed or is_focused() or locked:
+	if not wheel or not wheel.pressed or is_focused() or locked or sideways_only:
 		return
 	# A touchpad sends fractions of a notch in factor; a wheel sends 1 or 0.
 	var notches := wheel.factor if wheel.factor > 0.0 else 1.0
@@ -237,6 +241,13 @@ func release_focus() -> void:
 
 func is_focused() -> bool:
 	return _focus_target != null
+
+
+## Starts a drag from [param screen_point], as a press on the map does, for whoever takes
+## the press instead: [param at_once], or once the pointer has moved far enough.
+func grab(screen_point: Vector2, at_once := false) -> void:
+	if not locked and not is_focused():
+		_start_drag(screen_point, at_once)
 
 
 ## Whether the player is dragging the camera now.
@@ -489,6 +500,10 @@ func _on_focus_lost() -> void:
 
 func _clamp_to_bounds(point: Vector3) -> Vector3:
 	var from := point - bounds_center
+	if sideways_only:
+		var right := Vector3(basis.x.x, 0.0, basis.x.z).normalized()
+		var along := clampf(from.dot(right), -bounds_radius, bounds_radius)
+		return Vector3(bounds_center.x, point.y, bounds_center.z) + right * along
 	var flat := Vector2(from.x, from.z).limit_length(bounds_radius)
 	return Vector3(bounds_center.x + flat.x, point.y, bounds_center.z + flat.y)
 

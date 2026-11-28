@@ -4,12 +4,15 @@ extends Node
 ## they are joined, as that [StarSystem] sizes and colours it. Every frame it drives the
 ## bus's temperature ([BusTemperature]) by how far the bus is from the star on the orbit
 ## plane and whether it flies or stands still. The temperature holds while the map is
-## zoomed for the tutorial, which scales the distance to the star, and during a tow, whose
-## route isn't the player's.
+## zoomed for the tutorial, which scales the distance to the star, during a tow, whose
+## route isn't the player's, and while the star chart is open ([member held]).
 ## It keeps the bus out of the star: while the line it heads along would touch the star, its
 ## speed is capped so it brakes to a stop [constant STAR_CLEARANCE] short of touching it,
 ## where it soon overheats. A line that clears the star isn't slowed, however near it passes.
 ## Not during a tow, which can't overheat, so a stop there would hold it for good.
+## Round a black hole ([member StarSystem.scrambles_gauges]) the bus doesn't heat: the zone
+## scrambles its readouts instead ([member BusTemperature.interference]). Stopped short
+## of the hole, the bus gives up its course and holds there.
 ## It puts [member zone], the disc drawn round the star, on that star and sizes it to the
 ## zone, with the hot zone's edge on it; a system with no heat zone shows none. While the
 ## bus is inside, the disc pulses brighter, more in the hot zone, easing in and out; under
@@ -38,6 +41,10 @@ const FADE_SECONDS := 0.8
 @export var map_zoom: MapZoom
 ## The disc on the orbit plane, 2 units across, whose material draws the zone.
 @export var zone: MeshInstance3D
+
+## Whether the temperature holds as it stands and nothing slows the bus, as while the star
+## chart is open, where the bus isn't flying wherever it was left.
+var held := false
 
 var _time := 0.0
 # Seconds of play the smoke has drifted for, which stops while the game is paused.
@@ -85,7 +92,7 @@ func _process(delta: float) -> void:
 	var offset := bus.global_position - _system.global_position
 	offset.y = 0.0
 	var flying := bus.state == FrameshiftBus.State.FLYING
-	var exempt := map_zoom.is_zoomed() or bus.is_towing()
+	var exempt := map_zoom.is_zoomed() or bus.is_towing() or held
 	var temperature := bus.temperature
 	var distance := offset.length()
 	var forward := bus.global_basis.z
@@ -95,8 +102,17 @@ func _process(delta: float) -> void:
 	var to_star := _distance_to_star(distance, closing)
 	var heating := bus.get_stats().get_stat(BusStats.Type.HEATING).get_value()
 	heating *= _system.get_swell_heating(flying)
+	temperature.interference = 0.0
+	if _system.scrambles_gauges:
+		heating = 0.0
+		if not exempt:
+			temperature.interference = _get_interference(distance)
 	temperature.advance(delta, distance, flying, to_star < INF, exempt, heating)
 	bus.speed_cap = INF if exempt else sqrt(2.0 * bus.acceleration * maxf(to_star, 0.0))
+	# A star overheats the bus it has stopped; a black hole heats nothing, so the bus
+	# would wait there for good. It gives up its course instead, and holds.
+	if _system.scrambles_gauges and flying and not exempt and to_star <= 0.0:
+		_give_up(offset)
 	var target := 0.0
 	if not exempt and distance < temperature.zone_radius:
 		target = HOT_FLASH if distance < temperature.hot_zone_radius else ZONE_FLASH
@@ -121,6 +137,17 @@ func _follow(system: StarSystem) -> void:
 	material.set_shader_parameter(&"smoke_color", system.smoke_color)
 
 
+# How scrambled the readouts are [param distance] from a black hole: 0 at the heat zone's
+# edge, rising to 1 at the hot zone's and staying there.
+func _get_interference(distance: float) -> float:
+	var temperature := bus.temperature
+	if distance >= temperature.zone_radius:
+		return 0.0
+	return clampf(
+		inverse_lerp(temperature.zone_radius, temperature.hot_zone_radius, distance), 0.0, 1.0
+	)
+
+
 # Gives the temperature and the disc the zone's radii as they are now.
 func _size() -> void:
 	var temperature := bus.temperature
@@ -133,6 +160,21 @@ func _size() -> void:
 	material.set_shader_parameter(
 		&"hot_share", temperature.hot_zone_radius / temperature.zone_radius
 	)
+
+
+# Clears the bus's course when the way to its next stop, from [param offset] off the hole,
+# would touch the hole too: not while it only still faces the hole and turns to leave.
+func _give_up(offset: Vector3) -> void:
+	var stops := bus.get_route_stops()
+	if stops.is_empty():
+		return
+	var target := stops[0].get_target(bus.global_position, 0.0)
+	var way := RouteStop.flat(target - bus.global_position)
+	var closing := way.normalized().dot(-offset.normalized())
+	# Further along that way than the stop is, the hole is no matter.
+	var to_star := _distance_to_star(offset.length(), closing)
+	if to_star <= 0.0 and to_star + STAR_CLEARANCE < way.length():
+		bus.cancel_course()
 
 
 # How far the bus can fly along its heading, distance from the star, before it is
