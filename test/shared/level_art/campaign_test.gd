@@ -112,3 +112,18 @@ func test_resetting_forgets_the_run_and_the_record() -> void:
 	Campaign.reset()
 	assert_bool(Campaign.has_progress()).is_false()
 	assert_bool(Campaign.is_open(LEVEL_2)).is_false()
+
+
+func test_the_last_ending_chosen_is_kept_past_a_new_run_until_a_reset() -> void:
+	assert_int(Campaign.get_ending()).is_equal(Campaign.Ending.NONE)
+	Campaign.record_ending(Campaign.Ending.KILLED)
+	Campaign.record_ending(Campaign.Ending.SAVED)
+	assert_int(Campaign.get_ending()).is_equal(Campaign.Ending.SAVED)
+
+	# A new run saves over the old one.
+	SaveGame.start_new()
+	SaveGame.write({})
+	assert_int(Campaign.get_ending()).is_equal(Campaign.Ending.SAVED)
+
+	Campaign.reset()
+	assert_int(Campaign.get_ending()).is_equal(Campaign.Ending.NONE)
