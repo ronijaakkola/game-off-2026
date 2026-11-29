@@ -3,7 +3,8 @@ extends VBoxContainer
 ## One quest in the goal panel. On top, an icon, what it asks and the planet it is about.
 ## Under it, the passenger who asked, as a small portrait and their name, and
 ## the reward at the right: the credits by a gold dollar sign, and the research points by
-## a flask in their colour.
+## a flask in their colour, or for one of Tim's Gadgets, Major Tim's head and
+## [constant Gadget.REWARD_TEXT].
 ## The icon is an empty circle while the quest is under way, a green tick once it is done,
 ## and a red cross when it failed. A failed quest's top line dims, the reward goes, and
 ## why it failed takes the name's place. While a quest with a status is under way
@@ -93,15 +94,17 @@ func _fill() -> void:
 		reward.remove_child(part)
 		part.queue_free()
 	if quest.reward_credits > 0:
-		reward.add_child(_reward_part(DOLLAR, CREDITS_COLOR, quest.reward_credits))
+		reward.add_child(_reward_part(DOLLAR, CREDITS_COLOR, str(quest.reward_credits)))
 	if quest.reward_research > 0:
 		var points := quest.reward_research
-		reward.add_child(_reward_part(FLASK, ResearchCounter.COLOR, points))
+		reward.add_child(_reward_part(FLASK, ResearchCounter.COLOR, str(points)))
+	if quest.reward_gadget:
+		reward.add_child(_reward_part(Gadget.HEAD, Color.WHITE, Gadget.REWARD_TEXT))
 	refresh()
 
 
-# An icon in [param color] and [param amount] beside it.
-func _reward_part(texture: Texture2D, color: Color, amount: int) -> Control:
+# An icon in [param color] and [param text] beside it.
+func _reward_part(texture: Texture2D, color: Color, text: String) -> Control:
 	var part := HBoxContainer.new()
 	part.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	part.add_theme_constant_override(&"separation", 3)
@@ -116,6 +119,6 @@ func _reward_part(texture: Texture2D, color: Color, amount: int) -> Control:
 	part.add_child(icon)
 	var label := Label.new()
 	label.theme_type_variation = &"SmallStrongLabel"
-	label.text = str(amount)
+	label.text = text
 	part.add_child(label)
 	return part

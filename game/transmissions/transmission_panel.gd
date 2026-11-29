@@ -410,8 +410,10 @@ func _fill_reward(transmission: Transmission) -> void:
 	for chip: Node in chips.get_children():
 		chips.remove_child(chip)
 		chip.queue_free()
-	if transmission.reward_research > 0:
+	chips.visible = transmission.reward_research > 0
+	if chips.visible:
 		chips.add_child(_research_chip(transmission.reward_research))
+	(%GadgetReward as Control).visible = transmission.reward_gadget != null
 
 
 # A chip tinted in the research points' colour, with their flask and the points.

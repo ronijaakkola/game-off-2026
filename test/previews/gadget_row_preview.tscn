@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://c8cuad2rwlswb"]
+
+[ext_resource type="Script" uid="uid://2mtiqliefn43" path="res://test/previews/gadget_row_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" uid="uid://dl44qfykqfvcv" path="res://game/solar_system/solar_system.tscn" id="2_system"]
+
+[node name="GadgetRowPreview" type="Node" unique_id=248579053]
+script = ExtResource("1_preview")
+
+[node name="SolarSystem" parent="." unique_id=2054481577 instance=ExtResource("2_system")]

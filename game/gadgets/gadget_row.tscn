@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cpkmv0nybyes4"]
+
+[ext_resource type="Script" uid="uid://c3ovb0se4evde" path="res://game/gadgets/gadget_row.gd" id="1_row"]
+
+[node name="GadgetRow" type="HBoxContainer" unique_id=984637601]
+mouse_filter = 2
+theme_override_constants/separation = 1
+script = ExtResource("1_row")
