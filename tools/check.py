@@ -234,6 +234,7 @@ NAMING = "CODING_STANDARDS.md, Naming"
 STATIC_TYPING = "CODING_STANDARDS.md, Static typing"
 SCRIPT_SIZE = "CODING_STANDARDS.md, Script size"
 PROCESS_ORDER = "CODING_STANDARDS.md, Process order"
+TWEENS = "CODING_STANDARDS.md, Tweens"
 GLOSSARY = "CONTEXT.md"
 SHADER_COMMENTS = "docs/web-constraints.md, Shader comments are //"
 UNIQUE_IDS = ".claude/skills/edit-tscn/SKILL.md, uid and unique_id"
@@ -758,10 +759,34 @@ def script_problems(path: str, hook: bool) -> list[str]:
     if not outside:
         problems += saved_enum_problems(path, code)
         problems += process_priority_problems(path, code)
+        problems += lost_tween_problems(path, code)
     # The hook leaves this out: a script may name a scene before it is written.
     if not (outside or hook):
         problems += missing_path_problems(path, strings)
     return problems
+
+
+# A tween this node binds to itself whose Tween nothing keeps: a statement that starts with
+# create_tween(), or a variable that keeps only the tweener it chains to.
+LOST_TWEEN = re.compile(
+    r"^[ \t]*create_tween\(\)|=[ \t]*create_tween\(\)[ \t]*\.[ \t]*tween_\w+\(", re.MULTILINE
+)
+
+
+def lost_tween_problems(path: str, code: str) -> list[str]:
+    """One Tween per animated property, kept in a variable and killed before the next. A
+    tween no variable keeps can't be killed, so calling the same code again starts a second
+    one on the property, and the two fight with no error. A tween bound to a node made in
+    the same call (node.create_tween()) dies with that node, so it is left alone."""
+    message = (
+        "this tween's Tween is kept nowhere, so the next call can't kill() it and two "
+        "tweens fight over the property. Keep it in a member (var _fade: Tween), kill() it "
+        "before create_tween(), or bind it to a node made here: node.create_tween()."
+    )
+    return [
+        problem(path, line_at(code, m.start()), "kept-tween", message, TWEENS)
+        for m in LOST_TWEEN.finditer(code)
+    ]
 
 
 def untyped_loop_problems(path: str, code: str) -> list[str]:

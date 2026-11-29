@@ -150,6 +150,7 @@ func fade_in() -> void:
 	_fade.tween_property(self, "modulate:a", 1.0, 0.2)
 ```
 
+- A tween bound to this node that no variable keeps can't be killed, so `check.py lint` fails on a statement that starts with `create_tween()` and on a variable that keeps only its tweener (`kept-tween`). A one-off on a node made in the same call binds to that node instead, `link.create_tween()`, and goes with it.
 - `create_tween()` already binds the tween to the node ([Node.create_tween](https://docs.godotengine.org/en/4.7/classes/class_node.html#class-node-method-create-tween)). `bind_node()` is only for `get_tree().create_tween()`.
 - A bound tween runs whenever its node can process ([TweenPauseMode](https://docs.godotengine.org/en/4.7/classes/class_tween.html#enum-tween-tweenpausemode)). The game pauses with `get_tree().paused`, so motion that plays while paused belongs to a node with `process_mode = PROCESS_MODE_ALWAYS`, like the pause menu and `SceneFlow`.
 - Start a tween from the event that begins the motion: a signal, an input, a setter. When it must start from `_process`, guard it so it starts once, not every frame.

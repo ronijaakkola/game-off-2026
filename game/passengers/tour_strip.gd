@@ -38,6 +38,7 @@ var passenger: Passenger
 var _row := HBoxContainer.new()
 var _time: Label
 var _done := -1
+var _fade: Tween
 
 
 func _ready() -> void:
@@ -61,7 +62,10 @@ func _process(_delta: float) -> void:
 ## Fades the strip in, as its card slides in.
 func fade_in() -> void:
 	modulate.a = 0.0
-	create_tween().tween_property(self, ^"modulate:a", 1.0, FADE_SECONDS)
+	if _fade:
+		_fade.kill()
+	_fade = create_tween()
+	_fade.tween_property(self, ^"modulate:a", 1.0, FADE_SECONDS)
 
 
 # Lays the row out as the tour stands. [param moved] brings in what a stop just made
@@ -82,7 +86,7 @@ func _fill(moved := false) -> void:
 			_row.add_child(link)
 			if fresh:
 				link.color = FAINT
-				create_tween().tween_property(link, ^"color", Vip.GOLD, NEXT_SECONDS)
+				link.create_tween().tween_property(link, ^"color", Vip.GOLD, NEXT_SECONDS)
 		if i < _done:
 			_row.add_child(_make_tick(moved and i == _done - 1))
 			continue
@@ -94,9 +98,9 @@ func _fill(moved := false) -> void:
 		_row.add_child(stop)
 		if fresh:
 			icon.self_modulate.a = LATER_OPACITY
-			create_tween().tween_property(icon, ^"self_modulate:a", 1.0, NEXT_SECONDS)
+			icon.create_tween().tween_property(icon, ^"self_modulate:a", 1.0, NEXT_SECONDS)
 			stop.modulate.a = 0.0
-			var fade := create_tween().tween_property(stop, ^"modulate:a", 1.0, NEXT_SECONDS)
+			var fade := stop.create_tween().tween_property(stop, ^"modulate:a", 1.0, NEXT_SECONDS)
 			fade.set_delay(NAME_DELAY)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL

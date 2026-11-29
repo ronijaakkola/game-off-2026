@@ -48,6 +48,7 @@ var _opening := false
 var _star: StarSystem
 # Where the bus comes out: the planet, and the way out from its star.
 var _arrival: Planet
+var _close_fade: Tween
 
 
 func _ready() -> void:
@@ -85,7 +86,10 @@ func open() -> void:
 	_picking = true
 	close_button.modulate.a = 0.0
 	close_button.show()
-	create_tween().tween_property(close_button, ^"modulate:a", 1.0, FADE_SECONDS)
+	if _close_fade:
+		_close_fade.kill()
+	_close_fade = create_tween()
+	_close_fade.tween_property(close_button, ^"modulate:a", 1.0, FADE_SECONDS)
 
 
 func _close() -> void:
