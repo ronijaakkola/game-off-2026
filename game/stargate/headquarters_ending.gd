@@ -103,6 +103,7 @@ func ask() -> void:
 	boss.accept_text = FLEE_ANSWER
 	choice_panel.open(ceo, boss, NOTES)
 	var kicks: bool = await choice_panel.chosen
+	Events.ending_chosen.emit(kicks)
 	if saver and saver.is_saved_run():
 		Campaign.finish(Campaign.Ending.KILLED if kicks else Campaign.Ending.SAVED)
 	if kicks:

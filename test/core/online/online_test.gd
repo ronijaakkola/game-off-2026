@@ -31,3 +31,6 @@ func test_calls_are_safe_offline() -> void:
 	assert_str(Online.get_player_name()).is_empty()
 	assert_object(await Online.submit_score("high-scores", 120.0)).is_null()
 	assert_array(await Online.get_scores("high-scores")).is_empty()
+	await Online.add_stat_now("ending-killed")
+	assert_float(await Online.get_stat_total("ending-killed")).is_equal(-1.0)
+	assert_that(await EndingVotes.count()).is_equal(Vector2i(-1, -1))

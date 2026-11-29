@@ -13,8 +13,11 @@ const SERVICE := "anonymous"
 ## The player prop holding the name the player picked. The dashboard's display name prop key
 ## must be this, so leaderboards show it.
 const NAME_PROP := "name"
-## How often queued events and stat changes are sent. Closing a browser tab loses what's queued.
+## How often queued stat changes are sent, and any event a failed send left behind.
 const FLUSH_SECONDS := 15.0
+## How long after an event is tracked the queue is sent, so events tracked together go out
+## in one request. Closing a browser tab loses only what was tracked in this long before it.
+const SEND_SECONDS := 0.5
 ## Events tracked before the player is identified wait for it, up to this many.
 const MAX_WAITING_EVENTS := 50
 ## How long to wait before identifying again after it fails. Each failure doubles the wait, up to
@@ -27,6 +30,11 @@ var _waiting_events: Array[Dictionary] = []
 var _stat_changes: Dictionary[String, float] = {}
 var _identify_retry_seconds := IDENTIFY_RETRY_SECONDS
 var _identify_retry: Timer
+var _send_soon: Timer
+# Stat changes sent by themselves ([method add_stat_now]) that Talo hasn't answered yet.
+var _stats_on_their_way := 0
+# Keeps the browser's callback alive: JavaScript holds no reference of its own.
+var _page_hidden: JavaScriptObject
 
 
 func _ready() -> void:
@@ -39,6 +47,11 @@ func _ready() -> void:
 	timer.timeout.connect(flush)
 	add_child(timer)
 	timer.start(FLUSH_SECONDS)
+	_send_soon = Timer.new()
+	_send_soon.one_shot = true
+	_send_soon.timeout.connect(flush)
+	add_child(_send_soon)
+	_flush_as_page_hides()
 	_identify_retry = Timer.new()
 	_identify_retry.one_shot = true
 	_identify_retry.timeout.connect(_identify)
@@ -70,8 +83,9 @@ func is_identified() -> bool:
 	return is_enabled() and Talo.has_identity()
 
 
-## Queues the analytics event [param event_name], sent with the next batch. Each value in
-## [param props] becomes a string. Talo adds the OS, game version and window size to every event.
+## Tracks the analytics event [param event_name], sent [constant SEND_SECONDS] later with any
+## tracked meanwhile. Each value in [param props] becomes a string. Talo adds the OS, game
+## version and window size to every event.
 func track(event_name: String, props: Dictionary[String, Variant] = {}) -> void:
 	if not is_enabled():
 		return
@@ -80,6 +94,8 @@ func track(event_name: String, props: Dictionary[String, Variant] = {}) -> void:
 		text_props[key] = str(props[key])
 	if is_identified():
 		Talo.events.track(event_name, text_props)
+		if _send_soon.is_stopped():
+			_send_soon.start(SEND_SECONDS)
 	elif _waiting_events.size() < MAX_WAITING_EVENTS:
 		_waiting_events.append({name = event_name, props = text_props})
 
@@ -91,8 +107,33 @@ func add_stat(internal_name: String, change := 1.0) -> void:
 		_stat_changes[internal_name] = _stat_changes.get(internal_name, 0.0) + change
 
 
-## Sends queued events and stat changes now. A timer and the window losing focus also send them;
-## call this when a run ends.
+## Adds [param change] to the player's stat [param internal_name] at once, in a request of
+## its own, for a total shown straight after ([method get_stat_total]). Before the player is
+## identified it goes with the first batch after, as [method add_stat] does. Talo refuses a
+## change past the stat's limits, such as a second vote in a stat that takes one a player.
+func add_stat_now(internal_name: String, change := 1.0) -> void:
+	if not is_identified():
+		add_stat(internal_name, change)
+		return
+	_stats_on_their_way += 1
+	await Talo.stats.track(internal_name, change)
+	_stats_on_their_way -= 1
+
+
+## The stat [param internal_name]'s total over all players, once every [method add_stat_now]
+## still on its way has been answered, so it counts them. -1 when offline or the request
+## fails, which Talo gives up on after 15 seconds.
+func get_stat_total(internal_name: String) -> float:
+	if not is_identified():
+		return -1.0
+	while _stats_on_their_way > 0:
+		await get_tree().process_frame
+	var stat := await Talo.stats.find(internal_name)
+	return stat.global_value if stat else -1.0
+
+
+## Sends queued events and stat changes now. A timer, the window losing focus and the page
+## being hidden also send them.
 func flush() -> void:
 	if not is_identified():
 		return
@@ -147,6 +188,19 @@ func _on_identified(_alias: TaloPlayerAlias) -> void:
 	for event: Dictionary in _waiting_events:
 		Talo.events.track(event.name, event.props)
 	_waiting_events.clear()
+	flush()
+
+
+# A browser hides the page as its tab is switched away from or closed. It says so itself
+# here, so sending then doesn't lean on Godot's focus notification coming on the web. A
+# closing tab may still drop the request, which is why events don't wait in the queue
+# (SEND_SECONDS).
+func _flush_as_page_hides() -> void:
+	var document := JavaScriptBridge.get_interface("document")
+	if not document:
+		return
+	_page_hidden = JavaScriptBridge.create_callback(func(_args: Array) -> void: flush())
+	document.addEventListener("visibilitychange", _page_hidden)
 
 
 func _on_identification_failed(_error: TaloIdentifyError) -> void:
