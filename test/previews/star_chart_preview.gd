@@ -35,8 +35,7 @@ func _ready() -> void:
 			Input.parse_input_event(event)
 			get_viewport().warp_mouse(at)
 	else:
-		chart.open()
+		await chart.open()
 	if "back" in OS.get_cmdline_user_args():
-		await chart.opened
 		await get_tree().create_timer(HOLD_SECONDS).timeout
 		chart.close()
