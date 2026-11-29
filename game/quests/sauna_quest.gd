@@ -13,9 +13,9 @@ const KIND := "sauna"
 const REWARD_CREDITS: Array[int] = [140, 320, 640]
 const REWARD_RESEARCH: Array[int] = [2, 4, 7]
 const LINES: Array[String] = [
-	"Back home every office has a sauna. Could you take us near the star and heat it up?",
+	"Back home every office has a sauna. Could you take us near the star and heat this cabin up?",
 	"These meetings leave me ice cold. Turn the heat up, I want to sweat!",
-	"My doctor prescribed a good sweat. Fly us close to the star until it's properly hot?",
+	"My doctor prescribed a good sweat. Fly us close to the star until the bus is properly hot?",
 ]
 
 ## Seconds the detour adds to their ride.

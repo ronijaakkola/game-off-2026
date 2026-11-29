@@ -19,8 +19,8 @@ const LINES: Array[String] = [
 const RETURNING_LINES: Array[String] = [
 	"Ah, it's you. I drifted off again, in every sense. %s once more, in good time?",
 	"We must stop meeting like this. It is peaceful, mind. Could you hurry me to %s?",
-	"I had a fresh capsule and everything. Never mind. To %s, quickly, if you would?",
-	"Back so soon? I was just getting comfortable. %s, please, and no dawdling.",
+	"That was a fresh capsule and everything. Never mind. To %s, quickly, if you would?",
+	"Back so soon? I was just getting comfortable. %s, please, and no delays.",
 ]
 
 var _line := ""

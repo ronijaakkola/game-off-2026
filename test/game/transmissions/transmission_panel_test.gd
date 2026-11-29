@@ -178,3 +178,18 @@ func test_a_caller_in_the_dark_says_their_opening_first_and_ends_in_the_light() 
 
 func _is_shown(eye: MeshInstance3D) -> bool:
 	return eye.visible
+
+
+# Godot's own moving effects don't heed Reduce motion, so under it the panel leaves them out
+# and keeps the words; the game's own effects hold still by themselves and stay.
+func test_reduce_motion_leaves_out_the_moving_effects() -> void:
+	var reduce_motion := Settings.reduce_motion
+	Settings.reduce_motion = true
+	var runner := scene_runner(SCENE)
+	var panel := runner.scene() as TransmissionPanel
+	var call := Transmission.from_boss()
+	call.text = "[shake rate=20 level=5]Now[/shake], [wave]resource[/wave]. [shout]Go[/shout]."
+	panel.open(call)
+	var message := panel.find_child("Message") as RichTextLabel
+	Settings.reduce_motion = reduce_motion
+	assert_str(message.text).is_equal("Now, resource. [shout]Go[/shout].")

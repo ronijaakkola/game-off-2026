@@ -36,27 +36,29 @@ const MAIN_MENU_SCENE := "res://ui/main_menu/main_menu.tscn"
 const WARNINGS: Dictionary[Reason, String] = {
 	Reason.RATING:
 	(
-		"Do you know what our passengers are saying about you, resource? Nothing I can "
-		+ "repeat. Your rating is a [shout]disgrace[/shout] to Redshift Transit. Fix it. "
-		+ "[shout]Fast.[/shout]"
+		"Do you know what our passengers are saying about us, resource? Nothing I can "
+		+ "repeat. \n\nYour rating is a [shout]disgrace[/shout] to [color=#FF0000]Redshift "
+		+ "Transit[/color]. Fix it. [shout]Fast.[/shout] Or else..."
 	),
 	Reason.CREDITS:
 	(
-		"Why is my accountant crying, resource? You're in the red, and this company is going "
-		+ "[shout]bankrupt[/shout] because of you. Get that [money]money[/money] back, before "
-		+ "I decide you cost more than you earn."
+		"Why is my accountant crying, resource? Our money is in the "
+		+ "[color=#FF0000]red[/color], and this company is going [shout]bankrupt[/shout] "
+		+ "because of you. Get that [money]money[/money] back, before I decide you cost more "
+		+ "than you earn."
 	),
 }
 const FIRINGS: Dictionary[Reason, String] = {
 	Reason.RATING:
 	(
-		"I warned you. Our passengers would rather walk home through vacuum than ride with "
-		+ "you. Hand in your keys, resource. You're [shout]fired[/shout]."
+		"I warned you. Our passengers would rather get sucked into a black hole than ride "
+		+ "with you. Hand in your keys, resource. You're... \n\n[shout]FIRED!!![/shout]"
 	),
 	Reason.CREDITS:
 	(
-		"I warned you. Redshift Transit is not a charity, and you are not on its payroll "
-		+ "anymore. Hand in your keys, resource. You're [shout]fired[/shout]."
+		"I warned you. [color=#FF0000]Redshift Transit[/color] is not a charity, and you are "
+		+ "not on its payroll anymore. Hand in your keys, resource. You're... "
+		+ "\n\n[shout]FIRED!!![/shout]"
 	),
 }
 const UNANSWERED_OPENING := "When I call, you [shout]pick[/shout] up. "
@@ -67,7 +69,7 @@ const MAIN_MENU_ANSWER := "Main menu"
 ## The firing's answers have the pause menu's icons for the same, as they leave the game.
 const RESTART_ICON := preload("res://ui/icons/rotate_ccw.svg")
 const MAIN_MENU_ICON := preload("res://ui/icons/house.svg")
-const RECOVERED := "The Boss is off your back. For now."
+const RECOVERED := "The Boss is off your back. For now. Whew!"
 ## Why the player was fired, under what The Boss says: the recent rating, or the credits.
 const FIRED_REASONS: Dictionary[Reason, String] = {
 	Reason.RATING: "You were fired because your rating was too low (%.1f).",

@@ -26,8 +26,8 @@ static func make(id: StringName) -> Gadget:
 	gadget.id = id
 	match id:
 		BEACON:
-			gadget.title = "Homing beacon"
-			gadget.description = "More capsules turn up, and more often."
+			gadget.title = "Capsule beacon"
+			gadget.description = "Helps you to find even more capsules."
 			gadget.icon = preload("res://game/gadgets/icons/radio.svg")
 		VACUUM:
 			gadget.title = "Capsule vacuum"
@@ -35,7 +35,7 @@ static func make(id: StringName) -> Gadget:
 			gadget.icon = preload("res://game/gadgets/icons/magnet.svg")
 		SLIPSTREAM:
 			gadget.title = "Slipstream"
-			gadget.description = "Collecting a capsule gives a 2 s speed burst."
+			gadget.description = "Collecting a capsule gives the bus a 2-second speed burst."
 			gadget.icon = preload("res://game/gadgets/icons/chevrons_right.svg")
 		_:
 			return null

@@ -13,7 +13,7 @@ const PHOTO_REWARD_RESEARCH: Array[int] = [2, 4, 7]
 const PHOTO_LINES: Array[String] = [
 	"The board wants a photo of %s for the annual report. Can we stop near it so I can take one?",
 	"I'm pitching a resort on %s. Stop near it so I can get a shot for the slides?",
-	"My investors want to see %s. Could we hold still near it for a photo?",
+	"My investors want to see %s. Could we hold still near it for a perfect photo?",
 ]
 
 
