@@ -280,6 +280,7 @@ func _write(at: Planet = null) -> void:
 		"castaway_met": waiting.castaway_met,
 		"castaway_misses": capsules.castaway_misses if capsules else 0,
 		"castaway_found": capsules.castaway_found if capsules else false,
+		"call_answered": capsules.call_answered if capsules else false,
 		"returning": waiting.get_returning().to_save(),
 		"goals": progress,
 		"quests": quest_giver.to_save(cabin.get_passengers()) if quest_giver else [],
@@ -331,6 +332,7 @@ func _restore() -> void:
 	if capsules:
 		capsules.castaway_misses = int(_saved.get("castaway_misses", 0))
 		capsules.castaway_found = bool(_saved.get("castaway_found", false))
+		capsules.call_answered = bool(_saved.get("call_answered", false))
 	waiting.get_returning().load_save(_saved.get("returning", []), types)
 	var lines: Dictionary = _saved.get("lines", {})
 	for planet: Planet in _planets:
