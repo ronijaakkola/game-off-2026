@@ -173,7 +173,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_pressed():
 		if key.disabled:
 			return
-		Audio.play_sfx(BusKey.CLICK)
+		Feedback.click_sound()
 		_on_frameshift_key_button_down()
 	else:
 		_on_frameshift_key_button_up()

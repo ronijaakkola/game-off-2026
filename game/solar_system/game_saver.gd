@@ -216,6 +216,7 @@ func start() -> void:
 	if headquarters_search:
 		headquarters_search.changed.connect(_on_changed)
 	research_lab.get_research().researched.connect(_on_changed.unbind(1))
+	research_lab.get_research().cleared.connect(_on_changed)
 	research_lab.get_research().stage_opened.connect(_on_changed.unbind(1))
 	research_lab.get_research().opened.connect(_on_changed)
 	_ledger.credits_earned.connect(_on_changed.unbind(1))

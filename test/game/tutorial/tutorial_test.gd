@@ -4,7 +4,8 @@ extends GdUnitTestSuite
 ## camera's card after it waits for the player to both pan and zoom the camera. Through the
 ## call, the menu button still opens the pause menu. Skipping the tutorial puts back every
 ## rule it changed and fills the tank, and the next new run starts without it. On the way
-## home a capsule of credits waits still on the spot, and the fare and it make 120 credits.
+## home a capsule of credits waits still on the spot, and the fare and it, less filling up at
+## the Moon, make the credits a run starts with, as it does after a skip or without it.
 
 const SCENE := "res://game/solar_system/solar_system.tscn"
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
@@ -136,12 +137,8 @@ func test_skipping_puts_back_what_it_changed() -> void:
 	SaveGame.start_new()
 	var runner := scene_runner(SCENE)
 	await runner.simulate_frames(2)
-	var moon := runner.find_child("Moon") as Planet
-	assert_float(moon.fuel_price).is_zero()
-
 	(runner.find_child("Tutorial") as Tutorial).skip()
 
-	assert_float(moon.fuel_price).is_greater(0.0)
 	var dock := runner.find_child("DockPanel") as DockPanel
 	assert_bool(dock.fuel_hidden or dock.fuel_locked or dock.board_all_hidden).is_false()
 	assert_bool((runner.find_child("Bus") as FrameshiftBus).route_locked).is_false()
@@ -170,7 +167,32 @@ func test_on_the_way_home_a_capsule_on_the_spot_pays_the_rest_of_the_tutorials_c
 
 	assert_array(capsules.get_capsules()).is_empty()
 	assert_int(ledger.credits - before).is_equal(TutorialRules.CAPSULE_CREDITS)
-	assert_float(TutorialRules.FARE + TutorialRules.CAPSULE_CREDITS).is_equal(120.0)
+	var moon := runner.find_child("Moon") as Planet
+	var tank := bus.get_fuel_tank()
+	var refuel := floori(TutorialRules.TRIP_FUEL * tank.capacity * moon.fuel_price)
+	assert_int(refuel).is_equal(TutorialRules.REFUEL_CREDITS)
+	(
+		assert_float(
+			TutorialRules.FARE + TutorialRules.CAPSULE_CREDITS - TutorialRules.REFUEL_CREDITS
+		)
+		. is_equal(float(TutorialRules.CREDITS))
+	)
+
+
+func test_on_the_way_home_the_bus_docks_where_it_started() -> void:
+	SaveGame.start_new()
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var tutorial := runner.find_child("Tutorial") as Tutorial
+	var bus := tutorial.bus
+	var start := bus.global_position
+	var way_home := WayHome.new(tutorial, TutorialRules.new(tutorial))
+	bus.global_position = way_home.get_spot()
+
+	bus.fly_in(way_home.get_home(), 0.0)
+	await assert_func(self, "_is_docked", [bus]).wait_until(20000).is_true()
+
+	assert_vector(bus.global_position).is_equal_approx(start, Vector3.ONE * 0.05)
 
 
 func test_skipping_takes_away_the_capsule_on_the_way_home() -> void:
@@ -212,6 +234,25 @@ func test_a_new_run_after_the_tutorial_starts_without_it() -> void:
 	assert_bool((runner.find_child("Tutorial") as Tutorial).is_running()).is_false()
 
 
+func test_the_run_starts_with_the_tutorials_credits_skipped_or_left_out() -> void:
+	SaveGame.start_new()
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	(runner.find_child("Tutorial") as Tutorial).skip()
+	var ledger := (runner.scene() as SolarSystem).get_ledger()
+	assert_int(ledger.credits).is_equal(TutorialRules.CREDITS)
+	assert_int(ledger.get_rating_count()).is_equal(1)
+	assert_float(ledger.get_recent_rating()).is_equal(TutorialRules.STARS)
+
+	SaveGame.start_new()
+	runner = scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	ledger = (runner.scene() as SolarSystem).get_ledger()
+	assert_int(ledger.credits).is_equal(TutorialRules.CREDITS)
+	assert_int(ledger.get_rating_count()).is_equal(1)
+	assert_float(ledger.get_recent_rating()).is_equal(TutorialRules.STARS)
+
+
 # The zoomed map rescaled the star's meshes, the heat zone's disc among them, and left it
 # 2 units across inside the star once the map zoomed out: the zone never showed.
 func test_the_heat_zone_fades_in_full_size_once_the_map_zooms_out() -> void:
@@ -238,6 +279,10 @@ func test_the_heat_zone_fades_in_full_size_once_the_map_zooms_out() -> void:
 # Waits until the guide card shows the card that starts with [param text], fully open.
 func _is_holding(bus: FrameshiftBus) -> bool:
 	return bus.state == FrameshiftBus.State.HOLDING
+
+
+func _is_docked(bus: FrameshiftBus) -> bool:
+	return bus.state == FrameshiftBus.State.DOCKED
 
 
 func _wait_for_card(guide: GuideCard, text: String) -> void:

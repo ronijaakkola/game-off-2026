@@ -4,7 +4,8 @@ extends Node
 ## playing while the game is paused. It owns the mixer's buses: code names a bus as an
 ## [enum Bus], never by its name. The music plays on the Muffle bus, which feeds Music:
 ## [method muffle_music] eases a low-pass filter and a duck in on it, so the Music volume
-## stays the player's setting.
+## stays the player's setting. [method set_view_muffle] sets a second muffle that the caller
+## moves itself, as the star chart does with its zoom; the deeper of the two is heard.
 
 ## The buses in core/audio/default_bus_layout.tres.
 enum Bus { MASTER, MUSIC, SFX, MUFFLE }
@@ -28,6 +29,13 @@ const MUFFLE_IN_SECONDS := 0.4
 const MUFFLE_OUT_SECONDS := 0.6
 ## The music's tempo, in beats a minute, for sounds that land on its beat.
 const MUSIC_BPM := 88.0
+## Seconds the web's reading of a clip's position stays behind what is heard, after its first
+## second (docs/web-constraints.md, Audio).
+const WEB_POSITION_LAG := 1.0
+
+## Seconds [method seconds_to_beat] adds to the position it reads:
+## [constant WEB_POSITION_LAG] on the web, nothing elsewhere.
+var position_lag := WEB_POSITION_LAG if OS.has_feature("web") else 0.0
 
 var _music_players: Array[AudioStreamPlayer] = []
 var _music_tweens: Array[Tween] = [null, null]
@@ -40,6 +48,8 @@ var _next_sfx := 0
 # How muffled the music is, from 0 to 1, and the one tween that moves it.
 var _muffle := 0.0
 var _muffling: Tween
+# The muffle set_view_muffle holds, from 0 to 1.
+var _view_muffle := 0.0
 
 
 func _ready() -> void:
@@ -87,7 +97,9 @@ func seconds_to_beat(beats := 1.0) -> float:
 		return 0.0
 	var step := 60.0 / MUSIC_BPM * beats
 	# A mix is not made every frame, so the position lags by the time since the last one.
-	var position := player.get_playback_position() + AudioServer.get_time_since_last_mix()
+	var position := (
+		player.get_playback_position() + AudioServer.get_time_since_last_mix() + position_lag
+	)
 	return fposmod(-position, step)
 
 
@@ -107,9 +119,27 @@ func muffle_music(muffled: bool) -> void:
 	_muffling.tween_method(_set_muffle, _muffle, 1.0 if muffled else 0.0, seconds)
 
 
-## How muffled the music is, from 0 (clear) to 1 (fully muffled).
+## How muffled [method muffle_music] has made the music, from 0 (clear) to 1 (fully
+## muffled), whatever [method set_view_muffle] holds.
 func get_muffle() -> float:
 	return _muffle
+
+
+## Muffles the music by [param amount], from 0 (clear) to 1 (as fully as
+## [method muffle_music] does), at once: the caller eases it. It stands apart from
+## [method muffle_music], so a call closing doesn't clear it; the deeper of the two is heard.
+func set_view_muffle(amount: float) -> void:
+	amount = clampf(amount, 0.0, 1.0)
+	# Called every frame with the chart closed, so it leaves the mixer alone when nothing moves.
+	if amount == _view_muffle:
+		return
+	_view_muffle = amount
+	_apply_muffle()
+
+
+## What [method set_view_muffle] holds.
+func get_view_muffle() -> float:
+	return _view_muffle
 
 
 ## How loud [param stream] plays, as a multiple of how it was recorded: 1 as recorded, up to
@@ -160,9 +190,14 @@ func get_volume(bus: Bus) -> float:
 	return AudioServer.get_bus_volume_linear(_index(bus))
 
 
-# The cutoff moves in octaves, as the ear hears pitch, so it closes evenly.
 func _set_muffle(amount: float) -> void:
 	_muffle = amount
+	_apply_muffle()
+
+
+# The cutoff moves in octaves, as the ear hears pitch, so it closes evenly.
+func _apply_muffle() -> void:
+	var amount := maxf(_muffle, _view_muffle)
 	var bus := _index(Bus.MUFFLE)
 	var filter := AudioServer.get_bus_effect(bus, 0) as AudioEffectLowPassFilter
 	filter.cutoff_hz = exp(lerpf(log(OPEN_CUTOFF), log(MUFFLED_CUTOFF), amount))

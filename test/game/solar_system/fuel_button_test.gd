@@ -29,7 +29,7 @@ func test_the_fuel_button_stays_held_while_a_pan_key_moves_the_camera() -> void:
 	row.add_child(button)
 	row.add_child(neighbour)
 	var runner := scene_runner(row)
-	button.show_fuel(0.5, "8 credits", true, "")
+	button.show_fuel(0.5, 8, true, "")
 	await runner.simulate_frames(2)
 	runner.set_mouse_position(button.get_global_rect().get_center())
 	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
@@ -49,3 +49,14 @@ func test_the_fuel_button_stays_held_while_a_pan_key_moves_the_camera() -> void:
 	runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
 	await runner.simulate_frames(2)
 	assert_bool(button.is_held()).is_false()
+
+
+# A nearly full tank's fill rounds down to no whole credit, and read "$ 0", as if free.
+func test_a_fill_under_one_credit_reads_under_one() -> void:
+	var button := (load(SCENE) as PackedScene).instantiate() as FuelButton
+	var runner := scene_runner(button)
+	button.show_fuel(0.99, 0, true, "")
+	await runner.simulate_frames(2)
+
+	var shown := (button.find_child("CostLabel") as Label).text
+	assert_str(shown).is_equal(FuelButton.UNDER_ONE_TEXT)

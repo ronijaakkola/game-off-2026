@@ -9,7 +9,8 @@ extends Node
 ## [method sell_point]), and with the Bottomless complaints box the ledger counts no poor
 ## rating ([member Ledger.complaints_box]).
 ## It adds the debug panel's Resources card, whose buttons give credits and
-## research points for testing, and Research, which opens the screen from anywhere. So the
+## research points for testing, and Research, which opens the screen from anywhere, researches
+## every upgrade free and takes them all back out. So the
 ## first visit always has something to research, the screen opening with nothing researched and
 ## nothing the player can pay for quietly raises their credits to the cheapest upgrade's. It
 ## remembers which upgrades the player could pay for when they last closed the screen, so the dock
@@ -25,6 +26,10 @@ const DEBUG_GROUP := "Research"
 const DEBUG_RESOURCES_GROUP := "Resources"
 ## The debug panel's button that opens the screen from anywhere.
 const DEBUG_OPEN_TEXT := "Research"
+## The debug panel's button that researches every upgrade for free.
+const DEBUG_ALL_TEXT := "Research all"
+## The debug panel's button that takes every upgrade back out.
+const DEBUG_RESET_TEXT := "Reset upgrades"
 ## The credits a research point trades for with the Research grant, buying or selling.
 const POINT_PRICE := 200
 
@@ -62,6 +67,8 @@ func _ready() -> void:
 	bus.get_stats().get_traits().changed.connect(_on_trait_changed)
 	_fit_complaints_box()
 	DebugPanel.add_button(DEBUG_OPEN_TEXT, open_screen, self, DEBUG_GROUP)
+	DebugPanel.add_button(DEBUG_ALL_TEXT, _debug_research_all, self, DEBUG_GROUP)
+	DebugPanel.add_button(DEBUG_RESET_TEXT, _debug_reset_upgrades, self, DEBUG_GROUP)
 	var credits_text := "Add %d credits" % DEBUG_CREDITS
 	DebugPanel.add_button(credits_text, _debug_add_credits, self, DEBUG_RESOURCES_GROUP)
 	var research_text := "Add %d research" % DEBUG_RESEARCH
@@ -210,3 +217,16 @@ func _debug_add_credits() -> void:
 # The debug panel's Add research, shown under the research points' count.
 func _debug_add_research() -> void:
 	ledger.earn_research(DEBUG_RESEARCH)
+
+
+# The debug panel's Research all: every upgrade in every tree, free, whatever stage is open.
+func _debug_research_all() -> void:
+	for tree: ResearchTree in trees:
+		for upgrade: Upgrade in tree.upgrades:
+			_research.research(upgrade)
+
+
+# The debug panel's Reset upgrades: every upgrade back out, and none counted as seen.
+func _debug_reset_upgrades() -> void:
+	_research.clear()
+	_seen.clear()

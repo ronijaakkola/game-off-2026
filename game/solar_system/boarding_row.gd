@@ -109,6 +109,7 @@ func _ready() -> void:
 	(%Panel as Control).minimum_size_changed.connect(_fit)
 	# An off button still gets its clicks as input, though it never emits pressed.
 	(%BoardButton as Control).gui_input.connect(_on_board_button_gui_input)
+	(%Panel as Control).mouse_entered.connect(Feedback.hover_sound)
 	_show()
 	_show_button()
 	_show_along()
@@ -275,4 +276,5 @@ func _on_panel_gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and not _leaving:
 		accept_event()
+		Feedback.click_sound()
 		clicked.emit(passenger)

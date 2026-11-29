@@ -69,8 +69,8 @@ const LIGHTEST_BUMP := 0.35
 ## count: a gap flies this much wider on each side than it looks.
 @export_range(0.0, 2.0, 0.01) var gap_leeway := 0.5
 @export_group("Sound")
-## Each knock's sound. None is silent.
-@export var bump_sound: AudioStream
+## The sounds of a knock, one picked at random for each. None is silent.
+@export var bump_sounds: Array[AudioStream] = []
 ## How far its pitch strays at random from knock to knock (0.15 is ±15%).
 @export_range(0.0, 0.5, 0.01) var bump_pitch_jitter := 0.15
 ## How loud the lightest knock sounds, as a share of the hardest one: in between, a harder
@@ -185,9 +185,9 @@ func _bump() -> void:
 	bus.get_model().jolt(side * bump_jolt / FeltPush.MAX)
 	var heading := bus.global_basis.z
 	Feedback.shake(bump_shake, Vector2(heading.x, heading.z))
-	if bump_sound:
+	if not bump_sounds.is_empty():
 		var volume := remap(strength, LIGHTEST_BUMP, 1.0, light_bump_volume, 1.0)
-		Audio.play_sfx(bump_sound, bump_pitch_jitter, volume)
+		Audio.play_sfx(bump_sounds.pick_random(), bump_pitch_jitter, volume)
 	bumped.emit()
 
 

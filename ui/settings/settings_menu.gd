@@ -14,8 +14,6 @@ extends MenuScreen
 ## The campaign was reset from the screen.
 signal campaign_reset
 
-const DEMO_SFX := preload("res://ui/audio/ui_click.ogg")
-
 ## Whether the screen offers to reset the campaign. The main menu's does; the pause menu's
 ## doesn't, since the run under it would save over the reset at the next planet.
 @export var offers_campaign_reset := false
@@ -90,4 +88,4 @@ func _on_reset_campaign_button_confirmed() -> void:
 
 
 func _on_sfx_volume_drag_ended(_value_changed: bool) -> void:
-	Audio.play_sfx(DEMO_SFX)
+	Feedback.click_sound()

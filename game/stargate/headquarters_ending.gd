@@ -10,8 +10,9 @@ extends Node
 ## systems ([method SystemJump.leave]). Either way the screen then fades to black, slowly,
 ## over [constant FADE_SECONDS], holds there, and the end screen comes ([SceneFlow],
 ## [EndScreen]). The choice ends the run, every level done, and the campaign's record keeps
-## the ending ([method Campaign.finish]). Under Reduce motion the fade is the same: it
-## moves nothing.
+## the ending ([method Campaign.finish]), for a run the main menu started: a scene run on
+## its own leaves the save alone. Under Reduce motion the fade is the same: it moves
+## nothing.
 
 const END_SCREEN_SCENE := "res://ui/end_screen/end_screen.tscn"
 const KICKED_PASSENGER := preload("res://game/passengers/kicked_passenger.tscn")
@@ -59,6 +60,8 @@ const FLEE_DISTANCE := 40.0
 @export var cabin: Cabin
 ## Holds The Boss's figure once they are out.
 @export var world: Node3D
+## Whether the main menu started the run, so the choice ends it in the save.
+@export var saver: GameSaver
 
 # The Boss on their way into the hole, the seconds they have been out, and how fast the
 # hole pulls them now.
@@ -99,7 +102,8 @@ func ask() -> void:
 	boss.accept_text = FLEE_ANSWER
 	choice_panel.open(ceo, boss, NOTES)
 	var kicks: bool = await choice_panel.chosen
-	Campaign.finish(Campaign.Ending.KILLED if kicks else Campaign.Ending.SAVED)
+	if saver and saver.is_saved_run():
+		Campaign.finish(Campaign.Ending.KILLED if kicks else Campaign.Ending.SAVED)
 	if kicks:
 		_kick()
 	else:

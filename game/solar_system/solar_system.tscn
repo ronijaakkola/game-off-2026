@@ -244,9 +244,10 @@ heat_zone = NodePath("../HeatZone")
 bus = NodePath("../Bus")
 capsules = NodePath("../CapsuleField")
 
-[node name="SystemMusic" type="Node" parent="." unique_id=2090082079 node_paths=PackedStringArray("star_map")]
+[node name="SystemMusic" type="Node" parent="." unique_id=2090082079 node_paths=PackedStringArray("star_map", "star_chart")]
 script = ExtResource("190_music")
 star_map = NodePath("../StarMap")
+star_chart = NodePath("../StarChart")
 
 [node name="Bus" parent="." unique_id=805807659 node_paths=PackedStringArray("start_planet") instance=ExtResource("12_bus")]
 unique_name_in_owner = true
@@ -275,7 +276,7 @@ cabin = NodePath("../Cabin")
 notices = NodePath("../Hud/Notices")
 boss_pick_up = NodePath("../BossPickUp")
 
-[node name="Tutorial" type="Node" parent="." unique_id=2043270291 node_paths=PackedStringArray("bus", "cabin", "intro", "dock_panel", "passenger_panel", "portrait_studio", "bus_bars", "resource_bar", "trip_arc", "home", "destination", "hud", "rig", "capsules", "lab_badges", "pause_menu", "guide")]
+[node name="Tutorial" type="Node" parent="." unique_id=2043270291 node_paths=PackedStringArray("bus", "cabin", "intro", "dock_panel", "passenger_panel", "portrait_studio", "bus_bars", "resource_bar", "trip_arc", "home", "destination", "hud", "rig", "capsules", "lab_badges", "pause_menu", "guide", "fuel_pump")]
 unique_name_in_owner = true
 script = ExtResource("112_tutorial")
 bus = NodePath("../Bus")
@@ -295,6 +296,7 @@ capsules = NodePath("../CapsuleField")
 lab_badges = NodePath("../Hud/LabBadges")
 pause_menu = NodePath("../PauseMenu")
 guide = NodePath("../Hud/GuideCard")
+fuel_pump = NodePath("../FuelPump")
 
 [node name="Call" type="Node" parent="Tutorial" unique_id=1313732372 node_paths=PackedStringArray("hud", "notices", "transmission_panel")]
 script = ExtResource("115_call")
@@ -609,7 +611,7 @@ star_chart = NodePath("../StarChart")
 planet_panel = NodePath("../Hud/PlanetPanel")
 bus_panel = NodePath("../Hud/BusPanel")
 
-[node name="HeadquartersEnding" type="Node" parent="." unique_id=1688197194 node_paths=PackedStringArray("search", "choice_panel", "system_jump", "bus", "rig", "hud", "star_map", "cabin", "world")]
+[node name="HeadquartersEnding" type="Node" parent="." unique_id=1688197194 node_paths=PackedStringArray("search", "choice_panel", "system_jump", "bus", "rig", "hud", "star_map", "cabin", "world", "saver")]
 script = ExtResource("214_headquarters_ending")
 search = NodePath("../HeadquartersSearch")
 choice_panel = NodePath("../ChoicePanel")
@@ -620,8 +622,9 @@ hud = NodePath("../Hud")
 star_map = NodePath("../StarMap")
 cabin = NodePath("../Cabin")
 world = NodePath("../World")
+saver = NodePath("../GameSaver")
 
-[node name="StarTravel" type="Node" parent="." unique_id=200201080 node_paths=PackedStringArray("boss_pick_up", "headquarters_trip", "star_chart", "star_map", "bus", "waiting", "saver", "card", "close_button")]
+[node name="StarTravel" type="Node" parent="." unique_id=200201080 node_paths=PackedStringArray("boss_pick_up", "headquarters_trip", "star_chart", "star_map", "bus", "waiting", "capsules", "saver", "card", "close_button")]
 script = ExtResource("204_star_travel")
 boss_pick_up = NodePath("../BossPickUp")
 headquarters_trip = NodePath("../HeadquartersTrip")
@@ -629,6 +632,7 @@ star_chart = NodePath("../StarChart")
 star_map = NodePath("../StarMap")
 bus = NodePath("../Bus")
 waiting = NodePath("../WaitingPassengers")
+capsules = NodePath("../CapsuleField")
 saver = NodePath("../GameSaver")
 card = NodePath("../Hud/StarCard")
 close_button = NodePath("../Hud/CloseStarChart")
