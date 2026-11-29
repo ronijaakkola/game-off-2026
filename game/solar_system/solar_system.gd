@@ -374,6 +374,9 @@ func _start_passengers() -> void:
 func _on_tutorial_finished() -> void:
 	(%GameSaver as GameSaver).finish_tutorial()
 	_start_as_after_tutorial()
+	# Skipped before the ride, its rating is new to the HUD, which shows it only once
+	# committed, as on getting off.
+	(%ResearchLab as ResearchLab).commit()
 	close_planet()
 	close_bus()
 	(%MapZoom as MapZoom).zoom_out()
