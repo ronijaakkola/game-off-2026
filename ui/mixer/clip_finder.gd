@@ -15,6 +15,7 @@ const SKIPPED: Array[String] = [
 	"test/",
 	"tools/",
 	"game/transmissions/voice/",
+	"game/bus/charge_stretched/",
 	"ui/audio/bgm1/",
 	"ui/audio/bgm2/",
 	"ui/audio/bgm3/",
