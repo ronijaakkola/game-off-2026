@@ -72,6 +72,9 @@ const MOOD_FADE_SECONDS := 0.3
 ## Seconds the options take to fade in, or out. A fade is no motion, so Reduce motion keeps
 ## it.
 const OPTIONS_SECONDS := 0.18
+const TOOLTIP := preload("res://ui/tooltip/tooltip.tscn")
+const KICK_TOOLTIP_TITLE := "Kick off the bus"
+const KICK_TOOLTIP_TEXT := "They pay nothing, and everyone else on board loses happiness."
 ## Seconds the card shows the rating before it can slide out, counted from
 ## [method show_rating]. Long enough for five stars to fill and be read, and for five to
 ## cheer and their line to be read.
@@ -159,7 +162,7 @@ func _ready() -> void:
 	photo.riding = true
 	photo.studio = portrait_studio
 	photo.passenger = passenger
-	(%Options as Control).add_theme_constant_override(&"margin_left", roundi(options_gap))
+	_add_kick_tooltip()
 	_show()
 	_fit_slot()
 
@@ -363,16 +366,21 @@ func _fade_options(open: bool) -> void:
 	)
 
 
-# The options sit right of the card, past [member options_gap], centred on the panel.
+# The kick button sits at the end of the name row, faded by [member _reveal]. It keeps its
+# room while hidden, so the name never shifts, and takes the pointer only once it shows.
 func _place_options() -> void:
-	var options := %Options as Control
-	options.visible = _reveal > 0.0
-	if not options.visible:
-		return
-	var panel := %Panel as Control
-	options.size = options.get_combined_minimum_size()
-	options.position = Vector2(size.x + _shift, GAP + (panel.size.y - options.size.y) * 0.5)
-	options.modulate.a = _reveal
+	var kick := %KickButton as Button
+	kick.modulate.a = _reveal
+	kick.mouse_filter = Control.MOUSE_FILTER_STOP if _reveal > 0.5 else Control.MOUSE_FILTER_IGNORE
+
+
+func _add_kick_tooltip() -> void:
+	var tooltip := TOOLTIP.instantiate() as Tooltip
+	tooltip.target = %KickButton
+	tooltip.title = KICK_TOOLTIP_TITLE
+	tooltip.sentence = KICK_TOOLTIP_TEXT
+	tooltip.side = Tooltip.Side.RIGHT
+	(%KickButton as Button).add_child(tooltip)
 
 
 func _show() -> void:

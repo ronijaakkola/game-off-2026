@@ -455,19 +455,6 @@ def sleeping_pod_model(root):
     letter(root, "z", 0.5, LILAC, (1.5, -0.45, 2.3), rot=(80, 0, 35))
 
 
-def shock_absorber_model(root):
-    """A shock absorber: a damper with a spring round it."""
-    part = group(root, (0, 0, 1.3), rot=(0, 22, 0))
-    cyl(part, 0.3, 0.3, 1.0, DARK, (0, 0, -0.55), verts=20, bevel=0.04)
-    cyl(part, 0.13, 0.13, 1.3, GREY, (0, 0, 0.5), verts=12, bevel=0)
-    for z in (-1.22, 1.25):
-        torus(part, 0.2, 0.09, GREY, (0, 0, z), rot=(90, 0, 0), segments=20)
-    for z in (-0.28, 1.02):
-        cyl(part, 0.52, 0.52, 0.1, GREY, (0, 0, z), verts=24, bevel=0.03)
-    for i in range(4):
-        torus(part, 0.42, 0.085, BLUE, (0, 0, -0.08 + i * 0.3), rot=(12, 0, 0))
-
-
 def food_dispenser_model(root):
     """A vending machine with snacks behind its glass."""
     box(root, (1.25, 0.8, 2.0), LILAC, (0, 0, 1.0), bevel=0.08)
@@ -617,7 +604,6 @@ ICONS = {
     "business_class": business_class_model,
     "space_invaders": arcade_model,
     "sleeping_pods": sleeping_pod_model,
-    "shock_absorbers": shock_absorber_model,
     "food_dispenser": food_dispenser_model,
     "placeholder": placeholder_model,
 }

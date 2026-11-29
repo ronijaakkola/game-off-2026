@@ -25,9 +25,10 @@ signal boarded(passenger: Passenger)
 signal getting_off(passenger: Passenger)
 ## [param passenger] got off at their destination and paid [param payout] credits.
 signal delivered(passenger: Passenger, payout: int)
-## The player kicked [param passenger] off the bus mid-ride ([method kick]). They pay
-## nothing and rate nothing, and the rest take a [constant KICK_SHOCK].
-signal kicked(passenger: Passenger)
+## [param passenger] was kicked off the bus mid-ride ([method kick]). They pay nothing and
+## rate nothing. By the player, the rest take a [constant KICK_SHOCK]; with
+## [param made_room], a VIP or The Boss kicked them to make room ([Seating]), and nobody does.
+signal kicked(passenger: Passenger, made_room: bool)
 ## [param passenger] stayed behind in space, as the bus jumped to the next star system or
 ## as they hopped out ([method leave_behind]). They pay nothing and rate nothing.
 signal left_behind(passenger: Passenger)
@@ -114,6 +115,14 @@ var comfort := Comfort.new()
 var portion := 1.0
 ## Who loves the rocks or the heat, as a quest leaves them.
 var fondness := Fondness.new()
+## How much of a request the player's hold serves a second: all of it in
+## [constant HAND_SECONDS], times the SERVING_SPEED stat of the bus the cabin follows.
+var hand_rate: float:
+	get:
+		var speed := (
+			_bus_stats.get_stat(BusStats.Type.SERVING_SPEED).get_value() if _bus_stats else 1.0
+		)
+		return speed / HAND_SECONDS
 
 var _passengers: Array[Passenger] = []
 # The stop under way: who still gets off, with what they pay, and who still gets on.
@@ -231,9 +240,10 @@ func get_serving_amenity(passenger: Passenger) -> Amenity:
 
 
 ## The player kicks [param passenger] off the bus: they leave their seat at once, wherever
-## the bus is, paying and rating nothing, and everyone left takes [constant KICK_SHOCK]
-## when [param shocks]. False, and nothing happens, when they aren't on board, as when they
-## are already getting off at a stop.
+## the bus is, paying and rating nothing, and everyone left takes [constant KICK_SHOCK].
+## Without [param shocks], someone boarding kicked them to make room, and nobody takes it.
+## False, and nothing happens, when they aren't on board, as when they are already getting
+## off at a stop.
 func kick(passenger: Passenger, shocks := true) -> bool:
 	if passenger not in _passengers:
 		return false
@@ -241,7 +251,7 @@ func kick(passenger: Passenger, shocks := true) -> bool:
 	_forget(passenger)
 	if shocks:
 		shock(KICK_SHOCK)
-	kicked.emit(passenger)
+	kicked.emit(passenger, not shocks)
 	return true
 
 
@@ -264,15 +274,16 @@ func shock(amount: float) -> void:
 		passenger.shock(amount)
 
 
-## A rock knocks the bus: everyone on board takes a shock of [param amount], but for
-## whoever loves the rocks ([member fondness]), whom it lifts by as much, at once and in
-## what they can reach for the rest of their ride, as a quest done does, and sets dancing
-## for a moment.
-## A shock wears off as happiness climbs back; the lift stays, so it is felt.
-func bump(amount: float) -> void:
+## A rock knocks the bus: everyone on board takes a shock of [param amount] and is
+## [member Passenger.shaken] for [param shaken_seconds] of flying, getting over it slowly,
+## but for whoever loves the rocks ([member fondness]), whom it lifts by as much, at once
+## and in what they can reach for the rest of their ride, as a quest done does, and sets
+## dancing for a moment. The lift stays, so it is felt.
+func bump(amount: float, shaken_seconds := 0.0) -> void:
 	for passenger: Passenger in _passengers:
 		if not fondness.has(passenger, Fondness.Kind.ROCKS):
 			passenger.shock(amount)
+			passenger.shaken = maxf(passenger.shaken, shaken_seconds)
 			continue
 		passenger.quest_bonus -= amount
 		passenger.happiness = minf(passenger.happiness - amount, Passenger.MAX_HAPPINESS)
@@ -411,7 +422,7 @@ func _serve_request(passenger: Passenger, delta: float) -> void:
 	else:
 		passenger.show_request("")
 	if _hands.has(passenger):
-		rate += _get_hand_speed() / HAND_SECONDS
+		rate += hand_rate
 	if rate > 0.0:
 		passenger.feed(rate * delta, portion)
 	if not passenger.request:
@@ -449,12 +460,6 @@ func get_research_points(passenger: Passenger) -> int:
 func _seat_class(passenger: Passenger) -> void:
 	var extra := passenger.type.business_class_stops if _has(BusTraits.Type.BUSINESS_CLASS) else 0
 	passenger.ride.tolerance = passenger.type.stop_tolerance + extra
-
-
-# How many times as fast as [constant HAND_SECONDS] the player serves: the SERVING_SPEED
-# stat of the bus the cabin follows, or 1 before it follows one.
-func _get_hand_speed() -> float:
-	return _bus_stats.get_stat(BusStats.Type.SERVING_SPEED).get_value() if _bus_stats else 1.0
 
 
 # What the bus's upgrades add to everyone's happiness as a better bus to ride.

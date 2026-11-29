@@ -3,11 +3,10 @@ extends Node
 ## or with `revealed` in the light, with `dressed` in their briefcase and bowtie; with
 ## `quest` a passenger's quest with a reward and Yes and No; with `tim` Major Tim's hop,
 ## which pays one of Tim's Gadgets; with `vip` a VIP's call with
-## their tour; or with `goals_met` The Boss's call
-## once every goal is met (`unanswered` for the
-## call left ringing); or with `mechanic` the mechanic's first call; or with `ceo` the
-## CEO's call from the dark. `skip` shows it all
-## at once, as a click on the modal does.
+## their tour; or with `goals_met` The Boss's call once every goal is met (`unanswered` for
+## the call left ringing); or with `fired` The Boss firing the player; or with `mechanic`
+## the mechanic's first call; or with `ceo` the CEO's call from the dark. `skip` shows it
+## all at once, as a click on the modal does.
 
 
 func _ready() -> void:
@@ -47,6 +46,19 @@ func _ready() -> void:
 		transmission.text = opening + GoalsMetCall.OFFER
 		transmission.accept_text = GoalsMetCall.JUMP_ANSWER
 		transmission.decline_text = GoalsMetCall.STAY_ANSWER
+	elif "fired" in args:
+		transmission = Transmission.from_boss()
+		transmission.caller_name = GoalsMetCall.CALLER
+		transmission.mood = Passenger.Mood.FURIOUS
+		transmission.text = BossWarning.FIRINGS[BossWarning.Reason.CREDITS]
+		transmission.accept_text = BossWarning.RESTART_ANSWER
+		transmission.decline_text = BossWarning.MAIN_MENU_ANSWER
+		var ledger := Ledger.new()
+		ledger.credits = -100
+		transmission.quest = BossWarning.fired_reason(BossWarning.Reason.CREDITS, ledger)
+		transmission.quest_flag = false
+		transmission.accept_icon = BossWarning.RESTART_ICON
+		transmission.decline_icon = BossWarning.MAIN_MENU_ICON
 	elif "mechanic" in args:
 		transmission = Transmission.from_mechanic()
 		transmission.text = MechanicCall.RESEARCH_TEXT

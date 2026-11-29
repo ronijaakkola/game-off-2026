@@ -68,6 +68,9 @@ var text := ""
 ## set, follows it with its icon and name.
 var quest := ""
 var quest_planet: Planet
+## Whether the quest row starts with its flag. Off for a row that only says why, as The
+## Boss's firing says why the player was fired.
+var quest_flag := true
 ## What follows the planet's name there, such as "when hot enough", or empty.
 var quest_condition := ""
 ## The planets a quest asks for after that one, in order, shown under it, as a VIP's tour.
@@ -86,6 +89,10 @@ var decline_text := ""
 ## the primary button, as wide as each other, the decline label on the left, and either
 ## accepts.
 var answers_alike := false
+## Icons before the primary and the quiet button's labels, or null for none, as for answers
+## that leave the game rather than talk back.
+var accept_icon: Texture2D
+var decline_icon: Texture2D
 
 
 ## A transmission from [param passenger], in their look, mood and badges. The [Castaway]
