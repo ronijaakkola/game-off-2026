@@ -9,7 +9,7 @@ extends Control
 const TOOLTIP := preload("res://ui/tooltip/tooltip.tscn")
 const PAUSE := preload("res://shared/icons/pause.svg")
 const TOOLTIP_TITLE := "Docked"
-const TOOLTIP_TEXT := "Passengers lose no happiness while the bus is docked."
+const TOOLTIP_TEXT := "Passengers lose no happiness while the bus is docked to a planet."
 const FILL_COLOR := Color(0.106, 0.09, 0.251)
 const RIM_COLOR := Color(0.957, 0.945, 1.0)
 ## The disc's size, its rim's width and the icon's size, in pixels.

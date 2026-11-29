@@ -227,7 +227,7 @@ symbol = ExtResource("13_honk")
 layout_mode = 0
 target = NodePath("..")
 title = "Honk"
-sentence = "Near a planet, someone new may turn up to wait there."
+sentence = "Honking near a planet may increase the amount of waiting passengers."
 side = 1
 
 [node name="FrameshiftKey" type="Button" parent="BusBar/Row/Controls" unique_id=1574264474]

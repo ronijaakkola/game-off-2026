@@ -10,7 +10,7 @@
 script = ExtResource("1_type")
 display_name = "VIP"
 badges = Array[Texture2D]([ExtResource("5_star")])
-description = "They call to be picked up and want several stops in order. They pay well."
+description = "They call to be picked up and ask for several stops in order. They pay well."
 fare_multiplier = 1.6
 research_points = 3
 seats = 2

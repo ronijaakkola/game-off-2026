@@ -152,7 +152,7 @@ func test_overheated_a_course_can_be_set_but_the_key_is_off_until_it_cools_down(
 
 	assert_array(bus.get_route_planets()).contains([terra])
 	assert_int(bus.state).is_equal(FrameshiftBus.State.DOCKED)
-	assert_str(_text(runner, "StateLabel")).is_equal("Overheated: cooling down")
+	assert_str(_text(runner, "StateLabel")).is_equal("Overheated, cooling down")
 	assert_bool(key.disabled).is_true()
 
 	await assert_func(bus.temperature, "is_cooling").wait_until(2000).is_false()

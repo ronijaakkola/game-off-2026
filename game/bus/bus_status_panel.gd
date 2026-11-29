@@ -31,8 +31,8 @@ const FUEL_NOISE: Array[String] = ["ERR", "---", "NaN%", "999%", "-12%", "0%"]
 const TEMPERATURE_NOISE: Array[String] = ["ERR", "---", "NaN°", "-273°", "9999°", "0°"]
 const SCRAMBLE_STEP := 0.09
 ## What the Shield key's tooltip says, and says once the shield keeps the rocks off too.
-const SHIELD_TIP := "For a few seconds, the star can't heat the bus."
-const SHIELD_ROCKS_TIP := "For a few seconds, the star can't heat the bus and rocks can't knock it."
+const SHIELD_TIP := "Protects the bus from heat for a few seconds."
+const SHIELD_ROCKS_TIP := "Protects the bus from heat and rocks for a few seconds."
 
 ## The bus whose status it shows.
 @export var bus: FrameshiftBus:

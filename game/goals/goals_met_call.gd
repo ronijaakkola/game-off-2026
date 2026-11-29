@@ -20,17 +20,19 @@ const CALLER := "Your Boss"
 const OFFER := (
 	"Most of you don't get this far, but maybe I have a use for you after all. There's more "
 	+ "[money]money[/money] to be made in another system, and I want you there immediately. "
-	+ "Anyone still on your bus can find their own way."
+	+ "Say a word, and I get your bus transferred there."
 )
 const JOIN_OFFER := (
 	"You've worked every system I have. From now on they're all your route, and so is all "
 	+ "the [money]money[/money] in them."
 )
 const TEXT := "What, really? You did it? "
-const UNANSWERED_TEXT := "Number one rule: when I call, you [shout]pick[/shout] up. "
+const UNANSWERED_TEXT := (
+	"You have made this far. Do not start fooling around and " + "[shout]pick[/shout] up. "
+)
 ## The answer that jumps, the one that stays in the system for now, and the one that joins
 ## every system.
-const JUMP_ANSWER := "Jump to new system"
+const JUMP_ANSWER := "Move to new system"
 const STAY_ANSWER := "Stay for now"
 const JOIN_ANSWER := "Sure boss"
 

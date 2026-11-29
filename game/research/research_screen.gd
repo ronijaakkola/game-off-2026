@@ -47,8 +47,8 @@ const CARD_BOTTOM := 16.0
 ## height, colours and the gap between it and the line either side.
 const PROMOTION_TEXT := "Requires promotion"
 const NEXT_LEVEL_TEXT := "Opens in next level"
-const SHIPMENT_TEXT := "New shipment in %d deliveries"
-const SHIPMENT_ONE_TEXT := "New shipment in 1 delivery"
+const SHIPMENT_TEXT := "New shipment in %d passengers"
+const SHIPMENT_ONE_TEXT := "New shipment in 1 passenger"
 const SHIPMENT_DUE_TEXT := "New shipment arriving"
 const PROMOTION_HEIGHT := 20.0
 const PROMOTION_FILL := Color("2a2450")

@@ -60,8 +60,8 @@ const HINTS := {
 		title = "Thirsty passengers",
 		text =
 		(
-			"Passengers want drinks too, now. A drink isn't handed over like a snack: drag "
-			+ "the slider all the way to the right to pour it!"
+			"Passengers want drinks too. Serving drinks requires precision. Drag the slider "
+			+ "all the way to the right to pour it!"
 		),
 		side = GuideCard.Side.RIGHT,
 		awaits_action = true,
@@ -92,8 +92,8 @@ const HINTS := {
 		text =
 		(
 			"They want you to visit multiple planets, and do not stand waiting even when "
-			+ "docked to a planet. They always want the next seat empty, so they take 2 seats "
-			+ "from your bus."
+			+ "docked to a planet. They always want the adjacent seat empty, so they take 2 "
+			+ "seats from your bus."
 		),
 		side = GuideCard.Side.LEFT,
 	},
@@ -102,8 +102,8 @@ const HINTS := {
 		title = "Asteroid field",
 		text =
 		(
-			"The rocks slow the bus to a crawl, and every knock shakes up your passengers. "
-			+ "Fly through a gap, or go around the field."
+			"The rocks slow the bus down, and every knock shakes up your passengers. Try to "
+			+ "find a gap!"
 		),
 		side = GuideCard.Side.ABOVE,
 	},
@@ -156,7 +156,7 @@ const HINTS := {
 		text =
 		(
 			"You can keep working in this system as long as you like. When you are ready, "
-			+ "click here to move to the next level."
+			+ "click here to get transferred to the next level."
 		),
 		side = GuideCard.Side.LEFT,
 	},

@@ -48,9 +48,12 @@ const RESEARCH_TEXT := (
 const STAGE_TEXTS: Array[String] = [
 	(
 		"Good news, kid! A new shipment of parts just came in. Find a research lab, and it "
-		+ "will have a lot of new toys for you!"
+		+ "will have a lot of new toys for your bus!"
 	),
-	"Last shipment, and the best I've got. The lab has the final upgrades in every tree.",
+	(
+		"Last shipment, and it is the best I've got. The lab has the final upgrades in every "
+		+ "tree. You will not want to miss these!"
+	),
 ]
 ## What the player answers each of the mechanic's calls.
 const ANSWER := "Thanks, Rusty!"

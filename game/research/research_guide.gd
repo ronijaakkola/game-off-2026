@@ -67,7 +67,8 @@ const CARDS := {
 		text =
 		(
 			"Here are some credits and research points to get you started. Press and hold "
-			+ "Door chime to research it! The game is paused while the lab is open."
+			+ "the Door chime upgrade to research it! The game is paused while the lab is "
+			+ "open. "
 		),
 		side = GuideCard.Side.BELOW,
 		got_it = false,

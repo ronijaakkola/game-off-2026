@@ -20,7 +20,7 @@
 [sub_resource type="Resource" id="Resource_station_waiting_lounge"]
 script = ExtResource("2_upgrade")
 title = "Station waiting lounge"
-description = "Waiting passengers grow happier the longer they wait, and ride happier for it."
+description = "Waiting passengers become happier the longer they wait at a planet."
 icon = ExtResource("30_station_waiting_lounge")
 credits = 120
 points = 2
@@ -41,7 +41,7 @@ tier = 1
 [sub_resource type="Resource" id="Resource_free_station_coffee"]
 script = ExtResource("2_upgrade")
 title = "Free station coffee"
-description = "A passenger's first request comes 50% later."
+description = "Delays the first snack or drink request from passengers by 50%."
 icon = ExtResource("30_free_station_coffee")
 credits = 240
 points = 4
@@ -53,7 +53,7 @@ column = 2
 [sub_resource type="Resource" id="Resource_timetables"]
 script = ExtResource("2_upgrade")
 title = "Timetables"
-description = "Increased chance that multiple waiting passengers have the same destination."
+description = "Increases the chance that multiple waiting passengers have the same destination."
 icon = ExtResource("30_timetables")
 credits = 240
 points = 4
@@ -65,7 +65,7 @@ column = 4
 [sub_resource type="Resource" id="Resource_honk"]
 script = ExtResource("2_upgrade")
 title = "Honk"
-description = "A horn for the bus. Honk near a planet, and now and then someone new turns up to wait there."
+description = "A horn for the bus. Honk near a planet, and now and then more passengers appear at the queue."
 icon = ExtResource("30_honk")
 credits = 550
 points = 7
@@ -88,7 +88,7 @@ column = 1
 [sub_resource type="Resource" id="Resource_gate_tuning"]
 script = ExtResource("2_upgrade")
 title = "Gate tuning"
-description = "Warping through a gate costs a quarter of the tank instead of half."
+description = "Warping through a gate costs a quarter of the fuel tank instead of half."
 icon = ExtResource("30_gate_tuning")
 credits = 550
 points = 7
@@ -100,7 +100,7 @@ column = 2
 [sub_resource type="Resource" id="Resource_destination_sign"]
 script = ExtResource("2_upgrade")
 title = "Destination sign"
-description = "Waiting passengers are likelier to go where someone on board is going."
+description = "Waiting passengers are more likely to go where someone on board is going."
 icon = ExtResource("30_destination_sign")
 credits = 550
 points = 7
@@ -123,7 +123,7 @@ tier = 3
 [sub_resource type="Resource" id="Resource_business_class"]
 script = ExtResource("2_upgrade")
 title = "Business class"
-description = "Business passengers put up with one more stop on the way."
+description = "Business passengers stand one more extra stop before starting to get frustrated."
 icon = ExtResource("30_business_class")
 credits = 550
 points = 7
@@ -135,7 +135,7 @@ column = 3
 [sub_resource type="Resource" id="Resource_bottomless_complaints_box"]
 script = ExtResource("2_upgrade")
 title = "Bottomless complaints box"
-description = "Rides rated under 3 stars don't count toward your rating."
+description = "Rides rated under 3 stars don't count toward your overall rating."
 icon = ExtResource("31_placeholder")
 credits = 1100
 points = 14
@@ -158,7 +158,8 @@ column = 2
 [sub_resource type="Resource" id="Resource_express_service"]
 script = ExtResource("2_upgrade")
 title = "Express service"
-description = "Kicking a passenger out near their destination planet delivers them.
+description = "Kicking a passenger out near their destination planet delivers them, quickly.
+
 NOT IMPLEMENTED"
 icon = ExtResource("31_placeholder")
 credits = 800
@@ -170,7 +171,7 @@ column = 4
 [sub_resource type="Resource" id="Resource_research_grant"]
 script = ExtResource("2_upgrade")
 title = "Research grant"
-description = "Trade credits and research points both ways in the research screen, 200 credits a point."
+description = "Trade credits and research points both ways in the research screen. One research point for 200 credits."
 icon = ExtResource("31_placeholder")
 credits = 1100
 points = 14

@@ -21,7 +21,7 @@ const STRIPE_WIDTH := 2.0
 ## How strong the fill's colour is past what they can reach.
 const OVER_ALPHA := 0.35
 const TOOLTIP := preload("res://ui/tooltip/tooltip.tscn")
-const TOOLTIP_TEXT := "This passenger is getting frustrated which limits their happiness."
+const TOOLTIP_TEXT := "This passenger is getting frustrated which limits their maximum happiness."
 ## How far past the bar's top and bottom the striped end takes the pointer, in pixels: the
 ## bar alone is too thin to rest on.
 const HOVER_MARGIN := 3.0

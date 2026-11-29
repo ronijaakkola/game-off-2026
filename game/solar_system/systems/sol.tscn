@@ -164,9 +164,11 @@ music = ExtResource("90_music")
 home = NodePath("Mars")
 bounds_radius = 22.0
 max_distance = 62.0
-arrival_call = "Welcome to Sol. The sun here is dying, and Earth was abandoned long ago. The planets that are left still need a bus. Get to work."
+arrival_call = "Welcome to Sol. The sun here is dying, but for some reason the most important (and [money]rich[/money]) creatures in the galaxy still want to live here. When they call you to pick them up, make sure to answer. Also, I need [money]money[/money] for a secret project. [shake rate=20 level=5]A LOT OF MONEY.[/shake] [shout]MAKE ME MONEY![/shout]"
 arrival_answer = "Sure... boss."
-mechanic_call = "Last shipment, and the best I've got. The lab has the final upgrades in every tree. And kid, watch the sun: it's old and restless. When it starts throbbing, its heat swells right out to Jupiter. Look, it's starting now!"
+mechanic_call = "Last shipment, and the best I've got. The lab has the final upgrades in every tree. 
+
+And kid, watch the [color=#FF0000]Sun[/color]: it's [wave amp=20 freq=5]old and restless.[/wave] When it starts pulsing, its heat will reach even Jupiter. Watch out, it's starting [shake rate=20 level=5]now[/shake]!"
 deliveries = 0
 vip_deliveries = 5
 credits = 20000

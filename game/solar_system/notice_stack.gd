@@ -73,7 +73,7 @@ func get_notices() -> Array[Notice]:
 ## [param payer] in its place, as "Tow (Boss pays)", while someone else pays. It stays
 ## until its button is pressed.
 func offer_tow(fee: int, payer := "") -> Notice:
-	var notice := push("You ran out of fuel", Notice.Kind.ERROR, false, 0.0, "Tow")
+	var notice := push("You ran out of fuel.", Notice.Kind.ERROR, false, 0.0, "Tow")
 	if payer:
 		notice.show_action("Tow (%s)" % payer)
 	else:
