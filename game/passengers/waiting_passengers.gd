@@ -21,8 +21,6 @@ extends Node
 ## The line at [param planet] changed: someone joined it, left it or was taken from it.
 signal changed(planet: Planet)
 
-## How many of each race go into the bag the races are dealt from.
-const RACE_BAG_COPIES := 2
 ## How many in one line go to the same planet at most, so a line always holds a choice.
 const MAX_SAME_DESTINATION := 2
 
@@ -108,9 +106,10 @@ var _until_leave: Dictionary[Planet, float] = {}
 # Seconds each place in a line has waited, in line order: the seen ones, then the
 # undecided ones.
 var _waited: Dictionary[Planet, Array] = {}
-var _race_bag: Array[Race.Type] = []
-# Races to deal before the bag's, first first ([method deal_next]).
-var _next_races: Array[Race.Type] = []
+var _races := RaceBag.new(_rng)
+# Where the next passenger decided at each planet goes, before any roll: the star system's
+# first rides ([member StarSystem.first_rides]), first first.
+var _first_rides: Dictionary[Planet, Array] = {}
 var _returning := ReturningPassengers.new()
 
 
@@ -165,6 +164,7 @@ func set_planets(planets: Array[Planet]) -> void:
 	_undecided.clear()
 	_until_next.clear()
 	_first.clear()
+	_first_rides.clear()
 	_until_leave.clear()
 	_waited.clear()
 	for planet: Planet in _planets:
@@ -205,10 +205,14 @@ func start(planets: Array[Planet], bus_planet: Planet, ratings: Ledger) -> void:
 
 ## Puts the passengers who wait when the game starts in line: [member starting_at_bus] at
 ## [param bus_planet] and [member starting_per_planet] at every other planet, each up to
-## [member max_per_planet].
+## [member max_per_planet]. The first in an empty line go where the star system the bus
+## works in says, if it does ([member StarSystem.first_rides]); the rest go where they roll.
 func add_starting_passengers(bus_planet: Planet) -> void:
+	var system := star_map.get_current() if star_map else null
 	for planet: Planet in _planets:
 		var count := starting_at_bus if planet == bus_planet else starting_per_planet
+		if system and count_at(planet) == 0:
+			_first_rides[planet] = system.get_first_rides(planet).slice(0, count)
 		for i: int in count:
 			add(planet)
 
@@ -261,7 +265,8 @@ func get_waiting(planet: Planet) -> Array[Passenger]:
 		planet.found_abandoned = true
 	while _undecided.get(planet, 0) > 0:
 		_undecided[planet] -= 1
-		var passenger := create(planet)
+		var rides: Array = _first_rides.get(planet, [])
+		var passenger := create(planet, null if rides.is_empty() else rides.pop_front())
 		if passenger:
 			_waiting[planet].append(passenger)
 		else:
@@ -292,6 +297,7 @@ func restore(planet: Planet, seen: Array[Passenger], unseen: int) -> void:
 	_waited[planet].resize(count_at(planet))
 	_waited[planet].fill(0.0)
 	_first.erase(planet)
+	_first_rides.erase(planet)
 	changed.emit(planet)
 
 
@@ -326,10 +332,11 @@ func get_fare_per_unit() -> float:
 
 ## A new passenger at [param origin], decided as one joining its line now would be. Null
 ## when there is no other planet or no type. They are not put in the line. They may be
-## someone who comes back, with the name, type, race and look they had.
-func create(origin: Planet) -> Passenger:
+## someone who comes back, with the name, type, race and look they had. They go to
+## [param going_to] when it is one of the planets they could roll, or else where they roll.
+func create(origin: Planet, going_to: Planet = null) -> Passenger:
 	var line: Array = _waiting.get(origin, [])
-	var destination := _pick_destination(origin, line)
+	var destination := _pick_destination(origin, line, going_to)
 	if not destination or types.is_empty():
 		return null
 	var distance := origin.get_body_global_position().distance_to(
@@ -350,7 +357,7 @@ func create(origin: Planet) -> Passenger:
 		passenger.look = back.look
 		passenger.returning = true
 	else:
-		passenger.race = _deal_race()
+		passenger.race = _races.deal()
 		passenger.look = AlienLook.random(_rng, passenger.race)
 	return passenger
 
@@ -394,11 +401,11 @@ func _take_returning(line: Array) -> ReturningPassengers.Person:
 
 
 # A roll among the other planets, but never an abandoned one or the one [param origin]'s
-# warp gate leads to:
+# warp gate leads to, unless [param going_to] is one of them, which it then is:
 # with Timetables likelier where someone in [param line] is going, with the Destination sign
 # likelier where someone on board is going, and never where MAX_SAME_DESTINATION of the
 # line already go, unless that leaves nowhere.
-func _pick_destination(origin: Planet, line: Array) -> Planet:
+func _pick_destination(origin: Planet, line: Array, going_to: Planet = null) -> Planet:
 	var twin := WarpGate.twin_of(origin)
 	var others := _planets.filter(
 		func(planet: Planet) -> bool:
@@ -406,6 +413,8 @@ func _pick_destination(origin: Planet, line: Array) -> Planet:
 	)
 	if others.is_empty():
 		return null
+	if going_to in others:
+		return going_to
 	var leaning := timetables_in_line_weight if _has(BusTraits.Type.TIMETABLES) else 1.0
 	var signed := _has(BusTraits.Type.DESTINATION_SIGN) and cabin != null
 	var aboard: Array[Planet] = []
@@ -476,19 +485,7 @@ func _in_first_system() -> bool:
 ## Makes the next passenger created [param race], in place of a race from the bag, as the
 ## tutorial's passenger is.
 func deal_next(race: Race.Type) -> void:
-	_next_races.append(race)
-
-
-# The next race from the bag, which holds RACE_BAG_COPIES of each, shuffled, so no race
-# stays away for long; or one asked for with deal_next(), first.
-func _deal_race() -> Race.Type:
-	if not _next_races.is_empty():
-		return _next_races.pop_front()
-	if _race_bag.is_empty():
-		for value: int in Race.Type.values():
-			for i: int in RACE_BAG_COPIES:
-				_race_bag.insert(_rng.randi_range(0, _race_bag.size()), value as Race.Type)
-	return _race_bag.pop_back()
+	_races.deal_next(race)
 
 
 # Runs the clock of whoever is first in the seen line at [param planet], who leaves when

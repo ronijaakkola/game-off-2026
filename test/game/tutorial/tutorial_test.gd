@@ -234,6 +234,26 @@ func test_a_new_run_after_the_tutorial_starts_without_it() -> void:
 	assert_bool((runner.find_child("Tutorial") as Tutorial).is_running()).is_false()
 
 
+func test_the_first_rides_from_terra_go_to_the_moon_and_ember_and_back_from_the_moon() -> void:
+	SaveGame.start_new()
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	(runner.find_child("Tutorial") as Tutorial).skip()
+
+	SaveGame.start_new()
+	runner = scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var waiting := runner.find_child("WaitingPassengers") as WaitingPassengers
+	var terra := runner.find_child("Terra") as Planet
+	var moon := runner.find_child("Moon") as Planet
+	var ember := runner.find_child("Ember") as Planet
+	var from_terra := waiting.get_waiting(terra)
+	assert_int(from_terra.size()).is_equal(2)
+	assert_object(from_terra[0].destination).is_same(moon)
+	assert_object(from_terra[1].destination).is_same(ember)
+	assert_object(waiting.get_waiting(moon)[0].destination).is_same(terra)
+
+
 func test_the_run_starts_with_the_tutorials_credits_skipped_or_left_out() -> void:
 	SaveGame.start_new()
 	var runner := scene_runner(SCENE)

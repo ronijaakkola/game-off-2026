@@ -136,11 +136,12 @@ shader_parameter/cap_size = 0.22
 shader_parameter/seed = 37.0
 shader_parameter/terminator_softness = 0.0
 
-[node name="Vela" type="Node3D" unique_id=500631542 node_paths=PackedStringArray("home", "star", "halo")]
+[node name="Vela" type="Node3D" unique_id=500631542 node_paths=PackedStringArray("home", "first_rides", "star", "halo")]
 script = ExtResource("1_system")
 display_name = "Vela"
 music = ExtResource("90_music")
 home = NodePath("Ember")
+first_rides = [NodePath("Terra"), NodePath("Terra/Moon"), NodePath("Terra"), NodePath("Ember"), NodePath("Terra/Moon"), NodePath("Terra")]
 deliveries = 20
 star = NodePath("Star")
 halo = NodePath("Star/Halo")
