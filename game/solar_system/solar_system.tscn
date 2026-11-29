@@ -97,6 +97,7 @@
 [ext_resource type="PackedScene" uid="uid://car8sin28otwx" path="res://game/stargate/chart_close_button.tscn" id="230_chart_close"]
 [ext_resource type="Script" uid="uid://djdu01lgg5deu" path="res://game/goals/boss_warning.gd" id="boss_warning"]
 [ext_resource type="Resource" uid="uid://geb8ij0tdl0p" path="res://game/research/trees/door_chime.tres" id="door_chime"]
+[ext_resource type="Script" uid="uid://py6r6i8hlmvp" path="res://game/passengers/express_service.gd" id="express_service"]
 [ext_resource type="Script" uid="uid://dydii7ajg4f0h" path="res://game/stargate/fetch_markers.gd" id="fetch_markers"]
 [ext_resource type="Script" uid="uid://vt32sfu7gpqh" path="res://game/solar_system/fast_forward.gd" id="ff_fast_forward"]
 [ext_resource type="Script" uid="uid://bcit3ll7xhwo4" path="res://game/gadgets/gadget_effects.gd" id="gadgets_effects"]
@@ -108,6 +109,7 @@
 [ext_resource type="Resource" uid="uid://be5jdsgim3cu2" path="res://game/passengers/needs/drink.tres" id="need_drink"]
 [ext_resource type="Resource" uid="uid://luqs0adq8oj6" path="res://game/passengers/needs/snack.tres" id="need_snack"]
 [ext_resource type="Script" uid="uid://ch6qu6a3r2qif" path="res://game/bus/slingshot.gd" id="slingshot"]
+[ext_resource type="Script" uid="uid://cwchdiowh2x60" path="res://game/bus/solar_fuel.gd" id="solar_fuel"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_heat_zone"]
 render_priority = -2
@@ -324,6 +326,12 @@ transmission_panel = NodePath("../../TransmissionPanel")
 [node name="Cabin" type="Node" parent="." unique_id=1517490635]
 unique_name_in_owner = true
 script = ExtResource("13_cabin")
+
+[node name="ExpressService" type="Node" parent="." unique_id=1398726209 node_paths=PackedStringArray("bus", "cabin", "quest_giver")]
+script = ExtResource("express_service")
+bus = NodePath("../Bus")
+cabin = NodePath("../Cabin")
+quest_giver = NodePath("../QuestGiver")
 
 [node name="Goals" type="Node" parent="." unique_id=695480791 node_paths=PackedStringArray("bus", "cabin")]
 unique_name_in_owner = true
@@ -722,6 +730,12 @@ script = ExtResource("slingshot")
 bus = NodePath("../Bus")
 star_map = NodePath("../StarMap")
 
+[node name="SolarFuel" type="Node" parent="." unique_id=387096823 node_paths=PackedStringArray("bus", "star_map", "heat_zone")]
+script = ExtResource("solar_fuel")
+bus = NodePath("../Bus")
+star_map = NodePath("../StarMap")
+heat_zone = NodePath("../HeatZone")
+
 [node name="BusShield" type="Node3D" parent="." unique_id=1981062534 node_paths=PackedStringArray("bus")]
 script = ExtResource("206_shield")
 bus = NodePath("../Bus")
@@ -847,11 +861,12 @@ map_zoom = NodePath("../../MapZoom")
 system_jump = NodePath("../../SystemJump")
 rig = NodePath("../../CameraRig")
 
-[node name="PassengerPanel" parent="Hud" unique_id=1354414167 node_paths=PackedStringArray("quick_text", "rig", "goals") instance=ExtResource("17_panel")]
+[node name="PassengerPanel" parent="Hud" unique_id=1354414167 node_paths=PackedStringArray("quick_text", "rig", "goals", "express") instance=ExtResource("17_panel")]
 unique_name_in_owner = true
 quick_text = NodePath("../BusQuickText")
 rig = NodePath("../../CameraRig")
 goals = NodePath("../../Goals")
+express = NodePath("../../ExpressService")
 
 [node name="TopRight" type="MarginContainer" parent="Hud" unique_id=304030688]
 unique_name_in_owner = true

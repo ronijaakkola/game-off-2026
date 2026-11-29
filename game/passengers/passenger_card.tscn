@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://dxxvanlqc245l" path="res://game/passengers/happiness_breakdown.gd" id="11_cause"]
 [ext_resource type="Script" uid="uid://b0qfu6wawycw7" path="res://game/transmissions/voice/voice_speaker.gd" id="12_speaker"]
 [ext_resource type="Script" uid="uid://48makks4osa8" path="res://game/passengers/rating_row.gd" id="13_rating_row"]
+[ext_resource type="Script" uid="uid://cy68li58g65ds" path="res://game/passengers/kick_button.gd" id="14_kick_button"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_trail_track"]
 
@@ -86,6 +87,7 @@ theme_type_variation = &"KickButton"
 icon = ExtResource("6_kick")
 icon_alignment = 1
 expand_icon = true
+script = ExtResource("14_kick_button")
 
 [node name="Activity" type="HBoxContainer" parent="Clip/Panel/Layout/Rows" unique_id=1257753859]
 custom_minimum_size = Vector2(0, 18)
@@ -196,5 +198,5 @@ script = ExtResource("12_speaker")
 [connection signal="pressed" from="Clip/Panel/Layout/Rows/Header/KickButton" to="." method="_on_kick_button_pressed"]
 [connection signal="fed" from="Clip/Panel/Layout/Rows/Activity/ServeButton" to="." method="_on_serve_button_fed"]
 [connection signal="hold_changed" from="Clip/Panel/Layout/Rows/Activity/ServeButton" to="." method="_on_serve_button_hold_changed"]
-[connection signal="filled" from="Clip/Panel/Layout/Rows/Middle" to="." method="_on_middle_filled"]
 [connection signal="cheered" from="Clip/Panel/Layout/Rows/Middle" to="." method="_on_middle_cheered"]
+[connection signal="filled" from="Clip/Panel/Layout/Rows/Middle" to="." method="_on_middle_filled"]

@@ -221,12 +221,12 @@ column = 3
 [sub_resource type="Resource" id="Resource_fuel_tank_3"]
 script = ExtResource("2_upgrade")
 title = "Solar fuel"
-description = "Driving near a star automatically fuels the bus.
-NOT IMPLEMENTED"
+description = "Flying in a star's heat zone fills the tank for free, faster the nearer the star."
 icon = ExtResource("31_placeholder")
 credits = 1100
 points = 14
 requires = Array[Resource]([SubResource("Resource_reserve_tank")])
+traits = Array[int]([30])
 tier = 4
 column = 4
 

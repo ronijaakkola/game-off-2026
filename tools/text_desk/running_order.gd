@@ -256,7 +256,7 @@ func _add_passengers() -> void:
 	one(
 		"Station serves them",
 		"label",
-		{text = ["res://game/passengers/cabin.gd", "STATION_LINE"]},
+		{text = ["res://game/passengers/request_serving.gd", "STATION_LINE"]},
 		{width = 150}
 	)
 	one(
