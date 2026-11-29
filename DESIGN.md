@@ -614,7 +614,7 @@ main menu ──Play / Levels──▶ campaign ──Play / Continue / Play aga
 - **Business passengers:** the first time a Business passenger waits in the dock panel, once the panel is in and their row has slid in, a hint beside their row says they ask more but pay better.
 - **Returning passengers:** the first time a returning passenger waits in the dock panel, once the panel is in and their row has slid in, a hint beside their row says they gave 5 stars last time, are back happier, and will tip at the end of the trip.
 - **VIP passengers:** the first time a VIP waits in the dock panel, once the panel is in and their row has slid in, a hint beside their row says they want several planets visited in order, don't wait even while the bus is docked, and take 2 seats.
-- **Warp drives:** the first time the bus docks at a planet with a warp gate, once the dock panel is in, a hint beside its warp row says the planet has a warp drive, which can be used to travel quickly to other planets with one.
+- **Warp gates:** the first time the bus docks at a planet with a warp gate, once the dock panel is in, a hint beside its warp row says the planet has a warp gate, which can be used to travel quickly to other planets with one.
 - **Moving warp gates:** the first time the warp row offers to move the system's warp gate (Research, Warp gate), as the research screen closes on the upgrade at a planet with no gate in Lyra or Sol, or at the first such planet after, once the dock panel is in, a hint beside the row says the gate can now be moved there, to press the row and then click a planet on the map for the other end, and that once moved it can only move again after a while.
 
 ## Save game

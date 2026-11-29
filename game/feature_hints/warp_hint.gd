@@ -1,5 +1,5 @@
 extends Node
-## Offers the warp drive feature hint the first time the bus docks at a planet with a warp
+## Offers the warp gate feature hint the first time the bus docks at a planet with a warp
 ## gate: on the dock panel's warp row, once the panel is all the way in and the row has
 ## shown for [constant SETTLE_SECONDS], so the card opens on a panel that has stopped moving.
 
