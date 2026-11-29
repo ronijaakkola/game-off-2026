@@ -244,9 +244,10 @@ heat_zone = NodePath("../HeatZone")
 bus = NodePath("../Bus")
 capsules = NodePath("../CapsuleField")
 
-[node name="SystemMusic" type="Node" parent="." unique_id=2090082079 node_paths=PackedStringArray("star_map")]
+[node name="SystemMusic" type="Node" parent="." unique_id=2090082079 node_paths=PackedStringArray("star_map", "star_chart")]
 script = ExtResource("190_music")
 star_map = NodePath("../StarMap")
+star_chart = NodePath("../StarChart")
 
 [node name="Bus" parent="." unique_id=805807659 node_paths=PackedStringArray("start_planet") instance=ExtResource("12_bus")]
 unique_name_in_owner = true
