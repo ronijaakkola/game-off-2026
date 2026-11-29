@@ -48,7 +48,7 @@ const RESCUED_TEXT := "Someone was inside!"
 const RESCUED_ICON := preload("res://shared/icons/user.svg")
 const HOPPED_TEXT := "%s jumped out!"
 const HOPPED_ICON := preload("res://game/capsules/icons/log_out.svg")
-const BUMPED_TEXT := "%s got bumped!"
+const BUMPED_TEXT := "VIP kicked %s out!"
 
 ## Whether new capsules appear. Those adrift stay either way.
 @export var enabled := true
