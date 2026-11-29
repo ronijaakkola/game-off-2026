@@ -60,8 +60,8 @@ const FIRINGS: Dictionary[Reason, String] = {
 	),
 }
 const UNANSWERED_OPENING := "When I call, you [shout]pick[/shout] up. "
-## The warning's two answers, which mean the same.
-const WARNING_ANSWERS: Array[String] = ["Yes boss", "I'll fix it"]
+## What the player answers the warning.
+const WARNING_ANSWER := "Sorry boss, trying my best!"
 const RESTART_ANSWER := "Restart level"
 const MAIN_MENU_ANSWER := "Main menu"
 ## The firing's answers have the pause menu's icons for the same, as they leave the game.
@@ -214,9 +214,7 @@ func _open_warning(opening: String) -> void:
 	var call := _boss()
 	call.text = opening + WARNINGS[reason]
 	call.mood = Passenger.Mood.FURIOUS
-	call.decline_text = WARNING_ANSWERS[0]
-	call.accept_text = WARNING_ANSWERS[1]
-	call.answers_alike = true
+	call.accept_text = WARNING_ANSWER
 	transmission_panel.open(call)
 	await transmission_panel.answered
 	_end_call()

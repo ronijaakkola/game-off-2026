@@ -36,18 +36,18 @@ const SPOT_DISTANCE := 4.0
 const SPOT_RADIUS := 0.9
 ## Seconds of play the CEO's call notice shows, unanswered, before it opens by itself.
 const ANSWER_SECONDS := 10.0
-## What the CEO says, part by part, and the answers to each. The first two mean the same.
+## What the CEO says, part by part, and the player's answer to each.
 const CEO_OPENING := (
 	"We have been expecting you. No, not you, you useless orange snail, but you, our newest "
 	+ "employee. We have seen your statistics and performance, and they have been excellent. "
 	+ "We have an offer for you that you cannot refuse."
 )
-const CEO_OPENING_ANSWERS: Array[String] = ["Sure, real boss?", "Let me hear it"]
+const CEO_OPENING_ANSWER := "Sure... the real boss?"
 const CEO_OFFER := (
 	"We want to promote you to be the new boss of this area. You would take all "
 	+ "responsibilities from this snail immediately. Do you accept?"
 )
-const CEO_OFFER_ANSWER := "But.. what happens to the boss?"
+const CEO_OFFER_ANSWER := "But... what happens to the boss?"
 const CEO_PRICE := (
 	"That is why we are here. When employees are not needed anymore, they will be disposed "
 	+ "to this black hole you can see from the window of your bus. Kick the snail out, and "
@@ -174,9 +174,7 @@ func _open_ceo() -> void:
 func _get_ceo_call() -> Transmission:
 	var opening := Transmission.from_ceo()
 	opening.text = CEO_OPENING
-	opening.decline_text = CEO_OPENING_ANSWERS[0]
-	opening.accept_text = CEO_OPENING_ANSWERS[1]
-	opening.answers_alike = true
+	opening.accept_text = CEO_OPENING_ANSWER
 	var offer := Transmission.from_ceo()
 	offer.text = CEO_OFFER
 	offer.accept_text = CEO_OFFER_ANSWER

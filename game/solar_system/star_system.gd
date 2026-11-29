@@ -33,6 +33,8 @@ const UNREST_PULSE := 0.035
 @export_range(1.0, 400.0, 0.1, "or_greater") var max_distance := 55.0
 ## What The Boss says as the bus arrives here after a jump, with only the bus bars showing.
 @export_multiline var arrival_call := ""
+## What the player answers that call, or empty for [constant FirstShiftCall.ANSWER].
+@export var arrival_answer := ""
 ## What The Boss says with the promotion out of here, answered, in place of their usual
 ## words. Empty for the usual ones.
 @export_multiline var promotion_call := ""
