@@ -193,7 +193,7 @@ func _open_warning(opening: String) -> void:
 	var reason := _calling as Reason
 	var call := _boss()
 	call.text = opening + WARNINGS[reason]
-	call.mood = Passenger.Mood.ANNOYED
+	call.mood = Passenger.Mood.FURIOUS
 	call.decline_text = WARNING_ANSWERS[0]
 	call.accept_text = WARNING_ANSWERS[1]
 	call.answers_alike = true
