@@ -28,6 +28,8 @@ extends Node
 signal changed
 ## [param quest] was taken on.
 signal quest_added(quest: Quest)
+## The player answered a passenger's call, and their quest's transmission opened.
+signal call_answered
 ## The player answered [param passenger], picked up from a capsule adrift: on board now when
 ## [param accepted], and otherwise left where they are.
 signal rescue_answered(passenger: Passenger, accepted: bool)
@@ -43,7 +45,7 @@ const CALL_MAX_SECONDS := 120.0
 ## often there.
 const VIP_LEVEL_WAIT := 1.5
 ## How many passengers the player has delivered before anyone calls.
-const FIRST_CALL_DELIVERIES := 13
+const FIRST_CALL_DELIVERIES := 10
 ## Until the player has delivered this many passengers, the wait from one call or quest
 ## ending to the next call is short, a random value between these two, so a new player
 ## meets a second quest soon after the first.
@@ -412,6 +414,8 @@ func _on_call_answered() -> void:
 		return
 	_call = null
 	_open_offer(_plan(_caller))
+	if _offer:
+		call_answered.emit()
 
 
 # The transmission of [param quest] opens for the player to answer, or nobody calls for a
