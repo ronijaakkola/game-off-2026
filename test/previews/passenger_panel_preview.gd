@@ -8,6 +8,8 @@ extends Node
 ## and its tooltip opens.
 ## `-- Scare` gives everyone a kick's scare a few frames in, so the bars drop and leave
 ## their red trail.
+## `-- Nudge` has the sixth seat, a Business passenger, ask for something 20 frames in, so
+## their photo pops, and ask again every 2 s, so it can be watched.
 ## `-- Reroute` sends the first passenger to Frost instead of Ember a few frames in, as an
 ## express quest does, so their card moves to Frost's group.
 ## `-- Frustrated` takes [constant FRUSTRATION] off what each seat can reach, so the bars'
@@ -132,6 +134,14 @@ func _ready() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		cabin.shock(Cabin.KICK_SHOCK)
+	if "Nudge" in OS.get_cmdline_user_args():
+		for frame: int in 20:
+			await get_tree().process_frame
+		var asker := cabin.get_passengers()[5]
+		asker.request = COMMUTER.needs[0]
+		asker.activity = asker.request.request_line
+		asker.requests_opened += 1
+		_keep_asking(asker)
 	if "Reroute" in OS.get_cmdline_user_args():
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -208,6 +218,13 @@ func _ready() -> void:
 
 
 # The Boss alone on board, with their goals under their card.
+# [param asker] asks anew every 2 s, so their photo pops each time.
+func _keep_asking(asker: Passenger) -> void:
+	while true:
+		await get_tree().create_timer(2.0).timeout
+		asker.requests_opened += 1
+
+
 func _show_boss(cabin: Cabin, args: PackedStringArray) -> void:
 	var planets: Array[Planet] = []
 	for at: Array in [["Brume", "Lyra"], ["Giant", "Vela"], ["Terminus", "Horizon"]]:
