@@ -173,6 +173,22 @@ func test_on_the_way_home_a_capsule_on_the_spot_pays_the_rest_of_the_tutorials_c
 	assert_float(TutorialRules.FARE + TutorialRules.CAPSULE_CREDITS).is_equal(120.0)
 
 
+func test_on_the_way_home_the_bus_docks_where_it_started() -> void:
+	SaveGame.start_new()
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var tutorial := runner.find_child("Tutorial") as Tutorial
+	var bus := tutorial.bus
+	var start := bus.global_position
+	var way_home := WayHome.new(tutorial, TutorialRules.new(tutorial))
+	bus.global_position = way_home.get_spot()
+
+	bus.fly_in(way_home.get_home(), 0.0)
+	await assert_func(self, "_is_docked", [bus]).wait_until(20000).is_true()
+
+	assert_vector(bus.global_position).is_equal_approx(start, Vector3.ONE * 0.05)
+
+
 func test_skipping_takes_away_the_capsule_on_the_way_home() -> void:
 	SaveGame.start_new()
 	var runner := scene_runner(SCENE)
@@ -238,6 +254,10 @@ func test_the_heat_zone_fades_in_full_size_once_the_map_zooms_out() -> void:
 # Waits until the guide card shows the card that starts with [param text], fully open.
 func _is_holding(bus: FrameshiftBus) -> bool:
 	return bus.state == FrameshiftBus.State.HOLDING
+
+
+func _is_docked(bus: FrameshiftBus) -> bool:
+	return bus.state == FrameshiftBus.State.DOCKED
 
 
 func _wait_for_card(guide: GuideCard, text: String) -> void:
