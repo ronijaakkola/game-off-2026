@@ -76,9 +76,10 @@ GENERATED_FILES = (BUILD_COMMIT_FILE,)
 PREVIEW_FRAME = "tools/preview_frame.html"
 ERROR_LINE = re.compile(r"^(SCRIPT )?ERROR", re.MULTILINE)
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
-# Godot 4.7.2 leaks an Ogg stream that is still playing when it quits, so any scene
-# with music logs this at the end of a smoke run. It happens only at exit.
-EXIT_LEAK = re.compile(r"^ERROR: 2 resources still in use at exit.*$", re.MULTILINE)
+# Godot 4.7.2 leaks an Ogg stream that is still playing when it quits, 2 resources each,
+# so any scene with music logs this at the end of a smoke run. A music track cut into
+# parts plays 2 or 4 streams at once (SplitTrack). It happens only at exit.
+EXIT_LEAK = re.compile(r"^ERROR: [2468] resources still in use at exit.*$", re.MULTILINE)
 # The Web preset leaves LimboConsole out, so the exported pack can't load its autoload.
 WEB_CONSOLE_MISSING = re.compile(
     r"^ERROR: (Attempt to open script '|Failed loading resource: "
