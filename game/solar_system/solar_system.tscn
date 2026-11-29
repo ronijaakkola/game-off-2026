@@ -545,13 +545,12 @@ cabin = NodePath("../Cabin")
 system_jump = NodePath("../SystemJump")
 mover = NodePath("../GateMover")
 
-[node name="GateMover" type="Node" parent="." unique_id=1129313828 node_paths=PackedStringArray("bus", "notices", "trip_arc", "research_lab", "system_jump")]
+[node name="GateMover" type="Node" parent="." unique_id=1129313828 node_paths=PackedStringArray("bus", "notices", "trip_arc", "system_jump")]
 unique_name_in_owner = true
 script = ExtResource("gate_mover")
 bus = NodePath("../Bus")
 notices = NodePath("../Hud/Notices")
 trip_arc = NodePath("../TripArc")
-research_lab = NodePath("../ResearchLab")
 system_jump = NodePath("../SystemJump")
 
 [node name="FuelPump" type="Node" parent="." unique_id=2138476615 node_paths=PackedStringArray("bus", "dock_panel", "boss_pick_up")]
