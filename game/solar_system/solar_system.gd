@@ -93,6 +93,8 @@ func _enter_tree() -> void:
 	if saver.wants_tutorial() or TUTORIAL_ARG in OS.get_cmdline_user_args():
 		(%MapZoom as MapZoom).zoom_in()
 		saver.holding = true
+	elif saver.is_new_run():
+		_start_as_after_tutorial()
 
 
 func _ready() -> void:
@@ -368,9 +370,19 @@ func _start_passengers() -> void:
 # The tutorial is over: whatever is open closes, and the map zooms out.
 func _on_tutorial_finished() -> void:
 	(%GameSaver as GameSaver).finish_tutorial()
+	_start_as_after_tutorial()
 	close_planet()
 	close_bus()
 	(%MapZoom as MapZoom).zoom_out()
+
+
+# A new run starts with what the tutorial leaves the player, whether they went through
+# it, skipped it or started without it: its credits, and its ride rated, counted as the
+# first delivery.
+func _start_as_after_tutorial() -> void:
+	_ledger.credits = maxi(_ledger.credits, TutorialRules.CREDITS)
+	if _ledger.get_rating_count() == 0:
+		_ledger.rate(TutorialRules.STARS)
 
 
 # The run proper starts on the whole map: every planet's line, the goals, saving, and The
