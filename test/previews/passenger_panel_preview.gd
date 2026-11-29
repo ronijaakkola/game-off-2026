@@ -96,7 +96,7 @@ func _ready() -> void:
 			passenger.request = COMMUTER.needs[seat % COMMUTER.needs.size()]
 			passenger.activity = passenger.request.request_line
 			if cabin.docked:
-				passenger.activity = Cabin.STATION_LINE % passenger.request.item
+				passenger.activity = RequestServing.STATION_LINE % passenger.request.item
 				passenger.serving = 0.6
 		elif cabin.docked:
 			# Past finding their seat, so the idle ones show a docked line.

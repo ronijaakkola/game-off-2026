@@ -19,7 +19,8 @@ extends Node
 ## Reduce motion it brightens without pulsing, and its smoke holds still. The disc is the
 ## world's, not the star's, so the map zoom leaves its size alone. An unstable star's swell
 ## widens the zone, the disc and how fast it heats, frame by frame. While the bus's
-## [member shield] is up, it doesn't heat at all.
+## [member shield] is up, it heats by [constant BusShield.HEAT_LEFT] of the usual, and tells
+## the shield it is warding the heat off while the bus is inside.
 ## While the map is zoomed for the tutorial it doesn't show, and it fades in over
 ## [constant FADE_SECONDS] once the zoom out is over and the rest of the run starts.
 
@@ -42,7 +43,7 @@ const FADE_SECONDS := 0.8
 @export var map_zoom: MapZoom
 ## The disc on the orbit plane, 2 units across, whose material draws the zone.
 @export var zone: MeshInstance3D
-## While it is up, the bus doesn't heat. None, and nothing shields it.
+## While it is up, the bus heats far less. None, and nothing shields it.
 @export var shield: BusShield
 
 ## Whether the temperature holds as it stands and nothing slows the bus, as while the star
@@ -106,7 +107,9 @@ func _process(delta: float) -> void:
 	var heating := bus.get_stats().get_stat(BusStats.Type.HEATING).get_value()
 	heating *= _system.get_swell_heating(flying)
 	if shield and shield.is_up():
-		heating = 0.0
+		heating *= BusShield.HEAT_LEFT
+		if not exempt and not _system.scrambles_gauges and distance < temperature.zone_radius:
+			shield.ward_off(BusShield.Ward.HEAT)
 	temperature.interference = 0.0
 	if _system.scrambles_gauges:
 		heating = 0.0

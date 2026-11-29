@@ -1,6 +1,6 @@
 # Online
 
-The game's online services run on [Talo](https://trytalo.com) (plugin 1.2.0, `addons/talo/`): analytics events, stats, play sessions and leaderboards. Game code talks to the `Online` core system (`core/online/online.gd`), which keeps the player's identity, batches what it sends, and stays offline wherever it shouldn't reach the network. Read this before wiring anything to it.
+The game's online services run on [Talo](https://trytalo.com) (plugin 1.3.0, `addons/talo/`): analytics events, stats, play sessions and leaderboards. Game code talks to the `Online` core system (`core/online/online.gd`), which keeps the player's identity, batches what it sends, and stays offline wherever it shouldn't reach the network. Read this before wiring anything to it.
 
 Why Talo: hosted free tier under 10,000 players with every feature, an MIT-licensed Godot plugin, and the dashboard does the analysis. Its limits: a prop value is at most 512 characters and there's no file storage, so uploaded ghost replays don't fit (issue #5 has the comparison with Firestore).
 

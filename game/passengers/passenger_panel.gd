@@ -12,7 +12,8 @@ extends MarginContainer
 ## out to the left, while the cards below move up to fill the gap, and a group whose last
 ## card has slid out folds away with that card's place. A card's serve button, held down,
 ## serves that passenger's request through the cabin ([method Cabin.hold_serve]), and its
-## kick button kicks them off the bus, so their card slides out at once. A passenger who
+## kick button kicks them off the bus, so their card slides out at once, or near their
+## destination drops them off there ([member express]), so it rates the ride. A passenger who
 ## changes their mind mid-ride
 ## ([signal Passenger.rerouted]) moves to the group for where they now go: their card slides
 ## out of the old group, then slides back in at the bottom of the new one, its place there
@@ -46,6 +47,9 @@ const FIVE_STARS_ICON := preload("res://shared/icons/star.svg")
 @export var rig: CameraRig
 ## The goals The Boss's are among, shown under their card. Without one, nothing shows there.
 @export var goals: GoalTracker
+## Says who can be dropped off near their destination, whose card then offers it, Airlock
+## or not. None, and nobody can.
+@export var express: ExpressService
 ## The cabin whose passengers it shows. The cards for those already on board show at
 ## once, without sliding in.
 @export var cabin: Cabin:
@@ -126,6 +130,9 @@ func _process(_delta: float) -> void:
 		var card: PassengerCard = _cards[passenger]
 		card.docked = cabin.docked and not cabin.parking
 		card.comfort = cabin.get_comfort(passenger)
+		var dropping := express != null and express.can_drop(passenger)
+		card.drop_off_at = _place_name(passenger.destination) if dropping else ""
+		card.kickable = dropping or _is_kickable(passenger)
 
 
 # Tells the parent when the planet whose group's header the pointer is on changes. A group
@@ -188,7 +195,7 @@ func _add_card(passenger: Passenger) -> PassengerCard:
 	card.serve_held.connect(func(held: bool) -> void: cabin.hold_serve(passenger, held))
 	# PROTOTYPE: a serve minigame's move serves that much more of their open request.
 	card.serve_fed.connect(_on_serve_fed.bind(passenger))
-	card.kick_pressed.connect(func() -> void: cabin.kick(passenger))
+	card.kick_pressed.connect(_on_kick_pressed.bind(passenger))
 	card.cheered.connect(_on_card_cheered.bind(card))
 	var on_rerouted := _on_rerouted.bind(passenger)
 	if not passenger.rerouted.is_connected(on_rerouted):
@@ -294,6 +301,18 @@ func _on_trait_changed(type: BusTraits.Type) -> void:
 
 func _is_kickable(passenger: Passenger) -> bool:
 	return kicks_allowed and not BossPassenger.is_boss(passenger)
+
+
+# Near their destination with the Express service, the option drops them off; else it kicks.
+func _on_kick_pressed(passenger: Passenger) -> void:
+	if express and express.drop(passenger):
+		return
+	if _is_kickable(passenger):
+		cabin.kick(passenger)
+
+
+func _place_name(planet: Planet) -> String:
+	return planet.display_name if planet.display_name else String(planet.name)
 
 
 func _on_kicked(passenger: Passenger, _made_room: bool) -> void:

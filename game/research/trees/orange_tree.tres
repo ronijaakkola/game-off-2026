@@ -178,6 +178,18 @@ points = 14
 requires = Array[Resource]([SubResource("Resource_airlock"), SubResource("Resource_sleeping_pods")])
 tier = 4
 
+[sub_resource type="Resource" id="Resource_express_service"]
+script = ExtResource("2_upgrade")
+title = "Express service"
+description = "Flying near a passenger's destination, drop them off from their card: they pay as at their stop, without the bus docking."
+icon = ExtResource("31_placeholder")
+credits = 800
+points = 10
+requires = Array[Resource]([SubResource("Resource_airlock")])
+traits = Array[int]([31])
+tier = 4
+column = 1
+
 [sub_resource type="Resource" id="Resource_extra_seat_4_mod"]
 script = ExtResource("3_modifier")
 stat = 2
@@ -225,4 +237,4 @@ script = ExtResource("1_tree")
 title = "Comfort"
 icon = ExtResource("20_heart")
 palette = 1
-upgrades = Array[ExtResource("2_upgrade")]([SubResource("Resource_pillows"), SubResource("Resource_extra_seat_1"), SubResource("Resource_portions_1"), SubResource("Resource_entertainment_system"), SubResource("Resource_pneumatic_galley"), SubResource("Resource_gaming_system"), SubResource("Resource_extra_seat_2"), SubResource("Resource_portions_2"), SubResource("Resource_sleeping_pods"), SubResource("Resource_airlock"), SubResource("Resource_food_dispenser"), SubResource("Resource_karaoke"), SubResource("Resource_extra_seat_4"), SubResource("Resource_serving_robots"), SubResource("Resource_time_dilation_cabin")])
+upgrades = Array[ExtResource("2_upgrade")]([SubResource("Resource_pillows"), SubResource("Resource_extra_seat_1"), SubResource("Resource_portions_1"), SubResource("Resource_entertainment_system"), SubResource("Resource_pneumatic_galley"), SubResource("Resource_gaming_system"), SubResource("Resource_extra_seat_2"), SubResource("Resource_portions_2"), SubResource("Resource_sleeping_pods"), SubResource("Resource_airlock"), SubResource("Resource_food_dispenser"), SubResource("Resource_karaoke"), SubResource("Resource_express_service"), SubResource("Resource_extra_seat_4"), SubResource("Resource_serving_robots"), SubResource("Resource_time_dilation_cabin")])

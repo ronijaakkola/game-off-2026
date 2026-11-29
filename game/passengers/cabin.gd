@@ -5,8 +5,8 @@ extends Node
 ## holding its card's serve button for [constant HAND_SECONDS] ([method hold_serve]), and
 ## a food amenity starts on a request for food the moment it opens, while it has room for
 ## one more, so the others asking wait their turn. The player's hold adds to the amenity's
-## speed. While the bus is [member docked] the station serves every open request by itself,
-## over [constant STATION_SECONDS]. At a planet it runs a stop: the passengers going there
+## speed. While the bus is [member docked] the station serves every open request by itself
+## ([RequestServing]). At a planet it runs a stop: the passengers going there
 ## get off one at a time and pay by their mood. Those the player picks up get on one at a
 ## time, after everyone getting off. Each takes [member step_seconds], so a busy stop takes
 ## longer.
@@ -55,10 +55,6 @@ const DISCOMFORT_RECOVERY := 1.0
 ## Seconds the player holds a serve button to serve a request alone, before the bus's
 ## SERVING_SPEED stat.
 const HAND_SECONDS := 1.2
-## Seconds the station takes to serve a request while the bus is docked, and the card's
-## line meanwhile, with [code]%s[/code] for the need's [member Need.item].
-const STATION_SECONDS := 1.2
-const STATION_LINE := "Station serves %s"
 const FOOD_DISPENSER := preload("res://game/passengers/amenities/food_dispenser.tres")
 const SERVING_ROBOTS := preload("res://game/passengers/amenities/serving_robots.tres")
 
@@ -133,10 +129,7 @@ var _payouts: Array[int] = []
 var _getting_on: Array[Passenger] = []
 var _until_step := 0.0
 var _bus_stats: BusStats
-# The amenity serving each passenger's request now.
-var _served_by: Dictionary[Passenger, Amenity] = {}
-# The passengers whose serve button the player holds.
-var _hands: Dictionary[Passenger, bool] = {}
+var _serving := RequestServing.new()
 # The comfort as those who love the heat feel it, and the comfort it was made from.
 var _warm_comfort := Comfort.new()
 var _warm_from: Comfort
@@ -152,7 +145,7 @@ func _process(delta: float) -> void:
 		passenger.tick(delta, docked, parking, get_comfort(passenger), open < get_request_limit())
 		if passenger.request and not asking:
 			open += 1
-		_serve_request(passenger, delta)
+		_serving.serve(passenger, delta, docked and not parking, amenities, hand_rate, portion)
 	if _stopping:
 		_until_step -= delta
 		while _stopping and _until_step <= 0.0:
@@ -228,15 +221,7 @@ func board(passenger: Passenger) -> bool:
 ## The player starts holding [param passenger]'s serve button down, with [param held]
 ## true, or lets go, with it false. While held, their open request fills by hand.
 func hold_serve(passenger: Passenger, held: bool) -> void:
-	if held and passenger in _passengers:
-		_hands[passenger] = true
-	else:
-		_hands.erase(passenger)
-
-
-## The amenity serving [param passenger]'s request now, or null.
-func get_serving_amenity(passenger: Passenger) -> Amenity:
-	return _served_by.get(passenger)
+	_serving.hold(passenger, held and passenger in _passengers)
 
 
 ## The player kicks [param passenger] off the bus: they leave their seat at once, wherever
@@ -330,16 +315,35 @@ func stop_at(planet: Planet) -> void:
 		elif passenger.tour and passenger.tour.advance():
 			passenger.destination = passenger.tour.get_next()
 		else:
-			_passengers.erase(passenger)
-			_forget(passenger)
+			_payouts.append(_leave(passenger))
 			_getting_off.append(passenger)
-			passenger.arrive()
-			_payouts.append(passenger.get_payout(tip if _has(BusTraits.Type.TIP_JAR) else 0.0))
 			leaving.append(passenger)
 	for passenger: Passenger in leaving:
 		getting_off.emit(passenger)
 	_unloading = true
 	_start_stop()
+
+
+## [param passenger] is dropped off in flight near their destination (Express service): they
+## leave their seat and get off at once, paying and rating as at their stop, with no stop
+## under way, so nobody else counts a stop and nobody boards. False, and nothing happens,
+## when they aren't on board.
+func drop_off(passenger: Passenger) -> bool:
+	if passenger not in _passengers:
+		return false
+	var payout := _leave(passenger)
+	getting_off.emit(passenger)
+	delivered.emit(passenger, payout)
+	return true
+
+
+# Takes [param passenger] out of their seat as they arrive, so their happiness stops, and
+# returns what they pay.
+func _leave(passenger: Passenger) -> int:
+	_passengers.erase(passenger)
+	_forget(passenger)
+	passenger.arrive()
+	return passenger.get_payout(tip if _has(BusTraits.Type.TIP_JAR) else 0.0)
 
 
 ## The player picks up [param passenger]: they get on after everyone getting off and
@@ -383,61 +387,8 @@ func _step() -> void:
 	stop_finished.emit()
 
 
-# Feeds [param passenger]'s open request for [param delta] seconds: from the station while
-# the bus is docked, else from the amenity serving it, or the first with room once one has,
-# and from the player's hand while held. Someone waiting for an amenity to have room shows
-# it. A hold ends with the request it served, so the next one never starts filling by
-# itself.
-func _serve_request(passenger: Passenger, delta: float) -> void:
-	var request := passenger.request
-	var amenity: Amenity = _served_by.get(passenger)
-	if not request or amenity not in amenities:
-		_served_by.erase(passenger)
-		amenity = null
-	if not request:
-		_hands.erase(passenger)
-		return
-	var waiting_for: Amenity = null
-	var at_station := docked and not parking
-	if at_station:
-		_served_by.erase(passenger)
-		amenity = null
-	elif not amenity and request.food:
-		for fitted: Amenity in amenities:
-			if _users(fitted) < fitted.capacity:
-				amenity = fitted
-				_served_by[passenger] = fitted
-				break
-			if not waiting_for:
-				waiting_for = fitted
-	var rate := 0.0
-	if at_station:
-		rate += 1.0 / STATION_SECONDS
-		passenger.show_request(STATION_LINE % request.item)
-	elif amenity:
-		rate += 1.0 / amenity.seconds
-		passenger.show_request(amenity.get_line(request))
-	elif waiting_for:
-		passenger.show_request(waiting_for.waiting_line)
-	else:
-		passenger.show_request("")
-	if _hands.has(passenger):
-		rate += hand_rate
-	if rate > 0.0:
-		passenger.feed(rate * delta, portion)
-	if not passenger.request:
-		_served_by.erase(passenger)
-		_hands.erase(passenger)
-
-
-# How many requests [param amenity] serves now.
-func _users(amenity: Amenity) -> int:
-	return _served_by.values().count(amenity)
-
-
 func _forget(passenger: Passenger) -> void:
-	_served_by.erase(passenger)
-	_hands.erase(passenger)
+	_serving.forget(passenger)
 	fondness.forget(passenger)
 
 

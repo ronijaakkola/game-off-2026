@@ -134,8 +134,7 @@ func _offer_build() -> void:
 	var at := bus.get_docked_planet() if bus.is_at_planet() else null
 	var offer := mover.get_offer(at) if mover and at else ""
 	var can := not offer.is_empty() and _can_go() and mover.can_move(at)
-	var short := not offer.is_empty() and mover.is_short(at)
-	dock_panel.show_teleport(offer, can and not mover.is_picking(), short)
+	dock_panel.show_teleport(offer, can and not mover.is_picking())
 
 
 func _on_teleport_pressed() -> void:

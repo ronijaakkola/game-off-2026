@@ -144,6 +144,9 @@ func _ready() -> void:
 		(%Tutorial as Tutorial).waiting = %WaitingPassengers as WaitingPassengers
 		(%Tutorial as Tutorial).start()
 	else:
+		# The bus has docked at its start planet in its own _ready, so the camera starts
+		# over it, not the middle of the system. The tutorial's zoom frames it already.
+		(%CameraRig as CameraRig).cut_to(%Bus as FrameshiftBus)
 		(%FirstShiftCall as FirstShiftCall).play()
 
 

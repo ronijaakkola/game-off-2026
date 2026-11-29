@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Continuing a saved run puts its research back: the upgrades, whether the save keys them
 ## by their tree or, from before trees left their planets, by the planet their tree was
-## at, and in the trees' first layout or the one now, and the research stages that were
+## at, and in any of the trees' layouts, and the research stages that were
 ## open. A New game after the tutorial starts at Terra. The first save in another star
 ## system keeps the run as that level began, and starting the level from it starts there.
 ## Going back to an earlier star through the stargate leaves the run in the furthest level.
@@ -45,6 +45,30 @@ func test_a_save_in_the_layout_now_keys_upgrades_where_they_sit() -> void:
 	var lab := runner.find_child("ResearchLab") as ResearchLab
 	assert_str(_upgrade_at(lab, "Comfort", 0, 0).title).is_equal("Pillows")
 	assert_bool(lab.get_research().is_researched(_upgrade_at(lab, "Comfort", 0, 0))).is_true()
+
+
+func test_a_save_in_the_second_layout_finds_the_upgrades_that_moved_trees() -> void:
+	# Slingshot, Warp gate, Express service and Research grant where the second layout had them.
+	var keys := ["blue_tree/4/3", "blue_tree/5/2", "green_tree/4/4", "green_tree/5/2"]
+	SaveGame.write({"research": keys, "research_layout": 2})
+	SaveGame.continue_saved()
+
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+
+	var lab := runner.find_child("ResearchLab") as ResearchLab
+	var research := lab.get_research()
+	var moved: Array[Upgrade] = [
+		_upgrade_at(lab, "Performance", 5, 2),
+		_upgrade_at(lab, "Planets", 5, 2),
+		_upgrade_at(lab, "Comfort", 4, 1),
+		_upgrade_at(lab, "Planets", 4, 4),
+	]
+	var titles: Array[String] = []
+	for upgrade: Upgrade in moved:
+		titles.append(upgrade.title)
+		assert_bool(research.is_researched(upgrade)).is_true()
+	assert_array(titles).is_equal(["Slingshot", "Warp gate", "Express service", "Research grant"])
 
 
 func test_a_new_game_after_the_tutorial_starts_docked_at_terra() -> void:
