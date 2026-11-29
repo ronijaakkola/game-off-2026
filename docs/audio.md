@@ -10,7 +10,7 @@ What plays, what is missing, and what each clip is. Levels are the mixer's table
 
 | File | Plays when | Level | Status |
 |---|---|---|---|
-| `ui/audio/bgm1.tres` | The main menu and Level 1 (Vela). 88 bpm, 96 beats, loops from beat 32 (0:21.82 to 1:05.45); everything that lands on the beat reads its grid | 0.55 | Done |
+| `ui/audio/bgm1.tres` | The main menu and Level 1 (Vela). 88 bpm, 160 beats, loops from beat 64 (0:43.63 to 1:49.09); everything that lands on the beat reads its grid | 0.6 | Done |
 | `ui/audio/bgm2.tres` | Level 2 (Lyra). It fades in as the track before fades out, over 2 s, as the bus crosses into the system or the level starts. 88 bpm, 192 beats, loops from beat 64 (0:43.63 to 2:10.90) | 0.55 | Done |
 | `ui/audio/bgm3.tres` | Level 3 (Sol), faded in as `bgm2.tres` is. 88 bpm, 256 beats, loops from beat 64 (0:43.63 to 2:54.55). It has a plain version and one with effects, played in step: while Sol's sun is swollen halfway or more (from halfway through the 20 s it swells over to halfway through the 15 s it shrinks over), it fades over about 3 s to the one with effects (`ui/audio/bgm3_fx.tres`, with a level of its own), and back. | 0.55, with effects 0.55 | Done |
 | `ui/audio/bgm4.tres` | Horizon, the black hole, faded in as `bgm2.tres` is, for as long as the bus works there; back in Vela, its track comes back. An ambience, 88 bpm: a 2-bar slower start, then it loops its bars 3 to 8 (below) | 0.55 | Done |
@@ -23,7 +23,7 @@ The music tracks but the menu's unused one are cut for the web, which can't loop
 
 | Track | WAV, in samples | Loop point | `intro.ogg` ends at | `loop.ogg` |
 |---|---|---|---|---|
-| `bgm1` | 3,141,818 | 1,047,273 | 1,080,000 | 2,094,545 to the end, then 1,047,273 to 2,094,545 |
+| `bgm1` | 5,236,364 | 2,094,545 | 2,127,272 | 3,141,819 to the end, then 2,094,545 to 3,141,819 |
 | `bgm2` | 6,283,636 | 2,094,545 | 2,127,272 | 4,189,091 to the end, then 2,094,545 to 4,189,091 |
 | `bgm3` | 8,378,182 | 2,094,545 | 2,127,272 | 6,283,637 to the end, then 2,094,545 to 6,283,637 |
 
@@ -39,9 +39,12 @@ A track's files start together, the loops silent. Just past the loop point, wher
 |---|---|---|---|
 | `game/bus/flying.ogg` | The bus flies: fades in over 0.5 s at once, in time with the music (4 beats long: it loops all along, and while silent starts again from its top each time the music comes round to 4 beats) and fades out over 0.5 s when the flight ends or the game pauses. No seek, pitch or speed change | 0.7 | Done |
 | `game/bus/arrival.ogg` | The bus starts to park at a planet, about 1.6 s before it has docked: from there on no change of course turns it away. The flying sound fades out under it | 1.0 | Done |
-| `game/bus/charge.ogg` | The Frameshift key is held to charge the drive. It starts partway in, as far as the charge still needed says, so its main part ends as the drive is charged; its tail rings on as the bus leaves. Let go, a cancel or a pause fades it out over 0.1 s. Starts at its full level (each file has a 10 ms fade-in at its top). Three versions, one sound stretched with its pitch kept, and the one nearest the charge under way plays: this one for 1.67 s by the clock (1.5 s of the game), and in `game/bus/charge_stretched/`, `charge_quick.ogg` for 1.11 s (Quick charge) and `charge_warm.ogg` for 0.56 s (a drive still warm). A drive fully warm needs no charge, so nothing plays. This clip's level is all three's | 0.7 | Done |
-| `game/asteroid_field/asteroid01.ogg`, `asteroid02.ogg` | A rock knocks the bus, as it and the camera shake: about every 0.8 s among the rocks. Each knock plays one of the two at random. Its pitch varies at random by up to 15%, and its volume with how hard the knock is, picked at random too, the lightest at 40% of the hardest | 0.52 and 0.45 | Done |
-| `game/bus/honk.ogg` | The Honk key goes down, after the key's click. Synthesised: one reedy note that sags as it ends, 0.42 s | 0.6 | Placeholder |
+| `game/bus/charge.ogg` | The Frameshift key is held to charge the drive. It starts partway in, as far as the charge still needed says, so its main part ends as the drive is charged; its tail rings on as the bus leaves. Let go, a cancel or a pause fades it out over 0.1 s. Starts at its full level (each file has a 10 ms fade-in at its top). Three versions, one sound stretched with its pitch kept, and the one nearest the charge under way plays: this one for 1.67 s by the clock (1.5 s of the game), and in `game/bus/charge_stretched/`, `charge_quick.ogg` for 1.11 s (Quick charge) and `charge_warm.ogg` for 0.56 s (a drive still warm). A drive fully warm needs no charge, so nothing plays. This clip's level is all three's | 0.76 | Done |
+| `game/asteroid_field/asteroid01.ogg`, `asteroid02.ogg` | A rock knocks the bus, as it and the camera shake: about every 0.8 s among the rocks. Each knock plays one of the two at random. Its pitch varies at random by up to 15%, and its volume with how hard the knock is, picked at random too, the lightest at 40% of the hardest | 0.34 and 0.21 | Done |
+| `game/bus/honk.ogg` | The Honk key goes down, after the key's click. Synthesised: one reedy note that sags as it ends, 0.42 s | 0.21 | Placeholder |
+| `game/bus/shield_up.ogg` | The shield is raised, as the Shield key is pressed (after the key's click): 2 beats long at 88 bpm | 1.0 | Done |
+| `game/bus/shield_down.ogg` | The shield drops as its time up ends: 2 beats long | 1.0 | Done |
+| `game/capsules/pickup.ogg` | The bus collects a capsule, whatever it holds: 15 sixteenths long at 88 bpm | 0.8 | Done |
 | `game/bus/tow.ogg` | The tow ship flies: in time with the music as `flying.ogg` is (2 beats long). The ship is new for each tow, so it fades in over 0.5 s once the music comes round to 2 beats, up to 1.4 s after it shifts in, and fades out over 0.5 s as it shifts out again. While it tows, the bus's `flying.ogg` plays too | 0.5 | Done |
 
 ### Warping
@@ -49,14 +52,14 @@ A track's files start together, the loops silent. Just past the loop point, wher
 | File | Plays when | Level | Status |
 |---|---|---|---|
 | `game/solar_system/warp_in.ogg` | The bus leaves, through a warp gate or for the next star system: 11 sixteenths at 88 bpm, from 0.4 s after the bus starts to turn. Between systems it is over before the screen is black | 0.5 | Done |
-| `game/solar_system/warp_out.ogg` | The bus comes out, 13 sixteenths long. Through a gate it starts 9 sixteenths after `warp_in.ogg`, over its last 2. In the next system it starts as the black circle starts to open. A run continued from a save, or a level picked from the level screen, shows no arrival and plays nothing | 0.5 | Done |
+| `game/solar_system/warp_out.ogg` | The bus comes out, 13 sixteenths long. Through a gate it starts 9 sixteenths after `warp_in.ogg`, over its last 2. In the next system it starts as the black circle starts to open. A run continued from a save, or a level picked from the level screen, shows no arrival and plays nothing | 0.51 | Done |
 
 ### Fuel, calls and passengers
 
 | File | Plays when | Level | Status |
 |---|---|---|---|
 | `game/solar_system/fuel.ogg` | The fuel pump, for as long as fuel flows | 0.35 | Done |
-| `game/solar_system/ringtone.ogg` | A call notice shows: 2 beats at 88 bpm, looped from the music's next beat, fading out in 0.15 s as the call is answered or goes. Silent while the notices are hidden or the game is paused | 0.15 | Done |
+| `game/solar_system/ringtone.ogg` | A call notice shows: 2 beats at 88 bpm, looped from the music's next beat, fading out in 0.15 s as the call is answered or goes. Silent while the notices are hidden or the game is paused | 0.1 | Done |
 
 ### Buttons and clicks
 
@@ -65,7 +68,7 @@ The two don't stack: a new click or hover fades out the one still playing over 0
 | File | Plays when | Level | Status |
 |---|---|---|---|
 | `core/feedback/btn.ogg` | Anything clickable is pressed down: every button, in the menus and in the game (the bus keys, with Space on the Frameshift key, and the held fuel, serve and reset buttons included), a research tile (again as its hold completes, and for one that can't be researched), a waiting passenger's row, a stop's remove badge and the web build's title card. Also when the SFX slider is let go in Settings. The mixer's play buttons are silent | 1.06 | Done |
-| `core/feedback/hover.ogg` | The mouse moves onto any of those that can be pressed (the title card apart), or onto a creator's photo on the Credits screen. Silent for a touch, for focus moved with the keys, and for what slides under a still pointer | 1.0 | Done |
+| `core/feedback/hover.ogg` | The mouse moves onto any of those that can be pressed (the title card apart), or onto a creator's photo on the Credits screen. Silent for a touch, for focus moved with the keys, and for what slides under a still pointer | 1.15 | Done |
 
 ### Alien voices
 
@@ -101,7 +104,7 @@ Nothing in the specs asks for these, so none is a bug. No event below has a soun
 - **The Boss's story.** The lights coming on over The Boss as they meet the player, the stargate appearing beside Earth, and the briefcase and the bowtie fetched. The passengers thrown off as The Boss boards do scream.
 - **Travel between stars.** The star chart pulling back, a star picked, the bus flying to another star, and the chart closing in again.
 - **Quests.** A call answered, accepted, declined, done (and the caller's dance), failed. The ride quests' own moments: a fly past or a photo stop done, a warp through a gate with the caller on board, a rock ride among the asteroids. A VIP's tour: a stop of it reached, and the tour done or failed.
-- **Capsules.** One appearing and emerging from nothing, its beacon blinking, and drifting off; the bus collecting one (credits, research points, fuel, or the castaway); Major Tim boarding once their quest is accepted; one shrinking away uncollected. Every capsule looks alike, so the collecting sound is what tells the player what was inside.
+- **Capsules.** One appearing and emerging from nothing, its beacon blinking, and drifting off; Major Tim boarding once their quest is accepted; one shrinking away uncollected. Collecting one has a sound, the same whatever it holds. Every capsule looks alike, so a sound of its own for each thing inside (credits, research points, fuel, or the castaway) would tell the player what it was.
 - **A returning passenger.** Someone who rated a five-star ride boarding again, and the castaway coming back.
 - **Research.** The screen opening, a research completing, the badge nudging for a new upgrade, a trade with the Research grant.
 - **Hints and the tutorial.** A feature hint's card appearing, a tutorial step finishing, the way-home waypoint being set.

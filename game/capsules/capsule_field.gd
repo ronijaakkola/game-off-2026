@@ -43,6 +43,8 @@ const DEBUG_AHEAD := 2.5
 ## How far apart side by side the debug panel puts capsules ahead of the bus.
 const DEBUG_SPACING := 0.8
 const DEBUG_GROUP := "Capsules"
+## Played as the bus collects a capsule, whatever it holds.
+const PICKUP_SOUND := preload("res://game/capsules/pickup.ogg")
 const DOLLAR_ICON := preload("res://shared/icons/dollar_sign.svg")
 const RESEARCH_ICON := preload("res://shared/icons/flask_conical.svg")
 const FUEL_ICON := preload("res://shared/icons/fuel.svg")
@@ -246,6 +248,7 @@ func _collect(capsule: Capsule) -> void:
 	var at := capsule.get_flat_position()
 	var contents := _open(capsule)
 	_capsules.erase(capsule)
+	Audio.play_sfx(PICKUP_SOUND)
 	collected.emit()
 	var passenger: Passenger
 	if contents == Capsule.Contents.PASSENGER:

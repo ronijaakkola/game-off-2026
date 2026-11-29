@@ -27,6 +27,9 @@ const FADE_SECONDS := 0.35
 const FLICKER_FROM := 1.5
 const FLICKER_RATE := 6.0
 const SHADER := preload("res://game/bus/bus_shield.gdshader")
+## Played as it is raised, and as it drops.
+const UP_SOUND := preload("res://game/bus/shield_up.ogg")
+const DOWN_SOUND := preload("res://game/bus/shield_down.ogg")
 
 ## The bus it is on.
 @export var bus: FrameshiftBus
@@ -68,6 +71,7 @@ func _process(delta: float) -> void:
 				CAPACITOR_COOLDOWN_SECONDS if _has_capacitors() else COOLDOWN_SECONDS
 			)
 			_cooldown_left = _cooldown_length
+			Audio.play_sfx(DOWN_SOUND)
 			_drop_bubble()
 	elif _cooldown_left > 0.0:
 		_cooldown_left = maxf(_cooldown_left - delta, 0.0)
@@ -113,6 +117,7 @@ func raise() -> void:
 		return
 	_up_length = CAPACITOR_UP_SECONDS if _has_capacitors() else UP_SECONDS
 	_up_left = _up_length
+	Audio.play_sfx(UP_SOUND)
 	_bubble.global_position = bus.global_position
 	_bubble.visible = true
 	if _look:

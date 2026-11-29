@@ -8,4 +8,4 @@
 script = ExtResource("1_track")
 intro = ExtResource("2_intro")
 loop = ExtResource("3_loop")
-loop_point = 21.8181875
+loop_point = 43.636354
