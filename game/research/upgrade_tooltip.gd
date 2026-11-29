@@ -3,11 +3,14 @@ extends RefCounted
 ## What an upgrade's [Tooltip] says, by its state: its name and a short line on what it
 ## does, and under them, set a little apart, its cost with the resource bar's icons, what the
 ## player lacks in red. Under the cost, one the player can't afford says so in red. A
-## hidden one, or one not open yet, shows "???" and no cost, and a researched one no cost.
+## hidden one, or one not open yet, shows "???" for both and no cost, and a researched one no
+## cost.
 
 ## The cost's icons, the resource bar's: a dollar sign in its gold for credits, and a flask
 ## in the research points' colour for them.
 const COST_ICON_SIZE := 12.0
+## What a hidden upgrade, or one not open yet, shows for its name and description.
+const UNKNOWN_TEXT := "???"
 const DOLLAR := preload("res://shared/icons/dollar_sign.svg")
 const FLASK := preload("res://shared/icons/flask_conical.svg")
 const CREDITS_COLOR := Color(1, 0.831, 0.361)
@@ -24,8 +27,8 @@ static func show(
 	tooltip: Tooltip, upgrade: Upgrade, state: Research.State, credits: int, points: int
 ) -> void:
 	var unknown := state == Research.State.HIDDEN or state == Research.State.SHUT
-	tooltip.title = "???" if unknown else upgrade.title
-	tooltip.sentence = "" if unknown else upgrade.description
+	tooltip.title = UNKNOWN_TEXT if unknown else upgrade.title
+	tooltip.sentence = UNKNOWN_TEXT if unknown else upgrade.description
 	var priced := not unknown and state != Research.State.RESEARCHED
 	tooltip.extra = _cost_block(upgrade, state, credits, points) if priced else null
 

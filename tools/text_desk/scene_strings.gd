@@ -4,16 +4,20 @@ extends RefCounted
 ## A text is a property whose whole value is a string. Its key is the section it is in and
 ## the property's name: [code]node:Card/Title/text[/code] for a node by its path
 ## ([code]node:./text[/code] for the root), [code]sub:Resource_abc12/title[/code] for a
-## sub-resource by its id, and [code]resource/title[/code] for a resource's own.
+## sub-resource by its id, and [code]resource/title[/code] for a resource's own. Each
+## string of a list of strings ([code]Array[String][/code], [code]PackedStringArray[/code])
+## is a text of its own, keyed by its index: [code]resource/idle_lines/2[/code].
 
 const Found := preload("res://tools/text_desk/found_text.gd")
 
 const SECTION := "^\\[(\\w+)([^\\n]*)\\]$"
 const PROPERTY := '^([A-Za-z_][\\w/]*) = "'
+const LIST := "^([A-Za-z_][\\w/]*) = (?:Array\\[String\\]\\(\\[|PackedStringArray\\()"
 const ATTRIBUTE := '\\b%s="([^"]*)"'
 
 static var _section := RegEx.create_from_string(SECTION)
 static var _property := RegEx.create_from_string(PROPERTY)
+static var _list := RegEx.create_from_string(LIST)
 static var _name := RegEx.create_from_string(ATTRIBUTE % "name")
 static var _parent := RegEx.create_from_string(ATTRIBUTE % "parent")
 static var _id := RegEx.create_from_string(ATTRIBUTE % "id")
@@ -31,8 +35,12 @@ static func scan(source: String) -> Array[Found]:
 		var line := source.substr(at, line_end - at)
 		var header := _section.search(line)
 		var property := _property.search(line)
+		var list := _list.search(line)
 		if header:
 			section = _section_key(header.get_string(1), header.get_string(2))
+		elif list and section != "":
+			var key := "%s/%s" % [section, list.get_string(1)]
+			line_end = _read_list(source, at + list.get_end(), key, found)
 		elif property and section != "":
 			var open := at + property.get_end() - 1
 			var literal := _read_literal(source, open)
@@ -56,6 +64,38 @@ static func scan(source: String) -> Array[Found]:
 ## line as it is.
 static func write_literal(value: String) -> String:
 	return '"%s"' % value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+# Reads the strings of a list that starts at [param at], each a text under [param key]
+# and its index, into [param found]. Returns where its line ends.
+static func _read_list(source: String, at: int, key: String, found: Array[Found]) -> int:
+	var texts: Array[Found] = []
+	var i := _skip_space(source, at)
+	while i < source.length() and source[i] == '"':
+		var literal := _read_literal(source, i)
+		var text := Found.new()
+		text.key = "%s/%d" % [key, texts.size()]
+		text.value = literal.value
+		text.start = i
+		text.end = literal.end
+		texts.append(text)
+		i = _skip_space(source, literal.end)
+		if i >= source.length() or source[i] != ",":
+			break
+		i = _skip_space(source, i + 1)
+	var line_end := source.find("\n", i)
+	if line_end < 0:
+		line_end = source.length()
+	# Only a list of strings and nothing else, closed on its line.
+	if source.substr(i, line_end - i).strip_edges() in ["])", ")"]:
+		found.append_array(texts)
+	return line_end
+
+
+static func _skip_space(source: String, at: int) -> int:
+	while at < source.length() and source[at] in " \t\n":
+		at += 1
+	return at
 
 
 # The key of a section, or empty for one that holds no text of its own.

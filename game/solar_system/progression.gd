@@ -278,8 +278,7 @@ func _on_crossed(system: StarSystem) -> void:
 	for planet: Planet in system.get_planets():
 		planet.restart_orbit()
 	system.hold_swell()
-	for passenger: Passenger in cabin.get_passengers():
-		cabin.leave_behind(passenger)
+	quest_giver.leave_all_behind()
 	bus.get_fuel_tank().fill()
 	star_map.enter(system)
 	waiting.set_planets(system.get_planets())

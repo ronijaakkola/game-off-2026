@@ -1,9 +1,10 @@
 class_name PickUpMarker
 extends Control
 ## The live portrait of one person the player has to pick up, on a small dark card with a
-## notch pointing down at the planet they wait at ([PickUpMarkers] places it). At rest it
-## holds the portrait alone; [method set_open] widens it both ways from the notch to show
-## their name over one dim line, the text laid out once at full width and only uncovered.
+## notch pointing down at the planet they wait at ([PickUpMarkers] places it), or a picture
+## of a thing to fetch there ([method show_item]). At rest it holds the portrait alone;
+## [method set_open] widens it both ways from the notch to show their name over one dim
+## line, the text laid out once at full width and only uncovered.
 ## It grows out of the notch's tip as it comes ([method appear]) and shrinks back into it as
 ## it goes ([method leave]). Under Reduce motion each of those only fades.
 ## The root sits where [method place] puts it, centred on the notch wherever that is, off
@@ -87,7 +88,23 @@ func show_passenger(passenger: Passenger, line: String) -> void:
 	var photo := %Photo as PassengerPhoto
 	photo.studio = portrait_studio
 	photo.passenger = passenger
-	(%Name as Label).text = passenger.name
+	_show_text(passenger.name, line)
+
+
+## Shows [param picture] of a thing to fetch in the portrait's place, over a dusky photo
+## backdrop, with [param title] and [param line] under it.
+func show_item(picture: Texture2D, title: String, line: String) -> void:
+	(%Photo as Control).hide()
+	(%Item as Control).show()
+	(%ItemPicture as TextureRect).texture = picture
+	var backdrop := (%ItemBackdrop as ColorRect).material as ShaderMaterial
+	backdrop.set_shader_parameter(&"seed", randf() * 100.0)
+	_show_text(title, line)
+
+
+# The text the open card shows, laid out once at its full width.
+func _show_text(title: String, line: String) -> void:
+	(%Name as Label).text = title
 	(%Line as Label).text = line
 	var width := maxf(
 		(%Name as Control).get_combined_minimum_size().x,

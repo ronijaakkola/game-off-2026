@@ -18,7 +18,8 @@ const NOT_PLAYER: Array[String] = [
 	"res://game/transmissions/voice",
 	"res://game/solar_system/debug_buttons.gd",
 ]
-## A scene's or a resource's properties that hold text for the player.
+## A scene's or a resource's properties that hold text for the player, a list's strings
+## included.
 const TEXT_PROPERTIES: Array[String] = [
 	"text",
 	"title",
@@ -38,6 +39,19 @@ const TEXT_PROPERTIES: Array[String] = [
 	"arrival_call",
 	"promotion_call",
 	"mechanic_call",
+	"idle_lines",
+	"sleep_lines",
+	"watch_lines",
+	"docked_lines",
+	"stop_lines",
+	"late_lines",
+	"overheat_lines",
+	"quest_declined_lines",
+	"quest_failed_lines",
+	"quest_done_lines",
+	"names",
+	"titles",
+	"tips",
 ]  # gdlint: ignore
 
 const HINTS := "res://game/feature_hints/feature_hints.gd"
@@ -166,6 +180,16 @@ func hint(hint: String) -> void:
 	one("Hint: %s" % hint.capitalize(), "guide", roles, {hint = true})
 
 
+## An entry for each text a goal in [param path] shows: what it asks, how it stands and
+## why it failed. Not what it keeps in a save.
+func goal(path: String) -> void:
+	for key: String in keys(path, ""):
+		var saved := key.begins_with("to_save") or key.begins_with("load_save")
+		if not saved and _store.read(path, key) != "?":
+			var value := _store.read(path, key)
+			one(value.left(40), "label", {text = [path, key]}, {width = 200})
+
+
 func tooltip(title: String, path: String, node: String) -> void:
 	var roles := {}
 	if _store.has(path, node + "/title"):
@@ -189,7 +213,7 @@ func planets(system: String) -> void:
 func keys(path: String, prefix: String) -> PackedStringArray:
 	var keys := PackedStringArray()
 	for key: String in _store.get_keys(path):
-		var is_text := path.get_extension() == "gd" or key.get_file() in TEXT_PROPERTIES
+		var is_text := path.get_extension() == "gd" or _get_property(key) in TEXT_PROPERTIES
 		if key.begins_with(prefix) and is_text and _store.read(path, key).strip_edges() != "":
 			keys.append(key)
 	return keys
@@ -198,11 +222,17 @@ func keys(path: String, prefix: String) -> PackedStringArray:
 func _is_player_text(path: String, key: String) -> bool:
 	var value := _store.read(path, key)
 	if path.get_extension() != "gd":
-		return key.get_file() in TEXT_PROPERTIES and value.strip_edges().length() > 1
+		return _get_property(key) in TEXT_PROPERTIES and value.strip_edges().length() > 1
 	var first := value.left(1)
 	var worded := value.contains(" ") and first == first.to_upper() and first != first.to_lower()
 	var for_team := key.contains("DEBUG") or key.begins_with("_ready") or key.contains("debug")
 	return worded and not for_team and not value.contains("res://") and not value.contains(": %s")
+
+
+# The property a scene's or a resource's [param key] is in, past a list's index.
+func _get_property(key: String) -> String:
+	var name := key.get_file()
+	return key.get_base_dir().get_file() if name.is_valid_int() else name
 
 
 func _files_in(folder: String) -> PackedStringArray:

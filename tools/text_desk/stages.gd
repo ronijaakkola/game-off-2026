@@ -170,8 +170,15 @@ func _show_call(entry: Entry, values: Dictionary[String, String], replay: bool) 
 		call.caller_name = fill(values["caller"])
 	call.text = fill(values.get("opening", "") + values.get("text", ""))
 	if values.has("quest"):
-		call.quest = fill(values["quest"])
-		call.quest_planet = _planets[1 % _planets.size()]
+		# A quest that names a wait, as a VIP's pick-up, has its own sample for it.
+		var wait: String = entry.options.get("wait", "")
+		call.quest = fill(values["quest"].replace("%s", wait) if wait else values["quest"])
+		call.quest_condition = fill(values.get("condition", ""))
+		if entry.options.get("planet", true):
+			call.quest_planet = _planets[1 % _planets.size()]
+		if entry.options.get("stops", false):
+			call.quest_stops.assign(_planets.slice(2, 4))
+			call.destination = null
 		call.reward_credits = 140
 		call.reward_research = 2
 		call.accept_text = "Yes"
@@ -265,11 +272,15 @@ func _clear() -> void:
 	_card.hide()
 
 
-# Who calls: The Boss, the mechanic, or a passenger of a kind, with the same face each
-# time.
+# Who calls: The Boss (in the shadows or, as "boss_revealed", met), the CEO, the mechanic,
+# or a passenger of a kind, with the same face each time.
 func _caller(who: String) -> Transmission:
 	if who == "boss":
 		return Transmission.from_boss()
+	if who == "boss_revealed":
+		return Transmission.from_boss(true)
+	if who == "ceo":
+		return Transmission.from_ceo()
 	if who == "mechanic":
 		return Transmission.from_mechanic()
 	var call := Transmission.new()

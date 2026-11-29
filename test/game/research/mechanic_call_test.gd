@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 ## The mechanic past the first star system: a player who reaches Lyra without research has
 ## it open at once on its first stage, with no call, and the mechanic calls once they have
-## delivered 3 passengers there, the answer opening the next stage. In Sol, whose star
+## delivered 3 passengers there, the answer opening the next stage; until then the research lab
+## counts down the deliveries to it. In Sol, whose star
 ## swells, the swell holds at rest until that call, which warns of it in Sol's own words,
 ## and starts as it closes; a run continued there after the call has it swelling, and so
 ## does a jump there with Sol's stage already open.
@@ -35,15 +36,18 @@ func test_in_lyra_research_is_open_at_once_and_the_call_3_deliveries_in_opens_st
 	var mechanic := runner.find_child("MechanicCall") as MechanicCall
 	var research := (runner.find_child("ResearchLab") as ResearchLab).get_research()
 	var panel := runner.find_child("TransmissionPanel") as TransmissionPanel
+	var lab := runner.find_child("ResearchLab") as ResearchLab
 
 	assert_bool(research.is_opened()).is_true()
 	assert_int(research.get_open_stages()).is_equal(1)
 	assert_bool(mechanic.is_calling()).is_false()
+	assert_int(lab.shipment_deliveries).is_equal(mechanic.stage_deliveries)
 
 	for i: int in mechanic.stage_deliveries - 1:
 		mechanic.ledger.rate(Passenger.MAX_STARS)
 	await runner.simulate_frames(5)
 	assert_bool(mechanic.is_calling()).override_failure_message("rang too early").is_false()
+	assert_int(lab.shipment_deliveries).is_equal(1)
 
 	mechanic.ledger.rate(Passenger.MAX_STARS)
 	await runner.simulate_frames(5)
@@ -57,6 +61,8 @@ func test_in_lyra_research_is_open_at_once_and_the_call_3_deliveries_in_opens_st
 
 	await assert_func(research, "get_open_stages").wait_until(3000).is_equal(2)
 	assert_bool(mechanic.is_calling()).is_false()
+	await runner.simulate_frames(2)
+	assert_int(lab.shipment_deliveries).is_equal(-1)
 
 
 func test_in_sol_the_call_warns_of_the_swell_and_starts_it() -> void:
@@ -97,7 +103,9 @@ func test_a_continued_run_keeps_the_deliveries_towards_the_call() -> void:
 	var runner := scene_runner(SCENE)
 	await runner.simulate_frames(5)
 	var mechanic := runner.find_child("MechanicCall") as MechanicCall
+	var lab := runner.find_child("ResearchLab") as ResearchLab
 	assert_bool(mechanic.is_calling()).override_failure_message("rang too early").is_false()
+	assert_int(lab.shipment_deliveries).is_equal(1)
 
 	mechanic.ledger.rate(Passenger.MAX_STARS)
 	await runner.simulate_frames(5)
