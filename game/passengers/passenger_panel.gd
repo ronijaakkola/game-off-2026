@@ -2,7 +2,8 @@ class_name PassengerPanel
 extends MarginContainer
 ## The On board panel in the top left corner: how many seats are taken, then a card for each
 ## passenger in [member cabin], grouped by where they are going ([DestinationGroup]), a VIP
-## on a tour in a group of their own on top. The
+## on a tour in a group of their own on top, as The Boss is, with where they still have the
+## player go under their card ([member goals]). The
 ## groups run in the order their planet first came up among those on board, and each
 ## group's cards in the order they boarded. A passenger who boards slides in from the left
 ## at the bottom of their group, or of a new group at the bottom. When the bus stops at
@@ -34,6 +35,8 @@ const FIVE_STARS_ICON := preload("res://shared/icons/star.svg")
 ## The quick text over the bus, which stamps "Five stars!" as each card's fifth star
 ## fills.
 @export var quick_text: BusQuickText
+## The goals The Boss's are among, shown under their card. Without one, nothing shows there.
+@export var goals: GoalTracker
 ## The cabin whose passengers it shows. The cards for those already on board show at
 ## once, without sliding in.
 @export var cabin: Cabin:
@@ -172,6 +175,7 @@ func _group_for(key: Variant) -> DestinationGroup:
 	group.vip = key is StringName and key == VIP_KEY
 	if key is StringName and key == BOSS_KEY:
 		group.title = BossPassenger.NAME
+		group.goals = goals
 	group.emptied.connect(_on_group_emptied.bind(group))
 	group.folded.connect(group.queue_free)
 	_groups[key] = group

@@ -3,7 +3,8 @@ extends VBoxContainer
 ## The On board panel's passengers going to one planet: a header with the planet's icon,
 ## its name, a rule and how many on board are going there, then their cards. The VIP group
 ## has no planet: a gold star and "VIP", and under a VIP's card the stops of their
-## tour ([TourStrip]). The header
+## tour ([TourStrip]). Under The Boss's card, where they still have the player go
+## ([BossGoalRows]). The header
 ## holds the gap above the group, and each card the gap above itself, so the header opens
 ## with the group's first card ([method fade_in]) and, as the last card's place folds,
 ## [method fold_away] folds it with it, gap and all, and the groups below move up smoothly.
@@ -32,6 +33,9 @@ var vip := false
 ## What the header says in place of a planet's name, with no icon, as for The Boss, or
 ## empty. Set it before it is in the tree.
 var title := ""
+## The goals The Boss's card shows theirs from, under it, or none. Set it before a card
+## is added.
+var goals: GoalTracker
 
 var _star: TextureRect
 var _fold := 1.0
@@ -62,6 +66,11 @@ func add_card(card: PassengerCard) -> void:
 		card.slid_out.connect(strip.queue_free)
 		add_child(strip)
 		strip.fade_in()
+	if goals and BossPassenger.is_boss(card.passenger):
+		var rows := BossGoalRows.new()
+		rows.goals = goals
+		card.slid_out.connect(rows.queue_free)
+		add_child(rows)
 
 
 ## Shows [param count] passengers on board going to [member planet].
