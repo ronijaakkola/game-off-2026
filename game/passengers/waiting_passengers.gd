@@ -206,13 +206,15 @@ func start(planets: Array[Planet], bus_planet: Planet, ratings: Ledger) -> void:
 ## Puts the passengers who wait when the game starts in line: [member starting_at_bus] at
 ## [param bus_planet] and [member starting_per_planet] at every other planet, each up to
 ## [member max_per_planet]. The first in an empty line go where the star system the bus
-## works in says, if it does ([member StarSystem.first_rides]); the rest go where they roll.
+## works in says, if it does ([member StarSystem.first_rides]), and a line with more first
+## rides than that starts with one for each; the rest go where they roll.
 func add_starting_passengers(bus_planet: Planet) -> void:
 	var system := star_map.get_current() if star_map else null
 	for planet: Planet in _planets:
 		var count := starting_at_bus if planet == bus_planet else starting_per_planet
 		if system and count_at(planet) == 0:
-			_first_rides[planet] = system.get_first_rides(planet).slice(0, count)
+			_first_rides[planet] = system.get_first_rides(planet)
+			count = maxi(count, _first_rides[planet].size())
 		for i: int in count:
 			add(planet)
 
