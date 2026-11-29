@@ -79,6 +79,10 @@ var decline_text := ""
 ## the primary button, as wide as each other, the decline label on the left, and either
 ## accepts.
 var answers_alike := false
+## Icons before the primary and the quiet button's labels, or null for none, as for answers
+## that leave the game rather than talk back.
+var accept_icon: Texture2D
+var decline_icon: Texture2D
 
 
 ## A transmission from [param passenger], in their look, mood and badges. The [Castaway]
