@@ -65,6 +65,7 @@ const HINT_LEVELS := {
 	&"asteroid_field": 2,
 	&"warp_drive": 2,
 	&"vip": 3,
+	&"gate_mover": 3,
 }
 
 @export var star_map: StarMap

@@ -66,6 +66,8 @@ enum Type {
 	RESEARCH_GRANT = 23,
 	## The bus has a horn, and the bus bar its Honk key ([BusHorn]).
 	HONK = 24,
+	## Docked, the player can move the star system's pair of warp gates ([GateMover]).
+	GATE_MOVER = 25,
 }
 
 # How many times each trait the bus has was added and not yet taken out.
