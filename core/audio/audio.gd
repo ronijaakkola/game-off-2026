@@ -4,7 +4,8 @@ extends Node
 ## playing while the game is paused. It owns the mixer's buses: code names a bus as an
 ## [enum Bus], never by its name. The music plays on the Muffle bus, which feeds Music:
 ## [method muffle_music] eases a low-pass filter and a duck in on it, so the Music volume
-## stays the player's setting.
+## stays the player's setting. [method set_view_muffle] sets a second muffle that the caller
+## moves itself, as the star chart does with its zoom; the deeper of the two is heard.
 
 ## The buses in core/audio/default_bus_layout.tres.
 enum Bus { MASTER, MUSIC, SFX, MUFFLE }
@@ -47,6 +48,8 @@ var _next_sfx := 0
 # How muffled the music is, from 0 to 1, and the one tween that moves it.
 var _muffle := 0.0
 var _muffling: Tween
+# The muffle set_view_muffle holds, from 0 to 1.
+var _view_muffle := 0.0
 
 
 func _ready() -> void:
@@ -116,9 +119,23 @@ func muffle_music(muffled: bool) -> void:
 	_muffling.tween_method(_set_muffle, _muffle, 1.0 if muffled else 0.0, seconds)
 
 
-## How muffled the music is, from 0 (clear) to 1 (fully muffled).
+## How muffled [method muffle_music] has made the music, from 0 (clear) to 1 (fully
+## muffled), whatever [method set_view_muffle] holds.
 func get_muffle() -> float:
 	return _muffle
+
+
+## Muffles the music by [param amount], from 0 (clear) to 1 (as fully as
+## [method muffle_music] does), at once: the caller eases it. It stands apart from
+## [method muffle_music], so a call closing doesn't clear it; the deeper of the two is heard.
+func set_view_muffle(amount: float) -> void:
+	_view_muffle = clampf(amount, 0.0, 1.0)
+	_apply_muffle()
+
+
+## What [method set_view_muffle] holds.
+func get_view_muffle() -> float:
+	return _view_muffle
 
 
 ## How loud [param stream] plays, as a multiple of how it was recorded: 1 as recorded, up to
@@ -169,9 +186,14 @@ func get_volume(bus: Bus) -> float:
 	return AudioServer.get_bus_volume_linear(_index(bus))
 
 
-# The cutoff moves in octaves, as the ear hears pitch, so it closes evenly.
 func _set_muffle(amount: float) -> void:
 	_muffle = amount
+	_apply_muffle()
+
+
+# The cutoff moves in octaves, as the ear hears pitch, so it closes evenly.
+func _apply_muffle() -> void:
+	var amount := maxf(_muffle, _view_muffle)
 	var bus := _index(Bus.MUFFLE)
 	var filter := AudioServer.get_bus_effect(bus, 0) as AudioEffectLowPassFilter
 	filter.cutoff_hz = exp(lerpf(log(OPEN_CUTOFF), log(MUFFLED_CUTOFF), amount))

@@ -189,6 +189,7 @@ A stamp of a few words with an icon that lands over the bus when something about
 - **The HUD stays** over the chart: the On board panel, the resource bar, the goal panel, the bus bars, the notices and the pause button. Only the notices and the pause button take clicks until it has closed.
 - **The stars hold still** on the chart: Sol's doesn't pulse, and sits at its plain size.
 - **The dock panel** slides out as the chart starts to open, and back in once it has closed.
+- **The music** is muffled as a transmission muffles it, as much as the camera has drawn back, and clears as the chart closes in. Under Reduce motion it still eases, over 0.4 s in and 0.6 s out. A call over the chart muffles it no deeper, and closing doesn't clear the chart's. A jump's new track comes in under the muffle. On the web only the dip to 60 % is heard.
 - **Closing** plays the same back over 1.5 s. Pan and zoom wait from the opening until it has closed, but for the chart's own sideways pan (Panning, below).
 - Under Reduce motion it cuts both ways.
 - **The first time,** from the station's Travel between stars after The Boss boards, every panel, the bus bars, the notices and the pause button go first, as before the tutorial's zoom out, and the camera then draws back over 9 s instead of 2. The chart stays open: 1 s later The Boss's transmission opens over it, and once it closes the HUD comes back over the chart as it does after a call, and the chart is open to travel as below.
