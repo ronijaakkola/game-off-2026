@@ -43,7 +43,7 @@ A track's files start together, the loops silent. Just past the loop point, wher
 | `game/asteroid_field/asteroid01.ogg`, `asteroid02.ogg` | A rock knocks the bus, as it and the camera shake: about every 0.8 s among the rocks. Each knock plays one of the two at random. Its pitch varies at random by up to 15%, and its volume with how hard the knock is, picked at random too, the lightest at 40% of the hardest | 0.34 and 0.21 | Done |
 | `game/bus/honk.ogg` | The Honk key goes down, after the key's click. Synthesised: one reedy note that sags as it ends, 0.42 s | 0.21 | Placeholder |
 | `game/bus/shield_up.ogg` | The shield is raised, as the Shield key is pressed (after the key's click): 2 beats long at 88 bpm | 1.0 | Done |
-| `game/bus/shield_down.ogg` | The shield drops as its time up ends: 2 beats long | 1.0 | Done |
+| `game/bus/shield_down.ogg` | The shield drops: the Shield key is pressed again (after the key's click), or the tank runs dry. 2 beats long | 1.0 | Done |
 | `game/capsules/pickup.ogg` | The bus collects a capsule, whatever it holds: 15 sixteenths long at 88 bpm | 0.8 | Done |
 | `game/bus/tow.ogg` | The tow ship flies: in time with the music as `flying.ogg` is (2 beats long). The ship is new for each tow, so it fades in over 0.5 s once the music comes round to 2 beats, up to 1.4 s after it shifts in, and fades out over 0.5 s as it shifts out again. While it tows, the bus's `flying.ogg` plays too | 0.5 | Done |
 

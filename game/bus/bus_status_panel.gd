@@ -30,9 +30,12 @@ const TEMPERATURE_HIGH := 45.0
 const FUEL_NOISE: Array[String] = ["ERR", "---", "NaN%", "999%", "-12%", "0%"]
 const TEMPERATURE_NOISE: Array[String] = ["ERR", "---", "NaN°", "-273°", "9999°", "0°"]
 const SCRAMBLE_STEP := 0.09
+## The temperature gauge's label, and its short form beside both the Shield and Honk keys.
+const TEMPERATURE := "Temperature"
+const TEMPERATURE_SHORT := "Temp"
 ## What the Shield key's tooltip says, and says once the shield keeps the rocks off too.
-const SHIELD_TIP := "For a few seconds, the star can't heat the bus."
-const SHIELD_ROCKS_TIP := "For a few seconds, the star can't heat the bus and rocks can't knock it."
+const SHIELD_TIP := "While up, the star heats the bus far less. Flying burns more fuel."
+const SHIELD_ROCKS_TIP := "While up, less heat and no rocks reach the bus. Flying burns more fuel."
 
 ## The bus whose status it shows.
 @export var bus: FrameshiftBus:
@@ -43,7 +46,8 @@ const SHIELD_ROCKS_TIP := "For a few seconds, the star can't heat the bus and ro
 
 ## The bus's horn, which the Honk key sounds. Without one, the key never shows.
 @export var horn: BusHorn
-## The bus's shield, which the Shield key raises. Without one, the key never shows.
+## The bus's shield, which the Shield key raises and lowers. Without one, the key never
+## shows.
 @export var shield: BusShield
 
 # Whether the bus waited to leave last frame, to pop the key up the moment it does.
@@ -123,13 +127,18 @@ func _show() -> void:
 	var shield_key := %ShieldKey as ShieldKey
 	shield_key.visible = shield != null and shield.is_fitted()
 	if shield_key.visible:
-		shield_key.disabled = not shield.is_ready()
-		shield_key.up_share = shield.get_up_share()
-		shield_key.recharge = shield.get_recharge()
+		shield_key.up = shield.is_up()
+		shield_key.disabled = not (shield_key.up or shield.is_ready())
 		var tip := %ShieldTooltip as Tooltip
 		var sentence := SHIELD_ROCKS_TIP if shield.keeps_rocks_off() else SHIELD_TIP
 		if tip.sentence != sentence:
 			tip.sentence = sentence
+	# With both small keys the full word no longer fits beside a fuel gauge as wide.
+	var both := (%HonkKey as BusKey).visible and shield_key.visible
+	var label := %TemperatureLabel as Label
+	var text := TEMPERATURE_SHORT if both else TEMPERATURE
+	if label.text != text:
+		label.text = text
 	var fuel := %FuelGauge as FuelGauge
 	fuel.noise = _fuel_noise
 	fuel.fraction = _fuel_noise_share if _fuel_noise else bus.get_fuel_tank().get_fraction()
@@ -218,4 +227,4 @@ func _on_honk_key_button_down() -> void:
 
 func _on_shield_key_button_down() -> void:
 	if shield:
-		shield.raise()
+		shield.toggle()

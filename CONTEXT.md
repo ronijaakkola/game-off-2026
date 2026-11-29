@@ -310,6 +310,10 @@ _Avoid_: interior, passenger manager
 The player throwing a passenger off the bus mid-ride from their card, for nothing in return. A small figure in their skin colour (`KickedPassenger`) tumbles out of the door. `Cabin.kick()` in code.
 _Avoid_: remove, drop off (that is getting off at their planet)
 
+**Drop-off**:
+A passenger getting off in flight near their destination, from their card, once the Express service is researched: they pay and rate as at their stop, and the bus flies on without docking. `Cabin.drop_off()`, `ExpressService` in code.
+_Avoid_: express (that is the express quest), kick (which pays nothing)
+
 **Activity**:
 The short line on a passenger's card saying what they are doing now.
 _Avoid_: status, action

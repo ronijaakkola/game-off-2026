@@ -73,8 +73,11 @@ enum Type {
 	HEAT_SHIELD = 27,
 	## The bus's shield keeps the rocks off too ([BusShield]).
 	ASTEROID_SHIELD = 28,
-	## The bus's shield stays up longer and is ready again sooner ([BusShield]).
-	SHIELD_CAPACITORS = 29,
+	## Flying in a star's heat zone fills the tank ([SolarFuel]).
+	SOLAR_FUEL = 30,
+	## Flying near a passenger's destination, the player can drop them off there
+	## ([ExpressService]).
+	EXPRESS_SERVICE = 31,
 }
 
 # How many times each trait the bus has was added and not yet taken out.

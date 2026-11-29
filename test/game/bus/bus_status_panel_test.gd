@@ -161,6 +161,58 @@ func test_overheated_a_course_can_be_set_but_the_key_is_off_until_it_cools_down(
 	assert_int(bus.state).is_equal(FrameshiftBus.State.CHARGING)
 
 
+func test_the_temperature_label_shortens_beside_both_small_keys_so_the_gauges_match() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var traits := (runner.find_child("Bus") as FrameshiftBus).get_stats().get_traits()
+	var fuel := runner.find_child("FuelGauge") as Control
+	var temperature := runner.find_child("TemperatureBox") as Control
+	assert_str(_text(runner, "TemperatureLabel")).is_equal("Temperature")
+
+	traits.add(BusTraits.Type.HEAT_SHIELD)
+	await runner.simulate_frames(2)
+	assert_str(_text(runner, "TemperatureLabel")).is_equal("Temperature")
+	assert_float(temperature.size.x).is_equal(fuel.size.x)
+
+	traits.add(BusTraits.Type.HONK)
+	await runner.simulate_frames(2)
+	assert_str(_text(runner, "TemperatureLabel")).is_equal("Temp")
+	assert_float(temperature.size.x).is_equal(fuel.size.x)
+
+
+func test_the_shield_key_raises_the_shield_and_latches_and_again_lowers_it() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var bus := runner.find_child("Bus") as FrameshiftBus
+	var shield := runner.find_child("BusShield") as BusShield
+	var key := runner.find_child("ShieldKey") as ShieldKey
+	assert_bool(key.visible).is_false()
+	bus.get_stats().get_traits().add(BusTraits.Type.HEAT_SHIELD)
+	await runner.simulate_frames(2)
+	assert_bool(key.visible).is_true()
+	assert_bool(key.up).is_false()
+	assert_bool(key.disabled).is_false()
+
+	await _click(runner, key)
+	assert_bool(shield.is_up()).is_true()
+	assert_bool(key.up).is_true()
+	# It stays on, so a second press can lower the shield.
+	assert_bool(key.disabled).is_false()
+
+	await _click(runner, key)
+	assert_bool(shield.is_up()).is_false()
+	assert_bool(key.up).is_false()
+
+
+func _click(runner: GdUnitSceneRunner, key: Control) -> void:
+	runner.set_mouse_position(key.get_global_rect().get_center())
+	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
+	await runner.await_input_processed()
+	runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
+	await runner.await_input_processed()
+	await runner.simulate_frames(2)
+
+
 func _text(runner: GdUnitSceneRunner, label: String) -> String:
 	return (runner.find_child(label) as Label).text
 
