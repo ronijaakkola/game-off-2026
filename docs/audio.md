@@ -114,7 +114,7 @@ Nothing in the specs asks for these, so none is a bug. No event below has a soun
 ### Passenger life
 
 - **Amenities.** The Food Dispenser, Waiter Droids, In-Flight Movies, Space Invaders, Pillows and Sleeping pods, a passenger dozing off. The Door chime is named for a sound the player buys, and only adds the waiting markers.
-- **Drive upgrades.** Quick charge and the Warm drive (a faster charge), the Reserve tank starting up, Faster pumps and Pit crew (a faster, bigger pump).
+- **Drive upgrades.** Quick charge and the Warm drive (a faster charge), Faster pumps and Pit crew (a faster, bigger pump).
 - **Not built yet.** Karaoke will want a sound once it is in.
 
 ### Music and ambience

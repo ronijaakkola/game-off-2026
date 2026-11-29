@@ -11,7 +11,7 @@ extends Node3D
 
 ## What it holds: [constant UNDECIDED] until the bus collects it and the [CapsuleField]
 ## rolls, or what the debug panel put in it.
-enum Contents { CREDITS = 0, RESEARCH = 1, PASSENGER = 2, UNDECIDED = 3, FUEL = 4 }
+enum Contents { CREDITS = 0, RESEARCH = 1, PASSENGER = 2, UNDECIDED = 3 }
 
 ## How near its centre the bus collects it.
 const RADIUS := 0.12

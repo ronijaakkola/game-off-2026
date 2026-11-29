@@ -45,8 +45,7 @@ enum Type {
 	WARM_DRIVE = 13,
 	## Docked at a planet that sells fuel, the pump fills the tank by itself ([FuelPump]).
 	PIT_CREW = 14,
-	## Running dry in flight opens a reserve, once each time the tank is filled up
-	## ([FuelTank]).
+	## Collecting a capsule also fills the tank ([CapsuleField]).
 	RESERVE_TANK = 15,
 	## Warping through a gate costs half the fuel ([GateService]).
 	GATE_TUNING = 16,

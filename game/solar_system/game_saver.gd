@@ -271,7 +271,6 @@ func _write(at: Planet = null) -> void:
 		"planets": orbits,
 		"bus_planet": String((at if at else bus.get_docked_planet()).name),
 		"fuel": bus.get_fuel_tank().fuel,
-		"reserve_used": bus.get_fuel_tank().reserve_used,
 		"ledger": _ledger.to_save(),
 		"research": researched,
 		"research_layout": RESEARCH_LAYOUT,
@@ -329,7 +328,6 @@ func _restore() -> void:
 		research.open()
 	var tank := bus.get_fuel_tank()
 	tank.fuel = clampf(float(_saved.get("fuel", tank.capacity)), 0.0, tank.capacity)
-	tank.reserve_used = bool(_saved.get("reserve_used", false))
 	var by_name := _get_planets_by_name()
 	var types := _get_types_by_path()
 	waiting.first_business_dealt = bool(_saved.get("first_business", false))

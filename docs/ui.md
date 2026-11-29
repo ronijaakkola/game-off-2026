@@ -120,13 +120,12 @@ The setting holds everywhere. As a rule: a slide becomes a fade in place, and no
 
 ### Quick text
 
-A stamp of a few words with an icon that lands over the bus when something about the driving is worth a nod, then goes. One shows at a time, a new one taking the place of the one showing.
+A stamp of a few words with an icon that lands over the bus when something about the driving is worth a nod, then goes. One shows at a time, a new one taking the place of the one showing, unless it joins it as a second line under it: the lines start at one edge, so their icons stand in a column, 1 px apart, and land again together as one stamp.
 
 - **Quick stop.** Leaving a planet on a quick stop: "Quick stop!" with a clock, as a remark.
 - **Quest completed.** A quest done: "Quest completed!" with a circled check, as a gain.
 - **Quest failed.** A quest failed: "Quest failed!" with a circled cross, as a loss. Not for one failed by a jump to the next star system.
-- **Reserve tank.** The Reserve tank opening as the tank runs dry: "Reserve tank!" with a fuel pump, as a remark.
-- **Capsules.** Collecting a capsule: "+50" with a dollar sign, "+1 research" with a flask or "+10% fuel" with a fuel pump, as a gain; the castaway, "Someone was inside!" with a person, as a gain.
+- **Capsules.** Collecting a capsule: "+50" with a dollar sign or "+1 research" with a flask, as a gain; the castaway, "Someone was inside!" with a person, as a gain. With the Reserve tank, "Full tank!" with a fuel pump shows on a second line under it, as a gain, when it filled the tank: both land together and go together.
 - **Five stars.** Each passenger getting off who rates the ride five stars: "Five stars!" with a star, as a remark, landing as the fifth star fills on their card. It is a quick stamp: it holds 0.45 s instead of 1.05, and each one tilts a new way, within 6° either side of the usual tilt and at least 3° off the last, so several read as stamps landing on top of each other. Several at one stop, whose cards fill together, land 0.3 s apart.
 - **Honk.** A honk bringing someone new to a line: "+1 passenger" with a person, or "+2 passengers" when it reaches more than one line, as a gain.
 - **The castaway hops out.** A hop quest done: "Major Tim jumped out!" with a door and an arrow out of it, as a gain, in place of "Quest completed!". A bump done: "Major Tim got bumped!" with the same icon, as they are thrown out of the door.
