@@ -109,11 +109,11 @@ const HINTS := {
 	},
 	&"warp_drive":
 	{
-		title = "Warp drives",
+		title = "Warp gates",
 		text =
 		(
-			"This planet has a warp drive. It can be used to quickly travel to other planets "
-			+ "with warp drives."
+			"This planet has a warp gate. It can be used to quickly travel to other planets "
+			+ "with warp gates."
 		),
 		side = GuideCard.Side.LEFT,
 	},

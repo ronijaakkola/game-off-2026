@@ -217,7 +217,7 @@ func _add_shift() -> void:
 	for tip: Array in [
 		["Drifting capsule", "res://game/capsules/capsule_tooltip.gd", "TEXT"],
 		["Asteroid field", "res://game/asteroid_field/asteroid_field_tooltip.gd", "TEXT"],
-		["Warp drive", "res://game/warp_gate/warp_gate_tooltip.gd", "TEXT"],
+		["Warp gate", "res://game/warp_gate/warp_gate_tooltip.gd", "TEXT"],
 		["Research planet", "res://game/solar_system/lab_badges.gd", "TOOLTIP_TEXT"],
 		["Remove a stop", "res://game/bus/remove_badge.gd", "TEXT"],
 	]:

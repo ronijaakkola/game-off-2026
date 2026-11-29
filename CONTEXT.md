@@ -283,7 +283,7 @@ The bus's frameshift from one star system to the next, once a promotion opens it
 _Avoid_: warp, hyperspace, travel (a trip between planets)
 
 **Warp gate**:
-A hexagonal ring floating beside a planet that the bus, docked there, spends half a tank of fuel to go through and come out of its twin's gate beside another planet: Hither's and Yon's in Lyra, Venus's and Pluto's in Sol. Called a **warp drive** in the game's text, and the dock panel's button reads "Warp to <planet>". `WarpGate` in code, sold by the `GateService`.
+A hexagonal ring floating beside a planet that the bus, docked there, spends half a tank of fuel to go through and come out of its twin's gate beside another planet: Hither's and Yon's in Lyra, Venus's and Pluto's in Sol. The dock panel's button reads "Warp to <planet>". `WarpGate` in code, sold by the `GateService`.
 _Avoid_: portal, wormhole
 
 **Upgrade**:
