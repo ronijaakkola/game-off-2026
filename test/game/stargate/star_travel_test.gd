@@ -3,7 +3,8 @@ extends GdUnitTestSuite
 ## a star one link away opens its card, and its Jump button takes the bus there. The chart
 ## closes into that star's system, and the bus flies in to dock beside its stargate
 ## burning no fuel, so an almost empty tank still gets there. Docking there is no quick
-## stop, and the drive comes in cold even with the Warm drive.
+## stop, and the drive comes in cold even with the Warm drive. The capsules adrift in the
+## system the bus left go with it.
 
 const SOL := "res://test/previews/sol_preview.tscn"
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
@@ -42,6 +43,8 @@ func test_jumping_to_lyra_docks_beside_its_stargate_without_burning_fuel_or_a_qu
 	var tank := bus.get_fuel_tank()
 	tank.fuel = 0.5 * tank.burn_per_unit
 	bus.get_stats().get_traits().add(BusTraits.Type.WARM_DRIVE)
+	var capsules := runner.find_child("CapsuleField") as CapsuleField
+	var left_behind := capsules.place(bus.global_position + Vector3(6.0, 0.0, 0.0), 50)
 	var chart := runner.find_child("StarChart") as StarChart
 	var travel := runner.find_child("StarTravel") as StarTravel
 	await travel.open()
@@ -70,6 +73,8 @@ func test_jumping_to_lyra_docks_beside_its_stargate_without_burning_fuel_or_a_qu
 	assert_bool(await PauseProofWait.for_condition(docked, 8000)).is_true()
 
 	assert_object(star_map.get_current()).is_same(lyra)
+	var adrift := is_instance_valid(left_behind)
+	assert_bool(adrift).override_failure_message("Sol's capsule is still adrift").is_false()
 	assert_object(bus.get_docked_planet()).is_same(Stargate.find(get_tree(), lyra).planet)
 	assert_float(tank.fuel).is_equal(0.5 * tank.burn_per_unit)
 	assert_bool(bus.drive.is_quick_stop()).is_false()

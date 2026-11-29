@@ -622,7 +622,7 @@ cabin = NodePath("../Cabin")
 world = NodePath("../World")
 saver = NodePath("../GameSaver")
 
-[node name="StarTravel" type="Node" parent="." unique_id=200201080 node_paths=PackedStringArray("boss_pick_up", "headquarters_trip", "star_chart", "star_map", "bus", "waiting", "saver", "card", "close_button")]
+[node name="StarTravel" type="Node" parent="." unique_id=200201080 node_paths=PackedStringArray("boss_pick_up", "headquarters_trip", "star_chart", "star_map", "bus", "waiting", "capsules", "saver", "card", "close_button")]
 script = ExtResource("204_star_travel")
 boss_pick_up = NodePath("../BossPickUp")
 headquarters_trip = NodePath("../HeadquartersTrip")
@@ -630,6 +630,7 @@ star_chart = NodePath("../StarChart")
 star_map = NodePath("../StarMap")
 bus = NodePath("../Bus")
 waiting = NodePath("../WaitingPassengers")
+capsules = NodePath("../CapsuleField")
 saver = NodePath("../GameSaver")
 card = NodePath("../Hud/StarCard")
 close_button = NodePath("../Hud/CloseStarChart")
