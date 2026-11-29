@@ -34,9 +34,6 @@ const SHADER := preload("res://game/bus/bus_shield.gdshader")
 # Seconds the shield stays up, and seconds until it can be raised again.
 var _up_left := 0.0
 var _cooldown_left := 0.0
-# How long this time up and this cooldown last in all, as they were when each began.
-var _up_length := UP_SECONDS
-var _cooldown_length := COOLDOWN_SECONDS
 # The bubble's material, held from the start so its shader compiles under the loading card.
 var _material := ShaderMaterial.new()
 # Made in _ready, so a shield that never enters the tree leaves nothing behind.
@@ -64,10 +61,7 @@ func _process(delta: float) -> void:
 	if _up_left > 0.0:
 		_up_left = maxf(_up_left - delta, 0.0)
 		if _up_left == 0.0:
-			_cooldown_length = (
-				CAPACITOR_COOLDOWN_SECONDS if _has_capacitors() else COOLDOWN_SECONDS
-			)
-			_cooldown_left = _cooldown_length
+			_cooldown_left = (CAPACITOR_COOLDOWN_SECONDS if _has_capacitors() else COOLDOWN_SECONDS)
 			_drop_bubble()
 	elif _cooldown_left > 0.0:
 		_cooldown_left = maxf(_cooldown_left - delta, 0.0)
@@ -97,22 +91,11 @@ func is_ready() -> bool:
 	return is_fitted() and _up_left == 0.0 and _cooldown_left == 0.0
 
 
-## The share of its time up that is left, from 1 as it is raised to 0 down.
-func get_up_share() -> float:
-	return _up_left / _up_length
-
-
-## How far it has cooled down since it dropped, from 0 as it drops to 1 ready.
-func get_recharge() -> float:
-	return 1.0 - _cooldown_left / _cooldown_length
-
-
 ## Raises the shield, if it is ready.
 func raise() -> void:
 	if not is_ready():
 		return
-	_up_length = CAPACITOR_UP_SECONDS if _has_capacitors() else UP_SECONDS
-	_up_left = _up_length
+	_up_left = CAPACITOR_UP_SECONDS if _has_capacitors() else UP_SECONDS
 	_bubble.global_position = bus.global_position
 	_bubble.visible = true
 	if _look:
