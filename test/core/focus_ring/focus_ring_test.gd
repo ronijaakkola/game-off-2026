@@ -43,6 +43,15 @@ func test_drop_hidden_takes_only_a_hidden_focus() -> void:
 	assert_bool(button.has_focus(true)).is_true()
 
 
+# WASD pan the map, and used to take a clicked text field's focus before the letter landed.
+func test_drop_hidden_keeps_a_text_field_typed_into() -> void:
+	for field: Control in [LineEdit.new(), TextEdit.new()]:
+		add_child(auto_free(field))
+		field.grab_focus(true)
+		FocusRing.drop_hidden()
+		assert_bool(field.has_focus()).is_true()
+
+
 # The left button held down elsewhere, as in a drag on the map, isn't the focused button's.
 func test_drop_hidden_takes_the_focus_while_the_left_button_holds_something_else() -> void:
 	var button := auto_free(Button.new()) as Button
