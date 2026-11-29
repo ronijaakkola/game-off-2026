@@ -274,15 +274,16 @@ func shock(amount: float) -> void:
 		passenger.shock(amount)
 
 
-## A rock knocks the bus: everyone on board takes a shock of [param amount], but for
-## whoever loves the rocks ([member fondness]), whom it lifts by as much, at once and in
-## what they can reach for the rest of their ride, as a quest done does, and sets dancing
-## for a moment.
-## A shock wears off as happiness climbs back; the lift stays, so it is felt.
-func bump(amount: float) -> void:
+## A rock knocks the bus: everyone on board takes a shock of [param amount] and is
+## [member Passenger.shaken] for [param shaken_seconds] of flying, getting over it slowly,
+## but for whoever loves the rocks ([member fondness]), whom it lifts by as much, at once
+## and in what they can reach for the rest of their ride, as a quest done does, and sets
+## dancing for a moment. The lift stays, so it is felt.
+func bump(amount: float, shaken_seconds := 0.0) -> void:
 	for passenger: Passenger in _passengers:
 		if not fondness.has(passenger, Fondness.Kind.ROCKS):
 			passenger.shock(amount)
+			passenger.shaken = maxf(passenger.shaken, shaken_seconds)
 			continue
 		passenger.quest_bonus -= amount
 		passenger.happiness = minf(passenger.happiness - amount, Passenger.MAX_HAPPINESS)
