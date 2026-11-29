@@ -25,6 +25,6 @@ func test_a_passenger_s_save_keeps_their_ride() -> void:
 	passenger.pass_stop(auto_free(Planet.new()) as Planet)
 	var types: Dictionary[String, PassengerType] = {kind.resource_path: kind}
 	var planets: Dictionary[String, Planet] = {"Frost": planet}
-	var loaded := Passenger.from_save(passenger.to_save(), types, planets)
+	var loaded := PassengerSave.from_save(PassengerSave.to_save(passenger), types, planets)
 	assert_float(loaded.ride.clock).is_equal(6.0)
 	assert_int(loaded.ride.stops).is_equal(1)

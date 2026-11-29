@@ -83,9 +83,14 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
+
+[node name="Title" type="HBoxContainer" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup" unique_id=457643985]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Icon" type="TextureRect" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup" unique_id=938259159]
+[node name="Icon" type="TextureRect" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup/Title" unique_id=938259159]
 custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 size_flags_vertical = 4
@@ -94,13 +99,13 @@ texture = ExtResource("6_flask")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TitleLabel" type="Label" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup" unique_id=917215874]
+[node name="TitleLabel" type="Label" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup/Title" unique_id=917215874]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 text = "Research"
 
-[node name="PausedTag" type="PanelContainer" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup" unique_id=347100802]
+[node name="PausedTag" type="PanelContainer" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup/Title" unique_id=347100802]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
@@ -108,18 +113,18 @@ size_flags_vertical = 4
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_tag")
 
-[node name="Row" type="HBoxContainer" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup/PausedTag" unique_id=375405658]
+[node name="Row" type="HBoxContainer" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup/Title/PausedTag" unique_id=375405658]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="IconNudge" type="MarginContainer" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup/PausedTag/Row" unique_id=447028876]
+[node name="IconNudge" type="MarginContainer" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup/Title/PausedTag/Row" unique_id=447028876]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_override_constants/margin_top = 2
 
-[node name="Icon" type="TextureRect" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup/PausedTag/Row/IconNudge" unique_id=1503050312]
+[node name="Icon" type="TextureRect" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup/Title/PausedTag/Row/IconNudge" unique_id=1503050312]
 modulate = Color(0.957, 0.945, 1, 0.651)
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 2
@@ -128,7 +133,7 @@ texture = ExtResource("7_pause")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup/PausedTag/Row" unique_id=1011699239]
+[node name="Label" type="Label" parent="Margin/Sheet/Pad/Rows/Header/TitleGroup/Title/PausedTag/Row" unique_id=1011699239]
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 text = "Game paused"

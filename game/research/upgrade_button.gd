@@ -8,8 +8,8 @@ extends Control
 ## researched is a solid fill in the race's colour with a line icon in its deep shade;
 ## available is dark, tinted toward the race's colour, with a border in it; can't afford is
 ## dark with a faint border in it, a dim icon and a red badge for what the player lacks;
-## locked is dark and dim with a thin grey outline; and hidden is a near-black tile with a
-## faint silhouette of its icon. Every tile is flat. Holding it down
+## locked is dark and dim with a thin grey outline; and hidden, or in a stage not open yet, is
+## a dark tile with a darker silhouette of its icon. Every tile is flat. Holding it down
 ## while available sweeps a fill up from the bottom; held for
 ## [constant HOLD_SECONDS] it tells its parent, which researches it, and once researched the
 ## fill fades off the lit tile as it pops. Letting go or leaving it first drains the fill.
@@ -73,12 +73,12 @@ const SHADES: Dictionary[Race.Type, Dictionary] = {
 ## An available tile's fill: dark, tinted this far toward the race's colour.
 const AVAILABLE_COLOR := Color("281f47")
 const AVAILABLE_TINT := 0.24
-## The fills of can't afford, locked, and a silhouette (hidden).
+## The fills of can't afford, locked, and a silhouette (hidden, or its stage not open).
 const UNAFFORDABLE_COLOR := Color("2f2757")
 const LOCKED_COLOR := Color("2a2450")
-const SILHOUETTE_COLOR := Color("15102e")
+const SILHOUETTE_COLOR := Color("211b45")
 ## A silhouette's icon.
-const SILHOUETTE_INK := Color("3b3269")
+const SILHOUETTE_INK := Color("0f0b24")
 const TEXT_COLOR := Color("f4f1ff")
 const BADGE_COLOR := Color("1b1740")
 const BADGE_RADIUS := 8.0

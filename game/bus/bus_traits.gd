@@ -56,8 +56,8 @@ enum Type {
 	HAPPINESS_SURVEY = 18,
 	## Business passengers put up with more stops ([Cabin]).
 	BUSINESS_CLASS = 19,
-	## Asteroid knocks shock less, and the rocks slow the bus less ([AsteroidField]).
-	SHOCK_ABSORBERS = 20,
+	## The player can kick passengers off the bus from their cards ([PassengerPanel]).
+	AIRLOCK = 20,
 	## Rides rated under 3 stars don't count toward the rating ([Ledger]).
 	COMPLAINTS_BOX = 21,
 	## Docked at any planet, the player can research there, lab or not ([ResearchLab]).

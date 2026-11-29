@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://btijfrumatin2"
-path="res://.godot/imported/shock_absorbers_silhouette_60.png-f7607a68ccd55088333c9542bc1d4960.ctex"
+uid="uid://xsvqyhqhjn5g"
+path="res://.godot/imported/briefcase.png-1e01bd016fbced15a9fd7b86820eb5d2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/research/icons/rendered/shock_absorbers_silhouette_60.png"
-dest_files=["res://.godot/imported/shock_absorbers_silhouette_60.png-f7607a68ccd55088333c9542bc1d4960.ctex"]
+source_file="res://game/stargate/items/briefcase.png"
+dest_files=["res://.godot/imported/briefcase.png-1e01bd016fbced15a9fd7b86820eb5d2.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

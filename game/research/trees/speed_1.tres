@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Upgrade" format=3 uid="uid://3q7ed1toc527"]
+
+[ext_resource type="Script" uid="uid://b44yubtso85h1" path="res://game/research/upgrade.gd" id="1_upgrade"]
+[ext_resource type="Script" uid="uid://c771vit4e4v6a" path="res://game/bus/stat_modifier.gd" id="2_modifier"]
+[ext_resource type="Texture2D" uid="uid://biwwigvpyxyfw" path="res://game/research/icons/rendered/speed_36.png" id="3_speed"]
+
+[sub_resource type="Resource" id="Resource_speed_1_mod"]
+script = ExtResource("2_modifier")
+kind = 1
+amount = 10.0
+
+[resource]
+script = ExtResource("1_upgrade")
+title = "Speed 1"
+description = "The bus flies 10% faster."
+icon = ExtResource("3_speed")
+credits = 120
+points = 2
+modifiers = Array[ExtResource("2_modifier")]([SubResource("Resource_speed_1_mod")])
+column = 2

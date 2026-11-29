@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cxr7nxrhjyr1q"
-path="res://.godot/imported/shock_absorbers_36.png-86f443e3477cf60ec650db0d536f7d1f.ctex"
+uid="uid://bladmmr2l75"
+path="res://.godot/imported/bowtie.png-520631033df2ed383cf801a6bda75884.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/research/icons/rendered/shock_absorbers_36.png"
-dest_files=["res://.godot/imported/shock_absorbers_36.png-86f443e3477cf60ec650db0d536f7d1f.ctex"]
+source_file="res://game/stargate/items/bowtie.png"
+dest_files=["res://.godot/imported/bowtie.png-520631033df2ed383cf801a6bda75884.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -8,6 +8,9 @@ extends RefCounted
 ## [param amount] credits came in, as a fare. The resource bar shows it as a gain that
 ## waits for its commit.
 signal credits_earned(amount: int)
+## [param amount] credits were given, not earned, so no goal counts them. The resource bar
+## shows it as it does a fare.
+signal credits_given(amount: int)
 ## [param amount] credits went out, as a bill. The resource bar shows it as a loss at once.
 signal credits_spent(amount: int)
 ## [member credits] was set outright, as by a test. The resource bar shows it at once.
@@ -50,6 +53,12 @@ var _recent: Array[float] = []
 func earn(amount: int) -> void:
 	_credits += amount
 	credits_earned.emit(amount)
+
+
+## Adds [param amount] credits as a gift, which no goal counts as earned.
+func give(amount: int) -> void:
+	_credits += amount
+	credits_given.emit(amount)
 
 
 ## Takes [param amount] credits off, as a bill. It doesn't stop at 0; the caller decides

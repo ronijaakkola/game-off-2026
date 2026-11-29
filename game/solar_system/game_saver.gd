@@ -203,7 +203,7 @@ func start() -> void:
 	_saved = {}
 	bus.docked.connect(_on_changed.unbind(1))
 	cabin.stop_finished.connect(_on_changed)
-	cabin.kicked.connect(_on_changed.unbind(1))
+	cabin.kicked.connect(_on_changed.unbind(2))
 	cabin.left_behind.connect(_on_changed.unbind(1))
 	if quest_giver:
 		quest_giver.changed.connect(_on_changed)
@@ -251,7 +251,7 @@ func _write(at: Planet = null) -> void:
 		orbits[planet.name] = planet.orbit_time
 		var seen := waiting.get_seen(planet)
 		lines[planet.name] = {
-			"seen": seen.map(func(p: Passenger) -> Dictionary: return p.to_save()),
+			"seen": seen.map(PassengerSave.to_save),
 			"unseen": waiting.count_at(planet) - seen.size(),
 			"found_abandoned": planet.found_abandoned,
 		}
@@ -261,7 +261,7 @@ func _write(at: Planet = null) -> void:
 	for key: String in upgrades:
 		if research.is_researched(upgrades[key]):
 			researched.append(key)
-	var on_board := cabin.get_passengers().map(func(p: Passenger) -> Dictionary: return p.to_save())
+	var on_board := cabin.get_passengers().map(PassengerSave.to_save)
 	var progress := goals.get_goals().map(func(g: Goal) -> Dictionary: return g.to_save())
 	var run := {
 		"planets": orbits,
@@ -337,13 +337,13 @@ func _restore() -> void:
 		var line: Dictionary = lines.get(String(planet.name), {})
 		var seen: Array[Passenger] = []
 		for saved: Variant in line.get("seen", []):
-			var passenger := Passenger.from_save(saved as Dictionary, types, by_name)
+			var passenger := PassengerSave.from_save(saved as Dictionary, types, by_name)
 			if passenger:
 				seen.append(passenger)
 		waiting.restore(planet, seen, int(line.get("unseen", 0)))
 		planet.found_abandoned = bool(line.get("found_abandoned", false))
 	for saved: Variant in _saved.get("cabin", []):
-		var passenger := Passenger.from_save(saved as Dictionary, types, by_name)
+		var passenger := PassengerSave.from_save(saved as Dictionary, types, by_name)
 		if passenger:
 			if Castaway.is_castaway(passenger):
 				Castaway.dress(passenger, passenger.returning)

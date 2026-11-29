@@ -10,9 +10,13 @@ extends Node
 ## rating ([member Ledger.complaints_box]).
 ## It adds the debug panel's Resources card, whose buttons give credits and
 ## research points for testing, and Research, which opens the screen from anywhere, researches
-## every upgrade free and takes them all back out. So the
-## first visit always has something to research, the screen opening with nothing researched and
-## nothing the player can pay for quietly raises their credits to the cheapest upgrade's. It
+## every upgrade free and takes them all back out. The first time the screen opens in a scene
+## with nothing researched, the player is given [member first_gift]'s credits and research
+## points, shown as gains, to spend on any upgrade. A run continued with nothing researched
+## is given them again, as the save holds what it had from before. So the first visit always
+## has something to research,
+## the screen opening with nothing researched and nothing the player can pay for even then
+## quietly raises their credits to the cheapest upgrade's. It
 ## remembers which upgrades the player could pay for when they last closed the screen, so the dock
 ## panel nudges only when that has changed ([method has_unseen_upgrade]).
 
@@ -41,6 +45,10 @@ const POINT_PRICE := 200
 @export var research_screen: ResearchScreen
 ## Every research tree, in the order the screen shows them.
 @export var trees: Array[ResearchTree] = []
+## The upgrade whose credits and research points the player is given as the screen first
+## opens with nothing researched, so they can pay for it: Speed 1, which the research guide
+## points at.
+@export var first_gift: Upgrade
 
 ## The player's credits and research points, which pay for upgrades. The parent sets it.
 var ledger: Ledger:
@@ -50,9 +58,26 @@ var ledger: Ledger:
 			research_screen.ledger = value
 		_fit_complaints_box()
 
+## How many more passengers the player delivers before the mechanic's call opens the next
+## stage in this system, 0 once it is due, or -1 where no stage here waits on his call; and
+## the stage the next level brings once a promotion has opened it, or -1. The research screen
+## says so over those stages. The mechanic sets them.
+var shipment_deliveries := -1:
+	set(value):
+		shipment_deliveries = value
+		if research_screen:
+			research_screen.shipment_deliveries = value
+var next_level_stage := -1:
+	set(value):
+		next_level_stage = value
+		if research_screen:
+			research_screen.next_level_stage = value
+
 var _research: Research
 # The upgrades the player could pay for when they last closed the screen.
 var _seen: Array[Upgrade] = []
+# Whether the player has been given [member first_gift]'s credits in this scene.
+var _gift_given := false
 
 
 func _ready() -> void:
@@ -125,11 +150,23 @@ func can_research_at(planet: Planet) -> bool:
 
 ## Opens the research screen on every tree, pausing the game.
 func open_screen() -> void:
+	_give_first()
 	_afford_first()
 	research_screen.grant_shown = _has(BusTraits.Type.RESEARCH_GRANT)
 	research_screen.open(trees)
 	# The screen's header has the bar of its own; the HUD's would peek out above the sheet.
 	resource_bar.hide()
+
+
+# With nothing researched yet, the first opening gives the player first_gift's credits and
+# research points, counted into the screen's bar as a fare is.
+func _give_first() -> void:
+	if not ledger or not first_gift or _gift_given or _research.has_researched_any():
+		return
+	_gift_given = true
+	ledger.give(first_gift.credits)
+	ledger.earn_research(first_gift.points)
+	commit()
 
 
 # With nothing researched yet and nothing the player can pay for, their credits become the
@@ -226,7 +263,9 @@ func _debug_research_all() -> void:
 			_research.research(upgrade)
 
 
-# The debug panel's Reset upgrades: every upgrade back out, and none counted as seen.
+# The debug panel's Reset upgrades: every upgrade back out, none counted as seen, and the
+# first opening's gift to come again, so the research guide's last card can be tried again.
 func _debug_reset_upgrades() -> void:
 	_research.clear()
 	_seen.clear()
+	_gift_given = false

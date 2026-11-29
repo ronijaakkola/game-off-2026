@@ -4,7 +4,8 @@ extends Control
 ## [PickUpMarker]: the notch's tip [constant GAP_PIXELS] above the top of the planet's
 ## whole shape on screen, rings included, at the same size at any zoom. A VIP the player
 ## agreed to pick up has one ([VipCalls]), and the debug panel's Pick-up marker card shows
-## one ([DebugButtons]).
+## one ([DebugButtons]). A thing to fetch from a planet has one too, with its picture in
+## the portrait's place ([FetchMarkers]).
 ## The pointer on the planet, or on the closed card, opens it; once open, the whole open
 ## card keeps it open. It fades with the planet's name, and closes at once when that starts
 ## to fade, as when a planet's or the bus's panel opens. It places itself after the planets
@@ -53,15 +54,26 @@ func _process(_delta: float) -> void:
 ## Shows [param passenger]'s marker over [param planet], with [param line] under their
 ## name, replacing any there.
 func show_marker(planet: Planet, passenger: Passenger, line: String) -> void:
+	_add_marker(planet).show_passenger(passenger, line)
+
+
+## Shows a marker over [param planet] with [param picture] of a thing to fetch there,
+## [param title] and [param line] under it, replacing any there.
+func show_item(planet: Planet, picture: Texture2D, title: String, line: String) -> void:
+	_add_marker(planet).show_item(picture, title, line)
+
+
+# A new marker over [param planet], growing in, in place of any there.
+func _add_marker(planet: Planet) -> PickUpMarker:
 	remove_marker(planet)
 	var marker := MARKER.instantiate() as PickUpMarker
 	marker.portrait_studio = portrait_studio
 	add_child(marker)
-	marker.show_passenger(passenger, line)
 	_markers[planet] = marker
 	_planets[marker] = planet
 	marker.tree_exited.connect(func() -> void: _planets.erase(marker))
 	marker.appear()
+	return marker
 
 
 ## Takes the marker over [param planet] away, as they board or the pick-up is off.

@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## The trip to the company headquarters: once The Boss's briefcase and bowtie are fetched
-## their transmission opens by itself, and answered, gives the goal to go there. The next
+## their transmission opens by itself, with them holding the one and wearing the other, and
+## answered, gives the goal to go there. The next
 ## time the star chart opens the headquarters' star shows on it, a jump away from the
 ## first star, and the jump docks the bus at its one planet, which meets the goal.
 
@@ -48,6 +49,16 @@ func test_fetching_everything_leads_to_a_jump_that_docks_at_the_headquarters() -
 	assert_bool(called).override_failure_message("The Boss never called").is_true()
 	if is_failure():
 		return
+	for kind: String in [PortraitProps.TIE, PortraitProps.BRIEFCASE]:
+		var parts := panel.find_children("*" + kind, "Node3D", true, false)
+		var shown := (
+			not parts.is_empty() and parts.all(func(part: Node3D) -> bool: return part.visible)
+		)
+		(
+			assert_bool(shown)
+			. override_failure_message("The Boss calls without their " + kind)
+			. is_true()
+		)
 	panel.skip()
 	panel.accept()
 	assert_bool(await PauseProofWait.for_condition(trip.is_due, 4000)).is_true()
