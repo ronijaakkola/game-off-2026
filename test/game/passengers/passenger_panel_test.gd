@@ -192,6 +192,64 @@ func test_a_card_s_kick_button_fades_in_on_its_name_row() -> void:
 	assert_bool(board.get_global_rect().encloses(kick.get_global_rect())).is_true()
 
 
+func test_resting_on_the_kick_button_says_what_a_kick_costs() -> void:
+	var runner := scene_runner(SCENE)
+	(runner.scene() as PassengerPanel).kicks_allowed = true
+	_cabin(runner).board(_passenger(auto_free(Planet.new()), 1000.0))
+	await runner.simulate_frames(30, 30)
+	var panel := runner.find_child("Panel") as Control
+	runner.simulate_mouse_move(panel.get_global_rect().get_center())
+	await runner.await_input_processed()
+	await runner.simulate_frames(20, 20)
+
+	var kick := runner.find_child("KickButton") as Control
+	runner.simulate_mouse_move(kick.get_global_rect().get_center())
+	await runner.await_input_processed()
+	await runner.simulate_frames(40, 30)
+
+	var tooltip := kick.find_children("*", "Tooltip", false, false)[0] as Tooltip
+	assert_bool(tooltip.visible).is_true()
+	assert_str(tooltip.title).is_equal("Kick off the bus")
+	assert_str(tooltip.sentence).contains("loses happiness")
+
+
+func test_clicking_the_kick_button_kicks_the_passenger_off() -> void:
+	var runner := scene_runner(SCENE)
+	(runner.scene() as PassengerPanel).kicks_allowed = true
+	var cabin := _cabin(runner)
+	var passenger := _passenger(auto_free(Planet.new()), 1000.0)
+	cabin.board(passenger)
+	await runner.simulate_frames(30, 30)
+	var panel := runner.find_child("Panel") as Control
+	runner.simulate_mouse_move(panel.get_global_rect().get_center())
+	await runner.await_input_processed()
+	await runner.simulate_frames(20, 20)
+
+	var kick := runner.find_child("KickButton") as Control
+	runner.set_mouse_position(kick.get_global_rect().get_center())
+	monitor_signals(cabin)
+	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	await runner.await_input_processed()
+
+	await assert_signal(cabin).is_emitted("kicked", [passenger])
+	assert_array(cabin.get_passengers()).not_contains([passenger])
+
+
+func test_with_kicks_off_a_hovered_card_offers_no_kick() -> void:
+	var runner := scene_runner(SCENE)
+	_cabin(runner).board(_passenger(auto_free(Planet.new()), 1000.0))
+	await runner.simulate_frames(30, 30)
+
+	var panel := runner.find_child("Panel") as Control
+	runner.simulate_mouse_move(panel.get_global_rect().get_center())
+	await runner.await_input_processed()
+	await runner.simulate_frames(20, 20)
+
+	var kick := runner.find_child("KickButton") as Control
+	assert_float(kick.modulate.a).is_equal(0.0)
+	assert_int(kick.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+
+
 func test_cards_group_by_destination_in_the_order_the_planets_came_up() -> void:
 	var runner := scene_runner(SCENE)
 	var cabin := _cabin(runner)
