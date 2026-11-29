@@ -60,6 +60,16 @@ func test_a_promotion_is_the_level_done() -> void:
 	assert_bool((_completed[0][2] as Dictionary)["promoted"]).is_true()
 
 
+func test_a_level_is_told_done_once() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+
+	(runner.find_child("StarMap") as StarMap).promote()
+	Events.ending_chosen.emit(true)
+
+	assert_array(_completed).has_size(1)
+
+
 func _on_checkpoint(level: int, minute: int, stats: Dictionary[String, Variant]) -> void:
 	_checkpoints.append([level, minute, stats])
 

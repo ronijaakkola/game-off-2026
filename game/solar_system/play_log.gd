@@ -29,6 +29,9 @@ var _watching := false
 var _level := 0
 # How many levels are done.
 var _done := 0
+# The last level told as done, so each is told once: the last level's promotion and the
+# last choice would both tell it.
+var _told_done := 0
 var _seconds := 0.0
 var _deliveries := 0
 var _kicks := 0
@@ -85,7 +88,7 @@ func get_stats() -> Dictionary[String, Variant]:
 		"recent_rating": snappedf(ledger.get_recent_rating(), 0.01) if ledger else 0.0,
 		"average_rating": snappedf(ledger.get_average_rating(), 0.01) if ledger else 0.0,
 		"upgrades": _count_upgrades(),
-		"promoted": star_map.get_jump_target() != null,
+		"promoted": star_map.count_done() >= _level,
 	}
 
 
@@ -121,6 +124,9 @@ func _on_star_map_changed() -> void:
 
 func _complete() -> void:
 	_done = star_map.count_done()
+	if _level <= _told_done:
+		return
+	_told_done = _level
 	Events.level_completed.emit(_level, _seconds, get_stats())
 
 

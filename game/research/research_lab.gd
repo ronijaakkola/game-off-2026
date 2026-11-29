@@ -20,10 +20,10 @@ extends Node
 ## remembers which upgrades the player could pay for when they last closed the screen, so the dock
 ## panel nudges only when that has changed ([method has_unseen_upgrade]).
 
-## The credits the debug panel's Add credits button gives.
 ## The player researched [param upgrade] and paid for it ([method research]).
 signal bought(upgrade: Upgrade)
 
+## The credits the debug panel's Add credits button gives.
 const DEBUG_CREDITS := 1000
 ## The research points the debug panel's Add research button gives.
 const DEBUG_RESEARCH := 100
