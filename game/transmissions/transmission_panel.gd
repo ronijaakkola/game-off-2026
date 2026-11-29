@@ -325,9 +325,9 @@ func _fill(transmission: Transmission) -> void:
 	_fill_words(transmission)
 
 
-# [param text] without Godot's moving effects under Reduce motion, which they don't heed
-# on their own; the words inside them stay.
-static func _held_still(text: String) -> String:
+## [param text] without Godot's moving effects under Reduce motion, which they don't heed
+## on their own; the words inside them stay.
+static func held_still(text: String) -> String:
 	if not Settings.reduce_motion:
 		return text
 	var moving := RegEx.create_from_string("\\[/?(wave|shake|tornado|rainbow|pulse)( [^\\]]*)?\\]")
@@ -339,11 +339,11 @@ func _fill_words(transmission: Transmission) -> void:
 	var message := %Message as RichTextLabel
 	_lit = not (transmission.shadowed and transmission.opening)
 	_opening_letters = 0
-	message.text = _held_still(transmission.text)
+	message.text = held_still(transmission.text)
 	if not _lit:
-		message.text = _held_still(transmission.opening)
+		message.text = held_still(transmission.opening)
 		_opening_letters = message.get_parsed_text().length()
-		message.text = _held_still(transmission.opening + " " + transmission.text)
+		message.text = held_still(transmission.opening + " " + transmission.text)
 	(%Quest as Control).visible = transmission.is_quest()
 	(%QuestLabel as Label).text = transmission.quest
 	(%FlagIconNudge as Control).visible = transmission.quest_flag

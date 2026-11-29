@@ -28,6 +28,9 @@ func _ready() -> void:
 	hide()
 	(%FirstButton as HoldButton).confirmed.connect(_choose.bind(true))
 	(%SecondButton as HoldButton).confirmed.connect(_choose.bind(false))
+	for line: RichTextLabel in [%FirstLine, %SecondLine]:
+		line.install_effect(MoneyEffect.new())
+		line.install_effect(ShoutEffect.new())
 
 
 # The pause and the muffled music are the modal's while it shows, so they go with it.
@@ -77,14 +80,14 @@ func _fill(
 	caller: Transmission,
 	screen: TransmissionScreen,
 	named: Label,
-	line: Label,
+	line: RichTextLabel,
 	label: Label,
 	note: Label,
 	note_text: String
 ) -> void:
 	screen.show_caller(caller)
 	named.text = caller.caller_name
-	line.text = caller.text
+	line.text = TransmissionPanel.held_still(caller.text)
 	label.text = caller.accept_text
 	note.text = note_text
 
