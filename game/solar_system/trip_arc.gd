@@ -15,8 +15,8 @@ extends MeshInstance3D
 ## still. It follows both planets as they orbit, and the camera after it has moved each
 ## frame. It draws in global space. While the pointer is on a group in the On board panel
 ## ([method show_destination]), it shows the way from the [member bus] to that group's
-## planet in white, in place of any trip asked for, following the bus as it flies, and goes
-## back to that trip once the pointer leaves.
+## planet in its top passenger's race colour, in place of any trip asked for, following the
+## bus as it flies, and goes back to that trip once the pointer leaves.
 
 const SHADER := preload("res://game/solar_system/trip_arc.gdshader")
 ## Straight pieces in the arc, and in each ring.
@@ -71,8 +71,9 @@ var _asked_from: Planet
 var _asked_to: Planet
 var _asked_color := Color.WHITE
 var _asked := false
-# The planet rung in place of the asked trip, or null.
+# The planet rung in place of the asked trip, or null, and the colour of the way there.
 var _pointed: Planet
+var _pointed_color := Color.WHITE
 # 0 hidden, 1 shown: the fade in and out.
 var _alpha := 0.0
 # Seconds since the arc started growing.
@@ -132,17 +133,18 @@ func hide_trip() -> void:
 	_aim()
 
 
-## Shows the way from the bus to [param planet] in white, over any trip asked for, or with
-## null goes back to that trip.
-func show_destination(planet: Planet) -> void:
+## Shows the way from the bus to [param planet] in [param color], over any trip asked for,
+## or with null goes back to that trip.
+func show_destination(planet: Planet, color := Color.WHITE) -> void:
 	_pointed = planet
+	_pointed_color = color
 	_aim()
 
 
 # Shows the way to the pointed planet, else the trip asked for, else nothing.
 func _aim() -> void:
 	if _pointed and bus:
-		_show(bus, _pointed, Color.WHITE)
+		_show(bus, _pointed, _pointed_color)
 	elif _asked:
 		_show(_asked_from, _asked_to, _asked_color)
 	else:
