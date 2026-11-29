@@ -30,6 +30,9 @@ const TEMPERATURE_HIGH := 45.0
 const FUEL_NOISE: Array[String] = ["ERR", "---", "NaN%", "999%", "-12%", "0%"]
 const TEMPERATURE_NOISE: Array[String] = ["ERR", "---", "NaN°", "-273°", "9999°", "0°"]
 const SCRAMBLE_STEP := 0.09
+## The temperature gauge's label, and its short form beside both the Shield and Honk keys.
+const TEMPERATURE := "Temperature"
+const TEMPERATURE_SHORT := "Temp"
 ## What the Shield key's tooltip says, and says once the shield keeps the rocks off too.
 const SHIELD_TIP := "While up, the star heats the bus far less. Flying burns more fuel."
 const SHIELD_ROCKS_TIP := "While up, less heat and no rocks reach the bus. Flying burns more fuel."
@@ -130,6 +133,12 @@ func _show() -> void:
 		var sentence := SHIELD_ROCKS_TIP if shield.keeps_rocks_off() else SHIELD_TIP
 		if tip.sentence != sentence:
 			tip.sentence = sentence
+	# With both small keys the full word no longer fits beside a fuel gauge as wide.
+	var both := (%HonkKey as BusKey).visible and shield_key.visible
+	var label := %TemperatureLabel as Label
+	var text := TEMPERATURE_SHORT if both else TEMPERATURE
+	if label.text != text:
+		label.text = text
 	var fuel := %FuelGauge as FuelGauge
 	fuel.noise = _fuel_noise
 	fuel.fraction = _fuel_noise_share if _fuel_noise else bus.get_fuel_tank().get_fraction()
