@@ -155,24 +155,23 @@ func groups(path: String, prefix: String, stage: String, options := {}, label :=
 		one(label + (title if roles.has("title") else group.get_file()), stage, roles, options)
 
 
-## A call from [param who]: [param texts] one after another, with the two answers of
-## [param answers], which mean the same.
+## A call from [param who]: [param texts] one after another, with the player's
+## [param answer].
 func call_from(
 	title: String,
 	path: String,
 	who: String,
 	caller: String,
 	texts: Array[String],
-	answers: String,
+	answer: String,
 	options := {}
 ) -> void:
-	var entry := one(title, "transmission", {}, options.merged({caller = who, alike = true}))
+	var entry := one(title, "transmission", {}, options.merged({caller = who}))
 	if caller != "":
 		entry.fields.append(_field("caller", path, caller))
 	for i: int in texts.size():
 		entry.fields.append(_field("opening" if i < texts.size() - 1 else "text", path, texts[i]))
-	entry.fields.append(_field("decline", path, answers + "/0"))
-	entry.fields.append(_field("accept", path, answers + "/1"))
+	entry.fields.append(_field("accept", path, answer))
 
 
 func hint(hint: String) -> void:

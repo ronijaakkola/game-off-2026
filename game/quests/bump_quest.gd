@@ -4,23 +4,23 @@ extends HopQuest
 ## nowhere, as on a hop ([HopQuest]), and want to be bumped off the bus by a VIP. A VIP
 ## picked up on a bus with too few seats free for them kicks passengers off to make room,
 ## and the castaway first ([Seating]), so the player fills the seats and then picks up a
-## VIP ([BumpGoal]). What they say tells the player that VIPs do that, since nothing else
-## does until it happens.
+## VIP ([BumpGoal]). They only wonder what happens on a full bus: the player finds out
+## that VIPs kick people off when it does.
 
 const BUMP_KIND := "bump"
 ## What it asks, in the transmission, the goal panel and the flag on their portrait.
 const ASK := "Board a VIP with the bus full"
 const BUMP_LINES: Array[String] = [
 	(
-		"Oh, hello. They say a VIP throws people off a full bus to fit in. I'd love that! "
-		+ "Fill every seat, then pick one up?"
+		"Oh, hello. I have always wondered what happens if there is no space for a VIP "
+		+ "passenger. Let's try it?"
 	),
 ]
 ## What the [Castaway] says once the player has taken them on board before.
 const BUMP_RETURNING_LINES: Array[String] = [
 	(
-		"We must stop meeting like this. Pick up a VIP with the bus full? They throw "
-		+ "someone off to fit in. Me, ideally."
+		"We must stop meeting like this. Anyhow, I have always wondered what happens if "
+		+ "there is no space for a VIP passenger. Let's try it?"
 	),
 ]
 

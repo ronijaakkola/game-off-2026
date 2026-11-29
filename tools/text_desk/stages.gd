@@ -190,7 +190,6 @@ func _show_call(entry: Entry, values: Dictionary[String, String], replay: bool) 
 		call.quest_flag = false
 	call.accept_text = values.get("accept", call.accept_text)
 	call.decline_text = values.get("decline", call.decline_text)
-	call.answers_alike = entry.options.get("alike", false)
 	var mood: String = entry.options.get("mood", "")
 	if mood == "annoyed":
 		call.mood = Passenger.Mood.ANNOYED

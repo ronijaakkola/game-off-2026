@@ -30,13 +30,12 @@ func _add_boss_warnings() -> void:
 			if ringing:
 				roles.opening = [BOSS_WARNING, "UNANSWERED_OPENING"]
 			roles.text = [BOSS_WARNING, said]
-			roles.decline = [BOSS_WARNING, "WARNING_ANSWERS/0"]
-			roles.accept = [BOSS_WARNING, "WARNING_ANSWERS/1"]
+			roles.accept = [BOSS_WARNING, "WARNING_ANSWER"]
 			one(
 				"The Boss warns: %s%s" % [reason.to_lower(), ", left ringing" if ringing else ""],
 				"transmission",
 				roles,
-				{caller = "boss", mood = "furious", alike = true}
+				{caller = "boss", mood = "furious"}
 			)
 		one(
 			"The Boss fires you: %s" % reason.to_lower(),
@@ -135,10 +134,9 @@ func _add_promotion() -> void:
 		{
 			caller = [FIRST_SHIFT, "CALLER"],
 			text = [SYSTEMS % "lyra", "node:./arrival_call"],
-			decline = [FIRST_SHIFT, "ANSWERS/0"],
-			accept = [FIRST_SHIFT, "ANSWERS/1"]
+			accept = [SYSTEMS % "lyra", "node:./arrival_answer"]
 		},
-		{caller = "boss", alike = true}
+		{caller = "boss"}
 	)
 	planets("lyra")
 	for ringing: bool in [false, true]:
@@ -162,10 +160,9 @@ func _add_promotion() -> void:
 		{
 			caller = [FIRST_SHIFT, "CALLER"],
 			text = [SYSTEMS % "sol", "node:./arrival_call"],
-			decline = [FIRST_SHIFT, "ANSWERS/0"],
-			accept = [FIRST_SHIFT, "ANSWERS/1"]
+			accept = [SYSTEMS % "sol", "node:./arrival_answer"]
 		},
-		{caller = "boss", alike = true}
+		{caller = "boss"}
 	)
 	planets("sol")
 	all(
@@ -221,8 +218,8 @@ func _add_ending() -> void:
 		{text = ["res://game/passengers/boss_passenger.gd", "BOARDING_LINE"]},
 		{width = 150}
 	)
-	_boss_says("The Boss: we finally meet", "MEETING_TEXT", "MEETING_ANSWERS", "MEETING_OPENING")
-	_boss_says("The Boss: the stargate", "STARGATE_TEXT", "STARGATE_ANSWERS")
+	_boss_says("The Boss: we finally meet", "MEETING_TEXT", "MEETING_ANSWER", "MEETING_OPENING")
+	_boss_says("The Boss: the stargate", "STARGATE_TEXT", "STARGATE_ANSWER")
 	one(
 		"The Boss: the errands",
 		"transmission",
@@ -263,12 +260,8 @@ func _add_ending() -> void:
 	one(
 		"The CEO: we have been expecting you",
 		"transmission",
-		{
-			text = [HQ_SEARCH, "CEO_OPENING"],
-			decline = [HQ_SEARCH, "CEO_OPENING_ANSWERS/0"],
-			accept = [HQ_SEARCH, "CEO_OPENING_ANSWERS/1"]
-		},
-		{caller = "ceo", alike = true}
+		{text = [HQ_SEARCH, "CEO_OPENING"], accept = [HQ_SEARCH, "CEO_OPENING_ANSWER"]},
+		{caller = "ceo"}
 	)
 	for part: String in ["CEO_OFFER", "CEO_PRICE"]:
 		one(
@@ -312,13 +305,12 @@ func _add_ending() -> void:
 	all("res://ui/end_screen/end_screen.tscn", "node:", "label")
 
 
-# The Boss, met at last, saying [param text] in [constant BOSS_PICK_UP], with its two
-# [param answers].
-func _boss_says(title: String, text: String, answers: String, opening := "") -> void:
+# The Boss, met at last, saying [param text] in [constant BOSS_PICK_UP], with the player's
+# [param answer].
+func _boss_says(title: String, text: String, answer: String, opening := "") -> void:
 	var roles := {caller = [GOALS_MET, "CALLER"]}
 	if opening != "":
 		roles.opening = [BOSS_PICK_UP, opening]
 	roles.text = [BOSS_PICK_UP, text]
-	roles.decline = [BOSS_PICK_UP, answers + "/0"]
-	roles.accept = [BOSS_PICK_UP, answers + "/1"]
+	roles.accept = [BOSS_PICK_UP, answer]
 	one(title, "transmission", roles, {caller = "boss_revealed"})

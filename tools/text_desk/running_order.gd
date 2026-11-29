@@ -28,6 +28,7 @@ const NOTICES := "res://game/solar_system/notice_stack.gd"
 const GATE_MOVER := "res://game/warp_gate/gate_mover.gd"
 const HEAT := "res://game/solar_system/heat_warning.gd"
 const HORN := "res://game/bus/bus_horn.gd"
+const STATUS_PANEL := "res://game/bus/bus_status_panel"
 const TREES := "res://game/research/trees/%s_tree.tres"
 const HAPPINESS := "res://game/passengers/happiness_cause.gd"
 const PASSENGER_TYPE := "res://game/passengers/passenger_type.gd"
@@ -140,12 +141,12 @@ func _add_tutorial() -> void:
 		"boss",
 		"FIRST_CALLER",
 		["FIRST_TEXT"],
-		"FIRST_ANSWERS"
+		"FIRST_ANSWER"
 	)
 	groups(TUTORIAL_CARDS, "CARDS/", "guide", {got_it = true})
 	one("{stars} in the Rating card", "label", {text = [TUTORIAL_RIDE, "describe_rating"]})
 	call_from(
-		"The Boss's last call", TUTORIAL_CALL, "boss", "LAST_CALLER", ["LAST_TEXT"], "LAST_ANSWERS"
+		"The Boss's last call", TUTORIAL_CALL, "boss", "LAST_CALLER", ["LAST_TEXT"], "LAST_ANSWER"
 	)
 
 
@@ -153,16 +154,14 @@ func _add_first_shift() -> void:
 	section("3. First shift (Vela)")
 	one("A call rings", "notice", {text = [NOTICES, "CALL_TEXT"]}, {kind = "call"})
 	one("A caller the player hasn't met", "label", {text = [NOTICE, "UNKNOWN_CALLER"]})
-	call_from(
-		"The Boss's welcome", FIRST_SHIFT, "boss", "CALLER", ["OPENING", "WELCOME"], "ANSWERS"
-	)
+	call_from("The Boss's welcome", FIRST_SHIFT, "boss", "CALLER", ["OPENING", "WELCOME"], "ANSWER")
 	call_from(
 		"The Boss's welcome, left ringing",
 		FIRST_SHIFT,
 		"boss",
 		"CALLER",
 		["UNANSWERED_OPENING", "WELCOME"],
-		"ANSWERS",
+		"ANSWER",
 		{mood = "annoyed"}
 	)
 	hint("goals")
@@ -231,6 +230,14 @@ func _add_shift() -> void:
 	tooltip(
 		"Honk", "res://game/bus/bus_status_panel.tscn", "node:BusBar/Row/Controls/HonkKey/Tooltip"
 	)
+	# The shield's tooltip names it in the scene and says what it does from the script.
+	for tip: String in ["SHIELD_TIP", "SHIELD_ROCKS_TIP"]:
+		var roles := {
+			title =
+			[STATUS_PANEL + ".tscn", "node:BusBar/Row/Controls/ShieldKey/ShieldTooltip/title"],
+			text = [STATUS_PANEL + ".gd", tip]
+		}
+		one("Tooltip: shield" + (", rocks too" if tip.contains("ROCKS") else ""), "tooltip", roles)
 	tooltip("Credits", "res://game/solar_system/credits_counter.tscn", "node:Tooltip")
 	tooltip("Research points", "res://game/solar_system/research_counter.tscn", "node:Tooltip")
 	tooltip("Rating", "res://game/solar_system/rating_counter.tscn", "node:Tooltip")
@@ -411,9 +418,7 @@ func _add_quests() -> void:
 
 func _add_research() -> void:
 	section("8. Research: the mechanic and the lab")
-	call_from(
-		"Rusty opens research", MECHANIC, "mechanic", "", ["RESEARCH_TEXT"], "RESEARCH_ANSWERS"
-	)
+	call_from("Rusty opens research", MECHANIC, "mechanic", "", ["RESEARCH_TEXT"], "ANSWER")
 	groups(RESEARCH_GUIDE, "CARDS/", "guide", {got_it = true})
 	one("{what} in the New upgrades cards", "label", {text = [RESEARCH_GUIDE, "REMIND_TEXT"]})
 	all("res://game/research/research_screen.tscn", "node:", "label")
@@ -448,17 +453,13 @@ func _add_research() -> void:
 		all("res://game/research/research_screen.gd", key, "label", {button = true})
 	for tree: String in ["blue", "green", "orange"]:
 		upgrades(TREES % tree)
-	call_from("Rusty's second shipment", MECHANIC, "mechanic", "", ["STAGE_TEXTS/0"], "ANSWERS")
-	call_from("Rusty's last shipment", MECHANIC, "mechanic", "", ["STAGE_TEXTS/1"], "ANSWERS")
+	call_from("Rusty's second shipment", MECHANIC, "mechanic", "", ["STAGE_TEXTS/0"], "ANSWER")
+	call_from("Rusty's last shipment", MECHANIC, "mechanic", "", ["STAGE_TEXTS/1"], "ANSWER")
 	one(
 		"Rusty's last shipment in Sol",
 		"transmission",
-		{
-			text = [SYSTEMS % "sol", "node:./mechanic_call"],
-			decline = [MECHANIC, "ANSWERS/0"],
-			accept = [MECHANIC, "ANSWERS/1"]
-		},
-		{caller = "mechanic", alike = true}
+		{text = [SYSTEMS % "sol", "node:./mechanic_call"], accept = [MECHANIC, "ANSWER"]},
+		{caller = "mechanic"}
 	)
 
 
