@@ -185,7 +185,6 @@ func _show_call(entry: Entry, values: Dictionary[String, String], replay: bool) 
 		call.decline_text = "No"
 	call.accept_text = values.get("accept", call.accept_text)
 	call.decline_text = values.get("decline", call.decline_text)
-	call.answers_alike = entry.options.get("alike", false)
 	if entry.options.get("mood", "") == "annoyed":
 		call.mood = Passenger.Mood.ANNOYED
 	if _panel.is_open() and not replay:

@@ -123,12 +123,12 @@ func _add_tutorial() -> void:
 		"boss",
 		"FIRST_CALLER",
 		["FIRST_TEXT"],
-		"FIRST_ANSWERS"
+		"FIRST_ANSWER"
 	)
 	groups(TUTORIAL_CARDS, "CARDS/", "guide", {got_it = true})
 	one("{stars} in the Rating card", "label", {text = [TUTORIAL_RIDE, "describe_rating"]})
 	call_from(
-		"The Boss's last call", TUTORIAL_CALL, "boss", "LAST_CALLER", ["LAST_TEXT"], "LAST_ANSWERS"
+		"The Boss's last call", TUTORIAL_CALL, "boss", "LAST_CALLER", ["LAST_TEXT"], "LAST_ANSWER"
 	)
 
 
@@ -136,16 +136,14 @@ func _add_first_shift() -> void:
 	section("3. First shift (Vela)")
 	one("A call rings", "notice", {text = [NOTICES, "CALL_TEXT"]}, {kind = "call"})
 	one("A caller the player hasn't met", "label", {text = [NOTICE, "UNKNOWN_CALLER"]})
-	call_from(
-		"The Boss's welcome", FIRST_SHIFT, "boss", "CALLER", ["OPENING", "WELCOME"], "ANSWERS"
-	)
+	call_from("The Boss's welcome", FIRST_SHIFT, "boss", "CALLER", ["OPENING", "WELCOME"], "ANSWER")
 	call_from(
 		"The Boss's welcome, left ringing",
 		FIRST_SHIFT,
 		"boss",
 		"CALLER",
 		["UNANSWERED_OPENING", "WELCOME"],
-		"ANSWERS",
+		"ANSWER",
 		{mood = "annoyed"}
 	)
 	hint("goals")
@@ -358,9 +356,7 @@ func _add_quests() -> void:
 
 func _add_research() -> void:
 	section("8. Research: the mechanic and the lab")
-	call_from(
-		"Rusty opens research", MECHANIC, "mechanic", "", ["RESEARCH_TEXT"], "RESEARCH_ANSWERS"
-	)
+	call_from("Rusty opens research", MECHANIC, "mechanic", "", ["RESEARCH_TEXT"], "ANSWER")
 	groups(RESEARCH_GUIDE, "CARDS/", "guide", {got_it = true})
 	one("{what} in the New upgrades cards", "label", {text = [RESEARCH_GUIDE, "REMIND_TEXT"]})
 	all("res://game/research/research_screen.tscn", "node:", "label")
@@ -394,17 +390,13 @@ func _add_research() -> void:
 	)
 	for tree: String in ["blue", "green", "orange"]:
 		groups(TREES % tree, "sub:", "tooltip", {}, "Upgrade: ")
-	call_from("Rusty's second shipment", MECHANIC, "mechanic", "", ["STAGE_TEXTS/0"], "ANSWERS")
-	call_from("Rusty's last shipment", MECHANIC, "mechanic", "", ["STAGE_TEXTS/1"], "ANSWERS")
+	call_from("Rusty's second shipment", MECHANIC, "mechanic", "", ["STAGE_TEXTS/0"], "ANSWER")
+	call_from("Rusty's last shipment", MECHANIC, "mechanic", "", ["STAGE_TEXTS/1"], "ANSWER")
 	one(
 		"Rusty's last shipment in Sol",
 		"transmission",
-		{
-			text = [SYSTEMS % "sol", "node:./mechanic_call"],
-			decline = [MECHANIC, "ANSWERS/0"],
-			accept = [MECHANIC, "ANSWERS/1"]
-		},
-		{caller = "mechanic", alike = true}
+		{text = [SYSTEMS % "sol", "node:./mechanic_call"], accept = [MECHANIC, "ANSWER"]},
+		{caller = "mechanic"}
 	)
 
 
