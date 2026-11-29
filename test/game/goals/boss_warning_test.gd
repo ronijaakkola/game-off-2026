@@ -65,6 +65,24 @@ func test_put_right_in_time_the_boss_is_off_the_players_back() -> void:
 	assert_bool(warning.is_calling()).is_false()
 
 
+func test_put_right_while_the_warning_rings_the_call_goes() -> void:
+	var runner := await _run()
+	var warning := runner.find_child("BossWarning") as BossWarning
+	var panel := runner.find_child("TransmissionPanel") as TransmissionPanel
+	var ledger := (runner.scene() as SolarSystem).get_ledger()
+	ledger.credits = -50
+	_play(warning, BossWarning.GRACE_SECONDS + 1.0)
+	var notice := _call_notice(runner)
+	assert_bool(warning.is_calling()).is_true()
+
+	ledger.credits = 20
+	_play(warning, 1.0)
+	assert_bool(warning.is_calling()).is_false()
+	_play(warning, BossWarning.ANSWER_SECONDS)
+	notice.action_pressed.emit()
+	assert_bool(panel.is_open()).is_false()
+
+
 func test_a_few_bad_first_rides_get_no_call() -> void:
 	var runner := await _run()
 	var warning := runner.find_child("BossWarning") as BossWarning

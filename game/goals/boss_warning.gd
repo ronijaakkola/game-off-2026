@@ -168,6 +168,8 @@ func _put_right(reason: Reason) -> void:
 	_trouble_seconds[reason] = 0.0
 	if _calling == reason and _notice:
 		_notice.dismiss()
+		_notice = null
+		_ringing_seconds = 0.0
 		_end_call()
 	if _warned_seconds[reason] >= 0.0:
 		_warned_seconds[reason] = -1.0
@@ -200,6 +202,9 @@ func _warn(reason: Reason) -> void:
 # player has [constant DEADLINE_SECONDS] seconds of play to put it right.
 func _open_warning(opening: String) -> void:
 	_notice = null
+	# A notice dismissed as the player put it right can still be pressed as it leaves.
+	if not is_calling():
+		return
 	var reason := _calling as Reason
 	var call := _boss()
 	call.text = opening + WARNINGS[reason]
