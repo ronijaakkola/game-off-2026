@@ -29,7 +29,7 @@ const PLANET_TREES: Dictionary[String, String] = {
 }
 ## Which layout of the research trees a save keys its upgrades by. A save from before the
 ## trees were first laid out again keys them by the first layout, saved as no number.
-const RESEARCH_LAYOUT := 4
+const RESEARCH_LAYOUT := 5
 ## Where each upgrade the first layout kept somewhere else sits now, or "" for one that is
 ## gone, by its key then.
 const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
@@ -76,6 +76,15 @@ const SECOND_LAYOUT_PLACES: Dictionary[String, String] = {
 const THIRD_LAYOUT_PLACES: Dictionary[String, String] = {
 	"blue_tree/4/1": "",
 	"blue_tree/5/2": "blue_tree/4/0",
+}
+## Where each upgrade the fourth layout kept somewhere else sits now, or "" for one that is
+## gone, by its key then: Karaoke is gone, Sleeping pods rose a row, and the Airlock and
+## the Express service under it moved to the comfort tree's left edge.
+const FOURTH_LAYOUT_PLACES: Dictionary[String, String] = {
+	"orange_tree/3/0": "orange_tree/2/0",
+	"orange_tree/3/1": "orange_tree/3/0",
+	"orange_tree/4/0": "",
+	"orange_tree/4/1": "orange_tree/4/0",
 }
 
 ## The bus whose planet, fuel and stats are kept.
@@ -342,6 +351,8 @@ func _restore() -> void:
 			found = SECOND_LAYOUT_PLACES.get(found, found)
 		if layout < 4:
 			found = THIRD_LAYOUT_PLACES.get(found, found)
+		if layout < 5:
+			found = FOURTH_LAYOUT_PLACES.get(found, found)
 		if upgrades.has(found):
 			research.research(upgrades[found])
 	for stage: int in range(1, int(_saved.get("research_stages", 1))):

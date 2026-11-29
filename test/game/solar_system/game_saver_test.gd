@@ -61,7 +61,7 @@ func test_a_save_in_the_second_layout_finds_the_upgrades_that_moved_trees() -> v
 	var moved: Array[Upgrade] = [
 		_upgrade_at(lab, "Performance", 4, 0),
 		_upgrade_at(lab, "Planets", 5, 2),
-		_upgrade_at(lab, "Comfort", 4, 1),
+		_upgrade_at(lab, "Comfort", 4, 0),
 		_upgrade_at(lab, "Planets", 4, 4),
 	]
 	var titles: Array[String] = []
@@ -87,6 +87,26 @@ func test_a_save_in_the_third_layout_moves_slingshot_and_drops_asteroid_shieldin
 	assert_bool(research.is_researched(slingshot)).is_true()
 	assert_str(surfing.title).is_equal("Asteroid surfing")
 	assert_bool(research.is_researched(surfing)).is_false()
+
+
+func test_a_save_in_the_fourth_layout_moves_the_comfort_tree_s_left_edge() -> void:
+	# Sleeping pods, the Airlock, Karaoke and the Express service where the fourth layout
+	# had them.
+	var keys := ["orange_tree/3/0", "orange_tree/3/1", "orange_tree/4/0", "orange_tree/4/1"]
+	SaveGame.write({"research": keys, "research_layout": 4})
+	SaveGame.continue_saved()
+
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+
+	var lab := runner.find_child("ResearchLab") as ResearchLab
+	var research := lab.get_research()
+	var titles: Array[String] = []
+	for place: Vector2i in [Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0)]:
+		var upgrade := _upgrade_at(lab, "Comfort", place.x, place.y)
+		titles.append(upgrade.title)
+		assert_bool(research.is_researched(upgrade)).is_true()
+	assert_array(titles).is_equal(["Sleeping pods", "Airlock", "Express service"])
 
 
 func test_a_new_game_after_the_tutorial_starts_docked_at_terra() -> void:
