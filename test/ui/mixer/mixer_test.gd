@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 
 const ARRIVAL_PATH := "game/bus/arrival.ogg"
-const BG := preload("res://ui/audio/bgm1.ogg")
+const BG := preload("res://ui/audio/bgm1.tres")
 const RINGTONE := preload("res://game/solar_system/ringtone.ogg")
 const ARRIVAL := preload("res://game/bus/arrival.ogg")
 
@@ -24,7 +24,7 @@ func test_the_mixer_lists_every_clip_but_the_voices() -> void:
 	var runner := scene_runner("res://ui/mixer/mixer.tscn")
 	var rows: Array[Node] = runner.scene().find_children("*", "MixerRow", true, false)
 	assert_int(rows.size()).is_equal(ClipFinder.find().size())
-	assert_array(ClipFinder.find()).contains([ARRIVAL_PATH, "ui/audio/bgm1.ogg"])
+	assert_array(ClipFinder.find()).contains([ARRIVAL_PATH, "ui/audio/bgm1.tres"])
 	for path: String in ClipFinder.find():
 		(
 			assert_bool(path.begins_with("game/transmissions/voice/"))

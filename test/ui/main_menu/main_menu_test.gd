@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 
 const MENU := "res://ui/main_menu/main_menu.tscn"
 const GAME := "res://game/solar_system/solar_system.tscn"
-const MUSIC := preload("res://ui/audio/bgm1.ogg")
+const MUSIC := preload("res://ui/audio/bgm1.tres")
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
 
 var _window_size: Vector2i
@@ -263,8 +263,8 @@ func _focused() -> Control:
 
 
 func _music_playing() -> bool:
-	for player: AudioStreamPlayer in Audio.find_children("*", "AudioStreamPlayer", false, false):
-		if player.playing and player.stream == MUSIC:
+	for player: AudioStreamPlayer in Audio.find_children("*", "AudioStreamPlayer", true, false):
+		if player.playing and player.stream == MUSIC.intro:
 			return true
 	return false
 
