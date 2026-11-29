@@ -17,6 +17,10 @@ signal emptied
 ## [member capacity] / this far.
 @export_range(0.0, 100.0, 0.05) var burn_per_unit := 2.5
 
+## The burn as a multiple of the usual, on top of the FUEL_BURN stat: above 1 while the
+## bus's shield is up ([BusShield]). It scales flying only, so a bus at rest burns nothing.
+var burn_scale := 1.0
+
 ## The fuel left, from 0 to [member capacity].
 var fuel := capacity
 
@@ -45,10 +49,11 @@ func burn(distance: float) -> void:
 		emptied.emit()
 
 
-## Fuel burnt per unit flown now: [member burn_per_unit] scaled by the FUEL_BURN stat.
+## Fuel burnt per unit flown now: [member burn_per_unit] scaled by the FUEL_BURN stat and
+## [member burn_scale].
 func get_burn_per_unit() -> float:
 	var scale := _stats.get_stat(BusStats.Type.FUEL_BURN).get_value() if _stats else 1.0
-	return burn_per_unit * scale
+	return burn_per_unit * scale * burn_scale
 
 
 ## Empties the tank at once. Emits [signal emptied] unless it already was empty.

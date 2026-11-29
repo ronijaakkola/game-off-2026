@@ -128,7 +128,7 @@ column = 4
 [sub_resource type="Resource" id="Resource_heat_shielding"]
 script = ExtResource("2_upgrade")
 title = "Heat shielding"
-description = "A shield for the bus. Raise it, and for a few seconds the star can't heat the bus."
+description = "A shield for the bus. While it is up, the star heats the bus far less, but flying burns more fuel."
 icon = ExtResource("30_heat_shielding")
 credits = 300
 points = 4
@@ -178,17 +178,6 @@ traits = Array[int]([28])
 tier = 4
 column = 1
 
-[sub_resource type="Resource" id="Resource_shield_capacitors"]
-script = ExtResource("2_upgrade")
-title = "Shield capacitors"
-description = "The shield stays up 9 s instead of 6, and is ready again in 20 s instead of 30."
-icon = ExtResource("31_placeholder")
-credits = 1100
-points = 14
-requires = Array[Resource]([SubResource("Resource_heat_shielding")])
-traits = Array[int]([29])
-tier = 4
-
 [sub_resource type="Resource" id="Resource_speed_3_mod"]
 script = ExtResource("3_modifier")
 kind = 1
@@ -234,4 +223,4 @@ column = 2
 script = ExtResource("1_tree")
 title = "Performance"
 icon = ExtResource("20_rocket")
-upgrades = Array[ExtResource("2_upgrade")]([ExtResource("40_speed_1"), SubResource("Resource_fuel_tank_1"), SubResource("Resource_warm_drive"), SubResource("Resource_quick_charge"), SubResource("Resource_faster_pumps"), SubResource("Resource_speed_2"), SubResource("Resource_fuel_tank_2"), SubResource("Resource_pit_crew"), SubResource("Resource_heat_shielding"), SubResource("Resource_efficient_burn"), SubResource("Resource_reserve_tank"), SubResource("Resource_shield_capacitors"), SubResource("Resource_asteroid_shielding"), SubResource("Resource_speed_3"), SubResource("Resource_fuel_tank_3"), SubResource("Resource_slingshot")])
+upgrades = Array[ExtResource("2_upgrade")]([ExtResource("40_speed_1"), SubResource("Resource_fuel_tank_1"), SubResource("Resource_warm_drive"), SubResource("Resource_quick_charge"), SubResource("Resource_faster_pumps"), SubResource("Resource_speed_2"), SubResource("Resource_fuel_tank_2"), SubResource("Resource_pit_crew"), SubResource("Resource_heat_shielding"), SubResource("Resource_efficient_burn"), SubResource("Resource_reserve_tank"), SubResource("Resource_asteroid_shielding"), SubResource("Resource_speed_3"), SubResource("Resource_fuel_tank_3"), SubResource("Resource_slingshot")])
