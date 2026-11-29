@@ -206,6 +206,10 @@ _Avoid_: pickup, loot, crate, pod
 The one passenger a capsule ever holds, always the same person, who keeps drifting off in space and turns up once in each star system. Rescued again in a run, they come back as a **returning passenger**, and never wait in a line. They go nowhere: in the first two star systems they **hop** out, in open space, then near a moon while it is hot, and in the third they want a **VIP** to **bump** them off the bus. `Castaway` in code.
 _Avoid_: survivor, stranded passenger
 
+**Boss warning**:
+The Boss's call when the player is in trouble: a recent rating under 2 stars, or credits under 0. Still in trouble a while later, The Boss calls again and the player is **fired**: the level is over, to restart or leave. `BossWarning` in code.
+_Avoid_: game over, strike, warning alone (a notice kind)
+
 **Transmission**:
 A call that pauses the game: someone, a passenger, the player's boss or the **mechanic**, talks from a screen in a modal, and the player answers with a button. A **message** only says something; a quest transmission asks the player to take on a quest, shows its reward, and is accepted or declined. `Transmission`, shown by the `TransmissionPanel`, in code.
 _Avoid_: dialog, popup, call screen

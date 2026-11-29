@@ -342,9 +342,11 @@ func _start_passengers() -> void:
 	(%Goals as GoalTracker).ledger = _ledger
 	var progression := %Progression as Progression
 	progression.ledger = _ledger
+	(%BossWarning as BossWarning).ledger = _ledger
 	(%CapsuleField as CapsuleField).ledger = _ledger
 	if not (%MapZoom as MapZoom).is_zoomed():
 		progression.start()
+		(%BossWarning as BossWarning).start()
 	var lab := %ResearchLab as ResearchLab
 	lab.ledger = _ledger
 	# Researching takes the time a quick stop doesn't have.
@@ -380,6 +382,7 @@ func _on_map_zoomed_out() -> void:
 	waiting.set_planets((%StarMap as StarMap).get_active_planets())
 	waiting.add_starting_passengers((%Bus as FrameshiftBus).get_docked_planet())
 	(%Progression as Progression).start()
+	(%BossWarning as BossWarning).start()
 	(%MechanicCall as MechanicCall).start()
 	(%GameSaver as GameSaver).holding = false
 	(%FirstShiftCall as FirstShiftCall).play()

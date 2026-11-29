@@ -93,6 +93,7 @@
 [ext_resource type="Script" uid="uid://dpxhbjjpynnie" path="res://game/stargate/headquarters_search.gd" id="213_headquarters_search"]
 [ext_resource type="Script" uid="uid://cuking3iv0alh" path="res://game/stargate/headquarters_ending.gd" id="214_headquarters_ending"]
 [ext_resource type="PackedScene" uid="uid://ctphds1gpidh" path="res://game/transmissions/choice_panel.tscn" id="215_choice_panel"]
+[ext_resource type="Script" uid="uid://djdu01lgg5deu" path="res://game/goals/boss_warning.gd" id="boss_warning"]
 [ext_resource type="Script" uid="uid://vt32sfu7gpqh" path="res://game/solar_system/fast_forward.gd" id="ff_fast_forward"]
 [ext_resource type="Resource" uid="uid://be5jdsgim3cu2" path="res://game/passengers/needs/drink.tres" id="need_drink"]
 [ext_resource type="Resource" uid="uid://luqs0adq8oj6" path="res://game/passengers/needs/snack.tres" id="need_snack"]
@@ -357,6 +358,21 @@ bus = NodePath("../Bus")
 rig = NodePath("../CameraRig")
 hints = NodePath("../FeatureHints")
 goal_panel = NodePath("../Hud/TopRight/Stack/GoalPanel")
+
+[node name="BossWarning" type="Node" parent="." unique_id=5544687 node_paths=PackedStringArray("notices", "transmission_panel", "quest_giver", "boss_call", "arrival_call", "mechanic", "cabin", "system_jump", "boss_pick_up", "star_map", "saver")]
+unique_name_in_owner = true
+script = ExtResource("boss_warning")
+notices = NodePath("../Hud/Notices")
+transmission_panel = NodePath("../TransmissionPanel")
+quest_giver = NodePath("../QuestGiver")
+boss_call = NodePath("../GoalsMetCall")
+arrival_call = NodePath("../FirstShiftCall")
+mechanic = NodePath("../MechanicCall")
+cabin = NodePath("../Cabin")
+system_jump = NodePath("../SystemJump")
+boss_pick_up = NodePath("../BossPickUp")
+star_map = NodePath("../StarMap")
+saver = NodePath("../GameSaver")
 
 [node name="MechanicCall" type="Node" parent="." unique_id=475023092 node_paths=PackedStringArray("research_lab", "star_map", "notices", "transmission_panel", "quest_giver", "cabin", "system_jump", "bus", "lab_badges", "dock_panel", "resource_bar")]
 unique_name_in_owner = true
