@@ -97,6 +97,7 @@ func ask() -> void:
 	ceo.text = CEO_TEXT
 	ceo.accept_text = KICK_ANSWER
 	var boss := Transmission.from_boss(true)
+	boss.outfit = BossPassenger.DRESSED_TYPE
 	boss.caller_name = GoalsMetCall.CALLER
 	boss.text = BOSS_TEXT
 	boss.accept_text = FLEE_ANSWER

@@ -11,6 +11,11 @@ extends Node
 ## that has taught it already, or shows no hints ([method FeatureHints.has_taught]), holds
 ## nothing back, and nor does any system after the first: a run there, loaded or jumped
 ## to, has the need unlocked, and the hint waits for the next run to reach it in the first.
+## While the hint shows, the game paused, the asker's card still works, so the player can
+## serve them there and then: a held button serves at the cabin's [member Cabin.hand_rate],
+## and the drink's game feeds them as it always does. The hint has no Got it button: it
+## closes once they are served. It runs through the pause for that, and does nothing else
+## while paused.
 
 ## How many times as long what is left of each held passenger's waits for their requests
 ## becomes while held: long past any ride, so their timers barely move, and they pick up
@@ -55,9 +60,12 @@ var _asker: Passenger
 var _offered := false
 # How long the serve button the hint would point at has shown.
 var _shown_for := 0.0
+# The asker's card, while it works through the hint's pause.
+var _awake_card: PassengerCard
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	hints.set_debug_target(hint, _serve_button)
 	cabin.boarded.connect(_hold)
 	cabin.delivered.connect(_on_delivered)
@@ -68,6 +76,14 @@ func _process(delta: float) -> void:
 		_started = true
 		for passenger: Passenger in cabin.get_passengers():
 			_hold(passenger)
+	_wake_card()
+	if get_tree().paused:
+		if _awake_card:
+			_serve_on_hint(delta)
+		elif _offered and hints.is_showing(hint):
+			# No one left to serve, so the hint never closes by itself.
+			hints.finish(hint)
+		return
 	if hints.has_taught(hint) or (_is_past_first_system() and not _offered):
 		_let_go()
 		set_process(false)
@@ -146,6 +162,29 @@ func _let_go() -> void:
 		if passenger in on_board:
 			passenger.delay_requests(1.0 / HOLD_SCALE, null if holds_all else need)
 	_held.clear()
+
+
+# While the hint shows, the asker's card works through the pause, and only then.
+func _wake_card() -> void:
+	var card: PassengerCard = null
+	if _offered and hints.is_showing(hint) and _asker in cabin.get_passengers():
+		card = passenger_panel.get_card(_asker)
+	if card == _awake_card:
+		return
+	if is_instance_valid(_awake_card):
+		_awake_card.process_mode = Node.PROCESS_MODE_INHERIT
+	_awake_card = card
+	if card:
+		card.process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+# The player serves the asker on the hint, the game paused: by hand while the button is
+# held, as the cabin would. Served, the hint closes.
+func _serve_on_hint(delta: float) -> void:
+	if _asker.request == need and (_awake_card.get_serve_button() as ServeButton).is_held():
+		_asker.feed(cabin.hand_rate * delta, cabin.portion)
+	if _asker.request != need:
+		hints.finish(hint)
 
 
 # The serve button of whoever it asked for the need, once their card shows it.
