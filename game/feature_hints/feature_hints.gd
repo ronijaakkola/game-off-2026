@@ -20,7 +20,8 @@ extends Node
 ## ([method set_debug_target]), or, when that isn't on screen, on a spot in the middle of
 ## the screen.
 ## [constant HINTS] has each hint's title, what it says, and the side of its target it
-## sits on.
+## sits on. One with [code]awaits_action[/code] has no Got it button: its owner closes it
+## once the player has done what it says ([method finish]).
 
 ## Seconds from one hint starting to close to the next one opening: once it has gone, and
 ## a beat, as the tutorial's cards.
@@ -50,6 +51,7 @@ const HINTS := {
 			+ "one is hungry. Press and hold this button to hand them a snack!"
 		),
 		side = GuideCard.Side.RIGHT,
+		awaits_action = true,
 	},
 	&"drinks":
 	{
@@ -60,6 +62,7 @@ const HINTS := {
 			+ "the slider all the way to the right to pour it!"
 		),
 		side = GuideCard.Side.RIGHT,
+		awaits_action = true,
 	},
 	&"business":
 	{
@@ -240,9 +243,16 @@ func has_taught(hint: StringName) -> bool:
 	return _has_seen(hint)
 
 
-## Whether a hint is showing.
-func is_showing() -> bool:
-	return not _showing.is_empty()
+## Whether a hint is showing, or the hint [param hint] when given.
+func is_showing(hint := &"") -> bool:
+	return not _showing.is_empty() if hint.is_empty() else _showing == hint
+
+
+## The player did what the hint [param hint] shows, so it closes as Got it closes it. Does
+## nothing unless it is showing.
+func finish(hint: StringName) -> void:
+	if is_showing(hint):
+		_on_acknowledged()
 
 
 func _show(hint: StringName, target: Control) -> void:
@@ -256,6 +266,8 @@ func _show(hint: StringName, target: Control) -> void:
 	guide.title = card.title
 	guide.text = card.text
 	guide.side = card.side
+	# The debug panel's has Got it, as its target may not be one to act on.
+	guide.awaits_action = card.get("awaits_action", false) and not _forced.has(hint)
 	if not is_instance_valid(_dim):
 		_dim = HintDim.new()
 		guide.add_sibling(_dim)

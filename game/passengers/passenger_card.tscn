@@ -38,23 +38,6 @@ mouse_filter = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_card")
 
-[node name="Options" type="MarginContainer" parent="." unique_id=1549296714]
-unique_name_in_owner = true
-visible = false
-layout_mode = 0
-
-[node name="OptionButtons" type="VBoxContainer" parent="Options" unique_id=2002934006]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="KickButton" type="Button" parent="Options/OptionButtons" unique_id=1577807745]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SmallButton"
-theme_override_constants/icon_max_width = 14
-text = "Kick"
-icon = ExtResource("6_kick")
-
 [node name="Clip" type="Control" parent="." unique_id=767545413]
 unique_name_in_owner = true
 anchors_preset = 0
@@ -92,6 +75,17 @@ theme_type_variation = &"SmallLabel"
 text = "Name"
 clip_text = true
 text_overrun_behavior = 3
+
+[node name="KickButton" type="Button" parent="Clip/Panel/Layout/Rows/Header" unique_id=1577807745]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"KickButton"
+icon = ExtResource("6_kick")
+icon_alignment = 1
+expand_icon = true
 
 [node name="Activity" type="HBoxContainer" parent="Clip/Panel/Layout/Rows" unique_id=1257753859]
 custom_minimum_size = Vector2(0, 18)
@@ -199,7 +193,7 @@ script = ExtResource("5_stars")
 unique_name_in_owner = true
 script = ExtResource("12_speaker")
 
-[connection signal="pressed" from="Options/OptionButtons/KickButton" to="." method="_on_kick_button_pressed"]
+[connection signal="pressed" from="Clip/Panel/Layout/Rows/Header/KickButton" to="." method="_on_kick_button_pressed"]
 [connection signal="fed" from="Clip/Panel/Layout/Rows/Activity/ServeButton" to="." method="_on_serve_button_fed"]
 [connection signal="hold_changed" from="Clip/Panel/Layout/Rows/Activity/ServeButton" to="." method="_on_serve_button_hold_changed"]
 [connection signal="filled" from="Clip/Panel/Layout/Rows/Middle" to="." method="_on_middle_filled"]

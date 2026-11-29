@@ -72,6 +72,11 @@ func _process(delta: float) -> void:
 		_open(UNANSWERED_OPENING)
 
 
+## Whether The Boss's call rings, waiting for the player to answer.
+func is_ringing() -> bool:
+	return _notice != null
+
+
 ## Starts the run's first shift: in a new run, The Boss calls with only the bus bars
 ## showing; in any other, the HUD comes back at once.
 func play() -> void:

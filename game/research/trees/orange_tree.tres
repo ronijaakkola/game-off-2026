@@ -10,7 +10,6 @@
 [ext_resource type="Texture2D" uid="uid://c2woqdtwefc0f" path="res://game/research/icons/rendered/in_flight_movies_36.png" id="30_in_flight_movies"]
 [ext_resource type="Texture2D" uid="uid://c0kyw5g4df7f5" path="res://game/research/icons/rendered/pillows_36.png" id="30_pillows"]
 [ext_resource type="Texture2D" uid="uid://dtjv7stxkojm5" path="res://game/research/icons/rendered/quick_hands_36.png" id="30_quick_hands"]
-[ext_resource type="Texture2D" uid="uid://cxr7nxrhjyr1q" path="res://game/research/icons/rendered/shock_absorbers_36.png" id="30_shock_absorbers"]
 [ext_resource type="Texture2D" uid="uid://bp0fi2a4xe08v" path="res://game/research/icons/rendered/sleeping_pods_36.png" id="30_sleeping_pods"]
 [ext_resource type="Texture2D" uid="uid://cm8en7w3ptbc6" path="res://game/research/icons/rendered/space_invaders_36.png" id="30_space_invaders"]
 [ext_resource type="Texture2D" uid="uid://cspxodsva0min" path="res://game/research/icons/rendered/placeholder_36.png" id="31_placeholder"]
@@ -143,11 +142,11 @@ requires = Array[Resource]([SubResource("Resource_pillows")])
 traits = Array[int]([3])
 tier = 3
 
-[sub_resource type="Resource" id="Resource_shock_absorbers"]
+[sub_resource type="Resource" id="Resource_airlock"]
 script = ExtResource("2_upgrade")
-title = "Shock absorbers"
-description = "Asteroid knocks upset passengers half as much and they get over them sooner, and the bus flies through the rocks faster."
-icon = ExtResource("30_shock_absorbers")
+title = "Airlock"
+description = "Allows kicking passengers out from the bus (hover over the passenger)."
+icon = ExtResource("31_placeholder")
 credits = 550
 points = 7
 requires = Array[Resource]([SubResource("Resource_gaming_system"), SubResource("Resource_extra_seat_2")])
@@ -175,7 +174,7 @@ NOT IMPLEMENTED"
 icon = ExtResource("31_placeholder")
 credits = 1100
 points = 14
-requires = Array[Resource]([SubResource("Resource_shock_absorbers"), SubResource("Resource_sleeping_pods")])
+requires = Array[Resource]([SubResource("Resource_airlock"), SubResource("Resource_sleeping_pods")])
 tier = 4
 
 [sub_resource type="Resource" id="Resource_extra_seat_4_mod"]
@@ -223,4 +222,4 @@ script = ExtResource("1_tree")
 title = "Comfort"
 icon = ExtResource("20_heart")
 palette = 1
-upgrades = Array[ExtResource("2_upgrade")]([SubResource("Resource_pillows"), SubResource("Resource_extra_seat_1"), SubResource("Resource_portions_1"), SubResource("Resource_entertainment_system"), SubResource("Resource_pneumatic_galley"), SubResource("Resource_gaming_system"), SubResource("Resource_extra_seat_2"), SubResource("Resource_portions_2"), SubResource("Resource_sleeping_pods"), SubResource("Resource_shock_absorbers"), SubResource("Resource_food_dispenser"), SubResource("Resource_karaoke"), SubResource("Resource_extra_seat_4"), SubResource("Resource_serving_robots"), SubResource("Resource_time_dilation_cabin")])
+upgrades = Array[ExtResource("2_upgrade")]([SubResource("Resource_pillows"), SubResource("Resource_extra_seat_1"), SubResource("Resource_portions_1"), SubResource("Resource_entertainment_system"), SubResource("Resource_pneumatic_galley"), SubResource("Resource_gaming_system"), SubResource("Resource_extra_seat_2"), SubResource("Resource_portions_2"), SubResource("Resource_sleeping_pods"), SubResource("Resource_airlock"), SubResource("Resource_food_dispenser"), SubResource("Resource_karaoke"), SubResource("Resource_extra_seat_4"), SubResource("Resource_serving_robots"), SubResource("Resource_time_dilation_cabin")])

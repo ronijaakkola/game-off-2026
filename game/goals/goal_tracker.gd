@@ -142,11 +142,11 @@ func _on_delivered(passenger: Passenger, _payout: int) -> void:
 		goal.passenger_delivered(passenger)
 
 
-func _on_kicked(passenger: Passenger) -> void:
+func _on_kicked(passenger: Passenger, made_room: bool) -> void:
 	if frozen:
 		return
 	for goal: Goal in _goals.duplicate():
-		goal.passenger_kicked(passenger)
+		goal.passenger_kicked(passenger, false, made_room)
 
 
 # Left behind at a jump, or hopping out: most quests about them can no longer be done.
