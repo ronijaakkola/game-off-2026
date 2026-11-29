@@ -4,8 +4,8 @@ extends Node
 ## opened research ([signal MechanicCall.research_opened]), which it does with the bus docked at a
 ## lab: under the resource bar's research points, as a feature hint shows, until the player presses
 ## Got it; then on the station's Research button until the research screen opens, the game paused
-## from the first card until then; then in the screen under [member first_upgrade]'s tile, Speed
-## 1, which the lab has given the player the credits and research points for
+## from the first card until then; then in the screen under [member first_upgrade]'s tile, Door
+## chime, which the lab has given the player the credits and research points for
 ## ([member ResearchLab.first_gift]), its tile rung, the screen dimmed but for it, and the dim
 ## taking every click but the tile's, until
 ## the player has researched it, which ends it, as does the screen closing. A tile that can't be
@@ -67,7 +67,7 @@ const CARDS := {
 		text =
 		(
 			"Here are some credits and research points to get you started. Press and hold "
-			+ "Speed 1 to research it! The game is paused while the lab is open."
+			+ "Door chime to research it! The game is paused while the lab is open."
 		),
 		side = GuideCard.Side.BELOW,
 		got_it = false,
