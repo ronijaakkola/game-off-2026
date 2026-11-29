@@ -35,6 +35,7 @@ const PASSENGER_TYPE := "res://game/passengers/passenger_type.gd"
 const QUEST := "res://game/quests/quest.gd"
 const GATE_SERVICE := "res://game/warp_gate/gate_service.gd"
 const CARD := "res://game/passengers/passenger_card.gd"
+const KICK_BUTTON := "res://game/passengers/kick_button.gd"
 
 ## A quest's file, what its lines are called there, who says them, and how its
 ## transmission asks: the key of what it asks (in the quest's file) and what the stage needs
@@ -312,7 +313,12 @@ func _add_passengers() -> void:
 	one(
 		"Tooltip: kick",
 		"tooltip",
-		{title = [CARD, "KICK_TOOLTIP_TITLE"], text = [CARD, "KICK_TOOLTIP_TEXT"]}
+		{title = [KICK_BUTTON, "KICK_TITLE"], text = [KICK_BUTTON, "KICK_TEXT"]}
+	)
+	one(
+		"Tooltip: drop-off",
+		"tooltip",
+		{title = [KICK_BUTTON, "DROP_TITLE"], text = [KICK_BUTTON, "DROP_TEXT"]}
 	)
 	for key: String in ["NOWHERE_TEXT", "VIP_TEXT"]:
 		all("res://game/passengers/destination_group.gd", key, "label")
