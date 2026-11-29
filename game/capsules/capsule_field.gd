@@ -8,24 +8,24 @@ extends Node3D
 ## Each drifts for [member lifetime] seconds and is gone uncollected.
 ## Every capsule looks alike, and what it holds is rolled as the bus collects it: the
 ## [Castaway] by [method get_castaway_chance], which climbs with every capsule that held
-## someone else ([member castaway_misses]) until it is certain, else credits, research
-## points or fuel, as likely one as another. Research points need research open, and fuel a
-## tank neither full nor dry ([method _get_rewards]). The castaway turns up once in a star
+## someone else ([member castaway_misses]) until it is certain, else credits or research
+## points, as likely one as another. Research points need research open
+## ([method _get_rewards]). With the Reserve tank, any capsule collected also fills the tank,
+## unless it is full or dry ([method _fill_tank]). The castaway turns up once in a star
 ## system ([member castaway_found]), not before the player has answered a passenger's call
 ## ([member call_answered]) or been taught quests (the quests feature hint,
 ## [member hints]), and only when they can board and call at once
 ## ([method _can_rescue]): otherwise the roll is among the rest, and counts as a miss until
 ## they are found.
 ## Credits and research points go into the ledger at once, by the star system
-## ([constant REWARD_CREDITS], [constant REWARD_RESEARCH]), and fuel into the tank
-## ([constant REWARD_FUEL]). The castaway comes out of the capsule as a figure
-## ([CastawayFigure]) that trails after the bus, and their transmission opens by itself with a
-## quest ([method QuestGiver.rescue]): accepted, they board, and declined, they drift off,
-## with nothing lost. On a [HopQuest], once the bus rests at its spot they hop out of the
-## door as a figure that floats off, with [constant HOPPED_TEXT] over the bus; on a
-## [BumpQuest], once a VIP kicks them off, [constant BUMPED_TEXT]. In the star system VIPs
-## call in they wait until VIPs do ([member vips]). The debug panel's capsules hold what they
-## say, or credits when what they say can't be had, and roll nothing.
+## ([constant REWARD_CREDITS], [constant REWARD_RESEARCH]). The castaway comes out of the
+## capsule as a figure ([CastawayFigure]) that trails after the bus, and their transmission
+## opens by itself with a quest ([method QuestGiver.rescue]): accepted, they board, and
+## declined, they drift off, with nothing lost. On a [HopQuest], once the bus rests at its
+## spot they hop out of the door as a figure that floats off, with [constant HOPPED_TEXT]
+## over the bus; on a [BumpQuest], once a VIP kicks them off, [constant BUMPED_TEXT]. In the
+## star system VIPs call in they wait until VIPs do ([member vips]). The debug panel's
+## capsules hold what they say, or credits when what they say can't be had, and roll nothing.
 ## A capsule [method place]d holds still, stays, and pays what it was given, collected even
 ## before the capsules start, as the [Tutorial]'s.
 ## Capsules aren't stops: a right click on one sets a point in space where it is, as on
@@ -35,8 +35,6 @@ extends Node3D
 ## order they open: about half of what a fly past pays.
 const REWARD_CREDITS: Array[int] = [50, 115, 230]
 const REWARD_RESEARCH: Array[int] = [1, 2, 3]
-## The share of a full tank a capsule of fuel holds.
-const REWARD_FUEL := 0.1
 ## How far ahead of the bus the debug panel puts a capsule when no place is open.
 const DEBUG_AHEAD := 2.5
 ## How far apart side by side the debug panel puts capsules ahead of the bus.
@@ -45,6 +43,7 @@ const DEBUG_GROUP := "Capsules"
 const DOLLAR_ICON := preload("res://shared/icons/dollar_sign.svg")
 const RESEARCH_ICON := preload("res://shared/icons/flask_conical.svg")
 const FUEL_ICON := preload("res://shared/icons/fuel.svg")
+const FULL_TANK_TEXT := "Full tank!"
 const RESCUED_TEXT := "Someone was inside!"
 const RESCUED_ICON := preload("res://shared/icons/user.svg")
 const HOPPED_TEXT := "%s jumped out!"
@@ -131,9 +130,6 @@ func _ready() -> void:
 	)
 	DebugPanel.add_button(
 		"Research capsule", _debug_spawn.bind(Capsule.Contents.RESEARCH), self, DEBUG_GROUP
-	)
-	DebugPanel.add_button(
-		"Fuel capsule", _debug_spawn.bind(Capsule.Contents.FUEL), self, DEBUG_GROUP
 	)
 	DebugPanel.add_button(
 		"Passenger capsule", _debug_spawn.bind(Capsule.Contents.PASSENGER), self, DEBUG_GROUP
@@ -241,7 +237,8 @@ func _is_touching(capsule: Capsule) -> bool:
 	return at.distance_to(capsule.get_flat_position()) < FrameshiftBus.RADIUS + Capsule.RADIUS
 
 
-# Collects [param capsule]: what it holds goes to the player.
+# Collects [param capsule]: what it holds goes to the player, and with the Reserve tank,
+# fuel into the tank too.
 func _collect(capsule: Capsule) -> void:
 	var at := capsule.get_flat_position()
 	var contents := _open(capsule)
@@ -251,23 +248,35 @@ func _collect(capsule: Capsule) -> void:
 		passenger = waiting.create_adrift(at)
 	if passenger:
 		_rescue(passenger, capsule)
+	else:
+		capsule.pick_up()
+		_pay(contents, capsule)
+	_fill_tank()
+
+
+# Pays what [param capsule] holds, [param contents], when it isn't the castaway.
+func _pay(contents: Capsule.Contents, capsule: Capsule) -> void:
+	if contents == Capsule.Contents.RESEARCH:
+		var points := _for_level(REWARD_RESEARCH)
+		if ledger:
+			ledger.earn_research(points)
+		_show_earnings()
+		_stamp("+%d research" % points, RESEARCH_ICON, BusQuickText.Kind.GAIN)
+	else:
+		_pay_credits(capsule)
+
+
+# With the Reserve tank, a capsule fills the tank on top of what it holds: not a full one,
+# where it would show nothing, nor a dry one, which still needs its tow.
+func _fill_tank() -> void:
+	if not bus.get_stats().get_traits().has(BusTraits.Type.RESERVE_TANK):
 		return
-	capsule.pick_up()
-	match contents:
-		Capsule.Contents.PASSENGER:
-			_pay_credits(capsule)
-		Capsule.Contents.RESEARCH:
-			var points := _for_level(REWARD_RESEARCH)
-			if ledger:
-				ledger.earn_research(points)
-			_show_earnings()
-			_stamp("+%d research" % points, RESEARCH_ICON, BusQuickText.Kind.GAIN)
-		Capsule.Contents.FUEL:
-			var tank := bus.get_fuel_tank()
-			tank.refuel(tank.capacity * REWARD_FUEL)
-			_stamp("+%d%% fuel" % roundi(REWARD_FUEL * 100.0), FUEL_ICON, BusQuickText.Kind.GAIN)
-		_:
-			_pay_credits(capsule)
+	var tank := bus.get_fuel_tank()
+	if tank.is_empty() or tank.get_fraction() >= 1.0:
+		return
+	tank.fill()
+	if quick_text:
+		quick_text.add_line(FULL_TANK_TEXT, FUEL_ICON, BusQuickText.Kind.GAIN)
 
 
 # The castaway, [param passenger], was in [param capsule]: they come out of it as a figure
@@ -359,16 +368,12 @@ func _roll(can_rescue: bool) -> Capsule.Contents:
 	return rewards[_rng.randi_range(0, rewards.size() - 1)]
 
 
-# What a capsule without the castaway can hold now: credits, research points once research
-# is open, so the player earns none before they can see them, and fuel while the tank is
-# neither full nor dry, so it is never wasted and a bus that ran dry stays that way.
+# What a capsule without the castaway can hold now: credits, and research points once
+# research is open, so the player earns none before they can see them.
 func _get_rewards() -> Array[Capsule.Contents]:
 	var rewards: Array[Capsule.Contents] = [Capsule.Contents.CREDITS]
 	if not research_lab or research_lab.get_research().is_opened():
 		rewards.append(Capsule.Contents.RESEARCH)
-	var tank := bus.get_fuel_tank()
-	if not tank.is_empty() and tank.get_fraction() < 1.0:
-		rewards.append(Capsule.Contents.FUEL)
 	return rewards
 
 

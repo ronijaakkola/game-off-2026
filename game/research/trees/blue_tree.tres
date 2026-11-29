@@ -163,7 +163,7 @@ column = 1
 [sub_resource type="Resource" id="Resource_reserve_tank"]
 script = ExtResource("2_upgrade")
 title = "Reserve tank"
-description = "Running dry in flight opens a reserve of 20 fuel, once each time the tank is filled up."
+description = "Every capsule you collect also fills the tank."
 icon = ExtResource("30_reserve_tank")
 credits = 550
 points = 7
@@ -216,12 +216,12 @@ column = 3
 [sub_resource type="Resource" id="Resource_warp_gate"]
 script = ExtResource("2_upgrade")
 title = "Warp gate"
-description = "Allows placing two gates at fixed points in space, and flying into one comes out of the other.
-NOT IMPLEMENTED"
+description = "Move the system's warp gates: docked at a planet, place one end there and the other at a planet you pick."
 icon = ExtResource("31_placeholder")
 credits = 1100
 points = 14
 requires = Array[Resource]([SubResource("Resource_fuel_tank_3"), SubResource("Resource_slingshot"), SubResource("Resource_speed_3")])
+traits = Array[int]([25])
 tier = 5
 column = 2
 

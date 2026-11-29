@@ -25,7 +25,9 @@ const QUEST_GIVER := "res://game/quests/quest_giver.gd"
 const VIP_CALLS := "res://game/quests/vip_calls.gd"
 const NOTICE := "res://game/solar_system/notice.gd"
 const NOTICES := "res://game/solar_system/notice_stack.gd"
+const GATE_MOVER := "res://game/warp_gate/gate_mover.gd"
 const HEAT := "res://game/solar_system/heat_warning.gd"
+const HORN := "res://game/bus/bus_horn.gd"
 const TREES := "res://game/research/trees/%s_tree.tres"
 const HAPPINESS := "res://game/passengers/happiness_cause.gd"
 const PASSENGER_TYPE := "res://game/passengers/passenger_type.gd"
@@ -180,15 +182,18 @@ func _add_shift() -> void:
 	one("Overheating", "notice", {text = [HEAT, "WARNING_TEXT"]}, {kind = "warning"})
 	one("Overheated", "notice", {text = [HEAT, "OVERHEATED_TEXT"]}, {kind = "error"})
 	one("Cooled down", "notice", {text = [HEAT, "COOLED_TEXT"]})
-	one(
-		"Reserve tank opens", "quick", {text = ["res://game/bus/bus_quick_text.gd", "RESERVE_TEXT"]}
-	)
 	one("Quick stop", "quick", {text = ["res://game/solar_system/solar_system.gd", "QUICK_STOP"]})
 	one(
 		"Knocked in the rocks",
 		"quick",
 		{text = ["res://game/asteroid_field/asteroid_field.gd", "ROUGH_RIDE"]},
 		{kind = "loss"}
+	)
+	one(
+		"Capsule: full tank",
+		"quick",
+		{text = ["res://game/capsules/capsule_field.gd", "FULL_TANK_TEXT"]},
+		{kind = "gain"}
 	)
 	one(
 		"Capsule: someone inside",
@@ -203,6 +208,8 @@ func _add_shift() -> void:
 		{kind = "gain"}
 	)
 	all("res://game/capsules/capsule_field.gd", "_collect", "label")
+	one("Honk brings one", "quick", {text = [HORN, "ANSWER_TEXT"]}, {kind = "gain"})
+	one("Honk brings more", "quick", {text = [HORN, "ANSWER_TEXT_MANY"]}, {kind = "gain"})
 	tooltip("Credits", "res://game/solar_system/credits_counter.tscn", "node:Tooltip")
 	tooltip("Research points", "res://game/solar_system/research_counter.tscn", "node:Tooltip")
 	tooltip("Rating", "res://game/solar_system/rating_counter.tscn", "node:Tooltip")
@@ -217,6 +224,10 @@ func _add_shift() -> void:
 		one("Tooltip: %s" % tip[0], "tooltip", {title = [tip[1], tip[2]]})
 	all("res://game/solar_system/waiting_markers.gd", "_show_tooltip", "tooltip", {role = "text"})
 	all("res://game/warp_gate/gate_service.gd", "TEXT", "label", {button = true})
+	for key: String in ["MOVE_TEXT", "COOLDOWN_TEXT", "SHORT_TEXT"]:
+		all(GATE_MOVER, key, "label", {button = true})
+	one("Moving a gate", "notice", {text = [GATE_MOVER, "REMOVE_TEXT"]}, {kind = "warning"})
+	one("Moving a gate, then", "notice", {text = [GATE_MOVER, "PICK_TEXT"]}, {kind = "warning"})
 	all("res://game/bus/bus_panel.tscn", "node:", "label")
 	all("res://game/bus/bus_panel.gd", "STAT_NAMES/", "label")
 	all("res://game/bus/bus_panel.gd", "TRAIT_NAMES/", "label")
@@ -301,6 +312,7 @@ func _add_hints() -> void:
 		"asteroid_field",
 		"warp_drive",
 		"vip",
+		"gate_mover",
 	]:
 		hint(hint)
 

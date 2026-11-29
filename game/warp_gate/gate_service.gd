@@ -11,6 +11,8 @@ extends Node
 ## of the tank as it comes out, not as it leaves, so the Pit crew doesn't top the tank up
 ## at the planet it leaves. Its course is gone; whoever is on board rides along. With Gate
 ## tuning it costs [constant TUNED_SHARE] of what the gate asks.
+## At a planet with no gate, the row is the [GateMover]'s instead: its offer to move the
+## system's pair there, which pressed starts the player picking the other end.
 
 ## The bus came out of the far gate, with whoever is on board.
 signal warped
@@ -27,6 +29,8 @@ const TUNED_SHARE := 0.5
 @export var cabin: Cabin
 ## Plays the warp.
 @export var system_jump: SystemJump
+## Offers to move the system's gates to a planet with none.
+@export var mover: GateMover
 
 # The fuel the warp under way takes as the bus comes out.
 var _cost := 0.0
@@ -46,7 +50,7 @@ func _process(_delta: float) -> void:
 		and _is_on_gate(gate, viewport.get_mouse_position())
 	)
 	if not gate:
-		dock_panel.show_teleport("", false)
+		_offer_build()
 		return
 	dock_panel.show_teleport(get_offer(gate), _can_go() and _can_pay(gate))
 
@@ -124,8 +128,21 @@ func _can_pay(gate: WarpGate) -> bool:
 	return tank.fuel >= _fuel_share(gate) * tank.capacity
 
 
+# The mover's offer at a planet with no gate, on while the bus can go and nobody picks,
+# or no row.
+func _offer_build() -> void:
+	var at := bus.get_docked_planet() if bus.is_at_planet() else null
+	var offer := mover.get_offer(at) if mover and at else ""
+	var can := not offer.is_empty() and _can_go() and mover.can_move(at)
+	var short := not offer.is_empty() and mover.is_short(at)
+	dock_panel.show_teleport(offer, can and not mover.is_picking(), short)
+
+
 func _on_teleport_pressed() -> void:
 	var gate := _gate()
+	if not gate and mover and bus.is_at_planet() and _can_go():
+		mover.pick_from(bus.get_docked_planet())
+		return
 	if not gate or not _can_go() or not _can_pay(gate):
 		return
 	_cost = _fuel_share(gate) * bus.get_fuel_tank().capacity

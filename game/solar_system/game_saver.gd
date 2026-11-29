@@ -10,8 +10,8 @@ extends Node
 ## its orbit, the bus's planet, fuel and reserve, the [Ledger], the researched upgrades, whether
 ## research and which stages are open, the passengers on board and in every line, those
 ## who may come back, the goals'
-## progress, the quest under way, how far The Boss's pick-up has got and how far through
-## the star systems the player has got.
+## progress, the quest under way, how far The Boss's pick-up has got, the player's own warp
+## gates and how far through the star systems the player has got.
 ## The course, the charge and what passengers were doing start afresh. A run the debug panel
 ## fast-forwards is neither: its [FastForward] builds it.
 ## Putting a run back comes in two steps, so the scene builds a continued run as it builds
@@ -89,6 +89,8 @@ const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
 @export var fast_forward: FastForward
 ## How far The Boss's pick-up has got.
 @export var boss_pick_up: BossPickUp
+## The player's own pair of warp gates, and how long until the next move.
+@export var gate_mover: GateMover
 ## How far the trip to the company headquarters has got.
 @export var headquarters_trip: HeadquartersTrip
 ## Whether the spot beside the black hole is marked.
@@ -211,6 +213,8 @@ func start() -> void:
 		star_map.changed.connect(_on_changed)
 	if boss_pick_up:
 		boss_pick_up.changed.connect(_on_changed)
+	if gate_mover:
+		gate_mover.changed.connect(_on_changed)
 	if headquarters_trip:
 		headquarters_trip.changed.connect(_on_changed)
 	if headquarters_search:
@@ -267,7 +271,6 @@ func _write(at: Planet = null) -> void:
 		"planets": orbits,
 		"bus_planet": String((at if at else bus.get_docked_planet()).name),
 		"fuel": bus.get_fuel_tank().fuel,
-		"reserve_used": bus.get_fuel_tank().reserve_used,
 		"ledger": _ledger.to_save(),
 		"research": researched,
 		"research_layout": RESEARCH_LAYOUT,
@@ -288,6 +291,7 @@ func _write(at: Planet = null) -> void:
 		"mechanic": mechanic.to_save() if mechanic else {},
 		"request_hints": _save_request_hints(),
 		"boss_pick_up": boss_pick_up.to_save() if boss_pick_up else {},
+		"moved_gates": gate_mover.to_save() if gate_mover else {},
 		"headquarters_trip": headquarters_trip.to_save() if headquarters_trip else {},
 		"headquarters_search": headquarters_search.to_save() if headquarters_search else {},
 	}
@@ -324,7 +328,6 @@ func _restore() -> void:
 		research.open()
 	var tank := bus.get_fuel_tank()
 	tank.fuel = clampf(float(_saved.get("fuel", tank.capacity)), 0.0, tank.capacity)
-	tank.reserve_used = bool(_saved.get("reserve_used", false))
 	var by_name := _get_planets_by_name()
 	var types := _get_types_by_path()
 	waiting.first_business_dealt = bool(_saved.get("first_business", false))
@@ -371,6 +374,8 @@ func _restore() -> void:
 		quest_giver.load_save(quests, cabin.get_passengers(), by_name)
 	if boss_pick_up:
 		boss_pick_up.load_save(_saved.get("boss_pick_up", {}))
+	if gate_mover:
+		gate_mover.load_save(_saved.get("moved_gates", {}), by_name)
 	if headquarters_trip:
 		headquarters_trip.load_save(_saved.get("headquarters_trip", {}))
 	if headquarters_search:
