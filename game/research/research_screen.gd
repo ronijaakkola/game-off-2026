@@ -5,12 +5,12 @@ extends Control
 ## research points and rating in a resource bar of its own, and a Close button, with the
 ## Research grant two buttons before it, one that buys a research point with credits and one
 ## that sells one for as many ([member grant_shown]). Under it,
-## the research trees side by side, centred, each in a [ResearchColumn], with only their
-## open stages' rows ([Research]): the rows line up across them, with a faint line
-## across all of them between two stages, and the sheet is as tall as the rows that show.
-## Under the last open stage, while a stage is still to open, the same line with a tag in its
-## middle, a lock and "Requires promotion", and the trees' lines to that stage's upgrades
-## run on past it to their cards' bottom edges.
+## the research trees side by side, centred, each in a [ResearchColumn], every stage's rows
+## showing ([Research]), those of a stage still to open as silhouettes: the rows line up across
+## them, with a faint line across all of them between two stages, and over a stage still to
+## open the line has a tag in its middle, a lock and what opens it: a promotion; once one has
+## opened the next level, that level for the stage it brings; and for the stage the mechanic
+## brings in this level, the deliveries left until his shipment.
 ## The pointer over an upgrade opens its tooltip at once. An upgrade held long enough only
 ## asks; the parent researches it. The close button and the pause action (Esc) close it,
 ## unless the pause menu is open over it: then Esc is the menu's. Until the player has
@@ -42,14 +42,18 @@ const COLUMN_GAP := 18.0
 const LINE_COLOR := Color(1, 1, 1, 0.12)
 ## Pixels between the last row's tiles and the card's bottom edge.
 const CARD_BOTTOM := 16.0
-## What the tag on the line over a stage still to open says, the tag's height, colours and
-## the gap between it and the line either side, and the room the cards keep under the line.
+## What the tag on the line over a stage still to open says: a promotion opens it, or the next
+## level, or the mechanic's shipment in so many deliveries, or any moment now. Then the tag's
+## height, colours and the gap between it and the line either side.
 const PROMOTION_TEXT := "Requires promotion"
+const NEXT_LEVEL_TEXT := "Opens in next level"
+const SHIPMENT_TEXT := "New shipment in %d deliveries"
+const SHIPMENT_ONE_TEXT := "New shipment in 1 delivery"
+const SHIPMENT_DUE_TEXT := "New shipment arriving"
 const PROMOTION_HEIGHT := 20.0
 const PROMOTION_FILL := Color("2a2450")
 const PROMOTION_INK := Color(0.957, 0.945, 1, 0.651)
 const PROMOTION_GAP := 8
-const PROMOTION_ROOM := 26.0
 const LOCK := preload("res://shared/icons/lock.svg")
 ## Seconds to fade in, for the sheet to grow from [constant OPEN_SCALE], and to fade out.
 const FADE_IN_SECONDS := 0.2
@@ -83,6 +87,11 @@ var grant_shown := false:
 		grant_shown = value
 		(%BuyPointButton as Button).visible = value
 		(%SellPointButton as Button).visible = value
+## How many more passengers the player delivers before the mechanic's call opens the next
+## stage, 0 once it is due, or -1 where no stage waits on his call. The parent sets it.
+var shipment_deliveries := -1
+## The stage the next level brings, once a promotion has opened it, or -1. The parent sets it.
+var next_level_stage := -1
 ## The credits a research point trades for there, either way: the buttons say so. Buying is off
 ## while the player has fewer credits, selling while they have no point. The parent sets it.
 var point_price := 0:
@@ -104,11 +113,13 @@ var point_price := 0:
 
 var _trees: Array[ResearchTree] = []
 var _columns: Array[ResearchColumn] = []
-# The line between each two stages, by the stage under it; null where no tree reaches it.
+# The line between each two stages, by the stage under it, where a tree reaches it.
 var _dividers: Dictionary[int, Control] = {}
+# The same line with its tag, over each stage still to open, by the stage under it.
+var _promotions: Dictionary[int, Control] = {}
+# The text on each of those tags, by the same stage.
+var _promotion_labels: Dictionary[int, Label] = {}
 var _row_tops: Array[float] = []
-# The line over the stage still to open, with its tag.
-var _promotion: Control
 # Whether research and how many stages showed open last time, so what opened since is
 # revealed.
 var _shown_opened := false
@@ -203,9 +214,10 @@ func commit() -> void:
 	(%ResourceBar as ResourceBar).commit()
 
 
-## The "Game paused" tag, for a guide card to point at.
-func get_paused_tag() -> Control:
-	return %PausedTag
+## The header's title: its flask, "Research" and the "Game paused" tag, for a guide card to
+## point at.
+func get_title() -> Control:
+	return %Title
 
 
 ## The tile of [param upgrade], or null where no tree shown has it.
@@ -225,6 +237,8 @@ func _build(trees: Array[ResearchTree]) -> void:
 		child.queue_free()
 	_columns.clear()
 	_dividers.clear()
+	_promotions.clear()
+	_promotion_labels.clear()
 	var rows := 0
 	for tree: ResearchTree in trees:
 		for upgrade: Upgrade in tree.upgrades:
@@ -243,15 +257,14 @@ func _build(trees: Array[ResearchTree]) -> void:
 		if first_row < rows:
 			_dividers[stage] = _make_line()
 			area.add_child(_dividers[stage])
-	_promotion = _make_promotion_line()
-	area.add_child(_promotion)
+			_promotions[stage] = _make_promotion_line(stage)
+			area.add_child(_promotions[stage])
 	_place()
 
 
 # Centres the trees' cards, once research is open, in the room there is, each as tall as
-# the open rows, the sheet as tall as them, and lays the lines between the open stages
-# across them. Under the last open stage, the line over the stage still to open, which the
-# cards reach past, with the trees' lines running on to their bottom edges.
+# every row, the sheet as tall as them, and lays the lines between the stages across them:
+# with a tag over each stage still to open.
 func _place() -> void:
 	var area := %Trees as Control
 	var shown: Array[ResearchColumn] = []
@@ -259,24 +272,16 @@ func _place() -> void:
 		column.visible = not research or research.is_opened()
 		if column.visible:
 			shown.append(column)
-	# The stage still to open, if the trees have one.
-	var next := research.get_open_stages() if research else Research.STAGES
-	var locked := _dividers.has(next) and not shown.is_empty()
 	for stage: int in _dividers:
-		_dividers[stage].visible = not shown.is_empty() and _is_stage_shown(stage)
-	_promotion.visible = locked
+		var open := _is_stage_shown(stage)
+		_dividers[stage].visible = not shown.is_empty() and open
+		_promotions[stage].visible = not shown.is_empty() and not open
 	if shown.is_empty():
 		area.custom_minimum_size.y = 0.0
 		return
 	var last_row := _row_tops.size() - 1
-	if research and research.get_open_stages() < Research.STAGES:
-		last_row = mini(last_row, research.get_open_stages() * Research.ROWS_PER_STAGE - 1)
 	var height := ResearchColumn.TILES_TOP + _row_tops[last_row] + UpgradeButton.SIZE.y
 	height += CARD_BOTTOM
-	var cut := INF
-	if locked:
-		cut = ResearchColumn.TILES_TOP + _line_top(next)
-		height = cut + PROMOTION_ROOM
 	# The cards reach their margin above the area, so the tiles' tops line up with it.
 	area.custom_minimum_size.y = height - ResearchColumn.MARGIN.y
 	var count := shown.size()
@@ -287,7 +292,6 @@ func _place() -> void:
 		var x := left + i * (ResearchColumn.WIDTH + COLUMN_GAP)
 		column.position = Vector2(x, -ResearchColumn.MARGIN.y)
 		column.size = Vector2(ResearchColumn.WIDTH, height)
-		column.cut_y = height if locked else INF
 		column.queue_redraw()
 	for stage: int in _dividers:
 		var divider := _dividers[stage]
@@ -295,9 +299,9 @@ func _place() -> void:
 		var middle := tiles_top + _line_top(stage)
 		divider.position = Vector2(left + ResearchColumn.MARGIN.x, middle)
 		divider.size = Vector2(total - ResearchColumn.MARGIN.x * 2.0, 1.0)
-		if stage == next:
-			_promotion.position = divider.position - Vector2(0, PROMOTION_HEIGHT * 0.5)
-			_promotion.size = Vector2(divider.size.x, PROMOTION_HEIGHT)
+		var promotion := _promotions[stage]
+		promotion.position = divider.position - Vector2(0, PROMOTION_HEIGHT * 0.5)
+		promotion.size = Vector2(divider.size.x, PROMOTION_HEIGHT)
 
 
 # How far under the top of the tiles the line over [param stage] runs.
@@ -320,7 +324,24 @@ func _refresh() -> void:
 	(%CloseTooltip as Tooltip).muted = not first
 	(%BuyPointButton as Button).disabled = ledger.credits < point_price
 	(%SellPointButton as Button).disabled = points < 1
+	for stage: int in _promotion_labels:
+		var text := _promotion_text(stage)
+		if _promotion_labels[stage].text != text:
+			_promotion_labels[stage].text = text
 	_reveal_opened()
+
+
+# What the tag over [param stage] says, while it is still to open.
+func _promotion_text(stage: int) -> String:
+	if stage == next_level_stage:
+		return NEXT_LEVEL_TEXT
+	if stage != research.get_open_stages() or shipment_deliveries < 0:
+		return PROMOTION_TEXT
+	if shipment_deliveries == 0:
+		return SHIPMENT_DUE_TEXT
+	if shipment_deliveries == 1:
+		return SHIPMENT_ONE_TEXT
+	return SHIPMENT_TEXT % shipment_deliveries
 
 
 # Whether the player has yet to research their first upgrade and can pay for one.
@@ -370,9 +391,9 @@ func _fade_in_card(column: ResearchColumn, delay: float) -> void:
 	fade.tween_property(column, ^"modulate:a", 1.0, CARD_FADE_SECONDS).set_ease(Tween.EASE_OUT)
 
 
-# The line over a stage still to open: a faint line either side of a tag with a lock and
-# what the stage takes.
-func _make_promotion_line() -> Control:
+# The line over [param stage], while it is still to open: a faint line either side of a tag
+# with a lock and what opens it.
+func _make_promotion_line(stage: int) -> Control:
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -402,6 +423,7 @@ func _make_promotion_line() -> Control:
 	label.theme_type_variation = &"SmallStrongLabel"
 	label.add_theme_color_override(&"font_color", PROMOTION_INK)
 	label.text = PROMOTION_TEXT
+	_promotion_labels[stage] = label
 	content.add_child(label)
 	tag.add_child(content)
 	row.add_child(_make_line())

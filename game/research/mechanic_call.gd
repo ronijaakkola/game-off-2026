@@ -113,6 +113,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	research_lab.shipment_deliveries = get_shipment_deliveries()
+	research_lab.next_level_stage = get_next_level_stage()
 	if _notice:
 		# Only while the player can see it: not while the notices are hidden behind a panel.
 		if _notice.is_visible_in_tree():
@@ -141,6 +143,22 @@ func start() -> void:
 	dock_panel.research_hidden = not open
 	resource_bar.research_hidden = not open
 	_start_swell()
+
+
+## How many more passengers the player delivers in the system the bus works in before the
+## call that opens its stage: 0 once it is due, and -1 where no stage here waits on a call.
+func get_shipment_deliveries() -> int:
+	if not _started or not enabled or not _opens_stage():
+		return -1
+	return maxi(stage_deliveries - _delivered_here(), 0)
+
+
+## The stage the next level brings, once a promotion has opened it and the bus has yet to jump
+## there, counting from 0; -1 otherwise.
+func get_next_level_stage() -> int:
+	if star_map.is_joined() or not star_map.get_jump_target():
+		return -1
+	return _system_index() + 1
 
 
 ## Whether the mechanic's call rings or talks.

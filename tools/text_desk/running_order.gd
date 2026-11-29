@@ -357,6 +357,26 @@ func _add_research() -> void:
 		{text = ["res://game/research/research_screen.gd", "PROMOTION_TEXT"]}
 	)
 	one(
+		"Stage in next level",
+		"label",
+		{text = ["res://game/research/research_screen.gd", "NEXT_LEVEL_TEXT"]}
+	)
+	one(
+		"Shipment countdown",
+		"label",
+		{text = ["res://game/research/research_screen.gd", "SHIPMENT_TEXT"]}
+	)
+	one(
+		"Shipment, one delivery",
+		"label",
+		{text = ["res://game/research/research_screen.gd", "SHIPMENT_ONE_TEXT"]}
+	)
+	one(
+		"Shipment arriving",
+		"label",
+		{text = ["res://game/research/research_screen.gd", "SHIPMENT_DUE_TEXT"]}
+	)
+	one(
 		"Can't afford", "label", {text = ["res://game/research/upgrade_tooltip.gd", "LACKING_TEXT"]}
 	)
 	for tree: String in ["blue", "green", "orange"]:

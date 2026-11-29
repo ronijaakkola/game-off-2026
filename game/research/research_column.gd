@@ -3,12 +3,11 @@ extends Control
 ## One research tree in the research screen, on a faint card of its own: its icon, title and a chip
 ## in its colour ([member ResearchTree.palette]) counting the upgrades researched of all it has,
 ## over the tree drawn top to bottom, each upgrade at its tier and column, centred in the column.
-## Only the upgrades that are open show: one whose stage isn't open yet is left out, and the lines
-## to it from the upgrades that show run on faintly as far as [member cut_y], the card's bottom
-## edge, past the parent's line that says what the stage takes. A line runs from each upgrade to
-## each one it requires, centre to centre under the tiles: lit in the tree's colour once that one
-## is researched, a little brighter while it can be researched, and faint otherwise. The parent
-## places the rows, so every column's stages line up, sizes the card to the rows that show, and
+## Every upgrade shows, one whose stage isn't open yet as a silhouette. A line runs from each
+## upgrade to each one it requires, centre to centre under the tiles: lit in the tree's colour
+## once that one is researched, a little brighter while it can be researched, and faint otherwise
+## or into a stage that isn't open. The parent places the rows, so every column's stages line up,
+## sizes the card to the rows, and
 ## tells it each upgrade's state, which each tile's tooltip says ([UpgradeTooltip]). It passes on a
 ## tile held long enough; the parent researches it.
 
@@ -38,9 +37,6 @@ const WIDTH := INNER_WIDTH + MARGIN.x * 2.0
 
 ## The tree it shows.
 var tree: ResearchTree
-## How far down, in its own pixels, the lines to upgrades that don't show yet run. The
-## parent sets it; INF draws none.
-var cut_y := INF
 
 var _buttons: Array[UpgradeButton] = []
 var _research: Research
@@ -98,7 +94,6 @@ func show_state(research: Research, credits: int, points: int) -> void:
 		var state := research.get_state(upgrade, credits, points)
 		var before := button.get_state()
 		button.show_state(state, points < upgrade.points)
-		button.visible = state != Research.State.SHUT
 		if before != state or paid_with_changed:
 			UpgradeTooltip.show(button.get_info_tooltip(), upgrade, state, credits, points)
 		changed = changed or before != state
@@ -134,34 +129,27 @@ func _draw() -> void:
 		for button: UpgradeButton in _buttons:
 			for required: Upgrade in button.upgrade.requires:
 				var from := get_button(required)
-				if not from or not from.visible:
-					continue
-				if button.visible:
-					if _is_lit(required) == lit:
-						_draw_link(from, button)
-				elif not lit and cut_y != INF:
-					_draw_stub(from, button)
-
-
-# The line from [param from] toward [param to], which doesn't show yet, as far as cut_y.
-func _draw_stub(from: UpgradeButton, to: UpgradeButton) -> void:
-	var start := from.position + UpgradeButton.SIZE * 0.5
-	var end := to.position + UpgradeButton.SIZE * 0.5
-	if end.y <= start.y or cut_y <= start.y:
-		return
-	var cut := start.lerp(end, minf((cut_y - start.y) / (end.y - start.y), 1.0))
-	draw_line(start, cut, FAINT_LINE, LINE_WIDTH, true)
+				if from and _is_lit_link(from, button) == lit:
+					_draw_link(from, button)
 
 
 func _draw_link(from: UpgradeButton, to: UpgradeButton) -> void:
 	var start := from.position + UpgradeButton.SIZE * 0.5
 	var end := to.position + UpgradeButton.SIZE * 0.5
+	if to.get_state() == Research.State.SHUT:
+		draw_line(start, end, FAINT_LINE, LINE_WIDTH, true)
+		return
 	if _is_lit(from.upgrade):
 		draw_line(start, end, Color(from.get_line_color(), LIT_ALPHA), LIT_WIDTH, true)
 		return
 	var state := from.get_state()
 	var open := state == Research.State.AVAILABLE or state == Research.State.UNAFFORDABLE
 	draw_line(start, end, OPEN_LINE if open else FAINT_LINE, LINE_WIDTH, true)
+
+
+# Whether the line from [param from] to [param to] is lit: drawn last, so it stays whole.
+func _is_lit_link(from: UpgradeButton, to: UpgradeButton) -> bool:
+	return _is_lit(from.upgrade) and to.get_state() != Research.State.SHUT
 
 
 func _is_lit(upgrade: Upgrade) -> bool:
