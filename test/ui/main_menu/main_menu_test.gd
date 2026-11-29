@@ -67,14 +67,28 @@ func test_play_opens_the_campaign_whose_play_goes_to_the_game_and_back() -> void
 	await assert_func(get_tree().root, "is_input_disabled").wait_until(2000).is_false()
 
 
-func test_level_1_offers_the_tutorial_box_only_once_the_tutorial_is_done() -> void:
+func test_play_on_a_first_run_goes_straight_to_the_game_on_the_tutorial() -> void:
 	var runner := scene_runner(MENU)
 	await _click(runner, runner.find_child("PlayButton"))
+	assert_bool((runner.find_child("CampaignScreen") as Control).visible).is_false()
+	await await_signal_on(get_tree(), "scene_changed", [], 2000)
+	assert_str(get_tree().current_scene.scene_file_path).is_equal(GAME)
+	var start := SceneFlow.find_child("StartButton", true, false) as Button
+	assert_bool(await PauseProofWait.for_condition(start.is_visible_in_tree, 5000)).is_true()
+	start.pressed.emit()
+	await assert_func(get_tree().root, "is_input_disabled").wait_until(2000).is_false()
+
+
+func test_level_1_offers_the_tutorial_box_only_once_the_tutorial_is_done() -> void:
+	var runner := scene_runner(MENU)
+	await runner.simulate_frames(1)
+	# On a first run Play skips the campaign screen, which can still be opened.
+	var campaign := runner.find_child("CampaignScreen") as MenuScreen
+	campaign.open(runner.find_child("Home") as Control)
 	var chip := runner.find_child("TutorialChip") as Control
 	assert_bool(chip.visible).override_failure_message("Offered on a first run").is_false()
 
 	SaveGame.mark_tutorial_done()
-	var campaign := runner.find_child("CampaignScreen") as MenuScreen
 	await _click(runner, campaign.find_child("BackButton") as Control)
 	await assert_func(campaign, "is_visible").wait_until(2000).is_false()
 	await _click(runner, runner.find_child("PlayButton"))
@@ -111,6 +125,8 @@ func test_the_level_pictures_are_read_as_the_menu_loads_and_kept() -> void:
 	# Read as the campaign screen opened, they made its first frame long enough for the
 	# transition to skip ahead, on every open, since the cards dropped them as it closed.
 	var picture := Campaign.LEVELS[0].picture
+	# Past a first run, so Play opens the campaign screen.
+	SaveGame.mark_tutorial_done()
 	var runner := scene_runner(MENU)
 	await runner.simulate_frames(2)
 	(
@@ -206,6 +222,9 @@ func test_title_card_click_starts_the_music_and_the_menu() -> void:
 
 
 func test_title_card_esc_does_not_start_it() -> void:
+	# Outside the web build Play has focus under the card, and the Space that starts the
+	# card presses it too; past a first run that opens the campaign screen, not a level.
+	SaveGame.mark_tutorial_done()
 	var runner := scene_runner(MENU)
 	Audio.stop_music(0.0)
 	await runner.simulate_frames(2)

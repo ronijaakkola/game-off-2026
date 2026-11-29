@@ -48,3 +48,28 @@ func test_a_written_text_reads_back_the_same() -> void:
 		var found := SceneStrings.scan(source)
 		assert_int(found.size()).is_equal(1)
 		assert_str(found[0].value).is_equal(value)
+
+
+func test_each_string_of_a_list_is_a_text_by_its_index() -> void:
+	var source := (
+		"[resource]\n"
+		+ 'idle_lines = Array[String](["Counting stars", "“Are we there yet?”"])\n'
+		+ 'tips = PackedStringArray("One tip", "A \\"quoted\\" tip")\n'
+		+ "tags = PackedStringArray()\n"
+		+ 'needs = Array[ExtResource("1_need")]([ExtResource("2_snack")])\n'
+	)
+	var texts := {}
+	for found: Found in SceneStrings.scan(source):
+		texts[found.key] = found.value
+		assert_str(source.substr(found.start, found.end - found.start)).starts_with('"')
+	(
+		assert_dict(texts)
+		. is_equal(
+			{
+				"resource/idle_lines/0": "Counting stars",
+				"resource/idle_lines/1": "“Are we there yet?”",
+				"resource/tips/0": "One tip",
+				"resource/tips/1": 'A "quoted" tip',
+			}
+		)
+	)

@@ -3,7 +3,8 @@ extends RefCounted
 ## The [Tutorial]'s way home from the destination, by way of a capsule: one holding
 ## [constant TutorialRules.CAPSULE_CREDITS] credits appears on a spot above home, toward
 ## the destination ([method get_spot]), holding still. The player sets a waypoint on it and
-## flies there, collecting it, then, holding in space, sets the course home and flies on.
+## flies there, collecting it, then, holding in space, sets the course home and flies on,
+## docking where the bus started, on the side facing the destination ([method get_home]).
 ## Each course has a card ([method get_card]) with a ring: the capsule, then home. Only
 ## those can be the course, a click near the spot sets it in the spot's middle, and once set
 ## the course locks, so the one thing left is to frameshift. Held at the spot, the drive
@@ -45,6 +46,14 @@ func get_spot() -> Vector3:
 	return home + away.normalized() * SPOT_ALONG + _up * SPOT_UP
 
 
+## The stop home, docking on the side the bus started docked on, where the course in from
+## the spot doesn't round home to its far side.
+func get_home() -> RouteStop:
+	var stop := RouteStop.at_planet(_tutorial.home)
+	stop.side = _tutorial.bus.start_direction
+	return stop
+
+
 ## The stop to add for the player's click on [param stop], or null when they may not: a
 ## point near the spot, as the spot itself, then home.
 func fit(stop: RouteStop) -> RouteStop:
@@ -53,7 +62,7 @@ func fit(stop: RouteStop) -> RouteStop:
 			var near := RouteStop.flat(stop.point).distance_to(get_spot()) <= SPOT_REACH
 			return RouteStop.at_point(get_spot()) if not stop.planet and near else null
 		Part.HOME:
-			return stop if stop.planet == _tutorial.home else null
+			return get_home() if stop.planet == _tutorial.home else null
 	return null
 
 
@@ -114,5 +123,5 @@ func _set_burn() -> void:
 	var bus := _tutorial.bus
 	var from := RouteStop.flat(bus.global_position)
 	var spot := get_spot()
-	var dock := RouteStop.at_planet(_tutorial.home).get_target(spot, bus.dock_gap)
+	var dock := get_home().get_target(spot, bus.dock_gap)
 	_rules.set_burn(FUEL, from.distance_to(spot) + spot.distance_to(dock))

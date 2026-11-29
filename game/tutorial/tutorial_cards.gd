@@ -112,7 +112,8 @@ const CARDS := {
 		text =
 		(
 			"Frameshifting consumes a lot of fuel. Refuel at any planet by pressing and holding this "
-			+ "button. Getting towed in space is not cheap, so remember to refuel!"
+			+ "button. Fuel costs credits, but getting towed in space costs far more, so remember "
+			+ "to refuel!"
 		),
 		side = GuideCard.Side.LEFT,
 		got_it = false,

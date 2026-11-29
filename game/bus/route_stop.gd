@@ -6,6 +6,9 @@ extends RefCounted
 var planet: Planet
 ## The point in space, in global coordinates. Unused for a planet.
 var point := Vector3.ZERO
+## The side of the planet to dock on, from its centre, on the orbit plane, or zero for the
+## side facing where the bus comes from. Unused for a point.
+var side := Vector3.ZERO
 
 
 static func at_planet(target: Planet) -> RouteStop:
@@ -57,10 +60,18 @@ func is_reached(distance: float, last: bool, pass_radius: float) -> bool:
 
 
 ## Where the bus heads for this stop coming from [param from], on the orbit plane: the
-## planet's side facing [param from], [param gap] off its surface, or the point itself.
+## planet's [member side], or else its side facing [param from], [param gap] off its
+## surface, or the point itself.
 func get_target(from: Vector3, gap: float) -> Vector3:
 	if not planet:
 		return flat(point)
-	var flat := flat(from - planet.get_body_global_position())
-	var direction := flat.normalized() if flat.length_squared() > 1e-6 else Vector3.BACK
-	return approach_point(planet, direction, gap)
+	return approach_point(planet, get_side(from), gap)
+
+
+## The side of the planet the bus docks on coming from [param from], from its centre, on the
+## orbit plane: [member side], or else the side facing [param from].
+func get_side(from: Vector3) -> Vector3:
+	if side.length_squared() > 1e-6:
+		return flat(side).normalized()
+	var toward := flat(from - planet.get_body_global_position())
+	return toward.normalized() if toward.length_squared() > 1e-6 else Vector3.BACK

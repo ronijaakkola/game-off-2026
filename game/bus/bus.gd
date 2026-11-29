@@ -515,7 +515,7 @@ func _arrive(stop: RouteStop) -> void:
 		_free = false
 		state = State.HOLDING
 		return
-	_dock(stop.planet, global_position - stop.planet.get_body_global_position())
+	_dock(stop.planet, stop.get_side(global_position))
 	state = State.PARKING
 	if dock_sound:
 		Audio.play_sfx(dock_sound)

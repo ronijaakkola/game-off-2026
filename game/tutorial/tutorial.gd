@@ -9,7 +9,7 @@ extends Node
 ## board panel they come into with its happiness bar, setting a course to the destination,
 ## charging the drive, the stars they rate the ride, the fare they pay, refuelling, and the
 ## way home by way of a capsule of credits adrift in space ([WayHome]), with a word at home
-## on chaining stops. Then The Boss calls
+## on chaining stops while the pump fills the tank for free. Then The Boss calls
 ## again, and once the player answers, the HUD goes and it is over; once the map has zoomed
 ## out, The Boss's first-shift call brings the HUD back ([FirstShiftCall]). Research comes
 ## later, with the mechanic's first call ([MechanicCall], [ResearchGuide]).
@@ -98,10 +98,12 @@ const RIDE_STEPS: Array[Step] = [Step.ON_BOARD, Step.ROUTE, Step.CHARGE, Step.FL
 @export var capsules: CapsuleField
 ## Hidden throughout.
 @export var lab_badges: LabBadges
-## Offers to skip it while it runs.
+## Offers to skip it while it runs, until the passenger boards.
 @export var pause_menu: PauseMenu
 ## Points at what a step is about and says what to do.
 @export var guide: GuideCard
+## Fills the tank by itself once the bus is home.
+@export var fuel_pump: FuelPump
 
 ## Who waits at each planet. The parent sets it before [method start].
 var waiting: WaitingPassengers
@@ -249,6 +251,7 @@ func _go_to(step: Step) -> void:
 		Step.BOARD:
 			_bring_in_station()
 		Step.ON_BOARD:
+			pause_menu.hides_skip_tutorial = true
 			_bring_in_on_board()
 		Step.ROUTE:
 			guide.target_rect = _screen_rect(
@@ -268,6 +271,7 @@ func _go_to(step: Step) -> void:
 		Step.HOME:
 			_way_home = WayHome.new(self, _rules)
 		Step.CHAIN:
+			_rules.fill_up()
 			_open_card(bus_bars.get_route_bar())
 		Step.LAST_CALL:
 			_call_again()
@@ -442,6 +446,7 @@ func _finish() -> void:
 	# The camera stays locked: the zoom out holds it until the run starts.
 	_rules.lift()
 	pause_menu.offers_skip_tutorial = false
+	pause_menu.hides_skip_tutorial = false
 	resource_bar.breathe(false)
 	_rules.pause(false)
 	if _step in TRIP_STEPS:
