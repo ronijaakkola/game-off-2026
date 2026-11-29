@@ -67,13 +67,16 @@ func passenger_delivered(passenger: Passenger) -> void:
 
 
 ## [param passenger] was kicked off the bus, or with [param left_behind] stayed behind as
-## they left it, as when the bus jumped to the next star system: as good as kicked, unless
-## a kind of goal tells the two apart.
-func passenger_kicked(passenger: Passenger, left_behind := false) -> void:
+## they left it, as when the bus jumped to the next star system, or with [param made_room]
+## was kicked by a VIP or The Boss to make room for them ([Seating]). Each is as good as
+## kicked, unless a kind of goal tells them apart.
+func passenger_kicked(passenger: Passenger, left_behind := false, made_room := false) -> void:
 	if not is_active():
 		return
 	if left_behind:
 		_on_left_behind(passenger)
+	elif made_room:
+		_on_bumped(passenger)
 	else:
 		_on_kicked(passenger)
 
@@ -157,6 +160,10 @@ func _on_kicked(_passenger: Passenger) -> void:
 
 
 func _on_left_behind(passenger: Passenger) -> void:
+	_on_kicked(passenger)
+
+
+func _on_bumped(passenger: Passenger) -> void:
 	_on_kicked(passenger)
 
 

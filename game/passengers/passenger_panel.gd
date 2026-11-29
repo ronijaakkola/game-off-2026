@@ -17,8 +17,8 @@ extends MarginContainer
 ## out of the old group, then slides back in at the bottom of the new one, its place there
 ## opening as the old one folds. While
 ## [member arrivals_held], as in the tutorial while the panel itself comes in, a passenger
-## who boards slides in only once it is let go. Without [member kicks_allowed], which is
-## how the game runs for now, no card offers a kick.
+## who boards slides in only once it is let go. Without [member kicks_allowed], which
+## follows the bus's Airlock, no card offers a kick, and The Boss's card never does.
 
 const CARD := preload("res://game/passengers/passenger_card.tscn")
 const GROUP := preload("res://game/passengers/destination_group.tscn")
@@ -42,14 +42,14 @@ const FIVE_STARS_ICON := preload("res://shared/icons/star.svg")
 			cabin.boarded.disconnect(_on_boarded)
 			cabin.getting_off.disconnect(_on_getting_off)
 			cabin.delivered.disconnect(_on_delivered)
-			cabin.kicked.disconnect(_on_gone)
+			cabin.kicked.disconnect(_on_kicked)
 			cabin.left_behind.disconnect(_on_gone)
 		cabin = value
 		if cabin:
 			cabin.boarded.connect(_on_boarded)
 			cabin.getting_off.connect(_on_getting_off)
 			cabin.delivered.connect(_on_delivered)
-			cabin.kicked.connect(_on_gone)
+			cabin.kicked.connect(_on_kicked)
 			cabin.left_behind.connect(_on_gone)
 		if is_node_ready():
 			_show_all()
@@ -68,13 +68,23 @@ var arrivals_held := false:
 		for passenger: Passenger in held:
 			_on_boarded(passenger)
 
-## Whether the cards offer to kick their passenger off. Off until the option has a place
-## that isn't the happiness breakdown's.
+## The bus's traits: the cards offer the kick while it has an Airlock
+## ([constant BusTraits.Type.AIRLOCK]), as [member kicks_allowed] follows.
+var traits: BusTraits:
+	set(value):
+		if traits:
+			traits.changed.disconnect(_on_trait_changed)
+		traits = value
+		if traits:
+			traits.changed.connect(_on_trait_changed)
+		kicks_allowed = traits != null and traits.has(BusTraits.Type.AIRLOCK)
+
+## Whether the cards offer to kick their passenger off. The Boss's never does.
 var kicks_allowed := false:
 	set(value):
 		kicks_allowed = value
-		for card: PassengerCard in _cards.values():
-			card.kickable = value
+		for passenger: Passenger in _cards:
+			_cards[passenger].kickable = _is_kickable(passenger)
 
 var _cards: Dictionary[Passenger, PassengerCard] = {}
 # By where they are going: a planet, null for nowhere, or one of the keys below.
@@ -138,7 +148,7 @@ func _add_card(passenger: Passenger) -> PassengerCard:
 	var board := $Board as Control
 	card.options_gap = board.get_theme_stylebox(&"panel").content_margin_right + OPTIONS_GAP
 	card.passenger = passenger
-	card.kickable = kicks_allowed
+	card.kickable = _is_kickable(passenger)
 	card.serve_held.connect(func(held: bool) -> void: cabin.hold_serve(passenger, held))
 	# PROTOTYPE: a serve minigame's move serves that much more of their open request.
 	card.serve_fed.connect(_on_serve_fed.bind(passenger))
@@ -230,6 +240,19 @@ func _on_delivered(passenger: Passenger, _payout: int) -> void:
 		card.show_rating(passenger.get_rating())
 		card.leave()
 		_show_counts()
+
+
+func _on_trait_changed(type: BusTraits.Type) -> void:
+	if type == BusTraits.Type.AIRLOCK:
+		kicks_allowed = traits.has(type)
+
+
+func _is_kickable(passenger: Passenger) -> bool:
+	return kicks_allowed and not BossPassenger.is_boss(passenger)
+
+
+func _on_kicked(passenger: Passenger, _made_room: bool) -> void:
+	_on_gone(passenger)
 
 
 func _on_gone(passenger: Passenger) -> void:

@@ -4,7 +4,8 @@ extends Node
 ## Business passengers, so their badge shows, one in each mood and some in between, three
 ## of them asking for something, their happiness heading every which way. The cabin stands
 ## still, so every frame shows the same state. `-- Kick` puts the pointer over the second
-## card, so its options slide out.
+## card, so its kick button fades in; with `KickTip` too, the pointer rests on the button
+## and its tooltip opens.
 ## `-- Scare` gives everyone a kick's scare a few frames in, so the bars drop and leave
 ## their red trail.
 ## `-- Reroute` sends the first passenger to Frost instead of Ember a few frames in, as an
@@ -187,4 +188,14 @@ func _ready() -> void:
 		var motion := InputEventMouseMotion.new()
 		motion.position = card.get_global_rect().get_center()
 		motion.global_position = motion.position
-		get_viewport().push_input(motion)
+		# In the canvas's own pixels, so it lands at any window size.
+		get_viewport().push_input(motion, true)
+		if "KickTip" in OS.get_cmdline_user_args():
+			# The button fades in first, and takes the pointer only once it shows.
+			await get_tree().create_timer(0.4).timeout
+			var kick := card.find_child("KickButton", true, false) as Control
+			var onto := InputEventMouseMotion.new()
+			onto.position = kick.get_global_rect().get_center()
+			onto.global_position = onto.position
+			# In the canvas's own pixels, so it lands at any window size.
+			get_viewport().push_input(onto, true)

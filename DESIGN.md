@@ -42,7 +42,7 @@ You drive a bus around a small solar system. Pick up passengers, plot a route th
 - **Lyra is a blue giant,** with a bigger star and a wider heat zone than Vela's: its star's radius is 2.9, its hot zone reaches 6.6 and its heat zone 8.8. From the star out:
   - **Cinder** orbits on the heat zone's edge (8.8). Its moon **Janus** circles it 4.0 out, once every 50 s, so it swings from 4.8 from the star's centre, 1.9 off the star's surface, to 12.8, well outside the heat zone: when to go there matters. Janus moves at up to just under 1.0 units a second, the fastest body in any system, still under the bus's top speed.
   - **Brume,** with a lab, at 15.0, its rings clear of Janus at its widest.
-  - **The asteroid field,** a band from 17.2 to 19.2 with five gaps, one of them wide, that turns once in 680 s. Among its rocks the bus flies at no more than 0.4, a third of its top speed, and every 0.8 s a rock knocks it, a shock of −1 to everyone on board. Its gaps are free. With Shock absorbers the bus flies among the rocks at up to 0.6 and each knock is −0.5. Numbers and open questions are in `docs/asteroid-field.md`.
+  - **The asteroid field,** a band from 17.2 to 19.2 with five gaps, one of them wide, that turns once in 680 s. Among its rocks the bus flies at no more than 0.4, a third of its top speed, and every 0.8 s a rock knocks it, a shock of −1 to everyone on board. Its gaps are free. Numbers and open questions are in `docs/asteroid-field.md`.
   - **The twins, Hither and Yon,** outside the field on one orbit at 21, always on opposite sides of the star. Hither is the home planet, with a lab; Yon sells the cheapest fuel in Lyra. The bus crosses the field, or threads a gap, to reach the inner planets.
   - **A warp gate beside each twin** leads to the other's. Docked at either, the player can warp to the other for half a full tank of fuel (a quarter with Gate tuning), not credits, taken as the bus comes out of the far gate so the Pit crew fills it there rather than before it leaves, so a player short of credits can still go; with less than that in the tank they can't. The bus comes out of the far gate, its course gone, and flies the short way in to dock, with whoever is on board. Nobody waiting at one twin is going to the other, or the gate would deliver them at once for a fare and a rating set by the trip round the star. So the gate is for going on: from Hither to the inner planets on Yon's side, or back. A first try: the fuel price isn't measured, and whether the drive comes out warm and whether the gate counts as a stop for a passenger isn't decided.
 - **Sol is our own solar system, far in the future,** its sun red and near the end of its life: its star's radius is 2.6, its hot zone reaches 4.8 and its heat zone 6.6 at rest.
@@ -264,8 +264,7 @@ What the comfort upgrades give everyone on board. Each line has one main job:
 
 ### Kicking
 
-- *(off for now)* No card offers the kick until it has a place on screen that isn't the happiness breakdown's. The rule stands for when it does.
-- The player can kick a passenger off the bus at once, wherever it is.
+- Once the Airlock is researched, the player can kick a passenger off the bus at once, wherever it is, from their card. The Boss can't be kicked.
 - Their seat frees up, they pay nothing, rate nothing and earn no research point, and everyone left on board takes the kick's shock. Passengers kicked to make room for a VIP (Goals, VIP tour) cost no shock.
 - A passenger who is getting off can't be kicked.
 
@@ -376,7 +375,7 @@ An upgrade is in one of six states:
 - The station traits: Station waiting lounge (Waiting), Timetables and Destination sign (Who turns up), Tip jar (Payment), Passenger happiness survey (Races and research points), Gate tuning (Star systems) and Free station coffee: someone picked up waits 1.5× as long for the first request of each need.
 - The fuel traits: Pit crew (Fuel) and Reserve tank (Running dry and the tow).
 - **Business class:** a Business passenger puts up with 3 stops on the way, not 2, from when they board; whoever is on board when it is researched gets it at once.
-- **Shock absorbers:** the asteroid field's knocks and its pull on the bus's speed are softer (Star systems).
+- **Airlock:** the player can kick passengers off the bus (Kicking).
 
 ### The trees
 
@@ -398,7 +397,7 @@ There are three trees, all paid for with the same research points. In Vela, Fros
   - **Research grant:** the research screen trades credits and research points both ways at 200 credits a point, one a press, so whichever the player is short of, the other pays for it. At one price both ways, a trade there and back gains nothing. Unmeasured, like all of the third stage: balance runs don't reach Sol.
   - **Honk:** the bus gets a horn, and the bus bar its Honk key. A honk reaches 2.0 units from the bus, and one within 1.1 s of the last reaches 0.2 farther than it did, up to 3.0. Each planet within that, other than one the bus is docked or charging at, has a 25 % chance of someone new joining its line, within what a line and all the lines hold (Waiting), and then hears no honk for 20 s, so honking again gains nothing. The player honks on the way in to a planet, since nobody new turns up where the bus waits. All of its numbers are first guesses, unmeasured: the scripted player never honks.
   - *(not built)* Express service.
-- **Orange** (comfort). Pillows, Extra seat I and Bigger portions I at the top. In-Flight Movies ← Pillows or Extra seat I; Space Invaders ← In-Flight Movies. Extra seat II ← Extra seat I; Extra seats III ← Extra seat II (+1, +1, then +2 seats). Pneumatic galley and Bigger portions II ← Bigger portions I. Sleeping pods ← Pillows. Shock absorbers ← Space Invaders or Extra seat II. Food Dispenser ← Pneumatic galley or Bigger portions II; Waiter Droids ← Food Dispenser. Karaoke ← Shock absorbers or Sleeping pods. Last row: Time dilation cabin ← Extra seats III, Karaoke or Waiter Droids. Bigger portions I and II are +50 % portion size each, 2× in all; the Pneumatic galley is +50 % serving speed.
+- **Orange** (comfort). Pillows, Extra seat I and Bigger portions I at the top. In-Flight Movies ← Pillows or Extra seat I; Space Invaders ← In-Flight Movies. Extra seat II ← Extra seat I; Extra seats III ← Extra seat II (+1, +1, then +2 seats). Pneumatic galley and Bigger portions II ← Bigger portions I. Sleeping pods ← Pillows. Airlock ← Space Invaders or Extra seat II. Food Dispenser ← Pneumatic galley or Bigger portions II; Waiter Droids ← Food Dispenser. Karaoke ← Airlock or Sleeping pods. Last row: Time dilation cabin ← Extra seats III, Karaoke or Waiter Droids. Bigger portions I and II are +50 % portion size each, 2× in all; the Pneumatic galley is +50 % serving speed.
   - *(not built)* Karaoke, Time dilation cabin. The rest is implemented.
 
 ## Goals
@@ -450,7 +449,7 @@ There are three trees, all paid for with the same research points. In Vela, Fros
   - A first try: the zone's size and the window's length are untested, and nobody but the castaway is asked to go this deep.
 - **Bump.** In Sol the castaway asks to be bumped off the bus by a VIP. A VIP picked up with fewer seats free than the two they take kicks passengers off to make room (VIP tour), the castaway first, and being thrown off by someone famous is what they want.
   - **It is done** the moment a VIP kicks them off, or The Boss boarding does (The Boss's pick-up): they fly out of the door as anyone kicked does. A VIP picked up with room to spare changes nothing, and the next VIP gets another go.
-  - **Nothing fails it** but their leaving the bus another way, as when left behind at the jump. While the player's own kick is off, a kick is only ever a VIP's or The Boss's.
+  - **Nothing fails it** but their leaving the bus another way: kicked by the player, which is no famous bump, or left behind at the jump.
   - **Saying what to do.** A player rarely knows a VIP kicks anyone until it happens, so the castaway says so as they ask, the ask reads "Board a VIP with the bus full", and while it is under way the quest's row says whether a VIP would fit now (`docs/ui.md`).
   - It pays as a hop. A first try: with one seat free the player can fill the bus at the VIP's own planet before picking them up, so it may rarely be a routing problem, and on a bus with more seats it takes more passengers on board.
 - **VIP tour.** In Sol, a VIP (Passenger types) waiting at a planet calls the bus: pick them up there and take them to three stops in order. All of its numbers are first guesses, unmeasured.
