@@ -114,6 +114,14 @@ var comfort := Comfort.new()
 var portion := 1.0
 ## Who loves the rocks or the heat, as a quest leaves them.
 var fondness := Fondness.new()
+## How much of a request the player's hold serves a second: all of it in
+## [constant HAND_SECONDS], times the SERVING_SPEED stat of the bus the cabin follows.
+var hand_rate: float:
+	get:
+		var speed := (
+			_bus_stats.get_stat(BusStats.Type.SERVING_SPEED).get_value() if _bus_stats else 1.0
+		)
+		return speed / HAND_SECONDS
 
 var _passengers: Array[Passenger] = []
 # The stop under way: who still gets off, with what they pay, and who still gets on.
@@ -411,7 +419,7 @@ func _serve_request(passenger: Passenger, delta: float) -> void:
 	else:
 		passenger.show_request("")
 	if _hands.has(passenger):
-		rate += _get_hand_speed() / HAND_SECONDS
+		rate += hand_rate
 	if rate > 0.0:
 		passenger.feed(rate * delta, portion)
 	if not passenger.request:
@@ -449,12 +457,6 @@ func get_research_points(passenger: Passenger) -> int:
 func _seat_class(passenger: Passenger) -> void:
 	var extra := passenger.type.business_class_stops if _has(BusTraits.Type.BUSINESS_CLASS) else 0
 	passenger.ride.tolerance = passenger.type.stop_tolerance + extra
-
-
-# How many times as fast as [constant HAND_SECONDS] the player serves: the SERVING_SPEED
-# stat of the bus the cabin follows, or 1 before it follows one.
-func _get_hand_speed() -> float:
-	return _bus_stats.get_stat(BusStats.Type.SERVING_SPEED).get_value() if _bus_stats else 1.0
 
 
 # What the bus's upgrades add to everyone's happiness as a better bus to ride.
