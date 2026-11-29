@@ -10,9 +10,25 @@ What plays, what is missing, and what each clip is. Levels are the mixer's table
 
 | File | Plays when | Level | Status |
 |---|---|---|---|
-| `ui/audio/bgm1.ogg` | The main menu, Level 1 (Vela) and Level 3 (Sol). 88 bpm, 96 beats, loops from beat 32; everything that lands on the beat reads its grid | 0.7 | Done |
-| `ui/audio/bgm2.ogg` | Level 2 (Lyra). It fades in as the track before fades out, over 2 s, as the bus crosses into the system or the level starts. 88 bpm, 192 beats, loops from beat 64 (0:43.63 to 2:10.90) | 0.7 | Done |
-| `ui/audio/menu_music.ogg` | Nothing: the menu plays `bgm1.ogg`. The itch.io build leaves it out (the Web preset in `export_presets.cfg`), so it shows in the mixer only in the editor and the preview build | 0.7 | Unused |
+| `ui/audio/bgm1.tres` | The main menu and Level 1 (Vela). 88 bpm, 96 beats, loops from beat 32 (0:21.82 to 1:05.45); everything that lands on the beat reads its grid | 0.7 | Done |
+| `ui/audio/bgm2.tres` | Level 2 (Lyra). It fades in as the track before fades out, over 2 s, as the bus crosses into the system or the level starts. 88 bpm, 192 beats, loops from beat 64 (0:43.63 to 2:10.90) | 0.7 | Done |
+| `ui/audio/bgm3.tres` | Level 3 (Sol), faded in as `bgm2.tres` is. 88 bpm, 256 beats, loops from beat 64 (0:43.63 to 2:54.55). It has a plain version and one with effects, played in step: while Sol's sun is swollen halfway or more (from halfway through the 20 s it swells over to halfway through the 15 s it shrinks over), it fades over about 3 s to the one with effects (`ui/audio/bgm3_fx.tres`, with a level of its own), and back. | 0.7, with effects 0.7 | Done |
+| `ui/audio/menu_music.ogg` | Nothing: the menu plays `bgm1.tres`. The itch.io build leaves it out (the Web preset in `export_presets.cfg`), so it shows in the mixer only in the editor and the preview build | 0.7 | Unused |
+
+The three tracks are cut for the web, which can't loop from a loop point (`docs/web-constraints.md`, Audio). Each is a `SplitTrack` resource whose files are in the folder of its name (`ui/audio/bgm1/` and so on), cut from its 48 kHz WAV and encoded at Vorbis quality 6:
+
+- `intro.ogg`: the track from its top to one beat past the loop point. Not looped.
+- `loop.ogg`: the part from the loop point on, turned round: the track's last samples, as many as come before the loop point, then the rest from the loop point. Looped from the top.
+
+| Track | WAV, in samples | Loop point | `intro.ogg` ends at | `loop.ogg` |
+|---|---|---|---|---|
+| `bgm1` | 3,141,818 | 1,047,273 | 1,080,000 | 2,094,545 to the end, then 1,047,273 to 2,094,545 |
+| `bgm2` | 6,283,636 | 2,094,545 | 2,127,272 | 4,189,091 to the end, then 2,094,545 to 4,189,091 |
+| `bgm3` | 8,378,182 | 2,094,545 | 2,127,272 | 6,283,637 to the end, then 2,094,545 to 6,283,637 |
+
+`bgm3`'s two WAVs were first normalised to -19.5 LUFS by gain alone, about as loud as the other two (+3.3 dB plain, +1.3 dB with effects). Its version with effects is `fx_intro.ogg` and `fx_loop.ogg`, cut the same way.
+
+A track's files start together, the loops silent. Just past the loop point, where an intro and its loop hold the same audio, the loops take over (`MusicDeck`). The mixer shows one row for each track, and one more for `bgm3_fx.tres`; a row's level covers the intro and the loop, and Play plays that version alone.
 
 ### Bus
 
@@ -89,7 +105,7 @@ Nothing in the specs asks for these, so none is a bug. No event below has a soun
 
 ### Trouble
 
-- **Heat.** The bus getting too hot (above 32°), overheating and coasting to a stop, the smoke. Sol's unstable sun swelling and shrinking back.
+- **Heat.** The bus getting too hot (above 32°), overheating and coasting to a stop, the smoke. Sol's unstable sun swelling and shrinking back has only the music's change.
 - **Fuel.** The tank running low (the gauge sends out red rings), and empty.
 - **The tow.** The tow ship's frameshifts in and out, the cable hitching and twanging taut, the beacon and the cable reeling in. Its flying has a sound.
 - **The asteroid field.** Rocks slowing the bus.
@@ -104,7 +120,7 @@ Nothing in the specs asks for these, so none is a bug. No event below has a soun
 ### Music and ambience
 
 - **Menu music.** `menu_music.ogg` is in the project and unused, and left out of the itch.io build. The menus play the game's track. Take it off the Web preset's `exclude_filter` when something plays it.
-- **A track for Level 3** (Sol), which plays Level 1's for now, and one for the tutorial.
+- **A track for the tutorial.**
 - **A level-complete jingle.**
 - **Space ambience** under the map, and the heat zone.
 

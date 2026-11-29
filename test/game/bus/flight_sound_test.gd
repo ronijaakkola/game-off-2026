@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## the clip's and the music's own, in real time, so the waits are in real time too.
 
 const BUS := "res://game/bus/bus.tscn"
-const MUSIC := "res://ui/audio/bgm1.ogg"
+const MUSIC := "res://ui/audio/bgm1.tres"
 # Seconds the clip may be off the music: a frame and a mix, with room to spare.
 const IN_TIME := 0.15
 const WAIT_MS := 8000

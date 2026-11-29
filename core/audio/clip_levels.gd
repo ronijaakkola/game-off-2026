@@ -22,8 +22,10 @@ const LEVELS: Dictionary[String, float] = {
 	"game/solar_system/ringtone.ogg": 0.15,
 	"game/solar_system/warp_in.ogg": 0.5,
 	"game/solar_system/warp_out.ogg": 0.5,
-	"ui/audio/bgm1.ogg": 0.7,
-	"ui/audio/bgm2.ogg": 0.7,
+	"ui/audio/bgm1.tres": 0.7,
+	"ui/audio/bgm2.tres": 0.7,
+	"ui/audio/bgm3.tres": 0.7,
+	"ui/audio/bgm3_fx.tres": 0.7,
 	"ui/audio/menu_music.ogg": 0.7,
 }
 ## The level of a clip with no entry.

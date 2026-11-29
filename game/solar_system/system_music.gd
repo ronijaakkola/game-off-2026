@@ -4,9 +4,17 @@ extends Node
 ## game scene starts, and again as the bus crosses into another system, where the track
 ## playing fades out as the new one fades in. The music is muffled as the star chart pulls
 ## back, as much as it has, and clears as it closes in again ([method Audio.set_view_muffle]).
+## While an unstable star's swell is high, a track with a version with effects fades over to
+## it, and back as the swell goes down ([method Audio.set_music_fx]).
 
 ## Seconds one track fades out and the next in over.
 const FADE_SECONDS := 2.0
+## The version with effects is heard while the swell ([method StarSystem.get_swell]) is at
+## this or more.
+const FX_SWELL := 0.5
+## Seconds of the game the change to it, or back from it, takes: about 3 s by the clock, as
+## the game runs a little slow ([constant SolarSystem.PACE]).
+const FX_FADE_SECONDS := 4.0 * 60.0 / 88.0
 
 @export var star_map: StarMap
 @export var star_chart: StarChart
@@ -24,6 +32,8 @@ func _process(delta: float) -> void:
 	var target := star_chart.get_progress()
 	var seconds := Audio.MUFFLE_IN_SECONDS if target > muffle else Audio.MUFFLE_OUT_SECONDS
 	Audio.set_view_muffle(move_toward(muffle, target, delta / seconds))
+	var fx := 1.0 if star_map.get_current().get_swell() >= FX_SWELL else 0.0
+	Audio.set_music_fx(move_toward(Audio.get_music_fx(), fx, delta / FX_FADE_SECONDS))
 
 
 # Leaving the game from the open chart doesn't take the muffle to the menu.

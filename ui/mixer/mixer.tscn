@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://djsvxd6yxxs2w" path="res://ui/mixer/mixer.gd" id="1_mixer"]
 [ext_resource type="Theme" uid="uid://67yr7b2dkwjh" path="res://ui/theme.tres" id="2_theme"]
+[ext_resource type="Script" uid="uid://b0utdpm6gc646" path="res://ui/mixer/mixer_seek.gd" id="3_seek"]
 
 [node name="Mixer" type="Control" unique_id=1300830050]
 process_mode = 3
@@ -96,6 +97,35 @@ visible = false
 layout_mode = 2
 autowrap_mode = 3
 
+[node name="Seek" type="HBoxContainer" parent="Margin/Card/Rows" unique_id=926819064]
+layout_mode = 2
+theme_override_constants/separation = 8
+script = ExtResource("3_seek")
+
+[node name="TrackLabel" type="Label" parent="Margin/Card/Rows/Seek" unique_id=1304449650]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "No music"
+text_overrun_behavior = 3
+
+[node name="SeekSlider" type="HSlider" parent="Margin/Card/Rows/Seek" unique_id=878326324]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+step = 0.1
+
+[node name="TimeLabel" type="Label" parent="Margin/Card/Rows/Seek" unique_id=1992898747]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+theme_type_variation = &"FaintLabel"
+text = "0:00 / 0:00"
+horizontal_alignment = 2
+
 [node name="Scroll" type="ScrollContainer" parent="Margin/Card/Rows" unique_id=1846923554]
 layout_mode = 2
 size_flags_vertical = 3
@@ -112,3 +142,6 @@ theme_override_constants/separation = 6
 [connection signal="pressed" from="Margin/Card/Rows/Header/CopyButton" to="." method="_on_copy_button_pressed"]
 [connection signal="pressed" from="Margin/Card/Rows/Header/ResetButton" to="." method="_on_reset_button_pressed"]
 [connection signal="pressed" from="Margin/Card/Rows/Header/BackButton" to="." method="_on_back_button_pressed"]
+[connection signal="drag_ended" from="Margin/Card/Rows/Seek/SeekSlider" to="Margin/Card/Rows/Seek" method="_on_seek_slider_drag_ended"]
+[connection signal="drag_started" from="Margin/Card/Rows/Seek/SeekSlider" to="Margin/Card/Rows/Seek" method="_on_seek_slider_drag_started"]
+[connection signal="value_changed" from="Margin/Card/Rows/Seek/SeekSlider" to="Margin/Card/Rows/Seek" method="_on_seek_slider_value_changed"]
