@@ -31,7 +31,7 @@ extends Node
 ## as can be, so their group shows under the planets'.
 ## `-- Boss` has The Boss ride alone instead, with the two things they have the player
 ## fetch under their card; with `BossFetched` too, the bowtie is fetched, and with `BossHq`
-## both are and the way to the headquarters has joined them.
+## both are and, after a second, the way to the headquarters joins them and the rows fold away.
 
 const COMMUTER := preload("res://game/passengers/types/commuter.tres")
 const BUSINESS := preload("res://game/passengers/types/business.tres")
@@ -216,7 +216,8 @@ func _show_boss(cabin: Cabin, args: PackedStringArray) -> void:
 		goals.get_goals()[1].bus_docked(planets[1])
 	if "BossHq" in args:
 		goals.get_goals()[0].bus_docked(planets[0])
-		goals.add(StarGoal.new(HeadquartersTrip.GOAL_TEXT, planets[2].star_system))
+		var trip := StarGoal.new(HeadquartersTrip.GOAL_TEXT, planets[2].star_system)
+		get_tree().create_timer(1.0).timeout.connect(goals.add.bind(trip))
 	var boss := BossPassenger.create(planets[0])
 	BossPassenger.reveal(boss)
 	cabin.board(boss)

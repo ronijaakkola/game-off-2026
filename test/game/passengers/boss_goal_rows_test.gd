@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Under The Boss's card, the player sees where The Boss still has them go: a row for each
-## thing to fetch and for the way to the headquarters, each struck through once met.
+## thing to fetch, struck through once met, until the way to the headquarters is given.
 
 const PANEL := "res://game/passengers/passenger_panel.tscn"
 
@@ -43,16 +43,41 @@ func test_each_thing_to_fetch_gets_a_row_with_its_planet_star_and_icon() -> void
 	assert_int(rows.get_theme_constant(&"margin_top")).is_equal(TourStrip.GAP_ABOVE)
 
 
-func test_the_way_to_the_headquarters_shows_its_first_planet_and_a_flag() -> void:
+func test_answering_the_call_folds_the_rows_away_with_no_headquarters_row() -> void:
 	var goals := _tracker()
+	goals.add(FetchGoal.new(BossPickUp.BRIEFCASE, _planets[0]))
+	goals.add(FetchGoal.new(BossPickUp.BOWTIE, _planets[1]))
+	for goal: Goal in goals.get_goals():
+		goal.bus_docked((goal as FetchGoal).planet)
+	var rows := _rows(goals)
+	await await_millis(roundi(TourStrip.FADE_SECONDS * 1000.0) + 100)
+	var shown := rows.get_combined_minimum_size().y
+	assert_float(shown).is_greater(0.0)
+
+	goals.add(StarGoal.new(HeadquartersTrip.GOAL_TEXT, _planets[2].star_system))
+	# On the way out: fading, and still part of the way up.
+	await await_millis(roundi(PassengerCard.FOLD_SECONDS * 500.0))
+	assert_float(rows.modulate.a).is_less(1.0)
+	assert_float(rows.get_combined_minimum_size().y).is_between(0.5, shown - 0.5)
+	await await_millis(roundi(PassengerCard.FOLD_SECONDS * 1000.0) + 100)
+
+	assert_int(_row_list(rows).size()).is_equal(0)
+	assert_float(rows.get_combined_minimum_size().y).is_equal(0.0)
+	# A goal changing later brings none back.
+	goals.get_goals()[2].bus_docked(_planets[2])
+	await await_idle_frame()
+	assert_int(_row_list(rows).size()).is_equal(0)
+
+
+func test_with_the_headquarters_already_given_there_are_no_rows() -> void:
+	var goals := _tracker()
+	goals.add(FetchGoal.new(BossPickUp.BRIEFCASE, _planets[0]))
 	goals.add(StarGoal.new(HeadquartersTrip.GOAL_TEXT, _planets[2].star_system))
 	var rows := _rows(goals)
 	await await_idle_frame()
 
-	var list := _row_list(rows)
-	assert_int(list.size()).is_equal(1)
-	assert_array(_texts(list[0])).contains_exactly(["Terminus", "(Horizon)"])
-	assert_object(_last_icon(list[0])).is_same(BossGoalRows.FLAG)
+	assert_int(_row_list(rows).size()).is_equal(0)
+	assert_int(rows.get_theme_constant(&"margin_top")).is_equal(0)
 
 
 func test_a_met_goal_stays_with_a_tick_in_its_planets_place() -> void:
@@ -127,7 +152,8 @@ func _rows(goals: GoalTracker) -> BossGoalRows:
 
 func _row_list(rows: BossGoalRows) -> Array[HBoxContainer]:
 	var list: Array[HBoxContainer] = []
-	for row: Node in (rows.get_child(0) as VBoxContainer).get_children():
+	var list_box := rows.get_child(0).get_child(0) as VBoxContainer
+	for row: Node in list_box.get_children():
 		if not row.is_queued_for_deletion():
 			list.append(row as HBoxContainer)
 	return list
