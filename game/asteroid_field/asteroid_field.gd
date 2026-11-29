@@ -4,11 +4,12 @@ extends Node3D
 ## slowly about it as the planets do, with gaps the bus flies through freely. Flying among
 ## the rocks, the bus is slowed to [member rough_speed], braking into it rather than
 ## stopping dead, and every [member bump_seconds] a rock knocks it: everyone on board takes
-## a shock of [member bump_shock] ([method Cabin.bump], which lifts a rock lover instead) and
-## is thrown about in their seat, the bus rocks and the camera shakes. Holding still among
-## them, or towed, costs nothing. With Shock absorbers the bus flies among them at
-## [member absorbed_speed] and each shock is [member absorbed_share] as big. Put it at the
-## star's centre.
+## a shock of [member bump_shock] and gets over it slowly for [member shaken_seconds]
+## ([method Cabin.bump], which lifts a rock lover instead), and is thrown about in their
+## seat, the bus rocks and the camera shakes. Holding still among them, or towed, costs
+## nothing. With Shock absorbers the bus flies among them at [member absorbed_speed], each
+## shock is [member absorbed_share] as big and they get over it after
+## [member absorbed_shaken_seconds]. Put it at the star's centre.
 ##
 ## The rocks are two MultiMeshes, big rocks and pebbles, each one draw call, built at load
 ## from [RockMesh] shapes, so there is nothing to model and nothing to update per frame but
@@ -53,10 +54,14 @@ const LIGHTEST_BUMP := 0.35
 @export_range(0.1, 10.0, 0.05) var bump_seconds := 0.8
 ## How much happiness each bump takes from everyone on board.
 @export_range(-50.0, 0.0, 0.5) var bump_shock := -1.0
-## With Shock absorbers, the fastest the bus flies among the rocks, and the share of
-## [member bump_shock] each bump takes.
+## Seconds of flying after a bump in which everyone it shocked climbs back slowly
+## ([member Passenger.shaken]), so the shock outlasts the rocks.
+@export_range(0.0, 300.0, 1.0) var shaken_seconds := 60.0
+## With Shock absorbers, the fastest the bus flies among the rocks, the share of
+## [member bump_shock] each bump takes, and how long it shakes them.
 @export_range(0.05, 5.0, 0.05) var absorbed_speed := 0.6
 @export_range(0.0, 1.0, 0.05) var absorbed_share := 0.5
+@export_range(0.0, 300.0, 1.0) var absorbed_shaken_seconds := 20.0
 ## How hard the hardest bump throws the passengers about and rocks the bus, in units a
 ## second, each second, from one side or the other. Each bump is a third of that or more.
 @export_range(0.0, 3.5, 0.1) var bump_jolt := 3.0
@@ -177,7 +182,9 @@ func _ride(delta: float) -> void:
 
 func _bump() -> void:
 	if cabin:
-		cabin.bump(bump_shock * (absorbed_share if _absorbs() else 1.0))
+		var absorbs := _absorbs()
+		var shaken := absorbed_shaken_seconds if absorbs else shaken_seconds
+		cabin.bump(bump_shock * (absorbed_share if absorbs else 1.0), shaken)
 	# From one side or the other, a light knock or a hard one.
 	var strength := randf_range(LIGHTEST_BUMP, 1.0)
 	var side := strength * (1.0 if randf() < 0.5 else -1.0)

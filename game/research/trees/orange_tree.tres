@@ -146,7 +146,7 @@ tier = 3
 [sub_resource type="Resource" id="Resource_shock_absorbers"]
 script = ExtResource("2_upgrade")
 title = "Shock absorbers"
-description = "Asteroid knocks upset passengers half as much, and the bus flies through the rocks faster."
+description = "Asteroid knocks upset passengers half as much and they get over them sooner, and the bus flies through the rocks faster."
 icon = ExtResource("30_shock_absorbers")
 credits = 550
 points = 7

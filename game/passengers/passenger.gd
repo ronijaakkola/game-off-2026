@@ -26,6 +26,8 @@ const BASE_HAPPINESS := 64.0
 ## How fast happiness falls toward a lower target, and climbs toward a higher one, a second.
 const FALL_RATE := 3.0
 const CLIMB_RATE := 1.0
+## How fast it climbs instead while they are [member shaken].
+const SHAKEN_CLIMB_RATE := 0.25
 ## What being woken by a shock adds to it.
 const WAKE_SHOCK := -10.0
 ## The shock of arriving with a request still unserved, once it has been open at least
@@ -66,6 +68,9 @@ var happiness := BASE_HAPPINESS
 ## [constant TREND_SECONDS] at the speed it moved then, so positive while it climbs and
 ## negative while it falls, and larger the faster it goes. 0 while it holds.
 var trend := 0.0
+## Seconds of flying left in which a knock from the rocks has them climbing back at
+## [constant SHAKEN_CLIMB_RATE] ([method Cabin.bump]), or 0.
+var shaken := 0.0
 ## Their ride's timing and the stops on the way, which frustrate them past a point.
 var ride: RideProgress
 ## How much happiness frustration takes off the most they can reach, as of the last
@@ -137,7 +142,7 @@ var _appetite: Appetite
 # Whether the bus has left the planet they boarded at. Happiness holds until it has.
 var _departed := false
 # Whether a shock reached them before the bus left, so they no longer start at the target.
-var _shaken := false
+var _shocked := false
 # A request put on hold while the bus stops, which opens again once it flies on.
 var _held_request: Need
 # Seconds of flying the open or held request has gone unserved.
@@ -170,46 +175,6 @@ func _init(
 	_activity_left = BOARDING_SECONDS
 	race = Race.random(_rng)
 	look = AlienLook.random(_rng, race)
-
-
-## A passenger [method to_save] gave, with their [member type] found by its resource path
-## in [param types] and their planets by name in [param planets]. Null when either isn't
-## there. What they were doing isn't kept: they start a new idle line, and a request open
-## or on hold is put back on hold, as at a stop.
-static func from_save(
-	saved: Dictionary, types: Dictionary[String, PassengerType], planets: Dictionary[String, Planet]
-) -> Passenger:
-	var kind: PassengerType = types.get(saved.get("type", ""))
-	var to: Planet = planets.get(saved.get("destination", ""))
-	if not kind or (not to and saved.get("destination", "") != ""):
-		return null
-	var passenger := Passenger.new(kind, to, float(saved.get("trip_seconds", 0.0)), 0.0)
-	passenger.origin = planets.get(saved.get("origin", ""))
-	passenger.name = saved.get("name", passenger.name)
-	passenger.fare = float(saved.get("fare", 0.0))
-	var ride := passenger.ride
-	ride.expected_seconds = float(saved.get("expected_seconds", ride.expected_seconds))
-	ride.leeway = float(saved.get("leeway", 0.0))
-	ride.clock = float(saved.get("clock", 0.0))
-	ride.stops = int(saved.get("stops", 0))
-	passenger.race = int(saved.get("race", passenger.race)) as Race.Type
-	passenger.look = AlienLook.from_save(saved.get("look", {}), passenger.race)
-	passenger.happiness = float(saved.get("happiness", BASE_HAPPINESS))
-	passenger.lounge_bonus = float(saved.get("lounge_bonus", 0.0))
-	passenger.quick_bonus = float(saved.get("quick_bonus", 0.0))
-	passenger.quest_bonus = float(saved.get("quest_bonus", 0.0))
-	passenger.returning = bool(saved.get("returning", false))
-	passenger.tour = Tour.from_save(saved.get("tour", {}), planets)
-	passenger.activity = ""
-	passenger._activity_left = 0.0
-	passenger._departed = bool(saved.get("departed", false))
-	passenger._shaken = bool(saved.get("shaken", false))
-	passenger._appetite.load_save(saved.get("need_timers", []))
-	var held := int(saved.get("held_need", -1))
-	if held >= 0 and held < kind.needs.size():
-		passenger._held_request = kind.needs[held]
-		passenger._request_age = float(saved.get("request_age", 0.0))
-	return passenger
 
 
 ## The mood for [param value] of happiness: happy at 70 or more, okay at 50 or more,
@@ -282,7 +247,7 @@ func shock(amount: float, why := HappinessCause.Type.NONE) -> void:
 	_complain(type.get_event_lines(why), COMPLAINT_SECONDS)
 	happiness = clampf(happiness + amount, 0.0, MAX_HAPPINESS)
 	if not _departed:
-		_shaken = true
+		_shocked = true
 
 
 ## They admire a quick stop, or a [param quest] done for them: [param amount] more
@@ -306,7 +271,7 @@ func admire(amount: float, quest := false) -> void:
 ## counts. Does nothing once the bus has left, or once a [method shock] has reached them:
 ## from then on happiness only slides.
 func settle(comfort: Comfort = null) -> void:
-	if not _departed and not _shaken:
+	if not _departed and not _shocked:
 		happiness = get_target(comfort)
 
 
@@ -388,7 +353,9 @@ func tick(
 	if _departed and not stopped:
 		# A request on its way holds them where they are: they can see it coming.
 		var target := happiness if fed else get_target(giving)
-		var speed := CLIMB_RATE if target >= happiness else FALL_RATE
+		var climb := SHAKEN_CLIMB_RATE if shaken > 0.0 else CLIMB_RATE
+		var speed := climb if target >= happiness else FALL_RATE
+		shaken = maxf(shaken - delta, 0.0)
 		if request and target < happiness and _request_age >= REQUEST_LEEWAY:
 			speed = request.fall_rate
 		var before := happiness
@@ -428,35 +395,31 @@ func tick(
 		_idle(giving, docked)
 
 
-## Who they are and how their ride stands, for a save game ([method from_save]). Planets
-## go by name, and their type by its resource path.
-func to_save() -> Dictionary:
+## How their ride stands in what only they keep, for a save game ([PassengerSave]).
+func get_ride_state() -> Dictionary:
 	var held := request if request else _held_request
 	return {
-		"type": type.resource_path,
-		"name": name,
-		"origin": String(origin.name) if origin else "",
-		"destination": String(destination.name) if destination else "",
-		"fare": fare,
-		"trip_seconds": ride.trip_seconds,
-		"expected_seconds": ride.expected_seconds,
-		"race": race,
-		"look": look.to_save(race),
-		"happiness": happiness,
-		"leeway": ride.leeway,
-		"stops": ride.stops,
 		"departed": _departed,
-		"shaken": _shaken,
-		"clock": ride.clock,
+		"shaken": _shocked,
 		"need_timers": _appetite.to_save(),
 		"held_need": type.needs.find(held) if held else -1,
 		"request_age": _request_age,
-		"lounge_bonus": lounge_bonus,
-		"quick_bonus": quick_bonus,
-		"quest_bonus": quest_bonus,
-		"returning": returning,
-		"tour": tour.to_save() if tour else {},
 	}
+
+
+## Puts back into [param passenger] what [method get_ride_state] gave. What they were
+## doing isn't kept: they start a new idle line, and a request open or on hold is put back
+## on hold.
+static func load_ride_state(passenger: Passenger, saved: Dictionary) -> void:
+	passenger.activity = ""
+	passenger._activity_left = 0.0
+	passenger._departed = bool(saved.get("departed", false))
+	passenger._shocked = bool(saved.get("shaken", false))
+	passenger._appetite.load_save(saved.get("need_timers", []))
+	var held := int(saved.get("held_need", -1))
+	if held >= 0 and held < passenger.type.needs.size():
+		passenger._held_request = passenger.type.needs[held]
+		passenger._request_age = float(saved.get("request_age", 0.0))
 
 
 ## Serves the open request at once, all of it, as [method feed] would once full. Does

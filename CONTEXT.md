@@ -165,6 +165,9 @@ How content a passenger is, from 0 to 100, starting the ride at, and then slidin
 _Avoid_: satisfaction
 _Never_: morale, patience (what it replaced)
 
+**Shaken**:
+How a passenger is for a while after an asteroid knock: their happiness climbs back more slowly, so the knock outlasts the rocks. `Passenger.shaken` in code, the seconds of flying left.
+
 **Frustration**:
 What a ride running past the time a passenger expects, or a stop past their type's **stop tolerance** (how many stops on the way they take calmly), takes off the most the bus can lift their happiness to. It never takes them under a floor, and the bus still lifts them up to what is left. `Passenger.frustration` in code, worked out by `RideProgress`.
 
