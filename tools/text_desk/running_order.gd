@@ -297,6 +297,7 @@ func _add_hints() -> void:
 		"business",
 		"returning",
 		"quests",
+		"gadgets",
 		"heat_zone",
 		"asteroid_field",
 		"warp_drive",

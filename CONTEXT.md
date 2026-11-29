@@ -206,6 +206,10 @@ _Avoid_: pickup, loot, crate, pod
 The one passenger a capsule ever holds, always the same person, who keeps drifting off in space and turns up once in each star system. Rescued again in a run, they come back as a **returning passenger**, and never wait in a line. They go nowhere: in the first two star systems they **hop** out, in open space, then near a moon while it is hot, and in the third they want a **VIP** to **bump** them off the bus. `Castaway` in code.
 _Avoid_: survivor, stranded passenger
 
+**Gadget**:
+A reward the **castaway** leaves on the bus, one of Tim's Gadgets: it shows as their head on a spring beside the bus bars. Each star system's castaway quest pays its own, and each changes how capsules work for the rest of the run. `Gadget` in code; `TimGadgets` holds the ones given, the `GadgetRow` shows them and the `GadgetEffects` make them work.
+_Avoid_: blessing, perk
+
 **Transmission**:
 A call that pauses the game: someone, a passenger, the player's boss or the **mechanic**, talks from a screen in a modal, and the player answers with a button. A **message** only says something; a quest transmission asks the player to take on a quest, shows its reward, and is accepted or declined. `Transmission`, shown by the `TransmissionPanel`, in code.
 _Avoid_: dialog, popup, call screen

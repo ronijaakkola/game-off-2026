@@ -92,6 +92,8 @@ const FAILED_ICON := preload("res://shared/icons/circle_x.svg")
 @export var asteroid_field: AsteroidField
 ## Stamps how a quest ended over the bus.
 @export var quick_text: BusQuickText
+## Which of Tim's Gadgets the player has: Major Tim's quest pays one only once.
+@export var gadgets: TimGadgets
 
 ## Whether VIPs call in the star system the bus works in ([VipCalls]), and so passengers
 ## call less often. The [Progression] sets it.
@@ -353,6 +355,7 @@ func _plan(passenger: Passenger) -> Quest:
 func _plan_rescue(passenger: Passenger) -> Quest:
 	var quest := QuestPicks.for_castaway(_level)
 	quest.level = _level
+	quest.gadget_held = gadgets != null and gadgets.has_for_level(_level)
 	return quest if quest.plan(passenger, bus, _planets, _waiting, _rng) else null
 
 
@@ -470,10 +473,10 @@ func _on_goal_completed(goal: Goal) -> void:
 	var quest := _under_way(goal)
 	if not quest:
 		return
-	if _ledger:
+	if _ledger and quest.reward_credits > 0:
 		_ledger.earn(quest.reward_credits)
-		if quest.reward_research > 0:
-			_ledger.earn_research(quest.reward_research)
+	if _ledger and quest.reward_research > 0:
+		_ledger.earn_research(quest.reward_research)
 	if quest.passenger in cabin.get_passengers():
 		quest.passenger.admire(done_happiness, true)
 	notices.push("Quest done: %s" % goal.get_text(), Notice.Kind.INFO, false, NOTICE_SECONDS)

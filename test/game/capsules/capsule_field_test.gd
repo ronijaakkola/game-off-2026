@@ -96,7 +96,9 @@ func test_in_the_first_star_system_the_castaway_hops_out_where_the_bus_comes_to_
 
 	assert_int(goal.state).is_equal(Goal.State.COMPLETED)
 	assert_array(cabin.get_passengers()).is_empty()
-	assert_int(ledger.credits).is_equal(credits + HopQuest.HOP_REWARD_CREDITS[0])
+	assert_int(ledger.credits).is_equal(credits)
+	var gadgets := runner.find_child("TimGadgets") as TimGadgets
+	assert_bool(gadgets.has(Gadget.BEACON)).is_true()
 	assert_int(ledger.get_rating_count()).is_equal(rated)
 
 

@@ -124,6 +124,16 @@ const HINTS := {
 		text = "Your active quests show up here.",
 		side = GuideCard.Side.LEFT,
 	},
+	&"gadgets":
+	{
+		title = "Tim's Gadget",
+		text =
+		(
+			"Look what Tim left on the bus dashboard. It is some kind of a gadget. You can "
+			+ "hover to see what it does."
+		),
+		side = GuideCard.Side.ABOVE,
+	},
 	&"jump":
 	{
 		title = "Next level",
