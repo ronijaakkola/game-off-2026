@@ -2,8 +2,9 @@ class_name GateService
 extends Node
 ## Sells trips through the warp gates ([WarpGate]): while the bus is docked at a planet with
 ## a gate, the dock panel's warp button reads where it goes and what it costs, and is on
-## while the tank holds that much and the bus can go. A right click on that gate in the world,
-## as on a stop, does what the button does, and the pointer on it shows the way as the
+## while the tank holds that much and the bus can go, never while it cools down after
+## overheating. A right click on that gate in the world, as on a stop, does what the button
+## does, and the pointer on it shows the way as the
 ## button's does: where it goes over what it costs, the cost in red while the tank holds
 ## too little. Pressed, the bus warps
 ## through the gate as it jumps between star systems ([method SystemJump.warp]), coming out
@@ -52,7 +53,7 @@ func _process(_delta: float) -> void:
 	if not gate:
 		_offer_build()
 		return
-	dock_panel.show_teleport(get_offer(gate), _can_go() and _can_pay(gate))
+	dock_panel.show_teleport(get_offer(gate), _can_warp(gate))
 
 
 # Before the solar system sees the press, so a right click on the gate never sets a course,
@@ -122,6 +123,12 @@ func _can_go() -> bool:
 	return not cabin.is_stopping()
 
 
+# Whether the bus can go through [param gate] now: it can go, isn't cooling down after
+# overheating, and the tank holds what it takes.
+func _can_warp(gate: WarpGate) -> bool:
+	return _can_go() and not bus.temperature.is_cooling() and _can_pay(gate)
+
+
 # Whether the tank holds the fuel going through [param gate] takes.
 func _can_pay(gate: WarpGate) -> bool:
 	var tank := bus.get_fuel_tank()
@@ -142,7 +149,7 @@ func _on_teleport_pressed() -> void:
 	if not gate and mover and bus.is_at_planet() and _can_go():
 		mover.pick_from(bus.get_docked_planet())
 		return
-	if not gate or not _can_go() or not _can_pay(gate):
+	if not gate or not _can_warp(gate):
 		return
 	_cost = _fuel_share(gate) * bus.get_fuel_tank().capacity
 	system_jump.warp(gate, gate.partner)
