@@ -923,4 +923,5 @@ game_saver = NodePath("../GameSaver")
 
 [connection signal="destination_previewed" from="QuestWay" to="TripArc" method="show_destination"]
 [connection signal="destination_previewed" from="Hud/PassengerPanel" to="TripArc" method="show_destination"]
+[connection signal="spot_previewed" from="QuestWay" to="TripArc" method="show_destination_spot"]
 [connection signal="pressed" from="Hud/PauseButton" to="PauseMenu" method="open"]
