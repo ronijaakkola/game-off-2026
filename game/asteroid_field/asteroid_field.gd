@@ -7,8 +7,8 @@ extends Node3D
 ## a shock of [member bump_shock] and gets over it slowly for [member shaken_seconds]
 ## ([method Cabin.bump], which lifts a rock lover instead), and is thrown about in their
 ## seat, the bus rocks and the camera shakes. Holding still among them, or towed, costs
-## nothing, and so does flying among them with the bus's [member shield] up, but for the
-## slowing. Put it at the star's centre.
+## nothing, and so does flying among them with the bus's [member shield] up and keeping the
+## rocks off: they neither slow it nor knock it. Put it at the star's centre.
 ##
 ## The rocks are two MultiMeshes, big rocks and pebbles, each one draw call, built at load
 ## from [RockMesh] shapes, so there is nothing to model and nothing to update per frame but
@@ -39,8 +39,8 @@ const LIGHTEST_BUMP := 0.35
 @export var quick_text: BusQuickText
 ## Turns the belt at the planets' pace, slowing when they do. None turns it at full speed.
 @export var orbit_clock: OrbitClock
-## While it is up, no rock knocks the bus, though the rocks still slow it. None, and
-## nothing shields it.
+## While it is up and keeps the rocks off ([method BusShield.keeps_rocks_off]), no rock
+## knocks the bus or slows it. None, and nothing shields it.
 @export var shield: BusShield
 ## Seconds per turn of the belt, at full speed. Negative turns it the other way. The gaps
 ## move with it, so the slower it turns the easier they are to hit: at 600 a gap halfway
@@ -169,17 +169,24 @@ func _ride(delta: float) -> void:
 		if quick_text and not _shielded():
 			quick_text.show_text(ROUGH_RIDE, ALERT, BusQuickText.Kind.LOSS)
 		entered_rocks.emit()
+	if _shielded():
+		# The shield keeps the rocks off: they neither slow nor knock the bus. Should it
+		# drop among them, the bus brakes in from top speed and the next knock comes then.
+		if bus.speed_cap == _cap:
+			bus.speed_cap = INF
+		_cap = bus.get_stats().get_stat(BusStats.Type.MAX_SPEED).get_value()
+		_until_bump = 0.0
+		return
 	_cap = move_toward(_cap, rough_speed, brake * delta)
 	bus.speed_cap = minf(bus.speed_cap, _cap)
 	_until_bump -= delta
 	if _until_bump <= 0.0:
 		_until_bump += bump_seconds
-		if not _shielded():
-			_bump()
+		_bump()
 
 
 func _shielded() -> bool:
-	return shield != null and shield.is_up()
+	return shield != null and shield.is_up() and shield.keeps_rocks_off()
 
 
 func _bump() -> void:

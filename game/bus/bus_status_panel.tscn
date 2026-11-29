@@ -205,11 +205,12 @@ theme_type_variation = &"KeyButton"
 script = ExtResource("15_shield_key")
 symbol = ExtResource("16_shield")
 
-[node name="Tooltip" parent="BusBar/Row/Controls/ShieldKey" unique_id=216921580 node_paths=PackedStringArray("target") instance=ExtResource("14_tooltip")]
+[node name="ShieldTooltip" parent="BusBar/Row/Controls/ShieldKey" unique_id=216921580 node_paths=PackedStringArray("target") instance=ExtResource("14_tooltip")]
+unique_name_in_owner = true
 layout_mode = 0
 target = NodePath("..")
 title = "Shield"
-sentence = "For a few seconds, the star can't heat the bus and rocks can't knock it."
+sentence = "For a few seconds, the star can't heat the bus."
 side = 1
 
 [node name="HonkKey" type="Button" parent="BusBar/Row/Controls" unique_id=1020392020]

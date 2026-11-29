@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## The research trees the game ships with hold together: each upgrade requires only
-## upgrades from its own tree, sits below them, has a slot of its own and costs something,
+## upgrades from its own tree, sits below them or beside them (never two requiring each
+## other), has a slot of its own and costs something,
 ## and the tree starts with at least one upgrade that requires nothing.
 
 const TREES: Array[ResearchTree] = [
@@ -35,8 +36,12 @@ func _problems(tree: ResearchTree) -> Array[String]:
 		for required: Upgrade in upgrade.requires:
 			if required not in tree.upgrades:
 				problems.append("%s requires %s from another tree" % [label, required.title])
-			elif required.tier >= upgrade.tier:
-				problems.append("%s doesn't sit below %s" % [label, required.title])
+			elif required.tier > upgrade.tier:
+				problems.append("%s sits above %s" % [label, required.title])
+			# Beside it in the same row is fine, as Slingshot is beside Speed 3, but never
+			# both ways round.
+			elif required.tier == upgrade.tier and upgrade in required.requires:
+				problems.append("%s and %s require each other" % [label, required.title])
 	if roots == 0:
 		problems.append("%s has no upgrade to start" % name)
 	return problems

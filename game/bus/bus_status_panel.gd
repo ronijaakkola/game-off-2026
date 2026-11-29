@@ -30,6 +30,9 @@ const TEMPERATURE_HIGH := 45.0
 const FUEL_NOISE: Array[String] = ["ERR", "---", "NaN%", "999%", "-12%", "0%"]
 const TEMPERATURE_NOISE: Array[String] = ["ERR", "---", "NaN°", "-273°", "9999°", "0°"]
 const SCRAMBLE_STEP := 0.09
+## What the Shield key's tooltip says, and says once the shield keeps the rocks off too.
+const SHIELD_TIP := "For a few seconds, the star can't heat the bus."
+const SHIELD_ROCKS_TIP := "For a few seconds, the star can't heat the bus and rocks can't knock it."
 
 ## The bus whose status it shows.
 @export var bus: FrameshiftBus:
@@ -123,6 +126,10 @@ func _show() -> void:
 		shield_key.disabled = not shield.is_ready()
 		shield_key.up_share = shield.get_up_share()
 		shield_key.recharge = shield.get_recharge()
+		var tip := %ShieldTooltip as Tooltip
+		var sentence := SHIELD_ROCKS_TIP if shield.keeps_rocks_off() else SHIELD_TIP
+		if tip.sentence != sentence:
+			tip.sentence = sentence
 	var fuel := %FuelGauge as FuelGauge
 	fuel.noise = _fuel_noise
 	fuel.fraction = _fuel_noise_share if _fuel_noise else bus.get_fuel_tank().get_fraction()
