@@ -1,0 +1,11 @@
+[gd_resource type="AudioStream" script_class="SplitTrack" format=3 uid="uid://7g5sx4ct0ths"]
+
+[ext_resource type="Script" uid="uid://d1xfk53l0oks2" path="res://core/audio/split_track.gd" id="1_track"]
+[ext_resource type="AudioStream" uid="uid://bgp6r4ojkdhts" path="res://ui/audio/bgm4/intro.ogg" id="2_intro"]
+[ext_resource type="AudioStream" uid="uid://byb7h5tlgbfa4" path="res://ui/audio/bgm4/loop.ogg" id="3_loop"]
+
+[resource]
+script = ExtResource("1_track")
+intro = ExtResource("2_intro")
+loop = ExtResource("3_loop")
+loop_point = 13.6363542
