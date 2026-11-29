@@ -217,7 +217,6 @@ func _ready() -> void:
 			get_viewport().push_input(onto, true)
 
 
-# The Boss alone on board, with their goals under their card.
 # [param asker] asks anew every 2 s, so their photo pops each time.
 func _keep_asking(asker: Passenger) -> void:
 	while true:
@@ -225,6 +224,7 @@ func _keep_asking(asker: Passenger) -> void:
 		asker.requests_opened += 1
 
 
+# The Boss alone on board, with their goals under their card.
 func _show_boss(cabin: Cabin, args: PackedStringArray) -> void:
 	var planets: Array[Planet] = []
 	for at: Array in [["Brume", "Lyra"], ["Giant", "Vela"], ["Terminus", "Horizon"]]:
