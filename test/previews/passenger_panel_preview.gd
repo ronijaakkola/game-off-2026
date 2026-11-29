@@ -30,6 +30,9 @@ extends Node
 ## seat, on a bus with Movies, after a stop too many and a quest failed.
 ## `-- Castaway` makes the last seat the castaway on a hop quest, going nowhere and as happy
 ## as can be, so their group shows under the planets'.
+## `-- Boss` has The Boss ride alone instead, with the two things they have the player
+## fetch under their card; with `BossFetched` too, the bowtie is fetched, and with `BossHq`
+## both are and, after a second, the way to the headquarters joins them and the rows fold away.
 
 const COMMUTER := preload("res://game/passengers/types/commuter.tres")
 const BUSINESS := preload("res://game/passengers/types/business.tres")
@@ -62,6 +65,9 @@ func _ready() -> void:
 	cabin.seats = HAPPINESS.size()
 	cabin.set_process(false)
 	var args := OS.get_cmdline_user_args()
+	if "Boss" in args:
+		_show_boss(cabin, args)
+		return
 	# Before anyone boards, so leaving the planet doesn't reset their happiness.
 	cabin.docked = "Docked" in args
 	var rng := RandomNumberGenerator.new()
@@ -199,3 +205,34 @@ func _ready() -> void:
 			onto.global_position = onto.position
 			# In the canvas's own pixels, so it lands at any window size.
 			get_viewport().push_input(onto, true)
+
+
+# The Boss alone on board, with their goals under their card.
+func _show_boss(cabin: Cabin, args: PackedStringArray) -> void:
+	var planets: Array[Planet] = []
+	for at: Array in [["Brume", "Lyra"], ["Giant", "Vela"], ["Terminus", "Horizon"]]:
+		var system := StarSystem.new()
+		system.display_name = at[1]
+		var planet := Planet.new()
+		planet.display_name = at[0]
+		planet.icon_color = ICON_COLORS[planets.size()]
+		system.add_child(planet)
+		add_child(system)
+		planets.append(planet)
+	var goals := GoalTracker.new()
+	add_child(goals)
+	goals.add(FetchGoal.new(BossPickUp.BRIEFCASE, planets[0]))
+	goals.add(FetchGoal.new(BossPickUp.BOWTIE, planets[1]))
+	if "BossFetched" in args or "BossHq" in args:
+		goals.get_goals()[1].bus_docked(planets[1])
+	if "BossHq" in args:
+		goals.get_goals()[0].bus_docked(planets[0])
+		var trip := StarGoal.new(HeadquartersTrip.GOAL_TEXT, planets[2].star_system)
+		get_tree().create_timer(1.0).timeout.connect(goals.add.bind(trip))
+	var boss := BossPassenger.create(planets[0])
+	BossPassenger.reveal(boss)
+	cabin.board(boss)
+	var panel := %PassengerPanel as PassengerPanel
+	panel.portrait_studio = %PortraitStudio as PortraitStudio
+	panel.goals = goals
+	panel.cabin = cabin
