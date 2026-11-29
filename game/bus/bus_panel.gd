@@ -70,6 +70,7 @@ const TRAIT_NAMES := {
 	BusTraits.Type.RESEARCH_GRANT: "Research grant",
 	BusTraits.Type.HONK: "Honk",
 	BusTraits.Type.EXPRESS_SERVICE: "Express service",
+	BusTraits.Type.TIME_DILATION: "Time dilation cabin",
 	BusTraits.Type.HEAT_SHIELD: "Heat shielding",
 	BusTraits.Type.ASTEROID_SURFING: "Asteroid surfing",
 	BusTraits.Type.AIRLOCK: "Airlock",

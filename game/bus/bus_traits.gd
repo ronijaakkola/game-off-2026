@@ -79,6 +79,8 @@ enum Type {
 	## With the shield up, the rocks don't slow the bus and it burns less among them
 	## ([BusShield]).
 	ASTEROID_SURFING = 32,
+	## Every passenger's ride clock runs slower on board, whatever they are doing ([Comfort]).
+	TIME_DILATION = 33,
 }
 
 # How many times each trait the bus has was added and not yet taken out.

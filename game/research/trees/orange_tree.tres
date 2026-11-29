@@ -140,7 +140,7 @@ credits = 800
 points = 10
 requires = Array[Resource]([SubResource("Resource_pillows")])
 traits = Array[int]([3])
-tier = 3
+tier = 2
 
 [sub_resource type="Resource" id="Resource_airlock"]
 script = ExtResource("2_upgrade")
@@ -149,10 +149,9 @@ description = "Allows kicking passengers out from the bus (hover over the passen
 icon = ExtResource("31_placeholder")
 credits = 550
 points = 7
-requires = Array[Resource]([SubResource("Resource_gaming_system"), SubResource("Resource_extra_seat_2")])
+requires = Array[Resource]([SubResource("Resource_sleeping_pods")])
 traits = Array[int]([20])
 tier = 3
-column = 1
 
 [sub_resource type="Resource" id="Resource_food_dispenser"]
 script = ExtResource("2_upgrade")
@@ -166,18 +165,6 @@ traits = Array[int]([6])
 tier = 3
 column = 3
 
-[sub_resource type="Resource" id="Resource_karaoke"]
-script = ExtResource("2_upgrade")
-title = "Karaoke"
-description = "Happy passengers lift the mood of other passengers; furious ones bring it down.
-
-NOT IMPLEMENTED"
-icon = ExtResource("31_placeholder")
-credits = 1100
-points = 14
-requires = Array[Resource]([SubResource("Resource_airlock"), SubResource("Resource_sleeping_pods")])
-tier = 4
-
 [sub_resource type="Resource" id="Resource_express_service"]
 script = ExtResource("2_upgrade")
 title = "Express service"
@@ -188,7 +175,6 @@ points = 10
 requires = Array[Resource]([SubResource("Resource_airlock")])
 traits = Array[int]([31])
 tier = 4
-column = 1
 
 [sub_resource type="Resource" id="Resource_extra_seat_4_mod"]
 script = ExtResource("3_modifier")
@@ -222,13 +208,12 @@ column = 4
 [sub_resource type="Resource" id="Resource_time_dilation_cabin"]
 script = ExtResource("2_upgrade")
 title = "Time dilation cabin"
-description = "Time moves slower inside the bus. Longer trips feel shorter for passengers.
-
-NOT IMPLEMENTED"
+description = "Time runs slower inside the bus: every passenger's ride feels a fifth shorter, asleep or awake."
 icon = ExtResource("31_placeholder")
 credits = 1100
 points = 14
-requires = Array[Resource]([SubResource("Resource_extra_seat_4"), SubResource("Resource_karaoke"), SubResource("Resource_serving_robots")])
+requires = Array[Resource]([SubResource("Resource_express_service"), SubResource("Resource_extra_seat_4"), SubResource("Resource_serving_robots")])
+traits = Array[int]([33])
 tier = 5
 column = 2
 
@@ -237,4 +222,4 @@ script = ExtResource("1_tree")
 title = "Comfort"
 icon = ExtResource("20_heart")
 palette = 1
-upgrades = Array[ExtResource("2_upgrade")]([SubResource("Resource_pillows"), SubResource("Resource_extra_seat_1"), SubResource("Resource_portions_1"), SubResource("Resource_entertainment_system"), SubResource("Resource_pneumatic_galley"), SubResource("Resource_gaming_system"), SubResource("Resource_extra_seat_2"), SubResource("Resource_portions_2"), SubResource("Resource_sleeping_pods"), SubResource("Resource_airlock"), SubResource("Resource_food_dispenser"), SubResource("Resource_karaoke"), SubResource("Resource_express_service"), SubResource("Resource_extra_seat_4"), SubResource("Resource_serving_robots"), SubResource("Resource_time_dilation_cabin")])
+upgrades = Array[ExtResource("2_upgrade")]([SubResource("Resource_pillows"), SubResource("Resource_extra_seat_1"), SubResource("Resource_portions_1"), SubResource("Resource_entertainment_system"), SubResource("Resource_pneumatic_galley"), SubResource("Resource_gaming_system"), SubResource("Resource_extra_seat_2"), SubResource("Resource_portions_2"), SubResource("Resource_sleeping_pods"), SubResource("Resource_airlock"), SubResource("Resource_food_dispenser"), SubResource("Resource_express_service"), SubResource("Resource_extra_seat_4"), SubResource("Resource_serving_robots"), SubResource("Resource_time_dilation_cabin")])
