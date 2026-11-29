@@ -92,3 +92,15 @@ func test_the_next_beat_is_less_than_a_beat_away_while_music_plays() -> void:
 	var beat := 60.0 / AudioScript.MUSIC_BPM
 	assert_float(_audio.seconds_to_beat()).is_between(0.0, beat)
 	assert_float(_audio.seconds_to_beat(2.0)).is_between(0.0, beat * 2.0)
+
+
+# The web's reading of a clip's position stays behind what is heard, so its beat comes sooner.
+func test_the_next_beat_allows_for_a_position_read_behind() -> void:
+	_audio.play_music(MUSIC, 0.0)
+	await await_idle_frame()
+	var beat := 60.0 / AudioScript.MUSIC_BPM
+	_audio.position_lag = 0.0
+	var as_read := _audio.seconds_to_beat()
+	_audio.position_lag = 1.0
+	var behind := _audio.seconds_to_beat()
+	assert_float(fposmod(as_read - behind, beat)).is_equal_approx(fposmod(1.0, beat), 0.05)

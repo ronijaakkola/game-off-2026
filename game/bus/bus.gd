@@ -55,7 +55,7 @@ const DOOR := Vector3(-0.19, 0.03, 0.095)
 
 ## Where the bus starts docked. None starts it holding where it stands.
 @export var start_planet: Planet
-## Plays each time the bus docks after flying to a planet.
+## Plays as the bus starts to park at a planet it flew to: from there on it docks there.
 @export var dock_sound: AudioStream
 ## Seconds of holding the Frameshift key to leave, before upgrades: the CHARGE_TIME stat's base.
 @export_range(0.1, 10.0, 0.1) var charge_time := 1.5:
@@ -517,6 +517,8 @@ func _arrive(stop: RouteStop) -> void:
 		return
 	_dock(stop.planet, global_position - stop.planet.get_body_global_position())
 	state = State.PARKING
+	if dock_sound:
+		Audio.play_sfx(dock_sound)
 
 
 # Parked side-on: the bus has docked. It waits there, course or not, for the drive. Towed
@@ -525,8 +527,6 @@ func _finish_docking() -> void:
 	state = State.DOCKED
 	_drive.begin_stop(not _towing and not _free, _stats.get_traits().has(BusTraits.Type.WARM_DRIVE))
 	_free = false
-	if dock_sound:
-		Audio.play_sfx(dock_sound)
 	if _towing:
 		_towing = false
 		(%FuelTank as FuelTank).fill()

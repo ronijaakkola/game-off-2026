@@ -28,6 +28,13 @@ const MUFFLE_IN_SECONDS := 0.4
 const MUFFLE_OUT_SECONDS := 0.6
 ## The music's tempo, in beats a minute, for sounds that land on its beat.
 const MUSIC_BPM := 88.0
+## Seconds the web's reading of a clip's position stays behind what is heard, after its first
+## second (docs/web-constraints.md, Audio).
+const WEB_POSITION_LAG := 1.0
+
+## Seconds [method seconds_to_beat] adds to the position it reads:
+## [constant WEB_POSITION_LAG] on the web, nothing elsewhere.
+var position_lag := WEB_POSITION_LAG if OS.has_feature("web") else 0.0
 
 var _music_players: Array[AudioStreamPlayer] = []
 var _music_tweens: Array[Tween] = [null, null]
@@ -87,7 +94,9 @@ func seconds_to_beat(beats := 1.0) -> float:
 		return 0.0
 	var step := 60.0 / MUSIC_BPM * beats
 	# A mix is not made every frame, so the position lags by the time since the last one.
-	var position := player.get_playback_position() + AudioServer.get_time_since_last_mix()
+	var position := (
+		player.get_playback_position() + AudioServer.get_time_since_last_mix() + position_lag
+	)
 	return fposmod(-position, step)
 
 

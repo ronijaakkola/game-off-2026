@@ -8,4 +8,4 @@ extends FlightSound
 
 
 func _should_play() -> bool:
-	return ship != null and ship.is_flying()
+	return ship != null and ship.can_process() and ship.is_flying()
