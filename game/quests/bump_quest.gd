@@ -36,8 +36,7 @@ func plan(
 	who.destination = null
 	who.fare = 0.0
 	who.ride = RideProgress.new(FOREVER, FOREVER, who.type.stop_tolerance)
-	reward_credits = get_reward(HOP_REWARD_CREDITS)
-	reward_research = get_reward(HOP_REWARD_RESEARCH)
+	pick_reward()
 	var lines := BUMP_RETURNING_LINES if who.returning else BUMP_LINES
 	_line = lines[rng.randi_range(0, lines.size() - 1)]
 	return true

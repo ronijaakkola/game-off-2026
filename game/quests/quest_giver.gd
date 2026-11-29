@@ -94,6 +94,8 @@ const FAILED_ICON := preload("res://shared/icons/circle_x.svg")
 @export var asteroid_field: AsteroidField
 ## Stamps how a quest ended over the bus.
 @export var quick_text: BusQuickText
+## Which of Tim's Gadgets the player has: Major Tim's quest pays one only once.
+@export var gadgets: TimGadgets
 ## Has the resource bars count a reward into their totals. None, and it shows only with
 ## the next stop's earnings.
 @export var research_lab: ResearchLab
@@ -358,6 +360,7 @@ func _plan(passenger: Passenger) -> Quest:
 func _plan_rescue(passenger: Passenger) -> Quest:
 	var quest := QuestPicks.for_castaway(_level)
 	quest.level = _level
+	quest.gadget_held = gadgets != null and gadgets.has_for_level(_level)
 	return quest if quest.plan(passenger, bus, _planets, _waiting, _rng) else null
 
 
@@ -478,7 +481,8 @@ func _on_goal_completed(goal: Goal) -> void:
 	if not quest:
 		return
 	if _ledger:
-		_ledger.earn(quest.reward_credits)
+		if quest.reward_credits > 0:
+			_ledger.earn(quest.reward_credits)
 		if quest.reward_research > 0:
 			_ledger.earn_research(quest.reward_research)
 	# A quest done at a stop, as its passenger gets off, goes in with the fares once all

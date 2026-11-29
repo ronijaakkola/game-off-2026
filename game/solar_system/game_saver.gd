@@ -10,8 +10,8 @@ extends Node
 ## its orbit, the bus's planet, fuel and reserve, the [Ledger], the researched upgrades, whether
 ## research and which stages are open, the passengers on board and in every line, those
 ## who may come back, the goals'
-## progress, the quest under way, how far The Boss's pick-up has got, the player's own warp
-## gates and how far through the star systems the player has got.
+## progress, the quest under way, Tim's Gadgets, how far The Boss's pick-up has got, the
+## player's own warp gates and how far through the star systems the player has got.
 ## The course, the charge and what passengers were doing start afresh. A run the debug panel
 ## fast-forwards is neither: its [FastForward] builds it.
 ## Putting a run back comes in two steps, so the scene builds a continued run as it builds
@@ -84,6 +84,8 @@ const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
 @export var star_map: StarMap
 ## How close the next capsule is to holding the castaway.
 @export var capsules: CapsuleField
+## Which of Tim's Gadgets the player has.
+@export var gadgets: TimGadgets
 ## Takes a run the debug panel fast-forwards to a later level ([method Campaign.fast_forward])
 ## there, in place of a new run or a continued one.
 @export var fast_forward: FastForward
@@ -219,6 +221,8 @@ func start() -> void:
 		headquarters_trip.changed.connect(_on_changed)
 	if headquarters_search:
 		headquarters_search.changed.connect(_on_changed)
+	if gadgets:
+		gadgets.changed.connect(_on_changed)
 	research_lab.get_research().researched.connect(_on_changed.unbind(1))
 	research_lab.get_research().cleared.connect(_on_changed)
 	research_lab.get_research().stage_opened.connect(_on_changed.unbind(1))
@@ -284,6 +288,7 @@ func _write(at: Planet = null) -> void:
 		"castaway_misses": capsules.castaway_misses if capsules else 0,
 		"castaway_found": capsules.castaway_found if capsules else false,
 		"call_answered": capsules.call_answered if capsules else false,
+		"gadgets": gadgets.to_save() if gadgets else [],
 		"returning": waiting.get_returning().to_save(),
 		"goals": progress,
 		"quests": quest_giver.to_save(cabin.get_passengers()) if quest_giver else [],
@@ -336,6 +341,8 @@ func _restore() -> void:
 		capsules.castaway_misses = int(_saved.get("castaway_misses", 0))
 		capsules.castaway_found = bool(_saved.get("castaway_found", false))
 		capsules.call_answered = bool(_saved.get("call_answered", false))
+	if gadgets:
+		gadgets.load_save(_saved.get("gadgets", []))
 	waiting.get_returning().load_save(_saved.get("returning", []), types)
 	var lines: Dictionary = _saved.get("lines", {})
 	for planet: Planet in _planets:
