@@ -17,7 +17,9 @@ extends Node
 ## row in the dock panel, so their trip arc shows. `-- Research` opens the research screen
 ## on every tree, with a few upgrades of each researched, credits and points to spend on
 ## some of the rest, and the pointer over one the player can research so its card shows.
-## `-- Research promoted` opens the second stage too, `plain` leaves out the tooltip,
+## `-- Research promoted` opens the second stage too, `grant` gives the bus the Research
+## grant, with credits for two of its points, so its buttons show, and `buy` or `sell` presses
+## one, `plain` leaves out the tooltip,
 ## `lacking` hovers one the player can't afford instead, `hold`
 ## presses the upgrade down and keeps it held, so its fill sweeps up (`--frames 40` shows
 ## it part way), and
@@ -48,6 +50,10 @@ extends Node
 ## the planet a moment later, so the card opens to the name; `lab` shows the lab badges
 ## too, so the lab's tooltip opens above the marker (`--frames 90`), and `leave` takes it
 ## away again 0.5 s in, so it shrinks out over frames 30 to 39.
+## `-- FiveStars` opens nothing, 1 s in seats three passengers going to Ember, where the
+## bus is docked, and 1.5 s later starts a stop there, two of them so happy they rate it
+## five stars and one three, so "Five stars!" stamps over the bus twice and their stars
+## cheer on their cards (about frames 150 to 330).
 
 const COMMUTER := preload("res://game/passengers/types/commuter.tres")
 const TIMER := preload("res://game/bus/icons/timer.svg")
@@ -124,8 +130,10 @@ func _ready() -> void:
 		await get_tree().create_timer(1.0).timeout
 		cabin.kick(cabin.get_passengers()[1])
 		return
-	if planet_name in ["Research", "Quick", "Full", "Call", "Flyby", "PickUp"]:
-		if planet_name == "PickUp":
+	if planet_name in ["Research", "Quick", "Full", "Call", "Flyby", "PickUp", "FiveStars"]:
+		if planet_name == "FiveStars":
+			await _rate_five_stars(system)
+		elif planet_name == "PickUp":
 			await _show_pick_up(system, name_given)
 		elif planet_name == "Call":
 			await _take_mechanics_call(system)
@@ -183,9 +191,17 @@ func _open_research(system: SolarSystem, args: PackedStringArray) -> void:
 		research.open_next_stage()
 	var ledger := system.get_ledger()
 	ledger.credits = 120
+	if "grant" in args:
+		var traits := (system.find_child("Bus") as FrameshiftBus).get_stats().get_traits()
+		traits.add(BusTraits.Type.RESEARCH_GRANT)
+		ledger.credits = 450
 	ledger.earn_research(19)
 	(system.find_child("ResourceBar") as ResourceBar).commit()
 	lab.open_screen()
+	if "buy" in args:
+		lab.buy_point()
+	if "sell" in args:
+		lab.sell_point()
 	if "plain" in args:
 		return
 	# Hover an upgrade the player can research once the screen has grown to full size. The
@@ -370,3 +386,20 @@ func _show_pick_up(system: SolarSystem, args: PackedStringArray) -> void:
 	while is_inside_tree():
 		_point_at(planet)
 		await get_tree().process_frame
+
+
+# Three passengers ride to the planet the bus is docked at, and 1.5 s later it stops there:
+# two rate the ride five stars and one three.
+func _rate_five_stars(system: SolarSystem) -> void:
+	var bus := system.find_child("Bus") as FrameshiftBus
+	var cabin := system.find_child("Cabin") as Cabin
+	await get_tree().create_timer(1.0).timeout
+	var on_board: Array[Passenger] = []
+	for i: int in 3:
+		var passenger := Passenger.new(COMMUTER, bus.get_docked_planet(), 60.0, 40.0)
+		cabin.board(passenger)
+		on_board.append(passenger)
+	await get_tree().create_timer(1.5).timeout
+	for i: int in on_board.size():
+		on_board[i].happiness = Passenger.MAX_HAPPINESS if i != 1 else 60.0
+	cabin.stop_at(bus.get_docked_planet())

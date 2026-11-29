@@ -8,8 +8,9 @@ extends Control
 ## chart has closed. The links from the star the bus is beside are brighter: the bus
 ## goes through the stargate one link at a time ([method StarMap.can_travel]).
 
-## How far from each star's centre a link stops, in units.
-const GAP := 10.0
+## How far from each star's centre a link stops, as a multiple of the star's radius: just
+## clear of its halo.
+const GAP := 2.0
 ## How far through the pull back the links start to show.
 const SHOWS_FROM := 0.75
 const WIDTH := 2.0
@@ -53,9 +54,12 @@ func _draw() -> void:
 		var along := (to - from).normalized()
 		var near := systems[i] == current or systems[i + 1] == current
 		var color := NEAR_COLOR if near else COLOR
+		# A star still growing in has as much of its link as it has grown.
+		var grown := minf(systems[i].star.scale.x, systems[i + 1].star.scale.x)
+		color.a *= clampf(grown, 0.0, 1.0)
 		draw_line(
-			camera.unproject_position(from + along * GAP),
-			camera.unproject_position(to - along * GAP),
+			camera.unproject_position(from + along * systems[i].star_radius * GAP),
+			camera.unproject_position(to - along * systems[i + 1].star_radius * GAP),
 			Color(color, color.a * strength),
 			WIDTH,
 			true

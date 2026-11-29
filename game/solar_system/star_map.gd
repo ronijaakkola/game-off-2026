@@ -10,6 +10,10 @@ extends Node
 ## further, and passengers travel between them. As they join, the camera pulls slowly back
 ## from the system the bus is in until all of them show, locked meanwhile; under Reduce
 ## motion it cuts there.
+## The company's [member headquarters] is a system apart from those: no promotion opens
+## it, and it is none of [method get_systems]. Once The Boss has sent its coordinates
+## ([method show_headquarters]) it is on the star chart before the first system, and the
+## bus goes there through the stargate from that one.
 
 ## The systems the bus works in, or the one it can jump to, changed.
 signal changed
@@ -19,6 +23,9 @@ signal changed
 @export var rig: CameraRig
 ## Takes the colours of the system the bus works in.
 @export var sky: SpaceSky
+## The company headquarters' system, under [member world] with the others. None, and there
+## is nowhere past the systems.
+@export var headquarters: StarSystem
 ## How far the camera may zoom out once the systems are joined, and where it zooms out to
 ## as they join.
 @export_range(1.0, 400.0, 0.1, "or_greater") var joined_max_distance := 110.0
@@ -44,6 +51,9 @@ var _opened := 1
 # How many systems the bus has been to: the first ones, in the order they open.
 var _reached := 1
 var _joined := false
+# Whether the headquarters is on the star chart, and whether the bus works there.
+var _headquarters_shown := false
+var _at_headquarters := false
 var _reveal: Tween
 
 
@@ -71,8 +81,10 @@ func restore(saved: Dictionary, bus_planet: Planet) -> void:
 			_current = i
 	_opened = maxi(_opened, _current + 1)
 	_reached = clampi(maxi(SavedStarMap.get_reached(saved), _current + 1), 1, systems.size())
+	_at_headquarters = headquarters != null and bus_planet and headquarters.has_planet(bus_planet)
+	_headquarters_shown = _at_headquarters
 	show_systems()
-	rig.position = systems[_current].position
+	rig.position = get_current().position
 
 
 ## What a save keeps: how many systems are open and whether they are joined, and the
@@ -83,18 +95,18 @@ func to_save() -> Dictionary:
 	return SavedStarMap.make(_opened, _joined, String(get_furthest().name), _reached)
 
 
-## Every star system, in the order they open.
+## Every star system a promotion opens, in the order they open: not the headquarters.
 func get_systems() -> Array[StarSystem]:
 	if _systems.is_empty():
 		for child: Node in world.get_children():
-			if child is StarSystem:
+			if child is StarSystem and child != headquarters:
 				_systems.append(child as StarSystem)
 	return _systems.duplicate()
 
 
 ## The system the bus works in. Once they are joined, the one it was promoted in last.
 func get_current() -> StarSystem:
-	return get_systems()[_current]
+	return headquarters if _at_headquarters else get_systems()[_current]
 
 
 func is_joined() -> bool:
@@ -102,10 +114,27 @@ func is_joined() -> bool:
 
 
 ## The systems the bus has been to, in the order they open, or every one once they are
-## joined.
+## joined. The headquarters comes before them once it is on the star chart: the stars sit
+## in one line in this order.
 func get_visited() -> Array[StarSystem]:
 	var systems := get_systems()
-	return systems if _joined else systems.slice(0, _reached)
+	var visited := systems if _joined else systems.slice(0, _reached)
+	if _headquarters_shown:
+		visited.push_front(headquarters)
+	return visited
+
+
+## Whether the headquarters is on the star chart.
+func is_headquarters_shown() -> bool:
+	return _headquarters_shown
+
+
+## The Boss has sent the headquarters' coordinates: it is on the star chart from now on.
+func show_headquarters() -> void:
+	if _headquarters_shown or not headquarters:
+		return
+	_headquarters_shown = true
+	changed.emit()
 
 
 ## The last of the systems the bus has been to, whose level the run is in, wherever the
@@ -117,8 +146,9 @@ func get_furthest() -> StarSystem:
 ## Whether the bus can go through the stargate to [param system]: one it has been to, the
 ## one before or after the one it works in.
 func can_travel(system: StarSystem) -> bool:
-	var index := get_systems().find(system)
-	return index >= 0 and index < _reached and absi(index - _current) == 1
+	var visited := get_visited()
+	var index := visited.find(system)
+	return index >= 0 and absi(index - visited.find(get_current())) == 1
 
 
 ## How many systems the player has been promoted out of: each opened the next, and the
@@ -173,11 +203,13 @@ func promote() -> void:
 ## the one it works in.
 func enter(system: StarSystem) -> void:
 	var index := get_systems().find(system)
-	if index < 0:
+	if index < 0 and system != headquarters:
 		return
-	_current = index
-	_opened = maxi(_opened, index + 1)
-	_reached = maxi(_reached, index + 1)
+	_at_headquarters = index < 0
+	if index >= 0:
+		_current = index
+		_opened = maxi(_opened, index + 1)
+		_reached = maxi(_reached, index + 1)
 	show_systems()
 	changed.emit()
 
@@ -210,7 +242,9 @@ func _pull_back_step(progress: float, from: Vector3, from_distance: float, to: V
 func show_systems() -> void:
 	var systems := get_systems()
 	for i: int in systems.size():
-		systems[i].visible = _joined or i == _current
+		systems[i].visible = _joined or (i == _current and not _at_headquarters)
+	if headquarters:
+		headquarters.visible = _at_headquarters
 	if _joined:
 		rig.max_distance = maxf(rig.max_distance, joined_max_distance)
 	else:

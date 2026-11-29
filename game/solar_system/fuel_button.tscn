@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://6uwkjwijnfh3" path="res://game/solar_system/fuel_button.gd" id="1_button"]
 [ext_resource type="Theme" uid="uid://67yr7b2dkwjh" path="res://ui/theme.tres" id="2_theme"]
 [ext_resource type="Script" uid="uid://dl6jwib3kd3a0" path="res://game/passengers/morph_label.gd" id="3_morph"]
+[ext_resource type="Texture2D" uid="uid://b2w4upsxpmhrb" path="res://shared/icons/dollar_sign.svg" id="4_dollar"]
 
 [node name="FuelButton" type="Button" unique_id=517879022]
 clip_contents = true
@@ -23,3 +24,24 @@ text = "Hold to fuel"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("3_morph")
+
+[node name="Cost" type="Control" parent="." unique_id=358062908]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+
+[node name="DollarIcon" type="TextureRect" parent="Cost" unique_id=646046433]
+unique_name_in_owner = true
+self_modulate = Color(1, 0.831, 0.361, 1)
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("4_dollar")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CostLabel" type="Label" parent="Cost" unique_id=1921894871]
+unique_name_in_owner = true
+layout_mode = 0
+theme_type_variation = &"SmallStrongLabel"
+text = "0"
+vertical_alignment = 1

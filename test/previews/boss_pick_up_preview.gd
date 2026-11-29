@@ -14,6 +14,8 @@ extends Node
 ## `jump`, the bus then jumps there with a click on the card, docks where the briefcase is,
 ## jumps back to Sol and closes the chart with its button. With `dressed`, The Boss is on
 ## board and a second in has their briefcase and bowtie, which grow onto their portrait.
+## With `pays`, The Boss is on board at Mars with half a tank, and the tank has just run
+## dry, so the fuel button and the tow both read "Boss pays".
 
 ## Seconds the transmission shows before the preview skips to its end, then answers.
 const READ_SECONDS := 4.5
@@ -25,7 +27,8 @@ const PRESS_SECONDS := 2.0
 # Before the solar system's own, so it starts the run in Sol.
 func _enter_tree() -> void:
 	var bus := find_child("Bus") as FrameshiftBus
-	var planet := "Mars" if "quest" in OS.get_cmdline_user_args() else "Earth"
+	var args := OS.get_cmdline_user_args()
+	var planet := "Mars" if "quest" in args or "pays" in args else "Earth"
 	bus.start_planet = find_child(planet) as Planet
 
 
@@ -49,6 +52,12 @@ func _ready() -> void:
 		return
 	if "dressed" in args:
 		_dress(pick_up)
+		return
+	if "pays" in args:
+		pick_up.load_save({"stage": BossPickUp.Stage.BUILT})
+		var bus := find_child("Bus") as FrameshiftBus
+		bus.get_fuel_tank().fuel = bus.get_fuel_tank().capacity * 0.5
+		bus.ran_out_of_fuel.emit()
 		return
 	if "travel" in args or "jump" in args:
 		if "jump" in args:

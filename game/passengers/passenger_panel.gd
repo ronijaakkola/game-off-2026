@@ -27,7 +27,13 @@ const VIP_KEY := &"vip"
 const BOSS_KEY := &"boss"
 ## Pixels between the board's edge and a card's options, which sit outside it.
 const OPTIONS_GAP := 6.0
+## What the quick text over the bus says when someone getting off rates the ride five stars.
+const FIVE_STARS := "Five stars!"
+const FIVE_STARS_ICON := preload("res://shared/icons/star.svg")
 
+## The quick text over the bus, which stamps "Five stars!" as each card's fifth star
+## fills.
+@export var quick_text: BusQuickText
 ## The cabin whose passengers it shows. The cards for those already on board show at
 ## once, without sliding in.
 @export var cabin: Cabin:
@@ -134,7 +140,10 @@ func _add_card(passenger: Passenger) -> PassengerCard:
 	card.passenger = passenger
 	card.kickable = kicks_allowed
 	card.serve_held.connect(func(held: bool) -> void: cabin.hold_serve(passenger, held))
+	# PROTOTYPE: a serve minigame's move serves that much more of their open request.
+	card.serve_fed.connect(_on_serve_fed.bind(passenger))
 	card.kick_pressed.connect(func() -> void: cabin.kick(passenger))
+	card.cheered.connect(_on_card_cheered.bind(card))
 	var on_rerouted := _on_rerouted.bind(passenger)
 	if not passenger.rerouted.is_connected(on_rerouted):
 		passenger.rerouted.connect(on_rerouted)
@@ -200,6 +209,15 @@ func _on_getting_off(passenger: Passenger) -> void:
 		card.show_rating(passenger.get_rating())
 
 
+# A card's last star has filled on five: a stamp over the bus too, where the player looks
+# as it docks, one for each, and the passenger sounds happy as theirs lands.
+func _on_card_cheered(card: PassengerCard) -> void:
+	var wait := 0.0
+	if quick_text:
+		wait = quick_text.stamp(FIVE_STARS, FIVE_STARS_ICON, BusQuickText.Kind.REMARK)
+	card.speak(Voice.Stinger.HAPPY, wait)
+
+
 func _on_delivered(passenger: Passenger, _payout: int) -> void:
 	_held.erase(passenger)
 	var card: PassengerCard = _cards.get(passenger)
@@ -257,3 +275,10 @@ func _forget(passenger: Passenger) -> void:
 	var on_rerouted := _on_rerouted.bind(passenger)
 	if passenger.rerouted.is_connected(on_rerouted):
 		passenger.rerouted.disconnect(on_rerouted)
+
+
+# PROTOTYPE: the player's move in a serve minigame served amount more of passenger's open
+# request, as a fraction of all of it.
+func _on_serve_fed(amount: float, passenger: Passenger) -> void:
+	if passenger in cabin.get_passengers():
+		passenger.feed(amount, cabin.portion)

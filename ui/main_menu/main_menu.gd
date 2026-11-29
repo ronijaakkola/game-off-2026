@@ -1,37 +1,57 @@
 extends Control
 ## The main scene: the logo over the menus' background, and under it the main menu's
-## slanted buttons. With no level in progress Play opens the campaign screen; with one,
-## Continue plays it straight away and names it, and Levels opens the campaign screen.
+## slanted buttons. With no level in progress Play opens the campaign screen, or on a first
+## run, when that screen would offer only Level 1 on the tutorial, plays it straight away;
+## with one, Continue plays it straight away and names it, and Levels opens the campaign
+## screen.
 ## Settings, Controls and Credits open their screens over the background, the menu's rows
 ## staggering out as they come in ([MenuScreen]), and the campaign and credits screens pan
 ## the background to its other half as they open. On the web the [TitleCard] comes first,
 ## over the background's right half, because browsers start audio only after a click in the
 ## game; once the player starts, its logo fades, the background pans to the bus, and the
-## menu's logo and plates stagger in as the pan settles.
+## menu's logo and plates stagger in as the pan settles. Once the player has seen an ending,
+## the background is that ending's render ([method Campaign.get_ending]).
 ## The debug panel's Delete save resets the campaign and forgets the tutorial, so the game
 ## starts as on a first visit, its Reset settings puts every setting back to its default,
 ## its Voice lab opens the scene for trying the alien voices, and its Mixer opens the scene
 ## for setting how loud each sound and voice is. Its Fast-forward buttons start a run that
-## comes to Level 2 or 3 as a player would, from a fresh campaign ([method Campaign.fast_forward]).
+## comes to Level 2 or 3 as a player would, or to the ending with Sol's goals met and the bus
+## docked to meet The Boss, from a fresh campaign ([method Campaign.fast_forward]).
 
+## PROTOTYPE: the lab for trying the serve minigames, opened from the debug panel.
+const SERVE_LAB_SCENE := "res://game/passengers/serve_minigame_lab_prototype.tscn"
 const VOICE_LAB_SCENE := "res://game/transmissions/voice_lab.tscn"
 const MIXER_SCENE := "res://ui/mixer/mixer.tscn"
 const MUSIC := preload("res://ui/audio/bgm1.ogg")
+## The background once the player has seen each ending: the bus at Horizon's black hole, as
+## the end screen showed it, over the same two halves as the usual one. Loaded only for the
+## ending the player saw.
+const ENDING_BACKGROUNDS: Dictionary[Campaign.Ending, String] = {
+	Campaign.Ending.KILLED: "res://ui/main_menu/background_killed.jpg",
+	Campaign.Ending.SAVED: "res://ui/main_menu/background_saved.jpg",
+}
 
 # Survives scene changes, so coming back to the menu doesn't ask for the click again.
 static var _music_started := false
 
+# The background before the player has seen an ending.
+var _usual_background: Texture2D
+
 
 func _ready() -> void:
 	%QuitButton.visible = not OS.has_feature("web")
+	_usual_background = (%Background as TextureRect).texture
+	_show_background()
 	_show_level_buttons()
 	DebugPanel.add_button("Delete save", _debug_delete_save, self)
 	DebugPanel.add_button("Reset settings", Settings.reset, self)
+	DebugPanel.add_button("Serve games lab", SceneFlow.go_to.bind(SERVE_LAB_SCENE), self)
 	DebugPanel.add_button("Voice lab", _debug_voice_lab, self)
 	DebugPanel.add_button("Mixer", _debug_mixer, self)
 	for level: Level in Campaign.LEVELS.slice(1):
 		var text := "Fast-forward to Level %d" % Campaign.number(level)
 		DebugPanel.add_button(text, Campaign.fast_forward.bind(level), self)
+	DebugPanel.add_button("Fast-forward to ending", Campaign.fast_forward_to_ending, self)
 	# The cards come in once the pan has all but settled, and the menu's rows on the way back.
 	for screen: MenuScreen in [%CampaignScreen, %CreditsScreen]:
 		screen.visibility_changed.connect(_on_panned_screen_visibility_changed)
@@ -111,7 +131,16 @@ func _on_continue_button_pressed() -> void:
 
 
 func _on_play_button_pressed() -> void:
-	%CampaignScreen.open(%Home, _rows)
+	if _is_first_run():
+		Campaign.play(Campaign.LEVELS[0], true)
+	else:
+		%CampaignScreen.open(%Home, _rows)
+
+
+# Whether the campaign screen would leave nothing to choose: only Level 1 open, and its
+# card without the Play tutorial box until the player has been through the tutorial.
+func _is_first_run() -> bool:
+	return Campaign.count_done() == 0 and not SaveGame.is_tutorial_done()
 
 
 func _on_levels_button_pressed() -> void:
@@ -134,6 +163,15 @@ func _on_credits_button_pressed() -> void:
 # Settings button keeps focus for when the screen closes.
 func _on_settings_menu_campaign_reset() -> void:
 	_show_level_buttons()
+	_show_background()
+
+
+# The ending's render once the player has seen one, else the usual picture.
+func _show_background() -> void:
+	var ending := Campaign.get_ending()
+	(%Background as TextureRect).texture = (
+		_usual_background if ending == Campaign.Ending.NONE else load(ENDING_BACKGROUNDS[ending])
+	)
 
 
 func _on_panned_screen_visibility_changed() -> void:
@@ -150,6 +188,7 @@ func _on_panned_screen_visibility_changed() -> void:
 func _debug_delete_save() -> void:
 	Campaign.reset()
 	_show_level_buttons()
+	_show_background()
 	FocusRing.grab(_first_button())
 
 

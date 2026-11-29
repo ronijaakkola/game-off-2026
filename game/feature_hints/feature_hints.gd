@@ -7,8 +7,9 @@ extends Node
 ## the player has never closed it ([method SaveGame.has_seen_hint]), so each shows once
 ## across every run until the player deletes their save data.
 ## A hint offered while another shows waits its turn. One offered during the tutorial,
-## which has guide cards of its own, or with its target hidden, isn't shown and isn't kept
-## as seen, so the next time the player meets the feature it is offered again.
+## which has guide cards of its own, with its target hidden, or while the HUD's panels are
+## still coming in ([method HudLayout.is_revealing]), isn't shown and isn't kept as seen,
+## so the next time the player meets the feature it is offered again.
 ## Hints show only in a run the main menu started ([method GameSaver.is_saved_run]), so a
 ## test, a smoke run or F6 never pauses on one or touches what the player has seen; with
 ## no [member saver], as in a test of the hints themselves, they always do. The debug
@@ -39,6 +40,26 @@ const HINTS := {
 			+ "bus will soon overheat. Move away from the star to cool it down."
 		),
 		side = GuideCard.Side.ABOVE,
+	},
+	&"requests":
+	{
+		title = "Heard that sound?",
+		text =
+		(
+			"To keep your passengers happy, you need to serve them during their trip. This "
+			+ "one is hungry. Press and hold this button to hand them a snack!"
+		),
+		side = GuideCard.Side.RIGHT,
+	},
+	&"drinks":
+	{
+		title = "Thirsty passengers",
+		text =
+		(
+			"Passengers want drinks too, now. A drink isn't handed over like a snack: drag "
+			+ "the slider all the way to the right to pour it!"
+		),
+		side = GuideCard.Side.RIGHT,
 	},
 	&"business":
 	{
@@ -121,6 +142,9 @@ const HINTS := {
 @export var tutorial: Tutorial
 ## Hints show only in a run it saves.
 @export var saver: GameSaver
+## No hint shows while its panels are coming in, so a card never rings a panel that
+## isn't there yet.
+@export var hud: HudLayout
 
 # The hint showing, or empty for none, and the hints waiting their turn, each with its
 # target.
@@ -166,7 +190,7 @@ func offer(hint: StringName, target: Control) -> bool:
 		return true
 	if (saver and not saver.is_saved_run()) or (tutorial and tutorial.is_running()):
 		return false
-	if _has_seen(hint) or not _is_on_screen(target):
+	if _has_seen(hint) or not _is_on_screen(target) or (hud and hud.is_revealing()):
 		return false
 	_take(hint, target)
 	return true

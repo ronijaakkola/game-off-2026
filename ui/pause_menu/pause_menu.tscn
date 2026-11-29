@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://bx1585cifjvbb" path="res://ui/controls/controls_screen.tscn" id="13_controls"]
 [ext_resource type="PackedScene" uid="uid://pri7ypbh8mxk" path="res://ui/campaign/restart_dialog.tscn" id="14_dialog"]
 [ext_resource type="PackedScene" uid="uid://buwt7muuiolkm" path="res://ui/tooltip/tooltip.tscn" id="15_tooltip"]
+[ext_resource type="FontFile" uid="uid://dvkne24ql3ctu" path="res://ui/fonts/baloo_2.ttf" id="17_baloo"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_backdrop"]
 shader = ExtResource("4_glass")
@@ -23,6 +24,16 @@ shader_parameter/fill_opacity = 0.6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backdrop"]
 bg_color = Color(0.0784, 0.0706, 0.1882, 1)
+
+[sub_resource type="FontVariation" id="FontVariation_last_save"]
+base_font = ExtResource("17_baloo")
+variation_opentype = {
+2003265652: 600
+}
+variation_transform = Transform2D(1, 0.25, 0, 1, 0, 0)
+opentype_features = {
+1953396077: 1
+}
 
 [node name="PauseMenu" type="CanvasLayer" unique_id=357960298]
 process_mode = 3
@@ -75,10 +86,24 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 3
 
-[node name="Title" type="Label" parent="Root/Content/Column/TitleMargin" unique_id=2035184016]
+[node name="TitleStack" type="VBoxContainer" parent="Root/Content/Column/TitleMargin" unique_id=613897938]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -6
+
+[node name="Title" type="Label" parent="Root/Content/Column/TitleMargin/TitleStack" unique_id=2035184016]
 layout_mode = 2
 theme_type_variation = &"SlantTitleLabel"
 text = "Paused"
+
+[node name="LastSaveLabel" type="Label" parent="Root/Content/Column/TitleMargin/TitleStack" unique_id=660221957]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+theme_override_fonts/font = SubResource("FontVariation_last_save")
+theme_override_font_sizes/font_size = 15
+text = "Autosaved just now"
 
 [node name="Items" type="Container" parent="Root/Content/Column" unique_id=1604052404]
 unique_name_in_owner = true

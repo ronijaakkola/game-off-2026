@@ -54,6 +54,7 @@ func _button(text: String) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.focus_mode = Control.FOCUS_NONE
+	button.add_to_group(ButtonSounds.QUIET)
 	button.theme_type_variation = &"SmallButton"
 	(%Demos as Container).add_child(button)
 	return button

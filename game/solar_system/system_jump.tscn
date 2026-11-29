@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://5s5ytm52noj2" path="res://game/solar_system/system_jump.gd" id="1_jump"]
 [ext_resource type="PackedScene" uid="uid://dsx7t06sbogl0" path="res://game/bus/frameshift_shift.tscn" id="2_shift"]
 [ext_resource type="PackedScene" uid="uid://bnxlvcq32hy0b" path="res://game/solar_system/jump_iris.tscn" id="3_iris"]
+[ext_resource type="Script" uid="uid://b3rlphvgfmr2c" path="res://game/solar_system/warp_sound.gd" id="4_sound"]
+[ext_resource type="AudioStream" uid="uid://ddl2ilpi222qg" path="res://game/solar_system/warp_in.ogg" id="5_in"]
+[ext_resource type="AudioStream" uid="uid://22h2gkidj3bd" path="res://game/solar_system/warp_out.ogg" id="6_out"]
 
 [node name="SystemJump" type="Node" unique_id=660306429]
 script = ExtResource("1_jump")
@@ -15,3 +18,9 @@ unique_name_in_owner = true
 
 [node name="Iris" parent="." unique_id=1848772248 instance=ExtResource("3_iris")]
 unique_name_in_owner = true
+
+[node name="WarpSound" type="Node" parent="." unique_id=1062218101]
+unique_name_in_owner = true
+script = ExtResource("4_sound")
+in_sound = ExtResource("5_in")
+out_sound = ExtResource("6_out")

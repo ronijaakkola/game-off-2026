@@ -15,21 +15,9 @@ const BUMP_LINES: Array[String] = [
 		"Oh, hello. They say a VIP throws people off a full bus to fit in. I'd love that! "
 		+ "Fill every seat, then pick one up?"
 	),
-	(
-		"Ground control never bumped me for anyone famous. Pick up a VIP while the bus is "
-		+ "full, would you? They kick someone off, and I'll go first."
-	),
-	(
-		"A lift? How kind. VIPs won't squeeze in, you know: on a full bus, someone gets "
-		+ "thrown out. Fill up, fetch one, and let it be me?"
-	),
 ]
 ## What the [Castaway] says once the player has taken them on board before.
 const BUMP_RETURNING_LINES: Array[String] = [
-	(
-		"Ah, it's you. New wish: thrown off by a celebrity. Fill the seats, pick up a VIP, "
-		+ "and they'll kick me out first."
-	),
 	(
 		"We must stop meeting like this. Pick up a VIP with the bus full? They throw "
 		+ "someone off to fit in. Me, ideally."

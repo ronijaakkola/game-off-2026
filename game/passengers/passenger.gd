@@ -235,11 +235,11 @@ func get_payout(tip := 0.0) -> int:
 	return roundi(fare * Payment.multiple(get_rating(), tip, returning))
 
 
-## Puts off the first request for each of their needs: what is left of each wait to the
-## next one is [param scale] times as long. For someone just on board, as Free station
-## coffee does.
-func delay_requests(scale: float) -> void:
-	_appetite.delay(scale)
+## Puts off the first request for each of their needs, or only for [param need]: what is
+## left of each wait to the next one is [param scale] times as long. For someone just on
+## board, as Free station coffee does.
+func delay_requests(scale: float, need: Need = null) -> void:
+	_appetite.delay(scale, need)
 
 
 ## The stars they rate the ride on getting off now, from 0 to [constant MAX_STARS]: their

@@ -7,18 +7,26 @@ extends RefCounted
 ## tutorial looks the same, and nobody joins or leaves a line. The pause menu offers to
 ## skip it. The lab badges hide. The
 ## station has no fuel button until the tutorial shows it, and that one is off until it says
-## so, nor a Board all or Research button, and the On board panel holds arrivals. Fuel is
-## free at home and the destination, a trip between them burns half the tank
+## so, nor a Board all or Research button, and the On board panel holds arrivals. Fuel costs
+## what it does in the game, a trip between home and the destination burns half the tank
 ## ([method set_trip_burn]) and the way home whatever share [WayHome] asks for
-## ([method set_burn]), and the passenger pays [constant FARE] ([method hold_fare]). Once
-## it is over, no capsule it put out is left adrift, and the lab badges and the Research
-## button stay hidden once it is over, until the mechanic opens
-## research ([MechanicCall]).
+## ([method set_burn]), and the passenger pays [constant FARE] ([method hold_fare]). Home
+## again, the pump fills the tank by itself, for free ([method fill_up]). Once it is over,
+## the pump is back to normal, no capsule it put out is left adrift, and the lab badges and
+## the Research button stay hidden until the mechanic opens research ([MechanicCall]).
 
-## What the passenger pays, and what the capsule on the way home holds ([WayHome]): 120
-## credits in all, the first upgrade's price.
-const FARE := 70.0
+## What the passenger pays, what the capsule on the way home holds ([WayHome]), and what
+## filling up at the destination after the trip costs: they leave the player with
+## [constant CREDITS].
+const FARE := 77.0
 const CAPSULE_CREDITS := 50
+const REFUEL_CREDITS := 7
+## What the tutorial leaves the player with, the first upgrade's price: what a run starts
+## with after it, skipped or left out too ([SolarSystem]).
+const CREDITS := 120
+## How a run left without the tutorial's ride, skipped before it or left out, counts it
+## rated ([SolarSystem]).
+const STARS := 4.0
 ## The share of the tank a trip between home and the destination burns.
 const TRIP_FUEL := 0.5
 
@@ -26,7 +34,6 @@ var _tutorial: Tutorial
 # What it changed, as it was.
 var _burn := 0.0
 var _warm_time := 0.0
-var _prices: Dictionary[Planet, float] = {}
 
 
 func _init(tutorial: Tutorial) -> void:
@@ -51,9 +58,6 @@ func apply() -> void:
 	t.pause_menu.offers_skip_tutorial = true
 	_burn = t.bus.get_fuel_tank().burn_per_unit
 	_warm_time = t.bus.warm_time
-	for planet: Planet in [t.home, t.destination]:
-		_prices[planet] = planet.fuel_price
-		planet.fuel_price = 0.0
 
 
 ## Puts the game back as it was, wherever the tutorial got to: unpaused, with the route
@@ -67,6 +71,7 @@ func lift() -> void:
 	t.dock_panel.board_all_hidden = false
 	t.passenger_panel.arrivals_held = false
 	t.pause_menu.offers_skip_tutorial = false
+	t.pause_menu.hides_skip_tutorial = false
 	t.bus.route_locked = false
 	t.dock_panel.beckon_boarding = false
 	t.resource_bar.breathe(false)
@@ -75,8 +80,13 @@ func lift() -> void:
 	t.bus.warm_time = _warm_time
 	t.bus.get_fuel_tank().fill()
 	t.capsules.clear()
-	for planet: Planet in _prices:
-		planet.fuel_price = _prices[planet]
+	t.fuel_pump.free_fill = false
+
+
+## Has the pump fill the tank by itself, fast and for free, so the gauge rises to the full
+## tank the run starts on.
+func fill_up() -> void:
+	_tutorial.fuel_pump.free_fill = true
 
 
 ## Burns fuel so that the way from where the bus is to where it docks at [param goal] takes
@@ -100,22 +110,21 @@ func set_burn(share: float, distance: float) -> void:
 	tank.burn_per_unit = share * tank.capacity / distance
 
 
-## Holds the game paused, or lets it go, with the portraits still moving. When
-## [param serving], so does serving: the cabin, the On board panel with its serve buttons,
-## and the tutorial, which sees it done.
-func pause(on: bool, serving := false) -> void:
+## Holds the game paused, or lets it go, with the portraits still moving.
+func pause(on: bool) -> void:
 	var t := _tutorial
-	var running: Array[Node] = [t.portrait_studio]
-	if serving or not on:
-		running.append_array([t, t.cabin, t.passenger_panel])
-	for node: Node in running:
-		node.process_mode = Node.PROCESS_MODE_ALWAYS if on else Node.PROCESS_MODE_INHERIT
+	t.portrait_studio.process_mode = (Node.PROCESS_MODE_ALWAYS if on else Node.PROCESS_MODE_INHERIT)
 	if on:
 		PauseMenu.hold(t)
 	else:
 		PauseMenu.release(t)
 
 
-## Keeps what [param passenger] pays at FARE however they rate the ride.
+## Keeps what [param passenger] pays at FARE however they rate the ride. They pay by the
+## stars they rate it once they arrive, with what its timing adds then
+## ([method Passenger.arrive]), so the fare is set by those.
 func hold_fare(passenger: Passenger) -> void:
-	passenger.fare = FARE / Payment.multiple(passenger.get_rating())
+	var arriving := passenger.happiness + passenger.ride.get_timing()
+	var share := minf(arriving, Passenger.MAX_HAPPINESS) / Passenger.MAX_HAPPINESS
+	var stars := roundf(share * Passenger.MAX_STARS)
+	passenger.fare = FARE / Payment.multiple(stars)

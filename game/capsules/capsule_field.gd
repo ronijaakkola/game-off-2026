@@ -61,7 +61,7 @@ const BUMPED_TEXT := "%s got bumped!"
 ## Whether new capsules appear. Those adrift stay either way.
 @export var enabled := true
 ## How many capsules drift at once in each star system, in the order they open.
-@export var max_capsules: Array[int] = [2, 3, 3]
+@export var max_capsules: Array[int] = [3, 3, 3]
 ## Seconds between one capsule appearing and the next, a random value between the two.
 @export_range(1.0, 600.0, 1.0) var min_interval := 25.0
 @export_range(1.0, 600.0, 1.0) var max_interval := 45.0
@@ -125,7 +125,7 @@ var _ping_material: Material
 func _ready() -> void:
 	if not _rng:
 		_rng = RandomNumberGenerator.new()
-	_ping_material = Capsule.make_ping_material()
+	_ping_material = PingRing.make_material()
 	if quest_giver:
 		quest_giver.rescue_answered.connect(_on_rescue_answered)
 		quest_giver.quest_added.connect(_on_quest_added)

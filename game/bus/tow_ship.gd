@@ -122,6 +122,11 @@ func come_for(bus: FrameshiftBus, planet: Planet) -> void:
 	shift.shift_in(self, %Model as Node3D, to - along_edge * FrameshiftShift.DISTANCE, to)
 
 
+## Whether it is here and flying: from shifting in until it starts to shift out.
+func is_flying() -> bool:
+	return phase > Phase.IDLE and phase < Phase.SHIFTING_OUT
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	(%Shift as FrameshiftShift).advance(delta)

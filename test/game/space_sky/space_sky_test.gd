@@ -31,6 +31,21 @@ func test_every_export_reaches_its_shader_uniform() -> void:
 		assert_that(material.get_shader_parameter(setting)).is_equal(sky.get(setting))
 
 
+# The game's stars drift as the main menu's do. A branch cut before that came in once
+# merged its own copy of the scene over it, and the sky held still with no error.
+func test_the_game_sky_drifts_its_stars() -> void:
+	var state := (load("res://game/solar_system/solar_system.tscn") as PackedScene).get_state()
+	var drift := 0.0
+	for node: int in state.get_node_count():
+		if state.get_node_name(node) != &"SpaceSky":
+			continue
+		for property: int in state.get_node_property_count(node):
+			if state.get_node_property_name(node, property) == &"star_drift":
+				drift = state.get_node_property_value(node, property)
+	var message := "solar_system.tscn's SpaceSky sets no star_drift, so its stars hold still"
+	assert_float(drift).override_failure_message(message).is_not_equal(0.0)
+
+
 func test_fade_to_outside_the_tree_sets_the_fog_at_once() -> void:
 	var sky: SpaceSky = auto_free(SpaceSky.new())
 	sky.fade_to(Color.RED, Color.BLUE, 2.0)

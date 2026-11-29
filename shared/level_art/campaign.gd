@@ -6,7 +6,12 @@ class_name Campaign
 ## restarted or played again with what was earned before it; starting one over replaces the
 ## run, and how far the player has got stays.
 ## It keeps nothing itself: the run and the campaign's record are in [code]SaveGame[/code],
-## and the game scene adds to the record at every save ([method record]).
+## and the game scene adds to the record at every save ([method record]). The record also
+## keeps the ending the player chose last ([method finish]), which the end screen
+## and the main menu's background show.
+
+## The ending: The Boss kicked into the black hole, or saved. NONE before the last choice.
+enum Ending { NONE = 0, KILLED = 1, SAVED = 2 }
 
 const LEVELS: Array[Level] = [
 	preload("res://shared/level_art/level_1.tres"),
@@ -17,6 +22,10 @@ const GAME_SCENE := "res://game/solar_system/solar_system.tscn"
 ## The key of a started run that holds only the level it fast-forwards to
 ## ([method fast_forward]); never saved.
 const FAST_FORWARD_KEY := "fast_forward"
+## The key of a run the last choice has ended ([method finish]): nothing is in progress.
+const FINISHED_KEY := "finished"
+## How the record writes each ending.
+const ENDING_KEYS: Dictionary[Ending, String] = {Ending.KILLED: "killed", Ending.SAVED: "saved"}
 
 
 ## [param level]'s number, from 1.
@@ -27,7 +36,7 @@ static func number(level: Level) -> int:
 ## The level the saved run is in, or null without a save. A save from before saves kept
 ## their star system counts as Level 1.
 static func get_in_progress() -> Level:
-	if not SaveGame.has_save():
+	if not _has_run():
 		return null
 	var system := SavedStarMap.get_system(SavedStarMap.of(SaveGame.get_saved_run()))
 	return LEVELS[0] if system.is_empty() else find(system)
@@ -91,13 +100,17 @@ static func restart(level: Level, tutorial := false) -> void:
 ## run that the game scene takes to [param level] as a player would come to it ([FastForward]):
 ## promoted out of the level before it with what such a player has, and then the jump.
 static func fast_forward(level: Level) -> void:
-	reset()
-	SaveGame.start_run({FAST_FORWARD_KEY: number(level)})
-	SceneFlow.go_to(GAME_SCENE)
+	_fast_forward(number(level))
 
 
-## The level number [param run], as the game scene claimed it, fast-forwards to, or 0 when it
-## is a run to play as it is ([method fast_forward]).
+## The debug panel's Fast-forward to the ending: as [method fast_forward], to just past the
+## last level, where its goals are met and the bus docks to meet The Boss ([BossPickUp]).
+static func fast_forward_to_ending() -> void:
+	_fast_forward(LEVELS.size() + 1)
+
+
+## The level number [param run], as the game scene claimed it, fast-forwards to, one past the
+## last for the ending, or 0 when it is a run to play as it is ([method fast_forward]).
 static func get_fast_forward(run: Dictionary) -> int:
 	return int(run.get(FAST_FORWARD_KEY, 0))
 
@@ -116,6 +129,35 @@ static func record(run: Dictionary, system: String, done: int, entered: bool) ->
 	SaveGame.write_campaign(campaign)
 
 
+## The player has made the last choice: keeps [param ending] as the one they chose, over
+## any chosen before, counts every level done, and ends the run, so nothing is left in
+## progress. Each level's card plays it again from where it began.
+static func finish(ending: Ending) -> void:
+	var campaign := SaveGame.read_campaign()
+	campaign["ending"] = ENDING_KEYS[ending]
+	campaign["done"] = LEVELS.size()
+	SaveGame.write_campaign(campaign)
+	# The game saves only with the bus docked at a planet, and from the last choice on it
+	# waits at the spot by the black hole or has jumped away, so nothing saves over this
+	# before the end screen.
+	SaveGame.write({FINISHED_KEY: true})
+
+
+## The ending the player chose last, NONE until they have made the last choice.
+static func get_ending() -> Ending:
+	var key := str(SaveGame.read_campaign().get("ending", ""))
+	for ending: Ending in ENDING_KEYS:
+		if ENDING_KEYS[ending] == key:
+			return ending
+	return Ending.NONE
+
+
+static func _fast_forward(to: int) -> void:
+	reset()
+	SaveGame.start_run({FAST_FORWARD_KEY: to})
+	SceneFlow.go_to(GAME_SCENE)
+
+
 # A kept start takes over the save at once, as a new run does, so quitting straight after
 # never brings back the run it replaced.
 static func _start(level: Level, tutorial: bool) -> void:
@@ -125,10 +167,15 @@ static func _start(level: Level, tutorial: bool) -> void:
 	elif not start.is_empty():
 		SaveGame.write(start)
 		SaveGame.start_run(start)
-	elif SaveGame.has_save():
+	elif _has_run():
 		SaveGame.continue_saved()
 	else:
 		SaveGame.start_new()
+
+
+# Whether there is a run to continue: saved, and not ended by the last choice.
+static func _has_run() -> bool:
+	return SaveGame.has_save() and not SaveGame.get_saved_run().get(FINISHED_KEY, false)
 
 
 # The run as it entered [param level], or empty when none is kept.

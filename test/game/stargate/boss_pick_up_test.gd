@@ -185,3 +185,40 @@ func test_the_star_chart_leaves_a_stargate_not_yet_built_hidden() -> void:
 	await await_signal_on(chart, "closed", [], 4000)
 
 	assert_bool(gate.visible).is_false()
+
+
+func test_with_the_boss_on_board_fuel_and_a_tow_cost_nothing_and_say_boss_pays() -> void:
+	var runner := scene_runner(SOL)
+	await runner.simulate_frames(2)
+	(runner.find_child("FirstShiftCall") as FirstShiftCall).cancel()
+	var pick_up := runner.find_child("BossPickUp") as BossPickUp
+	var pump := runner.find_child("FuelPump") as FuelPump
+	var bus := runner.find_child("Bus") as FrameshiftBus
+	var notices := runner.find_child("Notices") as NoticeStack
+	var label := runner.find_child("FuelButton").find_child("Label") as Label
+	var ledger := (runner.find_child("SolarSystem") as SolarSystem).get_ledger()
+	var tank := bus.get_fuel_tank()
+	tank.fuel = tank.capacity * 0.5
+	ledger.credits = 0
+	await runner.simulate_frames(2)
+	assert_str(pump.get_stop(bus.get_docked_planet(), tank, ledger)).is_not_empty()
+
+	pick_up.load_save({"stage": BossPickUp.Stage.BUILT})
+	# Out of morphing from why it couldn't.
+	await await_millis(1500)
+
+	# Broke, the bus still fuels, and the bill is The Boss's.
+	assert_str(label.text).is_equal("Hold to fuel (Boss pays)")
+	assert_str(pump.get_stop(bus.get_docked_planet(), tank, ledger)).is_empty()
+	for i: int in 60:
+		pump.run(0.1, bus.get_docked_planet(), true, tank, ledger)
+	pump.stop(ledger)
+	assert_float(tank.fuel).is_equal(tank.capacity)
+	assert_int(ledger.credits).is_equal(0)
+
+	bus.ran_out_of_fuel.emit()
+	var offer := notices.get_notices()[0]
+	var tow := offer.find_child("ActionButton") as InlineIconButton
+	assert_str(tow.get_line_text()).is_equal("Tow (Boss pays)")
+	offer.action_pressed.emit()
+	assert_int(ledger.credits).is_equal(0)

@@ -74,6 +74,7 @@ func _starts(event: InputEvent) -> bool:
 	if _started or not _counts(event):
 		return false
 	_started = true
+	Feedback.click_sound()
 	started.emit()
 	return true
 

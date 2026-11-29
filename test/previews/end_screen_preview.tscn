@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dw3cv2hdnm0md"]
+
+[ext_resource type="Script" uid="uid://bjiujv4bl222u" path="res://test/previews/end_screen_preview.gd" id="1_preview"]
+
+[node name="EndScreenPreview" type="Node" unique_id=1513528360]
+script = ExtResource("1_preview")

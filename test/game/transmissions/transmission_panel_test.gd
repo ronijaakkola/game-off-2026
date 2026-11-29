@@ -127,6 +127,58 @@ func test_a_transmission_with_more_to_come_stays_open_until_the_last_is_answered
 	assert_bool(get_tree().paused).is_false()
 
 
+# The caller talks through the next part too, after saying the first one out in full: the
+# words the first part's blips covered don't keep the next part's words quiet. The voice
+# times its clips by the clock, so this runs at the game's own pace.
+func test_the_caller_talks_through_the_next_part_after_the_first_is_said_out() -> void:
+	var runner := scene_runner(SCENE)
+	var panel := runner.scene() as TransmissionPanel
+	var call := Transmission.from_boss()
+	call.text = "Hello there, driver."
+	call.then = Transmission.from_boss()
+	call.then.text = "Now listen."
+	# The boss's voice with the chances taken out, so only the words' blips sound.
+	var voice := panel.get_voice()
+	var steady := voice.voices[call.race].duplicate() as Voice
+	steady.start_long_chance = 0.0
+	steady.pause_long_chance = 0.0
+	voice.voices[call.race] = steady
+	panel.open(call)
+	var message := runner.find_child("Message") as RichTextLabel
+	var said_out := await _in_real_time(func() -> bool: return message.visible_characters == -1)
+	assert_bool(said_out).override_failure_message("The first part never finished").is_true()
+	if is_failure():
+		return
+
+	panel.accept()
+	var next_text := call.then.text
+	var started := await _in_real_time(
+		func() -> bool: return message.get_parsed_text() == next_text
+	)
+	assert_bool(started).override_failure_message("The second part never came").is_true()
+	if is_failure():
+		return
+	var since := Time.get_ticks_msec() / 1000.0
+	var talked := await _in_real_time(func() -> bool: return voice._ends.max() > since)
+
+	assert_bool(talked).override_failure_message("The caller fell silent").is_true()
+
+
+# Waits up to 5 s for [param condition], holding the frames to the clock: each is due its
+# delta after the one before, so a sleep that runs long is made up on the next ones. A
+# fixed sleep a frame falls behind the clock with Windows' coarse timer, which turns a
+# 16 ms sleep into one of about 30 ms.
+func _in_real_time(condition: Callable) -> bool:
+	var due := Time.get_ticks_usec()
+	var deadline := due + 5000000
+	while not condition.call() and Time.get_ticks_usec() < deadline:
+		await get_tree().process_frame
+		due += int(get_process_delta_time() * 1000000.0)
+		while Time.get_ticks_usec() < due:
+			OS.delay_msec(1)
+	return condition.call()
+
+
 func test_a_caller_in_the_dark_says_their_opening_first_and_ends_in_the_light() -> void:
 	var runner := scene_runner(SCENE)
 	var panel := runner.scene() as TransmissionPanel

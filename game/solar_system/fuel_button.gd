@@ -2,21 +2,32 @@ class_name FuelButton
 extends Button
 ## A button to hold down to refuel that is also the tank's gauge: a faint fill behind the
 ## label, as wide as the share of a full tank the bus holds, which grows as fuel flows in.
-## It reads "Hold to fuel" with what filling the tank costs, as "Hold to fuel (51 credits)";
+## It reads "Hold to fuel", with what filling the tank costs at its right by a gold dollar sign,
+## or "Hold to fuel (Boss pays)" without a price while someone else pays;
 ## held, the label morphs into the fuel's percentage, which counts up as the tank fills,
-## and back when let go. Off, it reads why instead. Low fuel fills in
-## the bus status's low colour, at the same share of a tank. The parent pumps while
-## [method is_held] and sets what shows with [method show_fuel].
+## and back when let go, the cost fading out and in as it does. Off, it reads why instead.
+## Low fuel fills in the bus status's low colour, at the same share of a tank. The parent
+## pumps while [method is_held] and sets what shows with [method show_fuel].
 ## The button's own text stays empty: a child label draws it, over the fill. The fill has
 ## the button's shape, so a full tank fills it exactly.
 
-const IDLE_TEXT := "Hold to fuel (%d credits)"
+const IDLE_TEXT := "Hold to fuel"
+## What it reads while someone else pays, with who: "Hold to fuel (Boss pays)".
+const PAID_TEXT := "Hold to fuel (%s)"
 ## How opaque the fill is, so the label stays readable over a full tank. Off, it is about a
 ## third of that, so a button that can't be pressed is quieter than one that can.
 const FILL_ALPHA := 0.35
 const FILL_ALPHA_OFF := 0.12
 ## The label's opacity while off: dim, but still over 4.5:1 against the faint fill.
 const LABEL_ALPHA_OFF := 0.65
+## The dollar sign's size before the cost, in pixels.
+const COST_ICON_SIZE := 12.0
+## Pixels between the dollar sign and the number, as in a quest's reward.
+const COST_GAP := 3.0
+## Seconds the cost takes to fade out as the label morphs away, and to fade back in, as long
+## as the label's letters take to leave and to arrive.
+const COST_OUT_SECONDS := 0.12
+const COST_IN_SECONDS := 0.24
 
 var _held := false
 var _fraction := 1.0
@@ -24,6 +35,10 @@ var _cost := 0
 # The fill's colour, and the button's corners, which it follows.
 var _fill_color := Color.TRANSPARENT
 var _corner_radius := 0.0
+# How much the cost shows, from 0 to 1.
+var _cost_shown := 1.0
+var _cost_target := 1.0
+var _cost_fade: Tween
 
 
 func _ready() -> void:
@@ -35,9 +50,10 @@ func _ready() -> void:
 	var button_style := get_theme_stylebox(&"normal") as StyleBoxFlat
 	if button_style:
 		_corner_radius = button_style.get_corner_radius(CORNER_TOP_LEFT)
-	(%Label as Label).text = IDLE_TEXT % _cost
+	(%Label as Label).text = IDLE_TEXT
 	button_down.connect(_on_button_down)
 	button_up.connect(_on_button_up)
+	resized.connect(_place_cost)
 	show_fuel(_fraction, _cost, true, "")
 
 
@@ -58,23 +74,27 @@ func is_held() -> bool:
 
 
 ## Shows [param fraction] of a full tank in the fill and, while held, as the label, and
-## [param cost], the credits to fill the tank, while not. With [param can_fuel] false the
-## button is off, lets go and reads [param reason].
-func show_fuel(fraction: float, cost: int, can_fuel: bool, reason: String) -> void:
+## [param cost], the credits to fill the tank, while not, or [param payer] in its place, as
+## "Boss pays", while someone else pays. With [param can_fuel] false the button is off,
+## lets go and reads [param reason], or what it reads idle, dim, when the reason is empty.
+func show_fuel(fraction: float, cost: int, can_fuel: bool, reason: String, payer := "") -> void:
 	_fraction = clampf(fraction, 0.0, 1.0)
 	_cost = cost
 	disabled = not can_fuel
 	if not can_fuel:
 		_held = false
-	var low := _fraction <= BusStatusPanel.FUEL_LOW
-	var color := BusStatusPanel.FUEL_LOW_COLOR if low else BusStatusPanel.FUEL_COLOR
+	var color := BusStatusPanel.fuel_color(_fraction)
 	_fill_color = Color(color, FILL_ALPHA_OFF if disabled else FILL_ALPHA)
 	queue_redraw()
 	var label := %Label as MorphLabel
 	label.modulate.a = LABEL_ALPHA_OFF if disabled else 1.0
-	var wanted := reason
+	var idle := PAID_TEXT % payer if payer else IDLE_TEXT
+	var wanted := reason if reason else idle
 	if can_fuel:
-		wanted = "%d%%" % ceili(_fraction * 100.0) if _held else IDLE_TEXT % _cost
+		wanted = "%d%%" % ceili(_fraction * 100.0) if _held else idle
+	(%CostLabel as Label).text = CreditsCounter.group_digits(_cost)
+	_fade_cost(wanted == IDLE_TEXT)
+	_place_cost()
 	if label.is_morphing() or wanted == label.text:
 		return
 	# Into or out of the percentage, or to a reason, it morphs; the count itself just ticks.
@@ -98,6 +118,47 @@ func _gui_input(event: InputEvent) -> void:
 # Over the button's own drawing and under the label, which is a child.
 func _draw() -> void:
 	RoundedFill.draw(self, Rect2(Vector2.ZERO, size), _corner_radius, _fraction, _fill_color)
+
+
+# Fades the cost in with [param shown], or out, unless it is already heading there.
+func _fade_cost(shown: bool) -> void:
+	var target := 1.0 if shown else 0.0
+	if target == _cost_target:
+		return
+	_cost_target = target
+	if _cost_fade:
+		_cost_fade.kill()
+	if not is_visible_in_tree():
+		_set_cost_shown(target)
+		return
+	_cost_fade = create_tween()
+	var seconds := COST_IN_SECONDS if shown else COST_OUT_SECONDS
+	_cost_fade.tween_method(_set_cost_shown, _cost_shown, target, seconds)
+
+
+func _set_cost_shown(value: float) -> void:
+	_cost_shown = value
+	_place_cost()
+
+
+# The cost at the right, inside the button's padding, while the label stays centred: the
+# number as tall as the button, as the label is, so it sits on the same line, and the
+# dollar sign just before it, centred on its digits rather than on the line.
+func _place_cost() -> void:
+	var number := %CostLabel as Label
+	var icon := %DollarIcon as Control
+	number.size = Vector2(number.get_combined_minimum_size().x, size.y)
+	icon.size = Vector2.ONE * COST_ICON_SIZE
+	var right := size.x - get_theme_stylebox(&"normal").get_margin(SIDE_RIGHT)
+	number.position = Vector2(roundf(right - number.size.x), 0.0)
+	var font := number.get_theme_font(&"font")
+	var font_size := number.get_theme_font_size(&"font_size")
+	var middle := InlineIconButton.get_digits_middle(font, font_size, size.y)
+	var icon_x := number.position.x - COST_GAP - icon.size.x
+	icon.position = Vector2(icon_x, middle - icon.size.y * 0.5)
+	var cost := %Cost as Control
+	cost.size = size
+	cost.modulate.a = _cost_shown * (LABEL_ALPHA_OFF if disabled else 1.0)
 
 
 func _on_button_down() -> void:

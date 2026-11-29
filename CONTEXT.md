@@ -223,6 +223,10 @@ _Never_: wallet
 The main menu's screen naming the people who made the game, opened by its Credits button. Not the player's credits, the money the resource bar shows. In `ui/credits/`.
 _Avoid_: about screen
 
+**End screen**:
+What shows once the player has made the last choice, to kill The Boss or save them, before the main menu: the ending (what happened next, and what the other players chose), the credits and a thank-you, three steps over the ending's picture. In `ui/end_screen/`.
+_Avoid_: game over screen, outro
+
 **Research tree**:
 The upgrades for one part of the bus, linked by which ones each needs first, split into three **stages** by row. Every tree opens at once, with the **mechanic's** first call. The player researches from every tree at any planet with a **lab**, while the bus is docked or charging there. `ResearchTree` in code; `Research` keeps which upgrades are researched, and whether research and which stages are open.
 _Never_: tech tree, skill tree
@@ -234,7 +238,7 @@ A band of rows across every research tree, opened one at a time: the first with 
 The company's mechanic, who calls in a **transmission** to open research: every research tree at once in Vela, then the next **stage** of every tree in each star system after it. `MechanicCall` in code.
 
 **Lab**:
-What lets a planet research: docked or charging there, the player opens the research screen on every tree. `Planet.has_lab` in code.
+What lets a planet research: docked or charging there, the player opens the research screen on every tree. With the Remote terminal upgrade every planet can, lab or not. `Planet.has_lab` in code, and `ResearchLab.can_research_at()` for where the player can research.
 
 **Promotion**:
 What the player earns by meeting every goal a star system gives at once, with The Boss's call: it opens the next star system and jumps there, or joins every system after the last one. `Progression.advance()` in code, which calls `promote()`.
@@ -242,6 +246,10 @@ What the player earns by meeting every goal a star system gives at once, with Th
 **Star system**:
 A star and the planets round it, one of several in the same space: Vela, Lyra and Sol. The bus works in one at a time until a promotion in the last one **joins** them, and then flies between them. `StarSystem` in code, kept in order by the `StarMap`. The game's scene, which holds them all, is still `SolarSystem`.
 _Avoid_: level (the stage of the run played in one), galaxy, sector, stage (a band of research rows)
+
+**Headquarters**:
+The company's star system, where The Boss is going for their promotion: Horizon, a black hole with one planet, Terminus. It is no level and no promotion opens it; The Boss sends its coordinates once their briefcase and bowtie are fetched, and it then shows on the **star chart** before Vela. "HQ" in what The Boss and the goals say. `StarMap.headquarters` in code; the story from the last thing fetched to the bus docking there is `HeadquartersTrip`, from there to the CEO's call, `HeadquartersSearch`, and the last choice and its two endings, `HeadquartersEnding`.
+_Avoid_: final level, end system, home base
 
 **Level**:
 The stage of the run played in one star system: Level 1 in Vela, Level 2 in Lyra, Level 3 in Sol. It is **done** once a promotion there opens the next system, and the next level is **open** once the one before is done. `Level` in code, a resource in `shared/level_art/` with its name and picture.

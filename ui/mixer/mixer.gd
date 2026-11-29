@@ -118,6 +118,7 @@ func _add_voices(parent: Container) -> void:
 	var everyone := Button.new()
 	everyone.text = "Every voice in turn"
 	everyone.focus_mode = Control.FOCUS_NONE
+	everyone.add_to_group(ButtonSounds.QUIET)
 	everyone.theme_type_variation = &"SmallPrimaryButton"
 	everyone.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	everyone.pressed.connect(_on_everyone_pressed)

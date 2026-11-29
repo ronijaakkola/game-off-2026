@@ -44,14 +44,19 @@ func _init() -> void:
 
 
 func _draw() -> void:
-	var step := size.y * (1.0 + GAP_RATIO)
 	for i: int in count:
-		var middle := Vector2(size.y * 0.5 + step * i, size.y * 0.5)
+		var middle := get_star_middle(i)
 		var filling := clampf(fill - i, 0.0, 1.0)
 		var radius := size.y * 0.5
 		if bump:
 			radius *= 1.0 + BUMP * sin(PI * filling)
 		draw_star(self, middle, radius, empty_color.lerp(color, filling))
+
+
+## Where star [param index], from 0 on the left, has its middle, in the control's own
+## coordinates.
+func get_star_middle(index: int) -> Vector2:
+	return Vector2(size.y * 0.5 + size.y * (1.0 + GAP_RATIO) * index, size.y * 0.5)
 
 
 ## The width of [param stars] stars [param height] tall, gaps included.

@@ -82,3 +82,28 @@ func test_opening_closes_the_open_planet() -> void:
 	assert_object(system.get_open_planet()).is_null()
 	assert_bool((runner.find_child("CameraRig") as CameraRig).is_focused()).is_false()
 	assert_bool((runner.find_child("PlanetPanel") as Control).visible).is_false()
+
+
+func test_the_temperature_and_the_stars_hold_while_it_is_open() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(3)
+	var chart := runner.find_child("StarChart") as StarChart
+	var bus := runner.find_child("Bus") as FrameshiftBus
+	var system := (runner.find_child("StarMap") as StarMap).get_current()
+	# Left in the hot zone, where it heats standing still too.
+	var heat := bus.temperature
+	bus.global_position = system.global_position + Vector3.RIGHT * (heat.star_radius + 1.0)
+	chart.open()
+	await await_signal_on(chart, "opened", [], 4000)
+	var degrees := heat.temperature
+
+	await runner.simulate_frames(120)
+
+	assert_float(heat.temperature).is_equal(degrees)
+	assert_bool(system.held).is_true()
+
+	chart.close()
+	await await_signal_on(chart, "closed", [], 4000)
+	assert_bool(system.held).is_false()
+	await runner.simulate_frames(60)
+	assert_float(heat.temperature).is_greater(degrees)
