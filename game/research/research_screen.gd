@@ -8,8 +8,9 @@ extends Control
 ## the research trees side by side, centred, each in a [ResearchColumn], every stage's rows
 ## showing ([Research]), those of a stage still to open as silhouettes: the rows line up across
 ## them, with a faint line across all of them between two stages, and over a stage still to
-## open the line has a tag in its middle, a lock and what opens it: the next level, or for
-## the stage the mechanic brings in this one, the deliveries left until his shipment.
+## open the line has a tag in its middle, a lock and what opens it: a promotion; once one has
+## opened the next level, that level for the stage it brings; and for the stage the mechanic
+## brings in this level, the deliveries left until his shipment.
 ## The pointer over an upgrade opens its tooltip at once. An upgrade held long enough only
 ## asks; the parent researches it. The close button and the pause action (Esc) close it,
 ## unless the pause menu is open over it: then Esc is the menu's. Until the player has
@@ -41,9 +42,10 @@ const COLUMN_GAP := 18.0
 const LINE_COLOR := Color(1, 1, 1, 0.12)
 ## Pixels between the last row's tiles and the card's bottom edge.
 const CARD_BOTTOM := 16.0
-## What the tag on the line over a stage still to open says: the next level opens it, or the
-## mechanic's shipment in so many deliveries, or any moment now. Then the tag's height, colours
-## and the gap between it and the line either side.
+## What the tag on the line over a stage still to open says: a promotion opens it, or the next
+## level, or the mechanic's shipment in so many deliveries, or any moment now. Then the tag's
+## height, colours and the gap between it and the line either side.
+const PROMOTION_TEXT := "Requires promotion"
 const NEXT_LEVEL_TEXT := "Opens in next level"
 const SHIPMENT_TEXT := "New shipment in %d deliveries"
 const SHIPMENT_ONE_TEXT := "New shipment in 1 delivery"
@@ -84,9 +86,10 @@ var grant_shown := false:
 		(%BuyPointButton as Button).visible = value
 		(%SellPointButton as Button).visible = value
 ## How many more passengers the player delivers before the mechanic's call opens the next
-## stage, 0 once it is due, or -1 where that stage waits for the next level. The parent sets
-## it.
+## stage, 0 once it is due, or -1 where no stage waits on his call. The parent sets it.
 var shipment_deliveries := -1
+## The stage the next level brings, once a promotion has opened it, or -1. The parent sets it.
+var next_level_stage := -1
 ## The credits a research point trades for there, either way: the buttons say so. Buying is off
 ## while the player has fewer credits, selling while they have no point. The parent sets it.
 var point_price := 0:
@@ -198,9 +201,10 @@ func commit() -> void:
 	(%ResourceBar as ResourceBar).commit()
 
 
-## The "Game paused" tag, for a guide card to point at.
-func get_paused_tag() -> Control:
-	return %PausedTag
+## The header's title: its flask, "Research" and the "Game paused" tag, for a guide card to
+## point at.
+func get_title() -> Control:
+	return %Title
 
 
 ## The tile of [param upgrade], or null where no tree shown has it.
@@ -316,8 +320,10 @@ func _refresh() -> void:
 
 # What the tag over [param stage] says, while it is still to open.
 func _promotion_text(stage: int) -> String:
-	if stage != research.get_open_stages() or shipment_deliveries < 0:
+	if stage == next_level_stage:
 		return NEXT_LEVEL_TEXT
+	if stage != research.get_open_stages() or shipment_deliveries < 0:
+		return PROMOTION_TEXT
 	if shipment_deliveries == 0:
 		return SHIPMENT_DUE_TEXT
 	if shipment_deliveries == 1:
@@ -403,7 +409,7 @@ func _make_promotion_line(stage: int) -> Control:
 	var label := Label.new()
 	label.theme_type_variation = &"SmallStrongLabel"
 	label.add_theme_color_override(&"font_color", PROMOTION_INK)
-	label.text = NEXT_LEVEL_TEXT
+	label.text = PROMOTION_TEXT
 	_promotion_labels[stage] = label
 	content.add_child(label)
 	tag.add_child(content)

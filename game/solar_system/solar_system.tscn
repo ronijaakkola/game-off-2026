@@ -373,14 +373,13 @@ lab_badges = NodePath("../Hud/LabBadges")
 dock_panel = NodePath("../Hud/TopRight/Stack/DockPanel")
 resource_bar = NodePath("../Hud/TopCentre/ResourceBar")
 
-[node name="ResearchGuide" type="Node" parent="." unique_id=1846885118 node_paths=PackedStringArray("mechanic", "bus", "star_map", "dock_panel", "lab_badges", "research_lab", "research_screen", "resource_bar", "guide", "saver")]
+[node name="ResearchGuide" type="Node" parent="." unique_id=1846885118 node_paths=PackedStringArray("mechanic", "bus", "star_map", "dock_panel", "lab_badges", "research_screen", "resource_bar", "guide", "saver")]
 script = ExtResource("145_research_guide")
 mechanic = NodePath("../MechanicCall")
 bus = NodePath("../Bus")
 star_map = NodePath("../StarMap")
 dock_panel = NodePath("../Hud/TopRight/Stack/DockPanel")
 lab_badges = NodePath("../Hud/LabBadges")
-research_lab = NodePath("../ResearchLab")
 research_screen = NodePath("../Hud/ResearchScreen")
 resource_bar = NodePath("../Hud/TopCentre/ResourceBar")
 guide = NodePath("../Hud/GuideCard")
