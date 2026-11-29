@@ -33,6 +33,9 @@ const FLATTEN := 0.6
 const GROW_SECONDS := 0.2
 const FADE_SECONDS := 0.35
 const SHADER := preload("res://game/bus/bus_shield.gdshader")
+## Played as it is raised, and as it drops.
+const UP_SOUND := preload("res://game/bus/shield_up.ogg")
+const DOWN_SOUND := preload("res://game/bus/shield_down.ogg")
 
 ## The bus it is on, whose tank it burns.
 @export var bus: FrameshiftBus
@@ -129,6 +132,7 @@ func raise() -> void:
 	if not is_ready():
 		return
 	_up = true
+	Audio.play_sfx(UP_SOUND)
 	_bubble.global_position = bus.global_position
 	_bubble.visible = true
 	if _look:
@@ -146,6 +150,7 @@ func lower() -> void:
 		return
 	_up = false
 	bus.get_fuel_tank().burn_scale = 1.0
+	Audio.play_sfx(DOWN_SOUND)
 	if _look:
 		_look.kill()
 	_look = create_tween().set_parallel().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
