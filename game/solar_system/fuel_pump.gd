@@ -69,7 +69,7 @@ func _process(delta: float) -> void:
 	var tank := bus.get_fuel_tank()
 	var docked: Planet = bus.get_docked_planet() if bus.is_at_planet() else null
 	var reason := get_stop(docked, tank, ledger) if docked else ""
-	var fill_cost := ceili((tank.capacity - tank.fuel) * docked.fuel_price) if docked else 0
+	var fill_cost := _fill_cost(docked, tank) if docked else 0
 	var payer := FREE_TEXT if free_fill else BossPickUp.PAYS_TEXT if _boss_pays() else ""
 	var can_fuel := docked != null and reason.is_empty()
 	var stop := reason.trim_suffix(".")
@@ -155,6 +155,13 @@ func _get_speed() -> float:
 # Whether The Boss pays for the fuel, not the player.
 func _boss_pays() -> bool:
 	return boss_pick_up != null and boss_pick_up.pays()
+
+
+# What filling [param tank] at [param planet] takes off the credits: the bill it adds up to
+# with what is carried over from the last refuel, in whole credits as the bill is paid. It
+# holds while the pump runs, as the bill so far grows by what the tank still needs less.
+func _fill_cost(planet: Planet, tank: FuelTank) -> int:
+	return floori(_owed + (tank.capacity - tank.fuel) * planet.fuel_price)
 
 
 # Whether the fuel costs the player nothing: filling for free, or The Boss pays.

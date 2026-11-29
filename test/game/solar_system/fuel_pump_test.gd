@@ -53,6 +53,29 @@ func test_the_fuel_button_is_off_without_credits() -> void:
 	assert_bool(button.disabled).is_false()
 
 
+# The button showed the fill rounded up while the bill rounds down, so a fill of 7.5
+# credits showed 8 and took 7.
+func test_the_cost_shown_is_what_filling_the_tank_takes_off() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var bus := runner.find_child("Bus") as FrameshiftBus
+	var planet := bus.get_docked_planet()
+	var tank := bus.get_fuel_tank()
+	tank.fuel = tank.capacity - 7.5 / planet.fuel_price
+	var ledger := (runner.scene() as SolarSystem).get_ledger()
+	ledger.credits = 100
+	await runner.simulate_frames(2)
+	var shown := int((runner.find_child("CostLabel") as Label).text)
+
+	var pump := runner.find_child("FuelPump") as FuelPump
+	while tank.fuel < tank.capacity:
+		pump.run(0.1, planet, true, tank, ledger)
+	pump.stop(ledger)
+
+	assert_int(shown).is_equal(7)
+	assert_int(100 - ledger.credits).is_equal(shown)
+
+
 func test_holding_fuel_in_the_dock_panel_buys_fuel_until_let_go() -> void:
 	var runner := scene_runner(SCENE)
 	await runner.simulate_frames(2)
@@ -65,7 +88,7 @@ func test_holding_fuel_in_the_dock_panel_buys_fuel_until_let_go() -> void:
 	var button := runner.find_child("FuelButton") as FuelButton
 	var label := button.find_child("Label") as Label
 	assert_bool(button.is_visible_in_tree()).is_true()
-	var cost := ceili(tank.capacity * 0.5 * bus.get_docked_planet().fuel_price)
+	var cost := floori(tank.capacity * 0.5 * bus.get_docked_planet().fuel_price)
 	assert_str(label.text).is_equal(FuelButton.IDLE_TEXT)
 	assert_str((button.find_child("CostLabel") as Label).text).is_equal(
 		CreditsCounter.group_digits(cost)

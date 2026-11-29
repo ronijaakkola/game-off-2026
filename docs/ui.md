@@ -311,7 +311,7 @@ The planet's station: it hangs under the goal panel in the top right corner whil
 
 ### Fuel button
 
-In the dock panel: "Hold to fuel", centred, and at the button's right edge what filling the tank costs there by a 12 px gold dollar sign, 3 px before the number ("$ 51"); or "Hold to fuel (Boss pays)", with no price, while The Boss is on board, and "Hold to fuel (free)" while the pump fills the tank by itself at home at the end of the tutorial, its fill rising with the tank.
+In the dock panel: "Hold to fuel", centred, and at the button's right edge what filling the tank there takes off the credits, as the bill is paid, by a 12 px gold dollar sign, 3 px before the number ("$ 51"); or "Hold to fuel (Boss pays)", with no price, while The Boss is on board, and "Hold to fuel (free)" while the pump fills the tank by itself at home at the end of the tutorial, its fill rising with the tank.
 
 - It is the tank's gauge too: a faint fill behind the label, as wide as the share of a full tank the bus holds, in the fuel's colour, amber at a quarter of a tank or less as the bus bar's gauge is. Off, the fill is about a third as strong and the label stays readable, so the button is quieter than an enabled one.
 - Held, the label morphs into the fuel's percentage, counting up, and morphs back when let go. The cost fades out over 0.12 s as it goes, and back in over 0.24 s as the words return.
