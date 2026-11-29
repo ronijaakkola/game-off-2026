@@ -21,7 +21,8 @@ extends Node
 ## planet. A call ends unanswered, at no cost, when its caller leaves the
 ## bus.
 ## A finished quest stays among [method get_quests] for [constant SHOWN_SECONDS], so its
-## row shows how it ended.
+## row shows how it ended. Quests that end as the bus jumps to the next star system, leaving
+## whoever is on board behind ([method leave_all_behind]), end quietly and show no more.
 
 ## A quest was taken on, or the one under way ended.
 signal changed
@@ -129,6 +130,8 @@ var _rescue_wait := 0.0
 var _shown: Dictionary[Quest, float] = {}
 # Whoever holds calls off for now, as while their own call rings.
 var _holders: Dictionary[Object, bool] = {}
+# Whether quests ending now end with no notice and nothing over the bus.
+var _quiet := false
 
 
 func _ready() -> void:
@@ -143,9 +146,7 @@ func _process(delta: float) -> void:
 	for quest: Quest in _shown.keys():
 		_shown[quest] -= delta
 		if _shown[quest] <= 0.0:
-			_shown.erase(quest)
-			quests.remove(quest.goal)
-			quest_removed.emit(quest)
+			_unshow(quest)
 	if not bus or not cabin or not _waiting:
 		return
 	var flying := bus.state == FrameshiftBus.State.FLYING and not bus.is_towing()
@@ -173,6 +174,19 @@ func start(planets: Array[Planet], ledger: Ledger, waiting: WaitingPassengers, l
 	_ledger = ledger
 	_waiting = waiting
 	_level = level
+
+
+## Whoever is on board stays behind as the bus jumps to the next star system
+## ([method Cabin.leave_behind]). The quests about them fail with no notice and nothing
+## stamped over the bus, and no finished quest's row shows any more, so the next system
+## starts clear.
+func leave_all_behind() -> void:
+	_quiet = true
+	for passenger: Passenger in cabin.get_passengers():
+		cabin.leave_behind(passenger)
+	_quiet = false
+	for quest: Quest in _shown.keys():
+		_unshow(quest)
 
 
 ## Makes the dice repeatable.
@@ -474,9 +488,12 @@ func _on_goal_failed(goal: Goal) -> void:
 		return
 	if quest.passenger in cabin.get_passengers():
 		quest.passenger.shock(FAIL_SHOCK, HappinessCause.Type.QUEST_FAILED)
-	notices.push("Quest failed: %s" % goal.get_text(), Notice.Kind.WARNING, false, NOTICE_SECONDS)
-	if quick_text:
-		quick_text.show_text(FAILED_TEXT, FAILED_ICON, BusQuickText.Kind.LOSS)
+	if not _quiet:
+		notices.push(
+			"Quest failed: %s" % goal.get_text(), Notice.Kind.WARNING, false, NOTICE_SECONDS
+		)
+		if quick_text:
+			quick_text.show_text(FAILED_TEXT, FAILED_ICON, BusQuickText.Kind.LOSS)
 	_finish(quest)
 
 
@@ -486,6 +503,13 @@ func _under_way(goal: Goal) -> Quest:
 		if quest and quest.goal == goal:
 			return quest
 	return null
+
+
+# [param quest], finished, shows no more.
+func _unshow(quest: Quest) -> void:
+	_shown.erase(quest)
+	quests.remove(quest.goal)
+	quest_removed.emit(quest)
 
 
 # A tour ending leaves the wait for the next passenger's call as it is.

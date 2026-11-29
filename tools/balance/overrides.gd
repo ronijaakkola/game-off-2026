@@ -97,7 +97,7 @@ func apply_to_scene(system: SolarSystem, planets: Array[Planet]) -> void:
 			_set_cost(upgrade)
 	tank.fill()
 	if _after_tutorial():
-		system.get_ledger().earn(roundi(TutorialRules.FARE) + TutorialRules.CAPSULE_CREDITS)
+		system.get_ledger().earn(TutorialRules.CREDITS)
 		system.get_ledger().earn_research()
 
 

@@ -30,7 +30,7 @@ enum State {
 	UNAFFORDABLE,
 	## Researched: its effects are on the bus.
 	RESEARCHED,
-	## Research or its stage isn't open yet: the research screen leaves it out.
+	## Research or its stage isn't open yet: a silhouette once research is, left out before.
 	SHUT,
 }
 

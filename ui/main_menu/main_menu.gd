@@ -1,7 +1,9 @@
 extends Control
 ## The main scene: the logo over the menus' background, and under it the main menu's
-## slanted buttons. With no level in progress Play opens the campaign screen; with one,
-## Continue plays it straight away and names it, and Levels opens the campaign screen.
+## slanted buttons. With no level in progress Play opens the campaign screen, or on a first
+## run, when that screen would offer only Level 1 on the tutorial, plays it straight away;
+## with one, Continue plays it straight away and names it, and Levels opens the campaign
+## screen.
 ## Settings, Controls and Credits open their screens over the background, the menu's rows
 ## staggering out as they come in ([MenuScreen]), and the campaign and credits screens pan
 ## the background to its other half as they open. On the web the [TitleCard] comes first,
@@ -129,7 +131,16 @@ func _on_continue_button_pressed() -> void:
 
 
 func _on_play_button_pressed() -> void:
-	%CampaignScreen.open(%Home, _rows)
+	if _is_first_run():
+		Campaign.play(Campaign.LEVELS[0], true)
+	else:
+		%CampaignScreen.open(%Home, _rows)
+
+
+# Whether the campaign screen would leave nothing to choose: only Level 1 open, and its
+# card without the Play tutorial box until the player has been through the tutorial.
+func _is_first_run() -> bool:
+	return Campaign.count_done() == 0 and not SaveGame.is_tutorial_done()
 
 
 func _on_levels_button_pressed() -> void:

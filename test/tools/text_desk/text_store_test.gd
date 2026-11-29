@@ -20,6 +20,7 @@ const SCENE_SOURCE := """[gd_scene format=3]
 [node name="Root" type="Label"]
 text = "Before"
 visible = false
+lines = Array[String](["First", "Second"])
 """
 
 var _store: Store
@@ -47,6 +48,7 @@ func test_save_changes_only_the_texts() -> void:
 				{path = SCRIPT_PATH, key = "HELLO", old = "Hello.", new = 'Well, "hello" there.'},
 				{path = SCRIPT_PATH, key = "LINES/1", old = "Two.", new = "Second."},
 				{path = SCENE_PATH, key = "node:./text", old = "Before", new = "After\nall"},
+				{path = SCENE_PATH, key = "node:./lines/1", old = "Second", new = 'The "2nd"'},
 			]
 		)
 	)
@@ -55,7 +57,8 @@ func test_save_changes_only_the_texts() -> void:
 	var expected := SCRIPT_SOURCE.replace('"Hello."', '"Well, \\"hello\\" there."')
 	assert_str(script).is_equal(expected.replace('"Two."', '"Second."'))
 	var scene := FileAccess.get_file_as_string(SCENE_PATH)
-	assert_str(scene).is_equal(SCENE_SOURCE.replace('"Before"', '"After\nall"'))
+	var scene_expected := SCENE_SOURCE.replace('"Before"', '"After\nall"')
+	assert_str(scene).is_equal(scene_expected.replace('"Second"', '"The \\"2nd\\""'))
 	assert_str(_store.read(SCENE_PATH, "node:./text")).is_equal("After\nall")
 
 

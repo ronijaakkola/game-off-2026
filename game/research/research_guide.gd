@@ -4,8 +4,9 @@ extends Node
 ## opened research ([signal MechanicCall.research_opened]), which it does with the bus docked at a
 ## lab: under the resource bar's research points, as a feature hint shows, until the player presses
 ## Got it; then on the station's Research button until the research screen opens, the game paused
-## from the first card until then; then in the screen beside its "Game paused" tag until an upgrade
-## is researched, which ends it, as does the screen closing. The bus can't leave ([member
+## from the first card until then; then in the screen right of its "Game paused" tag, as a feature
+## hint shows, with the screen dimmed but for its title and taking no clicks, until the player
+## presses Got it, which ends it, as does the screen closing. The bus can't leave ([member
 ## FrameshiftBus.grounded]) until the screen opens. Away from a lab, as when the debug panel rings
 ## the call there, it ends after the research points. The cards are [TutorialCards] with its own.
 ## It shows once across every run until the player deletes their save data, as a feature hint does
@@ -61,8 +62,9 @@ const CARDS := {
 			"The game is paused while the lab is open, so take your time. Research points are "
 			+ "only used for research, so don't be afraid of spending them!"
 		),
-		side = GuideCard.Side.ABOVE,
-		got_it = false,
+		side = GuideCard.Side.RIGHT,
+		got_it = true,
+		kind = GuideCard.Kind.FEATURE_HINT,
 	},
 	"REMIND_LAB":
 	{
@@ -88,7 +90,6 @@ const CARDS := {
 ## Where the Research button is.
 @export var dock_panel: DockPanel
 @export var lab_badges: LabBadges
-@export var research_lab: ResearchLab
 @export var research_screen: ResearchScreen
 ## Where the research points are.
 @export var resource_bar: ResourceBar
@@ -105,6 +106,10 @@ var _lab: Planet
 var _reminding := false
 # Whether the card on the research points holds the game paused and the music muffled.
 var _held := false
+# Whether the card in the research screen holds the pause and the music muffled, and the dim
+# under it.
+var _screen_held := false
+var _dim: HintDim
 
 
 func _ready() -> void:
@@ -120,6 +125,7 @@ func _ready() -> void:
 # The pause and the muffled music are the guide's, so they go with the scene.
 func _exit_tree() -> void:
 	_let_go()
+	_let_go_of_screen()
 
 
 func _process(_delta: float) -> void:
@@ -136,10 +142,6 @@ func _process(_delta: float) -> void:
 
 ## Starts it, on the research points.
 func start() -> void:
-	# Here, not when ready: the lab makes its research once it is ready, after this node.
-	var research := research_lab.get_research()
-	if not research.researched.is_connected(_on_researched):
-		research.researched.connect(_on_researched)
 	_reminding = false
 	guide.ring = false
 	set_process(true)
@@ -235,11 +237,41 @@ func _open_button_card(delay: float) -> void:
 		_open_card(dock_panel.get_research_row())
 
 
-# Once the screen has grown in, the card beside its "Game paused" tag.
+# Once the screen has grown in, the card right of its "Game paused" tag, as a feature hint
+# shows: the game held paused, the music muffled, a ring round the title, and the screen dimmed
+# but for it, the dim taking the clicks so only Got it goes on.
 func _open_screen_card() -> void:
 	await get_tree().create_timer(SCREEN_DELAY).timeout
-	if _step == Step.SCREEN:
-		_open_card(research_screen.get_paused_tag())
+	if _step != Step.SCREEN:
+		return
+	var title := research_screen.get_title()
+	if not is_instance_valid(_dim):
+		_dim = HintDim.new()
+		# Before the card, over the screen: a click goes to whatever is last in the tree under
+		# the pointer, whatever is drawn on top, so after it the dim would take Got it's.
+		guide.add_sibling(_dim)
+		guide.get_parent().move_child(_dim, guide.get_index())
+	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_dim.target = title
+	_dim.fade_in()
+	_screen_held = true
+	PauseMenu.hold(self)
+	Audio.muffle_music(true)
+	guide.ring = true
+	_open_card(title)
+
+
+# The screen's card lets go: the pause, unless something else holds it, the music and the dim.
+func _let_go_of_screen() -> void:
+	if not _screen_held:
+		return
+	_screen_held = false
+	PauseMenu.release(self)
+	Audio.muffle_music(false)
+	guide.ring = _reminding
+	if is_instance_valid(_dim):
+		_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_dim.fade_out()
 
 
 # Whether the bus is docked at a planet with a lab.
@@ -267,6 +299,7 @@ func _finish() -> void:
 	set_process(false)
 	_cards.close()
 	_let_go()
+	_let_go_of_screen()
 	bus.grounded = false
 	if _reminding:
 		_reminding = false
@@ -301,12 +334,7 @@ func _on_guide_acknowledged() -> void:
 		_finish()
 	elif _step == Step.POINTS and _is_at_lab():
 		_go_to(Step.BUTTON)
-	elif _step == Step.POINTS:
-		_finish()
-
-
-func _on_researched(_upgrade: Upgrade) -> void:
-	if _step == Step.SCREEN:
+	elif _step == Step.POINTS or _step == Step.SCREEN:
 		_finish()
 
 

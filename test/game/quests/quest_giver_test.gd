@@ -29,6 +29,27 @@ func test_docking_at_their_destination_first_fails_an_errand_before_they_rate() 
 	assert_float(passenger.happiness).is_equal_approx(before + QuestGiver.FAIL_SHOCK, 0.01)
 
 
+# Leaving someone behind at a jump once said so in red as the next system began.
+func test_a_quest_left_behind_at_a_jump_fails_quietly_and_shows_no_more() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var cabin := runner.find_child("Cabin") as Cabin
+	var bus := runner.find_child("Bus") as FrameshiftBus
+	var giver := runner.find_child("QuestGiver") as QuestGiver
+	var notices := runner.find_child("Notices") as NoticeStack
+	var passenger := await _board_someone(runner)
+	var quest := _errand(passenger, _other_planet(runner, passenger, bus))
+	giver.take_on(quest)
+	var before := notices.get_notices().size()
+
+	giver.leave_all_behind()
+
+	assert_int(quest.goal.state).is_equal(Goal.State.FAILED)
+	assert_array(cabin.get_passengers()).is_empty()
+	assert_int(notices.get_notices().size()).is_equal(before)
+	assert_array(giver.get_quests()).is_empty()
+
+
 func test_docking_at_the_errand_completes_it_and_they_ride_on_with_no_stop_counted() -> void:
 	var runner := scene_runner(SCENE)
 	await runner.simulate_frames(2)
