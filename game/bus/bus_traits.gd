@@ -69,6 +69,12 @@ enum Type {
 	GATE_MOVER = 25,
 	## Flying near a planet, the bus flies faster for a while ([Slingshot]).
 	SLINGSHOT = 26,
+	## The bus has a shield, and the bus bar its Shield key ([BusShield]).
+	HEAT_SHIELD = 27,
+	## The bus's shield keeps the rocks off too ([BusShield]).
+	ASTEROID_SHIELD = 28,
+	## The bus's shield stays up longer and is ready again sooner ([BusShield]).
+	SHIELD_CAPACITORS = 29,
 }
 
 # How many times each trait the bus has was added and not yet taken out.

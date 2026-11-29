@@ -87,6 +87,7 @@
 [ext_resource type="PackedScene" uid="uid://lew76c88ihm5" path="res://game/solar_system/star_card.tscn" id="203_star_card"]
 [ext_resource type="Script" uid="uid://buxcmkv2r1gil" path="res://game/stargate/star_travel.gd" id="204_star_travel"]
 [ext_resource type="Script" uid="uid://bkk018b4qa5jw" path="res://game/bus/bus_horn.gd" id="205_horn"]
+[ext_resource type="Script" uid="uid://w31cfclcwa6k" path="res://game/bus/bus_shield.gd" id="206_shield"]
 [ext_resource type="PackedScene" uid="uid://mbepe1hlt8km" path="res://game/solar_system/systems/horizon.tscn" id="210_horizon"]
 [ext_resource type="Script" uid="uid://b480v1cxsw05l" path="res://game/stargate/headquarters_trip.gd" id="211_headquarters_trip"]
 [ext_resource type="Script" uid="uid://bt3v4ulb3e6i2" path="res://game/solar_system/star_flags.gd" id="212_star_flags"]
@@ -191,12 +192,13 @@ quest_giver = NodePath("../../QuestGiver")
 [node name="Lyra" parent="World" unique_id=616666113 instance=ExtResource("115_lyra")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, -41)
 
-[node name="AsteroidField" parent="World/Lyra" unique_id=2124261091 node_paths=PackedStringArray("bus", "cabin", "quick_text", "orbit_clock") instance=ExtResource("150_asteroid_field")]
+[node name="AsteroidField" parent="World/Lyra" unique_id=2124261091 node_paths=PackedStringArray("bus", "cabin", "quick_text", "orbit_clock", "shield") instance=ExtResource("150_asteroid_field")]
 belt = SubResource("Resource_lyra_belt")
 bus = NodePath("../../../Bus")
 cabin = NodePath("../../../Cabin")
 quick_text = NodePath("../../../Hud/BusQuickText")
 orbit_clock = NodePath("../../../OrbitClock")
+shield = NodePath("../../../BusShield")
 orbit_period = 680.0
 rock_count = 400
 pebble_count = 340
@@ -208,12 +210,13 @@ visible = false
 [node name="Sol" parent="World" unique_id=1231504114 instance=ExtResource("116_sol")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, 0, -30)
 
-[node name="AsteroidField" parent="World/Sol" unique_id=1687077984 node_paths=PackedStringArray("bus", "cabin", "quick_text", "orbit_clock") instance=ExtResource("150_asteroid_field")]
+[node name="AsteroidField" parent="World/Sol" unique_id=1687077984 node_paths=PackedStringArray("bus", "cabin", "quick_text", "orbit_clock", "shield") instance=ExtResource("150_asteroid_field")]
 belt = SubResource("Resource_sol_belt")
 bus = NodePath("../../../Bus")
 cabin = NodePath("../../../Cabin")
 quick_text = NodePath("../../../Hud/BusQuickText")
 orbit_clock = NodePath("../../../OrbitClock")
+shield = NodePath("../../../BusShield")
 orbit_period = 700.0
 bump_shock = -4.0
 rock_count = 130
@@ -222,12 +225,13 @@ height = 0.2
 rock_color = Color(0.56, 0.5, 0.45, 1)
 shadow_color = Color(0.851, 0.639, 0.722, 1)
 
-[node name="OuterAsteroidField" parent="World/Sol" unique_id=1002926994 node_paths=PackedStringArray("bus", "cabin", "quick_text", "orbit_clock") instance=ExtResource("150_asteroid_field")]
+[node name="OuterAsteroidField" parent="World/Sol" unique_id=1002926994 node_paths=PackedStringArray("bus", "cabin", "quick_text", "orbit_clock", "shield") instance=ExtResource("150_asteroid_field")]
 belt = SubResource("Resource_sol_outer_belt")
 bus = NodePath("../../../Bus")
 cabin = NodePath("../../../Cabin")
 quick_text = NodePath("../../../Hud/BusQuickText")
 orbit_clock = NodePath("../../../OrbitClock")
+shield = NodePath("../../../BusShield")
 orbit_period = 950.0
 bump_shock = -4.0
 rock_count = 170
@@ -434,12 +438,13 @@ test_destination = NodePath("../World/Vela/Giant")
 test_flyby_planet = NodePath("../World/Vela/Frost")
 pick_up_markers = NodePath("../Hud/PickUpMarkers")
 
-[node name="HeatZone" type="Node" parent="." unique_id=743044272 node_paths=PackedStringArray("bus", "star_map", "map_zoom", "zone")]
+[node name="HeatZone" type="Node" parent="." unique_id=743044272 node_paths=PackedStringArray("bus", "star_map", "map_zoom", "zone", "shield")]
 script = ExtResource("114_heat_zone")
 bus = NodePath("../Bus")
 star_map = NodePath("../StarMap")
 map_zoom = NodePath("../MapZoom")
 zone = NodePath("../World/HeatZoneDisc")
+shield = NodePath("../BusShield")
 
 [node name="HeatWarning" type="Node" parent="." unique_id=165021034 node_paths=PackedStringArray("bus", "notices", "cabin", "portrait_studio", "hints", "bus_bars")]
 script = ExtResource("116_heat_warning")
@@ -717,6 +722,10 @@ script = ExtResource("slingshot")
 bus = NodePath("../Bus")
 star_map = NodePath("../StarMap")
 
+[node name="BusShield" type="Node3D" parent="." unique_id=1981062534 node_paths=PackedStringArray("bus")]
+script = ExtResource("206_shield")
+bus = NodePath("../Bus")
+
 [node name="SystemJump" parent="." unique_id=380382441 node_paths=PackedStringArray("bus", "rig", "hud") instance=ExtResource("119_jump")]
 unique_name_in_owner = true
 bus = NodePath("../Bus")
@@ -887,11 +896,12 @@ layout_mode = 2
 size_flags_horizontal = 4
 research_hidden = true
 
-[node name="BusStatusPanel" parent="Hud" unique_id=923292603 node_paths=PackedStringArray("bus", "horn") instance=ExtResource("19_status")]
+[node name="BusStatusPanel" parent="Hud" unique_id=923292603 node_paths=PackedStringArray("bus", "horn", "shield") instance=ExtResource("19_status")]
 unique_name_in_owner = true
 anchors_preset = 7
 bus = NodePath("../../Bus")
 horn = NodePath("../../BusHorn")
+shield = NodePath("../../BusShield")
 
 [node name="GadgetRow" parent="Hud" unique_id=1272176818 node_paths=PackedStringArray("gadgets", "bus", "beside") instance=ExtResource("gadgets_row")]
 unique_name_in_owner = true
@@ -958,6 +968,6 @@ star_map = NodePath("../StarMap")
 game_saver = NodePath("../GameSaver")
 
 [connection signal="destination_previewed" from="QuestWay" to="TripArc" method="show_destination"]
-[connection signal="destination_previewed" from="Hud/PassengerPanel" to="TripArc" method="show_destination"]
 [connection signal="spot_previewed" from="QuestWay" to="TripArc" method="show_destination_spot"]
+[connection signal="destination_previewed" from="Hud/PassengerPanel" to="TripArc" method="show_destination"]
 [connection signal="pressed" from="Hud/PauseButton" to="PauseMenu" method="open"]
