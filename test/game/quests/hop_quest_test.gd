@@ -74,7 +74,7 @@ func test_someone_going_nowhere_comes_back_from_a_save() -> void:
 	var passenger := _ask()
 	var types: Dictionary[String, PassengerType] = {passenger.type.resource_path: passenger.type}
 
-	var back := Passenger.from_save(passenger.to_save(), types, {})
+	var back := PassengerSave.from_save(PassengerSave.to_save(passenger), types, {})
 
 	assert_object(back).is_not_null()
 	assert_object(back.destination).is_null()

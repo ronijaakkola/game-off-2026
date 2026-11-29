@@ -25,9 +25,10 @@ signal boarded(passenger: Passenger)
 signal getting_off(passenger: Passenger)
 ## [param passenger] got off at their destination and paid [param payout] credits.
 signal delivered(passenger: Passenger, payout: int)
-## The player kicked [param passenger] off the bus mid-ride ([method kick]). They pay
-## nothing and rate nothing, and the rest take a [constant KICK_SHOCK].
-signal kicked(passenger: Passenger)
+## [param passenger] was kicked off the bus mid-ride ([method kick]). They pay nothing and
+## rate nothing. By the player, the rest take a [constant KICK_SHOCK]; with
+## [param made_room], a VIP or The Boss kicked them to make room ([Seating]), and nobody does.
+signal kicked(passenger: Passenger, made_room: bool)
 ## [param passenger] stayed behind in space, as the bus jumped to the next star system or
 ## as they hopped out ([method leave_behind]). They pay nothing and rate nothing.
 signal left_behind(passenger: Passenger)
@@ -239,9 +240,10 @@ func get_serving_amenity(passenger: Passenger) -> Amenity:
 
 
 ## The player kicks [param passenger] off the bus: they leave their seat at once, wherever
-## the bus is, paying and rating nothing, and everyone left takes [constant KICK_SHOCK]
-## when [param shocks]. False, and nothing happens, when they aren't on board, as when they
-## are already getting off at a stop.
+## the bus is, paying and rating nothing, and everyone left takes [constant KICK_SHOCK].
+## Without [param shocks], someone boarding kicked them to make room, and nobody takes it.
+## False, and nothing happens, when they aren't on board, as when they are already getting
+## off at a stop.
 func kick(passenger: Passenger, shocks := true) -> bool:
 	if passenger not in _passengers:
 		return false
@@ -249,7 +251,7 @@ func kick(passenger: Passenger, shocks := true) -> bool:
 	_forget(passenger)
 	if shocks:
 		shock(KICK_SHOCK)
-	kicked.emit(passenger)
+	kicked.emit(passenger, not shocks)
 	return true
 
 
@@ -272,15 +274,16 @@ func shock(amount: float) -> void:
 		passenger.shock(amount)
 
 
-## A rock knocks the bus: everyone on board takes a shock of [param amount], but for
-## whoever loves the rocks ([member fondness]), whom it lifts by as much, at once and in
-## what they can reach for the rest of their ride, as a quest done does, and sets dancing
-## for a moment.
-## A shock wears off as happiness climbs back; the lift stays, so it is felt.
-func bump(amount: float) -> void:
+## A rock knocks the bus: everyone on board takes a shock of [param amount] and is
+## [member Passenger.shaken] for [param shaken_seconds] of flying, getting over it slowly,
+## but for whoever loves the rocks ([member fondness]), whom it lifts by as much, at once
+## and in what they can reach for the rest of their ride, as a quest done does, and sets
+## dancing for a moment. The lift stays, so it is felt.
+func bump(amount: float, shaken_seconds := 0.0) -> void:
 	for passenger: Passenger in _passengers:
 		if not fondness.has(passenger, Fondness.Kind.ROCKS):
 			passenger.shock(amount)
+			passenger.shaken = maxf(passenger.shaken, shaken_seconds)
 			continue
 		passenger.quest_bonus -= amount
 		passenger.happiness = minf(passenger.happiness - amount, Passenger.MAX_HAPPINESS)

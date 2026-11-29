@@ -87,6 +87,27 @@ func test_a_quest_fails_when_its_passenger_is_kicked_and_stays_failed() -> void:
 	assert_int(goal.state).is_equal(Goal.State.FAILED)
 
 
+func test_a_bump_completes_when_someone_boarding_kicks_its_passenger_off() -> void:
+	var castaway := _board(_passenger())
+	var goal := BumpGoal.new(castaway)
+	_tracker.add(goal)
+
+	# As a VIP does to make room ([Seating]).
+	_cabin.kick(castaway, false)
+
+	assert_int(goal.state).is_equal(Goal.State.COMPLETED)
+
+
+func test_a_bump_fails_when_the_player_kicks_its_passenger_off() -> void:
+	var castaway := _board(_passenger())
+	var goal := BumpGoal.new(castaway)
+	_tracker.add(goal)
+
+	_cabin.kick(castaway)
+
+	assert_int(goal.state).is_equal(Goal.State.FAILED)
+
+
 func test_a_rating_goal_starts_from_the_ledger_and_follows_it() -> void:
 	_ledger.rate(5.0)
 	_ledger.rate(5.0)

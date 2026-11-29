@@ -3,15 +3,17 @@ extends Node3D
 ## The capsules adrift in the star system the bus works in ([Capsule]). Once the run proper
 ## starts, a new one appears every [member min_interval] to [member max_interval] seconds
 ## while fewer than that system's [member max_capsules] drift, somewhere open: between the
-## heat zone and the edge the camera stops at, clear of the planets and away from the bus.
+## heat zone and the edge the camera stops at, clear of the planets and away from the bus
+## ([CapsulePlace]). The run's first answered call fills them up at once.
 ## Each drifts for [member lifetime] seconds and is gone uncollected.
 ## Every capsule looks alike, and what it holds is rolled as the bus collects it: the
 ## [Castaway] by [method get_castaway_chance], which climbs with every capsule that held
 ## someone else ([member castaway_misses]) until it is certain, else credits, research
 ## points or fuel, as likely one as another. Research points need research open, and fuel a
 ## tank neither full nor dry ([method _get_rewards]). The castaway turns up once in a star
-## system ([member castaway_found]), not before the player has been taught quests (the
-## quests feature hint, [member hints]), and only when they can board and call at once
+## system ([member castaway_found]), not before the player has answered a passenger's call
+## ([member call_answered]) or been taught quests (the quests feature hint,
+## [member hints]), and only when they can board and call at once
 ## ([method _can_rescue]): otherwise the roll is among the rest, and counts as a miss until
 ## they are found.
 ## Credits and research points go into the ledger at once, by the star system
@@ -35,15 +37,6 @@ const REWARD_CREDITS: Array[int] = [50, 115, 230]
 const REWARD_RESEARCH: Array[int] = [1, 2, 3]
 ## The share of a full tank a capsule of fuel holds.
 const REWARD_FUEL := 0.1
-## Units clear of the heat zone's edge, and inside the edge the camera stops at, that a
-## capsule appears.
-const ZONE_MARGIN := 1.5
-const EDGE_MARGIN := 1.0
-## Units clear of a planet's surface, and from the bus, that a capsule appears.
-const PLANET_CLEARANCE := 1.5
-const BUS_CLEARANCE := 5.0
-## How many places a new capsule tries before it waits for the next roll.
-const PLACE_TRIES := 12
 ## How far ahead of the bus the debug panel puts a capsule when no place is open.
 const DEBUG_AHEAD := 2.5
 ## How far apart side by side the debug panel puts capsules ahead of the bus.
@@ -61,10 +54,10 @@ const BUMPED_TEXT := "%s got bumped!"
 ## Whether new capsules appear. Those adrift stay either way.
 @export var enabled := true
 ## How many capsules drift at once in each star system, in the order they open.
-@export var max_capsules: Array[int] = [3, 3, 3]
+@export var max_capsules: Array[int] = [4, 4, 4]
 ## Seconds between one capsule appearing and the next, a random value between the two.
-@export_range(1.0, 600.0, 1.0) var min_interval := 25.0
-@export_range(1.0, 600.0, 1.0) var max_interval := 45.0
+@export_range(1.0, 600.0, 1.0) var min_interval := 20.0
+@export_range(1.0, 600.0, 1.0) var max_interval := 30.0
 ## Seconds a capsule drifts before it is gone uncollected.
 @export_range(5.0, 600.0, 1.0) var lifetime := 90.0
 ## Units a second a capsule drifts: a fraction of the slowest planet.
@@ -103,6 +96,9 @@ var castaway_misses := 0
 ## Whether the castaway has turned up in the star system the bus works in: they do once in
 ## each. Kept with the run.
 var castaway_found := false
+## Whether the player has answered a passenger's call this run, which lets the castaway turn
+## up. The first answer fills the star system with capsules. Kept with the run.
+var call_answered := false
 
 ## Where credits and research points go. [method start] sets it too.
 var ledger: Ledger
@@ -129,6 +125,7 @@ func _ready() -> void:
 	if quest_giver:
 		quest_giver.rescue_answered.connect(_on_rescue_answered)
 		quest_giver.quest_added.connect(_on_quest_added)
+		quest_giver.call_answered.connect(_on_call_answered)
 	DebugPanel.add_button(
 		"Credits capsule", _debug_spawn.bind(Capsule.Contents.CREDITS), self, DEBUG_GROUP
 	)
@@ -396,7 +393,21 @@ func _can_be_bumped() -> bool:
 
 
 func _has_taught_quests() -> bool:
-	return not hints or hints.has_taught(&"quests")
+	return call_answered or not hints or hints.has_taught(&"quests")
+
+
+# The player answered a passenger's call: the castaway can turn up from now on, and on the
+# run's first answer the star system fills with capsules, so one is likely on the way.
+func _on_call_answered() -> void:
+	if call_answered:
+		return
+	call_answered = true
+	if not _started or not enabled or not bus:
+		return
+	for i: int in _for_level(max_capsules) - _capsules.size():
+		var at: Variant = _find_place()
+		if at != null:
+			spawn(at, Capsule.Contents.UNDECIDED)
 
 
 func _is_castaway_aboard() -> bool:
@@ -414,30 +425,7 @@ func _for_level(by_level: Array[int]) -> int:
 
 # Somewhere open in the bus's star system for a new capsule, or null when no try finds one.
 func _find_place() -> Variant:
-	var system := _get_system()
-	var centre := system.global_position
-	var inner := system.zone_radius + ZONE_MARGIN
-	var outer := maxf(system.bounds_radius - EDGE_MARGIN, inner)
-	for i: int in PLACE_TRIES:
-		var angle := _rng.randf() * TAU
-		# Even over the ring's area, not crowded toward its middle.
-		var radius := sqrt(_rng.randf_range(inner * inner, outer * outer))
-		var at := Vector3(centre.x + cos(angle) * radius, 0.0, centre.z + sin(angle) * radius)
-		if _is_open(at, system):
-			return at
-	return null
-
-
-func _is_open(at: Vector3, system: StarSystem) -> bool:
-	var from_bus := Vector3(bus.global_position.x, 0.0, bus.global_position.z)
-	if at.distance_to(from_bus) < BUS_CLEARANCE:
-		return false
-	for planet: Planet in system.get_planets():
-		var body := planet.get_body_global_position()
-		var flat := Vector3(body.x, 0.0, body.z)
-		if at.distance_to(flat) < planet.get_body_radius() + PLANET_CLEARANCE:
-			return false
-	return true
+	return CapsulePlace.find(_get_system(), bus.global_position, _rng)
 
 
 # The star system the bus works in, or once they are joined, the one nearest it.

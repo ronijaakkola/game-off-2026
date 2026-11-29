@@ -79,7 +79,7 @@ const DEBUG_UNLOCK_ALL_TEXT := "Unlock all"
 @export var dock_panel: DockPanel
 @export var resource_bar: ResourceBar
 ## How many passengers the run has delivered before the first call opens research.
-@export var research_deliveries := 10
+@export var research_deliveries := 7
 ## How many passengers the player has delivered in a system after the first before the
 ## call that opens its stage. Counted from the rides rated since the bus came into the
 ## system, as a system's goals may ask for no deliveries; the save keeps the count.

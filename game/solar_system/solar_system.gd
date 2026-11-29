@@ -357,6 +357,7 @@ func _start_passengers() -> void:
 	cabin.unloaded.connect(func() -> void: bus.unloading = false)
 	cabin.stop_finished.connect(_on_stop_finished)
 	(%PassengerPanel as PassengerPanel).cabin = cabin
+	(%PassengerPanel as PassengerPanel).traits = bus.get_stats().get_traits()
 	cabin.follow(bus.get_stats())
 	(%FuelPump as FuelPump).ledger = _ledger
 	var saver := %GameSaver as GameSaver
@@ -373,6 +374,9 @@ func _start_passengers() -> void:
 func _on_tutorial_finished() -> void:
 	(%GameSaver as GameSaver).finish_tutorial()
 	_start_as_after_tutorial()
+	# Skipped before the ride, its rating is new to the HUD, which shows it only once
+	# committed, as on getting off.
+	(%ResearchLab as ResearchLab).commit()
 	close_planet()
 	close_bus()
 	(%MapZoom as MapZoom).zoom_out()
@@ -437,7 +441,7 @@ func _on_delivered(passenger: Passenger, payout: int) -> void:
 	_ledger.earn_research((%Cabin as Cabin).get_research_points(passenger))
 
 
-func _on_kicked(passenger: Passenger) -> void:
+func _on_kicked(passenger: Passenger, _made_room: bool) -> void:
 	var bus := %Bus as FrameshiftBus
 	var figure := KICKED_PASSENGER.instantiate() as KickedPassenger
 	figure.light_source = bus.get_model().light_source

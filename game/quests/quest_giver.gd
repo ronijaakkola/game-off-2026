@@ -28,6 +28,8 @@ extends Node
 signal changed
 ## [param quest] was taken on.
 signal quest_added(quest: Quest)
+## The player answered a passenger's call, and their quest's transmission opened.
+signal call_answered
 ## The player answered [param passenger], picked up from a capsule adrift: on board now when
 ## [param accepted], and otherwise left where they are.
 signal rescue_answered(passenger: Passenger, accepted: bool)
@@ -43,7 +45,7 @@ const CALL_MAX_SECONDS := 120.0
 ## often there.
 const VIP_LEVEL_WAIT := 1.5
 ## How many passengers the player has delivered before anyone calls.
-const FIRST_CALL_DELIVERIES := 13
+const FIRST_CALL_DELIVERIES := 10
 ## Until the player has delivered this many passengers, the wait from one call or quest
 ## ending to the next call is short, a random value between these two, so a new player
 ## meets a second quest soon after the first.
@@ -92,6 +94,9 @@ const FAILED_ICON := preload("res://shared/icons/circle_x.svg")
 @export var asteroid_field: AsteroidField
 ## Stamps how a quest ended over the bus.
 @export var quick_text: BusQuickText
+## Has the resource bars count a reward into their totals. None, and it shows only with
+## the next stop's earnings.
+@export var research_lab: ResearchLab
 
 ## Whether VIPs call in the star system the bus works in ([VipCalls]), and so passengers
 ## call less often. The [Progression] sets it.
@@ -409,6 +414,8 @@ func _on_call_answered() -> void:
 		return
 	_call = null
 	_open_offer(_plan(_caller))
+	if _offer:
+		call_answered.emit()
 
 
 # The transmission of [param quest] opens for the player to answer, or nobody calls for a
@@ -474,6 +481,10 @@ func _on_goal_completed(goal: Goal) -> void:
 		_ledger.earn(quest.reward_credits)
 		if quest.reward_research > 0:
 			_ledger.earn_research(quest.reward_research)
+	# A quest done at a stop, as its passenger gets off, goes in with the fares once all
+	# are off; one done anywhere else, as a hop in open space, has no stop to take it in.
+	if research_lab and not cabin.is_stopping():
+		research_lab.commit()
 	if quest.passenger in cabin.get_passengers():
 		quest.passenger.admire(done_happiness, true)
 	notices.push("Quest done: %s" % goal.get_text(), Notice.Kind.INFO, false, NOTICE_SECONDS)

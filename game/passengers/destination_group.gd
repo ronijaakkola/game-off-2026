@@ -3,15 +3,21 @@ extends VBoxContainer
 ## The On board panel's passengers going to one planet: a header with the planet's icon,
 ## its name, a rule and how many on board are going there, then their cards. The VIP group
 ## has no planet: a gold star and "VIP", and under a VIP's card the stops of their
-## tour ([TourStrip]). The header
+## tour ([TourStrip]). Under The Boss's card, where they still have the player go
+## ([BossGoalRows]). The header
 ## holds the gap above the group, and each card the gap above itself, so the header opens
 ## with the group's first card ([method fade_in]) and, as the last card's place folds,
 ## [method fold_away] folds it with it, gap and all, and the groups below move up smoothly.
+## The header takes the pointer, so the panel can tell when it is on it
+## ([method is_header_hovered]), and a right click on a planet's header says so
+## ([signal header_clicked]); the cards are left alone for serving.
 
 ## The group's last card has slid out, so nobody on board is going to [member planet].
 signal emptied
 ## The group has folded away after [method fold_away]. It can be freed.
 signal folded
+## The player right-clicked the header of the group going to [member planet].
+signal header_clicked
 
 ## What the VIP group's header says, and its star.
 const VIP_TEXT := "VIP"
@@ -32,6 +38,9 @@ var vip := false
 ## What the header says in place of a planet's name, with no icon, as for The Boss, or
 ## empty. Set it before it is in the tree.
 var title := ""
+## The goals The Boss's card shows theirs from, under it, or none. Set it before a card
+## is added.
+var goals: GoalTracker
 
 var _star: TextureRect
 var _fold := 1.0
@@ -43,6 +52,9 @@ var _gap: Tween
 
 
 func _ready() -> void:
+	var header := %Header as Control
+	header.mouse_entered.connect(_on_header_entered)
+	header.gui_input.connect(_on_header_gui_input)
 	_show_planet()
 	_fit_slot()
 
@@ -62,6 +74,18 @@ func add_card(card: PassengerCard) -> void:
 		card.slid_out.connect(strip.queue_free)
 		add_child(strip)
 		strip.fade_in()
+	if goals and BossPassenger.is_boss(card.passenger):
+		var rows := BossGoalRows.new()
+		rows.goals = goals
+		card.slid_out.connect(rows.queue_free)
+		add_child(rows)
+
+
+## Whether the pointer is on the header.
+func is_header_hovered() -> bool:
+	var hovered := get_viewport().gui_get_hovered_control()
+	var header := %Header as Control
+	return hovered != null and (hovered == header or header.is_ancestor_of(hovered))
 
 
 ## Shows [param count] passengers on board going to [member planet].
@@ -138,6 +162,23 @@ func _show_planet() -> void:
 		label.text = planet.display_name
 	else:
 		label.text = planet.name
+
+
+func _on_header_entered() -> void:
+	if planet:
+		Feedback.hover_sound()
+
+
+func _on_header_gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if not planet or not click or click.button_index != MOUSE_BUTTON_RIGHT:
+		return
+	# Never on to the map, where a right click sets the bus's course.
+	(%Header as Control).accept_event()
+	if not click.pressed:
+		return
+	Feedback.click_sound()
+	header_clicked.emit()
 
 
 func _on_card_slid_out() -> void:

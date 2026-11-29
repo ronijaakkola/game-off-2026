@@ -272,7 +272,7 @@ func test_a_request_open_when_the_game_was_saved_stays_silent_on_load() -> void:
 	var types: Dictionary[String, PassengerType] = {COMMUTER.resource_path: COMMUTER}
 	var planets: Dictionary[String, Planet] = {"Frost": planet}
 	var card: PassengerCard = auto_free(SCENE.instantiate())
-	card.passenger = Passenger.from_save(asking.to_save(), types, planets)
+	card.passenger = PassengerSave.from_save(PassengerSave.to_save(asking), types, planets)
 	card.passenger.race = Race.Type.BLUE
 	add_child(card)
 	await await_idle_frame()
