@@ -168,27 +168,28 @@ func test_a_card_s_photo_background_takes_their_race_s_backdrop_colour() -> void
 	)
 
 
-func test_a_card_s_kick_button_fades_in_outside_the_board() -> void:
+func test_a_card_s_kick_button_fades_in_on_its_name_row() -> void:
 	var runner := scene_runner(SCENE)
 	(runner.scene() as PassengerPanel).kicks_allowed = true
 	var cabin := _cabin(runner)
 	cabin.board(_passenger(auto_free(Planet.new()), 1000.0))
 	await runner.simulate_frames(30, 30)
+	var kick := runner.find_child("KickButton") as Control
+	var at := kick.global_position
+	# Hidden, it keeps its room but lets the pointer through.
+	assert_float(kick.modulate.a).is_equal(0.0)
+	assert_int(kick.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
 
 	var panel := runner.find_child("Panel") as Control
 	runner.simulate_mouse_move(panel.get_global_rect().get_center())
 	await runner.await_input_processed()
-	await runner.simulate_frames(2)
-	var options := runner.find_child("Options") as Control
-	var kick := runner.find_child("KickButton") as Control
-	var start := options.position.x
 	await runner.simulate_frames(20, 20)
-	# It fades in where it stays, clear of the board's edge.
-	assert_bool(options.visible).is_true()
-	assert_float(options.modulate.a).is_equal(1.0)
-	assert_float(options.position.x).is_equal(start)
+	# It fades in where it stays, inside the board.
+	assert_float(kick.modulate.a).is_equal(1.0)
+	assert_int(kick.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
+	assert_vector(kick.global_position).is_equal(at)
 	var board := runner.find_child("Board") as Control
-	assert_float(kick.global_position.x).is_greater(board.global_position.x + board.size.x)
+	assert_bool(board.get_global_rect().encloses(kick.get_global_rect())).is_true()
 
 
 func test_cards_group_by_destination_in_the_order_the_planets_came_up() -> void:
