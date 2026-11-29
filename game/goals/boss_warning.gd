@@ -27,6 +27,10 @@ const ANSWER_SECONDS := 10.0
 ## Seconds the notice that The Boss is off the player's back shows.
 const RECOVERED_SECONDS := 5.0
 const DEBUG_GROUP := "Calls"
+## The debug panel's buttons, with the other resource buttons, that put the player in trouble.
+const DEBUG_RATING_TEXT := "Rating to 1 star"
+const DEBUG_CREDITS_TEXT := "Credits to -100"
+const DEBUG_CREDITS := -100
 const MAIN_MENU_SCENE := "res://ui/main_menu/main_menu.tscn"
 
 const WARNINGS: Dictionary[Reason, String] = {
@@ -60,6 +64,9 @@ const UNANSWERED_OPENING := "When I call, you [shout]pick[/shout] up. "
 const WARNING_ANSWERS: Array[String] = ["Yes boss", "I'll fix it"]
 const RESTART_ANSWER := "Restart level"
 const MAIN_MENU_ANSWER := "Main menu"
+## The firing's answers have the pause menu's icons for the same, as they leave the game.
+const RESTART_ICON := preload("res://ui/icons/rotate_ccw.svg")
+const MAIN_MENU_ICON := preload("res://ui/icons/house.svg")
 const RECOVERED := "The Boss is off your back. For now."
 
 @export var notices: NoticeStack
@@ -98,6 +105,9 @@ var _warned_seconds: Dictionary[Reason, float] = {Reason.RATING: -1.0, Reason.CR
 func _ready() -> void:
 	DebugPanel.add_button("Boss warning", _warn.bind(Reason.CREDITS), self, DEBUG_GROUP)
 	DebugPanel.add_button("Boss fires you", _fire.bind(Reason.CREDITS), self, DEBUG_GROUP)
+	var resources := ResearchLab.DEBUG_RESOURCES_GROUP
+	DebugPanel.add_button(DEBUG_RATING_TEXT, _debug_rate_one_star, self, resources)
+	DebugPanel.add_button(DEBUG_CREDITS_TEXT, _debug_set_credits, self, resources)
 
 
 func _process(delta: float) -> void:
@@ -218,6 +228,8 @@ func _fire(reason: Reason) -> void:
 	call.mood = Passenger.Mood.FURIOUS
 	call.accept_text = RESTART_ANSWER
 	call.decline_text = MAIN_MENU_ANSWER
+	call.accept_icon = RESTART_ICON
+	call.decline_icon = MAIN_MENU_ICON
 	transmission_panel.open(call)
 	var restarts: bool = await transmission_panel.answered
 	var level := _level()
@@ -239,6 +251,19 @@ func _level() -> Level:
 	if level == null:
 		level = Campaign.get_in_progress()
 	return level if level else Campaign.LEVELS[0]
+
+
+# Every recent rating becomes 1 star, as if the last rides all went that badly. With the
+# Bottomless complaints box none of them counts.
+func _debug_rate_one_star() -> void:
+	if ledger:
+		for ride: int in Ledger.RECENT_RATINGS:
+			ledger.rate(1.0)
+
+
+func _debug_set_credits() -> void:
+	if ledger:
+		ledger.credits = DEBUG_CREDITS
 
 
 func _boss() -> Transmission:
