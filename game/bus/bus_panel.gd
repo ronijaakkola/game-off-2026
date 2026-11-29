@@ -47,7 +47,7 @@ const TRAIT_NAMES := {
 	BusTraits.Type.FUEL_FORECAST: "Fuel forecast",
 	BusTraits.Type.WAITING_MARKERS: "Waiting markers",
 	BusTraits.Type.PILLOWS: "Pillows",
-	BusTraits.Type.SLEEPING_PODS: "Sleeping Pods",
+	BusTraits.Type.SLEEPING_PODS: "Sleeping pods",
 	BusTraits.Type.GAMING_SYSTEM: "Space Invaders",
 	BusTraits.Type.ENTERTAINMENT_SYSTEM: "In-flight movies",
 	BusTraits.Type.FOOD_DISPENSER: "Food dispenser",

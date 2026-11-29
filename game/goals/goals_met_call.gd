@@ -28,7 +28,7 @@ const JOIN_OFFER := (
 )
 const TEXT := "What, really? You did it? "
 const UNANSWERED_TEXT := (
-	"You have made this far. Do not start fooling around and " + "[shout]pick[/shout] up. "
+	"You have made it this far. Do not start fooling around and " + "[shout]pick[/shout] up. "
 )
 ## The answer that jumps, the one that stays in the system for now, and the one that joins
 ## every system.

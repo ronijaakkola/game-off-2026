@@ -149,7 +149,7 @@ const CARDS := {
 		text =
 		(
 			"Welcome home! For the future, you can also chain stops together by holding "
-			+ "{queue_key} as you {mouse_right} right click . You can try this later."
+			+ "{queue_key} as you right click {mouse_right}. You can try this later."
 		),
 		side = GuideCard.Side.ABOVE,
 		got_it = true,

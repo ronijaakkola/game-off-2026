@@ -49,7 +49,7 @@ const CEO_OPENING := (
 const CEO_OPENING_ANSWER := "Sure... the real boss?"
 const CEO_OFFER := (
 	"We want to [money]promote[/money] you to be the [money]new boss[/money] of this area of "
-	+ "the space. You would take all responsibilities from this [color=#FFA500][shake rate=20 "
+	+ "space. You would take all responsibilities from this [color=#FFA500][shake rate=20 "
 	+ "level=5]snail[/shake][/color] immediately. \n\nDo you accept?"
 )
 const CEO_OFFER_ANSWER := "But... what happens to the boss?"
