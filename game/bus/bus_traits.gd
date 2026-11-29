@@ -71,13 +71,14 @@ enum Type {
 	SLINGSHOT = 26,
 	## The bus has a shield, and the bus bar its Shield key ([BusShield]).
 	HEAT_SHIELD = 27,
-	## The bus's shield keeps the rocks off too ([BusShield]).
-	ASTEROID_SHIELD = 28,
 	## Flying in a star's heat zone fills the tank ([SolarFuel]).
 	SOLAR_FUEL = 30,
 	## Flying near a passenger's destination, the player can drop them off there
 	## ([ExpressService]).
 	EXPRESS_SERVICE = 31,
+	## With the shield up, the rocks don't slow the bus and it burns less among them
+	## ([BusShield]).
+	ASTEROID_SURFING = 32,
 }
 
 # How many times each trait the bus has was added and not yet taken out.
