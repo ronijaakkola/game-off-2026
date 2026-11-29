@@ -66,6 +66,7 @@
 [ext_resource type="Script" uid="uid://dgsmbbo1mghgj" path="res://game/goals/first_shift_call.gd" id="146_first_shift"]
 [ext_resource type="PackedScene" uid="uid://gthierx1a5bx" path="res://game/quests/flyby_zone.tscn" id="147_flyby_zone"]
 [ext_resource type="Script" uid="uid://b3mxwkjdb6b51" path="res://game/feature_hints/quest_hint.gd" id="148_quest_hint"]
+[ext_resource type="Script" uid="uid://c5k4pc4u2gdcx" path="res://game/quests/quest_way.gd" id="148_quest_way"]
 [ext_resource type="PackedScene" uid="uid://qv3tpe8vkcn4" path="res://game/asteroid_field/asteroid_field.tscn" id="150_asteroid_field"]
 [ext_resource type="Script" uid="uid://djm0drj0kjupe" path="res://game/asteroid_field/asteroid_belt.gd" id="151_asteroid_belt"]
 [ext_resource type="Script" uid="uid://dhmtoofg5xs3b" path="res://game/feature_hints/asteroid_hint.gd" id="152_asteroid_hint"]
@@ -338,6 +339,10 @@ quests = NodePath("../Quests")
 asteroid_field = NodePath("../World/Lyra/AsteroidField")
 quick_text = NodePath("../Hud/BusQuickText")
 research_lab = NodePath("../ResearchLab")
+
+[node name="QuestWay" type="Node" parent="." unique_id=31553285 node_paths=PackedStringArray("quest_giver")]
+script = ExtResource("148_quest_way")
+quest_giver = NodePath("../QuestGiver")
 
 [node name="VipCalls" type="Node" parent="." unique_id=1498751472 node_paths=PackedStringArray("bus", "cabin", "notices", "transmission_panel", "quest_giver", "pick_up_markers")]
 script = ExtResource("170_vip_calls")
@@ -897,5 +902,6 @@ anchors_preset = 3
 star_map = NodePath("../StarMap")
 game_saver = NodePath("../GameSaver")
 
+[connection signal="destination_previewed" from="QuestWay" to="TripArc" method="show_destination"]
 [connection signal="destination_previewed" from="Hud/PassengerPanel" to="TripArc" method="show_destination"]
 [connection signal="pressed" from="Hud/PauseButton" to="PauseMenu" method="open"]

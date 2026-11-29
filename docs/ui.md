@@ -172,7 +172,7 @@ A stamp of a few words with an icon that lands over the bus when something about
   - It rises off the orbit plane like a hop, so it never reads as part of the flat route, and bows sideways where the trip points along the view.
   - A line of rounded dashes with a thin dark outline, as wide on screen at any zoom, from the planet's edge to a ring round the destination.
   - It grows out in half a second, the ring closing in as it arrives; then the dashes flow toward the destination and the ring sends out a slow pulse. Under Reduce motion it fades in whole and holds still.
-  - The pointer on a group's header in the On board panel shows the way from the bus to that planet the same way, in the skin colour of the group's top passenger, following the bus as it flies, in place of any trip shown, which comes back once the pointer leaves.
+  - The pointer on a group's header in the On board panel shows the way from the bus to that planet the same way, in the skin colour of the group's top passenger, following the bus as it flies, in place of any trip shown, which comes back once the pointer leaves. The pointer on a quest's row in the goal panel does the same for the quest's planet, in the skin colour of the passenger who asked, while the quest is under way; a quest with no planet shows none.
 - **While a planet or the bus is open,** the names, lab badges, waiting markers, fuel forecast and trip arc fade out.
 
 ### The zoomed map

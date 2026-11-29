@@ -14,9 +14,10 @@ extends MeshInstance3D
 ## the ring sends out a pulse now and then. Under Reduce motion it fades in whole and holds
 ## still. It follows both planets as they orbit, and the camera after it has moved each
 ## frame. It draws in global space. While the pointer is on a group in the On board panel
-## ([method show_destination]), it shows the way from the [member bus] to that group's
-## planet in its top passenger's race colour, in place of any trip asked for, following the
-## bus as it flies, and goes back to that trip once the pointer leaves.
+## or on a quest's row in the goal panel ([method show_destination]), it shows the way from
+## the [member bus] to that planet in the race colour of whoever is going or asked, in
+## place of any trip asked for, following the bus as it flies, and goes back to that trip
+## once the pointer leaves.
 
 const SHADER := preload("res://game/solar_system/trip_arc.gdshader")
 ## Straight pieces in the arc, and in each ring.
