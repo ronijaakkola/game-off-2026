@@ -115,6 +115,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	research_lab.shipment_deliveries = get_shipment_deliveries()
 	if _notice:
 		# Only while the player can see it: not while the notices are hidden behind a panel.
 		if _notice.is_visible_in_tree():
@@ -143,6 +144,14 @@ func start() -> void:
 	dock_panel.research_hidden = not open
 	resource_bar.research_hidden = not open
 	_start_swell()
+
+
+## How many more passengers the player delivers in the system the bus works in before the
+## call that opens its stage: 0 once it is due, and -1 where no stage here waits on a call.
+func get_shipment_deliveries() -> int:
+	if not _started or not enabled or not _opens_stage():
+		return -1
+	return maxi(stage_deliveries - _delivered_here(), 0)
 
 
 ## Whether the mechanic's call rings or talks.

@@ -45,6 +45,15 @@ var ledger: Ledger:
 			research_screen.ledger = value
 		_fit_complaints_box()
 
+## How many more passengers the player delivers before the mechanic's call opens the next
+## stage in this system, 0 once it is due, or -1 where it waits for the next level, which the
+## research screen says over that stage. The mechanic sets it.
+var shipment_deliveries := -1:
+	set(value):
+		shipment_deliveries = value
+		if research_screen:
+			research_screen.shipment_deliveries = value
+
 var _research: Research
 # The upgrades the player could pay for when they last closed the screen.
 var _seen: Array[Upgrade] = []

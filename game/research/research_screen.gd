@@ -8,7 +8,8 @@ extends Control
 ## the research trees side by side, centred, each in a [ResearchColumn], every stage's rows
 ## showing ([Research]), those of a stage still to open as silhouettes: the rows line up across
 ## them, with a faint line across all of them between two stages, and over a stage still to
-## open the line has a tag in its middle, a lock and "Requires promotion".
+## open the line has a tag in its middle, a lock and what opens it: the next level, or for
+## the stage the mechanic brings in this one, the deliveries left until his shipment.
 ## The pointer over an upgrade opens its tooltip at once. An upgrade held long enough only
 ## asks; the parent researches it. The close button and the pause action (Esc) close it,
 ## unless the pause menu is open over it: then Esc is the menu's. Until the player has
@@ -40,9 +41,13 @@ const COLUMN_GAP := 18.0
 const LINE_COLOR := Color(1, 1, 1, 0.12)
 ## Pixels between the last row's tiles and the card's bottom edge.
 const CARD_BOTTOM := 16.0
-## What the tag on the line over a stage still to open says, the tag's height, colours and
-## the gap between it and the line either side.
-const PROMOTION_TEXT := "Requires promotion"
+## What the tag on the line over a stage still to open says: the next level opens it, or the
+## mechanic's shipment in so many deliveries, or any moment now. Then the tag's height, colours
+## and the gap between it and the line either side.
+const NEXT_LEVEL_TEXT := "Opens in next level"
+const SHIPMENT_TEXT := "New shipment in %d deliveries"
+const SHIPMENT_ONE_TEXT := "New shipment in 1 delivery"
+const SHIPMENT_DUE_TEXT := "New shipment arriving"
 const PROMOTION_HEIGHT := 20.0
 const PROMOTION_FILL := Color("2a2450")
 const PROMOTION_INK := Color(0.957, 0.945, 1, 0.651)
@@ -78,6 +83,10 @@ var grant_shown := false:
 		grant_shown = value
 		(%BuyPointButton as Button).visible = value
 		(%SellPointButton as Button).visible = value
+## How many more passengers the player delivers before the mechanic's call opens the next
+## stage, 0 once it is due, or -1 where that stage waits for the next level. The parent sets
+## it.
+var shipment_deliveries := -1
 ## The credits a research point trades for there, either way: the buttons say so. Buying is off
 ## while the player has fewer credits, selling while they have no point. The parent sets it.
 var point_price := 0:
@@ -92,6 +101,8 @@ var _columns: Array[ResearchColumn] = []
 var _dividers: Dictionary[int, Control] = {}
 # The same line with its tag, over each stage still to open, by the stage under it.
 var _promotions: Dictionary[int, Control] = {}
+# The text on each of those tags, by the same stage.
+var _promotion_labels: Dictionary[int, Label] = {}
 var _row_tops: Array[float] = []
 # Whether research and how many stages showed open last time, so what opened since is
 # revealed.
@@ -210,6 +221,7 @@ func _build(trees: Array[ResearchTree]) -> void:
 	_columns.clear()
 	_dividers.clear()
 	_promotions.clear()
+	_promotion_labels.clear()
 	var rows := 0
 	for tree: ResearchTree in trees:
 		for upgrade: Upgrade in tree.upgrades:
@@ -228,7 +240,7 @@ func _build(trees: Array[ResearchTree]) -> void:
 		if first_row < rows:
 			_dividers[stage] = _make_line()
 			area.add_child(_dividers[stage])
-			_promotions[stage] = _make_promotion_line()
+			_promotions[stage] = _make_promotion_line(stage)
 			area.add_child(_promotions[stage])
 	_place()
 
@@ -295,7 +307,22 @@ func _refresh() -> void:
 	(%CloseTooltip as Tooltip).muted = not first
 	(%BuyPointButton as Button).disabled = ledger.credits < point_price
 	(%SellPointButton as Button).disabled = points < 1
+	for stage: int in _promotion_labels:
+		var text := _promotion_text(stage)
+		if _promotion_labels[stage].text != text:
+			_promotion_labels[stage].text = text
 	_reveal_opened()
+
+
+# What the tag over [param stage] says, while it is still to open.
+func _promotion_text(stage: int) -> String:
+	if stage != research.get_open_stages() or shipment_deliveries < 0:
+		return NEXT_LEVEL_TEXT
+	if shipment_deliveries == 0:
+		return SHIPMENT_DUE_TEXT
+	if shipment_deliveries == 1:
+		return SHIPMENT_ONE_TEXT
+	return SHIPMENT_TEXT % shipment_deliveries
 
 
 # Whether the player has yet to research their first upgrade and can pay for one.
@@ -345,9 +372,9 @@ func _fade_in_card(column: ResearchColumn, delay: float) -> void:
 	fade.tween_property(column, ^"modulate:a", 1.0, CARD_FADE_SECONDS).set_ease(Tween.EASE_OUT)
 
 
-# The line over a stage still to open: a faint line either side of a tag with a lock and
-# what the stage takes.
-func _make_promotion_line() -> Control:
+# The line over [param stage], while it is still to open: a faint line either side of a tag
+# with a lock and what opens it.
+func _make_promotion_line(stage: int) -> Control:
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -376,7 +403,8 @@ func _make_promotion_line() -> Control:
 	var label := Label.new()
 	label.theme_type_variation = &"SmallStrongLabel"
 	label.add_theme_color_override(&"font_color", PROMOTION_INK)
-	label.text = PROMOTION_TEXT
+	label.text = NEXT_LEVEL_TEXT
+	_promotion_labels[stage] = label
 	content.add_child(label)
 	tag.add_child(content)
 	row.add_child(_make_line())
