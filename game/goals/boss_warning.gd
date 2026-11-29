@@ -33,8 +33,8 @@ const WARNINGS: Dictionary[Reason, String] = {
 	Reason.RATING:
 	(
 		"Do you know what our passengers are saying about you, resource? Nothing I can "
-		+ "repeat. Your rating is a [shout]disgrace[/shout] to Redshift Transit. Fix it. How "
-		+ "long you have is up to me, and I don't wait long."
+		+ "repeat. Your rating is a [shout]disgrace[/shout] to Redshift Transit. Fix it. "
+		+ "[shout]Fast.[/shout]"
 	),
 	Reason.CREDITS:
 	(
