@@ -22,9 +22,10 @@
                    the frames to build/capture/; args after -- reach the scene through
                    OS.get_cmdline_user_args()
   all              lint, load, then test and smoke at the same time
-  export           export Web to build/web/ and boot the .pck headless (needs the Web templates)
-  export --preview export Web Preview (dev console, debug template) to build/web-preview/game/,
-                   framed by tools/preview_frame.html
+  export           export Web and its music pack to build/web/ and boot the .pck headless
+                   (needs the Web templates)
+  export --preview export Web Preview (dev console, debug template) and its music pack to
+                   build/web-preview/game/, framed by tools/preview_frame.html
   evidence [frame] push a capture frame (default: the last one) to the pr-evidence branch
                    and print the markdown image line that shows it in a PR body
   api <query>      look up the Godot 4.7.2 class reference: `api Tween` (a class),
@@ -70,6 +71,11 @@ CAPTURE_SIZE = re.compile(r"^[1-9]\d*x[1-9]\d*$")
 NOT_GAME = ("tools/", "test/")
 # Written by run_export and read by the main menu; ignored by git.
 BUILD_COMMIT_FILE = "ui/main_menu/build_commit.txt"
+# The pack of music a web build fetches once it runs, the preset that exports it, and
+# the folder of the tracks whose clips are in it or in the main pack.
+MUSIC_PACK = "music.pck"
+MUSIC_PRESET = "Web Music"
+TRACKS = "ui/audio"
 # Files check.py writes, which a script may name although the repo doesn't have them.
 GENERATED_FILES = (BUILD_COMMIT_FILE,)
 # The preview build's front page: itch's embed, with the game in an iframe under game/.
@@ -2001,6 +2007,7 @@ def run_export(preview: bool):
             f"{BUILD_COMMIT_FILE} isn't in the pack, so the menu shows no commit. "
             f"Add it to the {preset} preset's include_filter in export_presets.cfg"
         )
+    music = export_music_pack(directory, pck)
     # From the repo root, --main-pack would load the project instead of the pack. The pack
     # leaves files out (test/, tools/, the dev console, files that aren't resources), so
     # every scene smoke runs boots from it too: the main scene as a browser starts it, with
@@ -2019,7 +2026,41 @@ def run_export(preview: bool):
             raise CheckFailed(
                 f"errors logged while booting the exported pack ({scene or 'main scene'})"
             )
-    return f"{pck.as_posix()} {pck.stat().st_size / 1e6:.1f} MB, boots clean"
+    return f"{pck.as_posix()} {pck.stat().st_size / 1e6:.1f} MB, {music}, boots clean"
+
+
+def export_music_pack(directory: Path, main: Path) -> str:
+    """A web build fetches the music pack once it runs (core/audio/music_pack.gd): the
+    tracks' clips its preset leaves out of the main pack, which the Web Music preset
+    exports, the same for the itch.io build and the preview build. A clip in neither pack
+    would never play, with no error anywhere, and one in both is downloaded twice."""
+    pck = directory / MUSIC_PACK
+    pck.unlink(missing_ok=True)
+    result = run_godot(["--headless", "--path", ".", "--export-pack", MUSIC_PRESET, str(pck)])
+    if result.returncode != 0 or not pck.exists():
+        print(result.stdout, end="")
+        raise CheckFailed(f"the {MUSIC_PRESET} export failed")
+    packs = {"main": main.read_bytes(), "music": pck.read_bytes()}
+    for clip in track_clips():
+        # A pack holds an imported file's .import, never the file.
+        holders = [name for name, data in packs.items() if f"{clip}.import".encode() in data]
+        if len(holders) != 1:
+            where = "both packs" if holders else "neither pack"
+            raise CheckFailed(
+                f"{clip} is in {where}. A clip the Web and Web Preview presets' exclude_filter "
+                f"leaves out goes in the {MUSIC_PRESET} preset's export_files, and no other "
+                "does (export_presets.cfg)"
+            )
+    return f"{pck.as_posix()} {pck.stat().st_size / 1e6:.1f} MB"
+
+
+def track_clips() -> list[str]:
+    """Every clip a music track (SplitTrack) names, as a project path."""
+    clips = []
+    for track in sorted(ROOT.glob(f"{TRACKS}/*.tres")):
+        text = track.read_text(encoding="utf-8")
+        clips += re.findall(r'^(?:intro|loop)_path = "res://([^"]+)"', text, re.MULTILINE)
+    return clips
 
 
 def build_commit() -> str:

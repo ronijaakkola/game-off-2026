@@ -7,6 +7,8 @@ extends Node
 ## [method muffle_music] eases a low-pass filter and a duck in on it, so the Music volume
 ## stays the player's setting. [method set_view_muffle] sets a second muffle that the caller
 ## moves itself, as the star chart does with its zoom; the deeper of the two is heard.
+## A track whose files a web build is still fetching ([MusicPack]) starts once they
+## are in, if it is still the one asked for; until then no music plays.
 
 ## The buses in core/audio/default_bus_layout.tres.
 enum Bus { MASTER, MUSIC, SFX, MUFFLE }
@@ -42,6 +44,9 @@ var _decks: Array[MusicDeck] = []
 var _music_tweens: Array[Tween] = [null, null]
 var _current := 0
 var _music: AudioStream
+# Whether the track asked for waits for its files, and the fade it was asked for with.
+var _awaiting := false
+var _awaited_fade := 0.0
 # Levels the mixer has set this run, by the clip's path, over the table in ClipLevels.
 var _levels: Dictionary[String, float] = {}
 var _sfx_players: Array[AudioStreamPlayer] = []
@@ -61,6 +66,7 @@ func _ready() -> void:
 		_decks.append(deck)
 	for i: int in SFX_PLAYERS:
 		_sfx_players.append(_add_player(Bus.SFX))
+	add_child(MusicPack.new(_on_music_pack_loaded))
 
 
 ## Crossfades to [param stream] over [param fade] seconds. Asking for the track
@@ -70,15 +76,10 @@ func play_music(stream: AudioStream, fade := 1.0) -> void:
 		return
 	_music = stream
 	_fade_out(_current, fade)
-	_current = 1 - _current
-	# Before any of them starts, so they start together.
-	if stream is SplitTrack:
-		warm_up(stream)
-	var deck := _decks[_current]
-	deck.position_lag = position_lag
-	deck.play(stream)
-	_set_levels(deck, stream)
-	_fade(_current, 1.0, fade)
+	_awaiting = stream is SplitTrack and not (stream as SplitTrack).has_files()
+	_awaited_fade = fade
+	if not _awaiting:
+		_start(stream, fade)
 
 
 ## Decodes [param stream] now, so its first play doesn't stall. The web build plays a clip
@@ -122,19 +123,20 @@ func get_music_fx() -> float:
 
 ## Seconds into the track playing, as a whole ([method MusicDeck.get_time]): 0 with none.
 func get_music_time() -> float:
-	return _decks[_current].get_time() if _music else 0.0
+	return _decks[_current].get_time() if _music and not _awaiting else 0.0
 
 
 ## Moves the track playing to [param seconds] into it, for the mixer. On the web it then
 ## loops wrong until it is started again ([method MusicDeck.seek]).
 func seek_music(seconds: float) -> void:
-	if _music:
+	if _music and not _awaiting:
 		_decks[_current].seek(clampf(seconds, 0.0, _music.get_length() - 0.05))
 
 
 ## Fades the music out over [param fade] seconds.
 func stop_music(fade := 1.0) -> void:
 	_music = null
+	_awaiting = false
 	_fade_out(_current, fade)
 
 
@@ -187,6 +189,8 @@ func get_clip_volume(stream: AudioStream) -> float:
 func set_clip_volume(stream: AudioStream, level: float) -> void:
 	_levels[stream.resource_path] = clampf(level, 0.0, ClipLevels.MAX)
 	var split := _music as SplitTrack
+	if _awaiting:
+		return
 	if stream == _music or (split and stream == split.fx):
 		if _music_tweens[_current]:
 			_music_tweens[_current].kill()
@@ -219,6 +223,25 @@ func set_volume(bus: Bus, linear: float) -> void:
 ## [param bus]'s volume, from 0.0 (silent) to 1.0 (as mixed).
 func get_volume(bus: Bus) -> float:
 	return AudioServer.get_bus_volume_linear(_index(bus))
+
+
+# Starts [param stream] on the deck that isn't fading out.
+func _start(stream: AudioStream, fade: float) -> void:
+	_current = 1 - _current
+	# Before any of them starts, so they start together.
+	if stream is SplitTrack:
+		warm_up(stream)
+	var deck := _decks[_current]
+	deck.position_lag = position_lag
+	deck.play(stream)
+	_set_levels(deck, stream)
+	_fade(_current, 1.0, fade)
+
+
+func _on_music_pack_loaded() -> void:
+	if _awaiting and (_music as SplitTrack).has_files():
+		_awaiting = false
+		_start(_music, _awaited_fade)
 
 
 func _set_muffle(amount: float) -> void:

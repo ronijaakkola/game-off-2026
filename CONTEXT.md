@@ -354,6 +354,10 @@ _Avoid_: integration test, end-to-end test, UI test
 A test that calls a script's public methods directly, with no player input: for logic with many cases, for a bug a scene test can't reach, and for core systems, whose public calls are the unit.
 _Avoid_: system test, logic test
 
+**Music pack**:
+The second pack of a web build, `music.pck`: the clips of every music track but the first, which the page fetches once the game runs instead of before it starts. `MusicPack` in code, in `core/audio/`.
+_Avoid_: DLC, add-on
+
 **Preview build**:
 A playable web build of one open pull request at its own address, with the dev console and script errors visible, removed when the pull request closes. Not a measure of performance; the itch.io build is.
 _Avoid_: PR build, staging build, preview deploy

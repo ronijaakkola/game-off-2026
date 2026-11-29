@@ -104,3 +104,52 @@ func test_the_next_beat_allows_for_a_position_read_behind() -> void:
 	_audio.position_lag = 1.0
 	var behind := _audio.seconds_to_beat()
 	assert_float(fposmod(as_read - behind, beat)).is_equal_approx(fposmod(1.0, beat), 0.05)
+
+
+# A web build fetches some tracks' files once it runs (MusicPack).
+func test_a_track_whose_files_are_not_in_yet_starts_once_they_are() -> void:
+	var track := _track_without_files()
+	_audio.play_music(MUSIC, 0.0)
+	_audio.play_music(track, 0.0)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_object(_audio.get_music()).is_same(track)
+	assert_array(_players_playing(MUSIC.intro)).is_empty()
+	assert_float(_audio.get_music_time()).is_equal(0.0)
+	_give_files(track)
+	_audio._on_music_pack_loaded()
+	assert_array(_players_playing(track.intro)).has_size(1)
+
+
+func test_files_coming_in_leave_a_track_asked_for_since_playing() -> void:
+	var track := _track_without_files()
+	_audio.play_music(track, 0.0)
+	_audio.play_music(MUSIC, 0.0)
+	var playing := _players_playing(MUSIC.intro)
+	_give_files(track)
+	_audio._on_music_pack_loaded()
+	await await_idle_frame()
+	assert_object(_audio.get_music()).is_same(MUSIC)
+	assert_array(_players_playing(MUSIC.intro)).contains_exactly(playing)
+
+
+func test_files_coming_in_start_nothing_once_the_music_is_stopped() -> void:
+	var track := _track_without_files()
+	_audio.play_music(track, 0.0)
+	_audio.stop_music(0.0)
+	_give_files(track)
+	_audio._on_music_pack_loaded()
+	assert_array(_players_playing(track.intro)).is_empty()
+
+
+func _track_without_files() -> SplitTrack:
+	var track := SplitTrack.new()
+	track.intro_path = "res://ui/audio/not_in_yet/intro.ogg"
+	track.loop_path = "res://ui/audio/not_in_yet/loop.ogg"
+	track.loop_point = MUSIC.loop_point
+	return track
+
+
+func _give_files(track: SplitTrack) -> void:
+	track.intro_path = MUSIC.intro_path
+	track.loop_path = MUSIC.loop_path
