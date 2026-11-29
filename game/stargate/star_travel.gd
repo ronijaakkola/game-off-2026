@@ -8,7 +8,8 @@ extends Node
 ## system becomes the one the bus works in, its lines start empty, the capsules adrift go,
 ## and the bus's model flies there over the chart; the chart then closes into that system,
 ## where the bus comes out beside the planet its stargate floats by and flies in to dock.
-## It costs no fuel. The Close star chart button closes the chart with nothing changed.
+## It costs no fuel. The [ChartCloseButton], the card's Back button on the star the bus is
+## beside, or Esc, closes the chart with nothing changed.
 ## Nothing saves from the jump until the chart has closed.
 ## While the headquarters' star is still to show, the chart opens with it growing in
 ## ([HeadquartersTrip]), and the player picks a star once that is over.
@@ -40,7 +41,7 @@ const FADE_SECONDS := 0.2
 ## Saves nothing through a jump.
 @export var saver: GameSaver
 @export var card: StarCard
-@export var close_button: Button
+@export var close_button: ChartCloseButton
 
 # Whether the chart is open for the player to pick a star.
 var _picking := false
@@ -55,8 +56,17 @@ var _arrival: Planet
 func _ready() -> void:
 	boss_pick_up.travel_pressed.connect(open)
 	card.jump_pressed.connect(_on_jump_pressed)
+	card.back_pressed.connect(_close)
 	close_button.pressed.connect(_close)
 	close_button.hide()
+
+
+# Before the pause menu's, which would open on the same Esc. While anything pauses the game
+# this doesn't run, and the Esc is the menu's.
+func _input(event: InputEvent) -> void:
+	if _picking and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		_close()
 
 
 func _process(_delta: float) -> void:
