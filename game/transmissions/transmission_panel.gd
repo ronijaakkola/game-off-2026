@@ -337,6 +337,7 @@ func _fill_words(transmission: Transmission) -> void:
 		message.text = transmission.opening + " " + transmission.text
 	(%Quest as Control).visible = transmission.is_quest()
 	(%QuestLabel as Label).text = transmission.quest
+	(%FlagIconNudge as Control).visible = transmission.quest_flag
 	(%QuestPlanetIcon as PlanetIcon).planet = transmission.quest_planet
 	var about := _planet_name(transmission.quest_planet) + " " + transmission.quest_condition
 	(%QuestPlanetLabel as Label).text = about.strip_edges()

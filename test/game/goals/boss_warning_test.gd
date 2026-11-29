@@ -42,6 +42,8 @@ func test_in_the_red_the_boss_warns_and_then_fires_the_player() -> void:
 	var main_menu := panel.find_child("DeclineButton", true, false) as Button
 	await assert_func(restart, "get_text").wait_until(3000).is_equal(BossWarning.RESTART_ANSWER)
 	assert_str(main_menu.text).is_equal(BossWarning.MAIN_MENU_ANSWER)
+	var reason := panel.find_child("QuestLabel", true, false) as Label
+	assert_str(reason.text).is_equal("You were fired for going bankrupt (-50 $).")
 
 
 func test_put_right_in_time_the_boss_is_off_the_players_back() -> void:

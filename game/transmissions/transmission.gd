@@ -64,6 +64,9 @@ var text := ""
 ## set, follows it with its icon and name.
 var quest := ""
 var quest_planet: Planet
+## Whether the quest row starts with its flag. Off for a row that only says why, as The
+## Boss's firing says why the player was fired.
+var quest_flag := true
 ## What follows the planet's name there, such as "when hot enough", or empty.
 var quest_condition := ""
 ## The planets a quest asks for after that one, in order, shown under it, as a VIP's tour.

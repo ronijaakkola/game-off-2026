@@ -44,6 +44,10 @@ func _ready() -> void:
 		transmission.text = BossWarning.FIRINGS[BossWarning.Reason.CREDITS]
 		transmission.accept_text = BossWarning.RESTART_ANSWER
 		transmission.decline_text = BossWarning.MAIN_MENU_ANSWER
+		var ledger := Ledger.new()
+		ledger.credits = -100
+		transmission.quest = BossWarning.fired_reason(BossWarning.Reason.CREDITS, ledger)
+		transmission.quest_flag = false
 		transmission.accept_icon = BossWarning.RESTART_ICON
 		transmission.decline_icon = BossWarning.MAIN_MENU_ICON
 	elif "mechanic" in args:

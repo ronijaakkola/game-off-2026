@@ -68,6 +68,11 @@ const MAIN_MENU_ANSWER := "Main menu"
 const RESTART_ICON := preload("res://ui/icons/rotate_ccw.svg")
 const MAIN_MENU_ICON := preload("res://ui/icons/house.svg")
 const RECOVERED := "The Boss is off your back. For now."
+## Why the player was fired, under what The Boss says: the recent rating, or the credits.
+const FIRED_REASONS: Dictionary[Reason, String] = {
+	Reason.RATING: "You were fired because your rating was too low (%.1f).",
+	Reason.CREDITS: "You were fired for going bankrupt (%d $).",
+}
 
 @export var notices: NoticeStack
 @export var transmission_panel: TransmissionPanel
@@ -233,6 +238,8 @@ func _fire(reason: Reason) -> void:
 	call.mood = Passenger.Mood.FURIOUS
 	call.accept_text = RESTART_ANSWER
 	call.decline_text = MAIN_MENU_ANSWER
+	call.quest = fired_reason(reason, ledger)
+	call.quest_flag = false
 	call.accept_icon = RESTART_ICON
 	call.decline_icon = MAIN_MENU_ICON
 	transmission_panel.open(call)
@@ -243,6 +250,16 @@ func _fire(reason: Reason) -> void:
 	else:
 		Campaign.forfeit(level)
 		SceneFlow.go_to(MAIN_MENU_SCENE)
+
+
+## Why the player was fired for [param reason], with how [param ledger] stands: empty
+## without one, as from the debug panel before the run starts.
+static func fired_reason(reason: Reason, ledger: Ledger) -> String:
+	if ledger == null:
+		return ""
+	if reason == Reason.RATING:
+		return FIRED_REASONS[reason] % ledger.get_recent_rating()
+	return FIRED_REASONS[reason] % ledger.credits
 
 
 func _end_call() -> void:
