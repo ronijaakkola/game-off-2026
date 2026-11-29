@@ -190,6 +190,22 @@ func goal(path: String) -> void:
 			one(value.left(40), "label", {text = [path, key]}, {width = 200})
 
 
+## The research tree in [param path]: its name, then each upgrade's hover card in the order
+## the tree lists them, its cost under it. An upgrade can be the tree's own or a file of
+## its own.
+func upgrades(path: String) -> void:
+	one(
+		"Tree: %s" % _store.read(path, "resource/title"), "label", {text = [path, "resource/title"]}
+	)
+	for upgrade: Upgrade in (load(path) as ResearchTree).upgrades:
+		var file := upgrade.resource_path.get_slice("::", 0)
+		var prefix := "resource/"
+		if upgrade.resource_path.contains("::"):
+			prefix = "sub:%s/" % upgrade.resource_path.get_slice("::", 1)
+		var roles := {title = [file, prefix + "title"], text = [file, prefix + "description"]}
+		one("Upgrade: " + upgrade.title, "tooltip", roles, {upgrade = upgrade})
+
+
 func tooltip(title: String, path: String, node: String) -> void:
 	var roles := {}
 	if _store.has(path, node + "/title"):

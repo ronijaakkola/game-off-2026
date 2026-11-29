@@ -1,7 +1,8 @@
 extends "res://tools/text_desk/order_builder.gd"
 ## The end of the text desk's running order: the promotion and the next star systems, then
-## The Boss on board, the stargate, the HQ and the ending. running_order.gd is the rest of
-## the order, and builds it all.
+## The Boss on board, the stargate, the HQ and the ending; and the parts of earlier sections
+## that came later: The Boss's warnings, Major Tim's gadgets, the star chart and the star
+## and planet names. running_order.gd is the rest of the order, and builds it all.
 
 const FIRST_SHIFT := "res://game/goals/first_shift_call.gd"
 const GOAL_PANEL := "res://game/goals/goal_panel.gd"
@@ -13,6 +14,90 @@ const HQ_TRIP := "res://game/stargate/headquarters_trip.gd"
 const HQ_SEARCH := "res://game/stargate/headquarters_search.gd"
 const HQ_ENDING := "res://game/stargate/headquarters_ending.gd"
 const END_SCREEN := "res://ui/end_screen/end_screen.gd"
+const BOSS_WARNING := "res://game/goals/boss_warning.gd"
+const STAR_CARD := "res://game/solar_system/star_card.gd"
+const GADGET := "res://game/gadgets/gadget.gd"
+const SYSTEM_NAMES: Array[String] = ["vela", "lyra", "sol", "horizon"]
+
+
+# The Boss calling about a low rating or debt: a warning, answered or left ringing, then the
+# firing, and the notice once it is put right.
+func _add_boss_warnings() -> void:
+	for reason: String in ["RATING", "CREDITS"]:
+		var said := "WARNINGS/Reason.%s" % reason
+		for ringing: bool in [false, true]:
+			var roles := {caller = [GOALS_MET, "CALLER"]}
+			if ringing:
+				roles.opening = [BOSS_WARNING, "UNANSWERED_OPENING"]
+			roles.text = [BOSS_WARNING, said]
+			roles.decline = [BOSS_WARNING, "WARNING_ANSWERS/0"]
+			roles.accept = [BOSS_WARNING, "WARNING_ANSWERS/1"]
+			one(
+				"The Boss warns: %s%s" % [reason.to_lower(), ", left ringing" if ringing else ""],
+				"transmission",
+				roles,
+				{caller = "boss", mood = "furious", alike = true}
+			)
+		one(
+			"The Boss fires you: %s" % reason.to_lower(),
+			"transmission",
+			{
+				caller = [GOALS_MET, "CALLER"],
+				text = [BOSS_WARNING, "FIRINGS/Reason.%s" % reason],
+				reason = [BOSS_WARNING, "FIRED_REASONS/Reason.%s" % reason],
+				decline = [BOSS_WARNING, "MAIN_MENU_ANSWER"],
+				accept = [BOSS_WARNING, "RESTART_ANSWER"]
+			},
+			{caller = "boss", mood = "furious"}
+		)
+	one("The Boss is off your back", "notice", {text = [BOSS_WARNING, "RECOVERED"]})
+
+
+# Major Tim's gadgets: what a hop quest offers, and each gadget's card on its bobble head.
+func _add_gadgets() -> void:
+	one(
+		"Gadget reward, on the call",
+		"label",
+		{
+			text =
+			[
+				"res://game/transmissions/transmission_panel.tscn",
+				"node:Root/Center/Modal/Row/Call/Answer/Reward/GadgetReward/GadgetLabel/text"
+			]
+		}
+	)
+	one("Gadget reward, on the quest row", "label", {text = [GADGET, "REWARD_TEXT"]})
+	for key: String in ["make", "make#3", "make#6"]:
+		var description := "make#%d" % (int(key.get_slice("#", 1)) + 1)
+		one(
+			"Gadget: " + _store.read(GADGET, key),
+			"tooltip",
+			{
+				title = [GADGET, key],
+				text = [GADGET, description],
+				source = ["res://game/gadgets/gadget_head.gd", "SOURCE_TEXT"]
+			}
+		)
+
+
+# The star chart: a star's card and the chart's Close button.
+func _add_star_chart() -> void:
+	for key: String in ["JUMP_TEXT", "FAR_TEXT", "BACK_TEXT"]:
+		all(STAR_CARD, key, "label", {button = true})
+	all(STAR_CARD, "show_star", "label")
+	tooltip(
+		"Close star chart",
+		"res://game/stargate/chart_close_button.tscn",
+		"node:Card/Button/Tooltip"
+	)
+
+
+# Each star system's name, and its planets' and moons'.
+func _add_place_names() -> void:
+	for system: String in SYSTEM_NAMES:
+		for key: String in keys(SYSTEMS % system, "node:"):
+			if key.get_file() == "display_name":
+				all(SYSTEMS % system, key, "label")
 
 
 func _add_promotion() -> void:
@@ -100,6 +185,7 @@ func _add_promotion() -> void:
 		{caller = "boss"}
 	)
 	one("Every system joined", "notice", {text = [PROGRESSION, "JOINED"]})
+	_add_star_chart()
 
 
 func _add_ending() -> void:
@@ -123,6 +209,11 @@ func _add_ending() -> void:
 			{width = 200}
 		)
 	one("Boss: waiting marker", "tooltip", {title = [BOSS_PICK_UP, "MARKER_LINE"]})
+	one(
+		"Briefcase and bowtie: waiting marker",
+		"tooltip",
+		{title = ["res://game/stargate/fetch_markers.gd", "LINE"]}
+	)
 	one("The Boss on board", "label", {text = ["res://game/passengers/boss_passenger.gd", "NAME"]})
 	one(
 		"The Boss boards",
@@ -168,6 +259,7 @@ func _add_ending() -> void:
 		{caller = "boss_revealed"}
 	)
 	one("Goal: find the HQ", "label", {text = [HQ_SEARCH, "GOAL_TEXT"]}, {width = 200})
+	planets("horizon")
 	one(
 		"The CEO: we have been expecting you",
 		"transmission",
