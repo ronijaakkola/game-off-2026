@@ -80,7 +80,7 @@ The text stays where the game reads it; the desk only knows where each one is. `
 | Godot | 4.7.2 |
 | gdUnit4 | 6.2.2 (`addons/gdUnit4/`) |
 | LimboConsole | 0.8.0 (`addons/limbo_console/`) |
-| Talo | 1.2.0 (`addons/talo/`) |
+| Talo | 1.3.0 (`addons/talo/`) |
 | Phantom Camera | 0.11.0.4 (`addons/phantom_camera/`, without `examples/`) |
 | gdtoolkit | 4.5.0 (pinned in `tools/check.py`) |
 | Blender | 5.2 (checked by `tools/blender.py`), only for making models |

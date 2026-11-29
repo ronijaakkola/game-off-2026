@@ -423,7 +423,7 @@ func _call_again() -> void:
 	rig.locked = true
 	await get_tree().create_timer(LAST_CALL_DELAY).timeout
 	if _step == Step.LAST_CALL:
-		intro.ring(TutorialCall.LAST_CALLER, TutorialCall.LAST_TEXT, TutorialCall.LAST_ANSWERS)
+		intro.ring(TutorialCall.LAST_CALLER, TutorialCall.LAST_TEXT, TutorialCall.LAST_ANSWER)
 
 
 # Whether the bus has stopped short of where it is headed: at rest in space, or docked at

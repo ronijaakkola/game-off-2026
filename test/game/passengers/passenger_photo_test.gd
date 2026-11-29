@@ -2,11 +2,24 @@ extends GdUnitTestSuite
 ## A passenger's photo takes a portrait from the studio, and waits for a free slot when
 ## the studio is full. It wears their type's badges, and their portrait their type's bow tie.
 ## What the player fetches for The Boss grows onto the portrait they already have.
+## A request opening makes the photo pop; one already open as it shows doesn't.
 
 const SCENE := preload("res://game/passengers/passenger_photo.tscn")
 const STUDIO := preload("res://game/passengers/portrait_studio.tscn")
 const COMMUTER := preload("res://game/passengers/types/commuter.tres")
 const BUSINESS := preload("res://game/passengers/types/business.tres")
+
+var _reduce_motion: bool
+
+
+func before_test() -> void:
+	_reduce_motion = Settings.reduce_motion
+	Settings.reduce_motion = false
+
+
+func after_test() -> void:
+	# Assigning re-saves the developer's own settings file with their value.
+	Settings.reduce_motion = _reduce_motion
 
 
 func test_a_photo_that_finds_the_studio_full_takes_the_next_free_slot() -> void:
@@ -81,6 +94,26 @@ func test_what_is_fetched_for_the_boss_grows_onto_their_portrait() -> void:
 	assert_array(_props_shown(portrait)).is_equal([true, true])
 	assert_object(photo.get_portrait()).is_same(portrait)
 	assert_int(_badges(photo).size()).is_equal(BossPassenger.TYPE.badges.size())
+
+
+func test_a_request_opening_pops_the_photo_and_one_already_open_doesn_t() -> void:
+	var passenger := _passenger()
+	passenger.requests_opened = 1
+	var photo: PassengerPhoto = auto_free(SCENE.instantiate())
+	photo.passenger = passenger
+	photo.riding = true
+	add_child(photo)
+	var frame := photo.get_node("%Frame") as Control
+	var resting := frame.scale
+	await await_millis(100)
+	assert_vector(frame.scale).is_equal(resting)
+
+	passenger.requests_opened += 1
+	await await_millis(70)
+
+	assert_float(frame.scale.x).is_greater(resting.x * 1.03)
+	await await_millis(700)
+	assert_vector(frame.scale).is_equal_approx(resting, Vector2.ONE * 0.001)
 
 
 func _passenger(type: PassengerType = COMMUTER) -> Passenger:

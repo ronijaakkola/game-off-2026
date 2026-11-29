@@ -109,11 +109,11 @@ const HINTS := {
 	},
 	&"warp_drive":
 	{
-		title = "Warp drives",
+		title = "Warp gates",
 		text =
 		(
-			"This planet has a warp drive. It can be used to quickly travel to other planets "
-			+ "with warp drives."
+			"This planet has a warp gate. It can be used to quickly travel to other planets "
+			+ "with warp gates."
 		),
 		side = GuideCard.Side.LEFT,
 	},
@@ -139,6 +139,16 @@ const HINTS := {
 		title = "Quests",
 		text = "Your active quests show up here.",
 		side = GuideCard.Side.LEFT,
+	},
+	&"gadgets":
+	{
+		title = "Tim's Gadget",
+		text =
+		(
+			"Look what Tim left on the bus dashboard. It is some kind of a gadget. You can "
+			+ "hover to see what it does."
+		),
+		side = GuideCard.Side.ABOVE,
 	},
 	&"jump":
 	{

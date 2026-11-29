@@ -78,14 +78,13 @@ var quest_stops: Array[Planet] = []
 ## What a quest pays when it is done. Nothing shows when both are empty.
 var reward_credits := 0
 var reward_research := 0
+## The gadget a quest gives when it is done, shown as Major Tim's head and
+## [constant Gadget.REWARD_TEXT], or null.
+var reward_gadget: Gadget
 ## The primary button's label, and the quiet button's beside it. Without a decline label
 ## there is only the primary button.
 var accept_text := "Got it"
 var decline_text := ""
-## Whether the two buttons are two ways to say the same thing, for flavour: both look like
-## the primary button, as wide as each other, the decline label on the left, and either
-## accepts.
-var answers_alike := false
 ## Icons before the primary and the quiet button's labels, or null for none, as for answers
 ## that leave the game rather than talk back.
 var accept_icon: Texture2D
@@ -162,4 +161,4 @@ func is_quest() -> bool:
 
 ## Whether it shows a reward.
 func has_reward() -> bool:
-	return reward_credits > 0 or reward_research > 0
+	return reward_credits > 0 or reward_research > 0 or reward_gadget != null

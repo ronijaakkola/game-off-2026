@@ -60,6 +60,7 @@ const HINT_LEVELS := {
 	&"heat_zone": 1,
 	&"returning": 1,
 	&"jump": 1,
+	&"gadgets": 1,
 	ResearchGuide.SEEN: 1,
 	&"business": 2,
 	&"asteroid_field": 2,

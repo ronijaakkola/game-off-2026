@@ -27,13 +27,14 @@ func get_status() -> String:
 	if not cabin:
 		return ""
 	if is_ready():
-		return "Full enough: a VIP bumps %s" % passenger.name
-	return "%d seats free: a VIP fits" % cabin.get_free_seats()
+		return "Bus full"
+	return "%d/%d seats filled" % [cabin.seats - cabin.get_free_seats(), cabin.seats]
 
 
-## Whether a VIP picked up now would have to bump someone: fewer seats free than they take.
+## Whether the bus is full, so a VIP picked up now has to bump someone. Fewer seats free
+## than a VIP takes would do too, but the player is told to fill the bus.
 func is_ready() -> bool:
-	return cabin != null and cabin.get_free_seats() < Vip.TYPE.seats
+	return cabin != null and cabin.get_free_seats() == 0
 
 
 func _on_bumped(who: Passenger) -> void:

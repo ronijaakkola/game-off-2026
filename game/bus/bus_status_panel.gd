@@ -2,16 +2,17 @@ class_name BusStatusPanel
 extends VBoxContainer
 ## The bus's status on the bottom edge of the screen, in two bars. The route bar on top
 ## ([RouteBar]) shows what the bus is doing and the route ahead. The bus bar under it shows
-## its fuel, its temperature, the Honk key once the bus has a horn ([member horn]) and the
-## Frameshift key ([FrameshiftKey]), which Space works too. With a course set and the bus
-## waiting, holding the Frameshift key charges the drive and the key
-## fills as it does; let go, the charge drains. Docked with the drive warm, the fill shows
-## the warmth left, and holding fills it from there. The key pops up by itself as the bus
-## leaves. While the bus flies under its own power the key is Stop, except while it brakes
-## in to dock, and it is off otherwise. It reads [member bus] every frame. It stays anchored
-## to the bottom edge as the route bar opens and closes. While the bus's route is locked
-## ([member FrameshiftBus.route_locked]), it never stops the bus. Near a black hole the
-## fuel and temperature readouts scramble ([member BusTemperature.interference]).
+## its fuel, its temperature, the Shield key once the bus has a shield ([member shield]),
+## the Honk key once it has a horn ([member horn]) and the Frameshift key ([FrameshiftKey]),
+## which Space works too. With a course set and the bus waiting, holding the Frameshift key
+## charges the drive and the key fills as it does; let go, the charge drains. Docked with
+## the drive warm, the fill shows the warmth left, and holding fills it from there. The key
+## pops up by itself as the bus leaves. While the bus flies under its own power the key is
+## Stop, except while it brakes in to dock, and it is off otherwise. It reads [member bus]
+## every frame. It stays anchored to the bottom edge as the route bar opens and closes.
+## While the bus's route is locked ([member FrameshiftBus.route_locked]), it never stops the
+## bus. Near a black hole the fuel and temperature readouts scramble
+## ([member BusTemperature.interference]).
 
 ## Heading for trouble, as a warning notice's amber: low fuel, a hot bus.
 const WARNING_COLOR := Color(0.98, 0.8, 0.38, 1.0)
@@ -29,6 +30,9 @@ const TEMPERATURE_HIGH := 45.0
 const FUEL_NOISE: Array[String] = ["ERR", "---", "NaN%", "999%", "-12%", "0%"]
 const TEMPERATURE_NOISE: Array[String] = ["ERR", "---", "NaN°", "-273°", "9999°", "0°"]
 const SCRAMBLE_STEP := 0.09
+## What the Shield key's tooltip says, and says once the shield keeps the rocks off too.
+const SHIELD_TIP := "For a few seconds, the star can't heat the bus."
+const SHIELD_ROCKS_TIP := "For a few seconds, the star can't heat the bus and rocks can't knock it."
 
 ## The bus whose status it shows.
 @export var bus: FrameshiftBus:
@@ -39,6 +43,8 @@ const SCRAMBLE_STEP := 0.09
 
 ## The bus's horn, which the Honk key sounds. Without one, the key never shows.
 @export var horn: BusHorn
+## The bus's shield, which the Shield key raises. Without one, the key never shows.
+@export var shield: BusShield
 
 # Whether the bus waited to leave last frame, to pop the key up the moment it does.
 var _was_waiting := false
@@ -114,6 +120,16 @@ func _show() -> void:
 	key.charge = maxf(bus.get_charge_progress(), 0.02) if charging else 0.0
 	key.warmth = bus.get_warmth()
 	(%HonkKey as BusKey).visible = horn != null and horn.is_fitted()
+	var shield_key := %ShieldKey as ShieldKey
+	shield_key.visible = shield != null and shield.is_fitted()
+	if shield_key.visible:
+		shield_key.disabled = not shield.is_ready()
+		shield_key.up_share = shield.get_up_share()
+		shield_key.recharge = shield.get_recharge()
+		var tip := %ShieldTooltip as Tooltip
+		var sentence := SHIELD_ROCKS_TIP if shield.keeps_rocks_off() else SHIELD_TIP
+		if tip.sentence != sentence:
+			tip.sentence = sentence
 	var fuel := %FuelGauge as FuelGauge
 	fuel.noise = _fuel_noise
 	fuel.fraction = _fuel_noise_share if _fuel_noise else bus.get_fuel_tank().get_fraction()
@@ -198,3 +214,8 @@ func _on_frameshift_key_button_up() -> void:
 func _on_honk_key_button_down() -> void:
 	if horn:
 		horn.honk()
+
+
+func _on_shield_key_button_down() -> void:
+	if shield:
+		shield.raise()

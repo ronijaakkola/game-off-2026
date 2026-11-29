@@ -212,7 +212,7 @@ func _on_accept_button_pressed() -> void:
 
 
 func _on_decline_button_pressed() -> void:
-	_answer(_transmission.answers_alike)
+	_answer(false)
 
 
 func _answer(accepted: bool) -> void:
@@ -347,11 +347,6 @@ func _fill_words(transmission: Transmission) -> void:
 	(%AcceptButton as Button).text = transmission.accept_text
 	(%DeclineButton as Button).text = transmission.decline_text
 	(%DeclineButton as Button).visible = transmission.decline_text != ""
-	# Alike, the two share the row equally in the primary button's look.
-	var decline := %DeclineButton as Button
-	var alike := transmission.answers_alike
-	decline.theme_type_variation = &"PrimaryButton" if alike else &""
-	decline.size_flags_horizontal = (Control.SIZE_EXPAND_FILL if alike else Control.SIZE_FILL)
 	# After the look, so each icon takes its button's label colour.
 	_set_icon(%AcceptButton as Button, transmission.accept_icon)
 	_set_icon(%DeclineButton as Button, transmission.decline_icon)
@@ -410,8 +405,10 @@ func _fill_reward(transmission: Transmission) -> void:
 	for chip: Node in chips.get_children():
 		chips.remove_child(chip)
 		chip.queue_free()
-	if transmission.reward_research > 0:
+	chips.visible = transmission.reward_research > 0
+	if chips.visible:
 		chips.add_child(_research_chip(transmission.reward_research))
+	(%GadgetReward as Control).visible = transmission.reward_gadget != null
 
 
 # A chip tinted in the research points' colour, with their flask and the points.

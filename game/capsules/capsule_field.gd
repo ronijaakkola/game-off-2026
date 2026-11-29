@@ -31,6 +31,9 @@ extends Node3D
 ## Capsules aren't stops: a right click on one sets a point in space where it is, as on
 ## empty space. None appear while the bus jumps, and a new system starts with none.
 
+## The bus collected a capsule, whatever it held.
+signal collected
+
 ## What a capsule of credits and one of research points hold in each star system, in the
 ## order they open: about half of what a fly past pays.
 const REWARD_CREDITS: Array[int] = [50, 115, 230]
@@ -48,7 +51,7 @@ const RESCUED_TEXT := "Someone was inside!"
 const RESCUED_ICON := preload("res://shared/icons/user.svg")
 const HOPPED_TEXT := "%s jumped out!"
 const HOPPED_ICON := preload("res://game/capsules/icons/log_out.svg")
-const BUMPED_TEXT := "%s got bumped!"
+const BUMPED_TEXT := "VIP kicked %s out!"
 
 ## Whether new capsules appear. Those adrift stay either way.
 @export var enabled := true
@@ -243,6 +246,7 @@ func _collect(capsule: Capsule) -> void:
 	var at := capsule.get_flat_position()
 	var contents := _open(capsule)
 	_capsules.erase(capsule)
+	collected.emit()
 	var passenger: Passenger
 	if contents == Capsule.Contents.PASSENGER:
 		passenger = waiting.create_adrift(at)

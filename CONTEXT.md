@@ -213,6 +213,10 @@ _Avoid_: pickup, loot, crate, pod
 The one passenger a capsule ever holds, always the same person, who keeps drifting off in space and turns up once in each star system. Rescued again in a run, they come back as a **returning passenger**, and never wait in a line. They go nowhere: in the first two star systems they **hop** out, in open space, then near a moon while it is hot, and in the third they want a **VIP** to **bump** them off the bus. `Castaway` in code.
 _Avoid_: survivor, stranded passenger
 
+**Gadget**:
+A reward the **castaway** leaves on the bus, one of Tim's Gadgets: it shows as their head on a spring beside the bus bars. Each star system's castaway quest pays its own, and each changes how capsules work for the rest of the run. `Gadget` in code; `TimGadgets` holds the ones given, the `GadgetRow` shows them and the `GadgetEffects` make them work.
+_Avoid_: blessing, perk
+
 **Boss warning**:
 The Boss's call when the player is in trouble: a recent rating under 2 stars, or credits under 0. Still in trouble a while later, The Boss calls again and the player is **fired**: the level is over, to restart or leave. `BossWarning` in code.
 _Avoid_: game over, strike, warning alone (a notice kind)
@@ -283,7 +287,7 @@ The bus's frameshift from one star system to the next, once a promotion opens it
 _Avoid_: warp, hyperspace, travel (a trip between planets)
 
 **Warp gate**:
-A hexagonal ring floating beside a planet that the bus, docked there, spends half a tank of fuel to go through and come out of its twin's gate beside another planet: Hither's and Yon's in Lyra, Venus's and Pluto's in Sol. Called a **warp drive** in the game's text, and the dock panel's button reads "Warp to <planet>". `WarpGate` in code, sold by the `GateService`.
+A hexagonal ring floating beside a planet that the bus, docked there, spends half a tank of fuel to go through and come out of its twin's gate beside another planet: Hither's and Yon's in Lyra, Venus's and Pluto's in Sol. The dock panel's button reads "Warp to <planet>". `WarpGate` in code, sold by the `GateService`.
 _Avoid_: portal, wormhole
 
 **Upgrade**:

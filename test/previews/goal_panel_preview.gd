@@ -3,7 +3,8 @@ extends Node
 ## delivered, and a 4.2 average against a 4.0 rating goal, so one goal is short and one
 ## is met. With "Quest" after `--`, a Business passenger rides on an express quest, so the panel
 ## also shows "Quests" and their portrait wears the flag; with "Failed" as well, the bus
-## has stopped at another planet first. With "Stay", the player has stayed after a promotion,
+## has stopped at another planet first. With "Tim", Major Tim rides on a bump, which pays one
+## of Tim's Gadgets. With "Stay", the player has stayed after a promotion,
 ## so the jump to the next system shows in place of the goals; with "Hint" as well, its
 ## feature hint opens on the button, unless the player has closed it before, and with "Quest"
 ## as well, the card takes the goals' place over the quest, and with "Hover" as well, the
@@ -39,6 +40,24 @@ func _ready() -> void:
 		goal.rating_changed(4.2, 5)
 	if "Quest" in OS.get_cmdline_user_args():
 		_show_quest()
+	if "Tim" in OS.get_cmdline_user_args():
+		_show_bump()
+
+
+# Major Tim on board, asking to be bumped: the quest whose row has a status and pays one of
+# Tim's Gadgets.
+func _show_bump() -> void:
+	var waiting := $SolarSystem/WaitingPassengers as WaitingPassengers
+	var bus := $SolarSystem/Bus as FrameshiftBus
+	var tim := waiting.create_adrift(Vector3.ZERO)
+	var quest := BumpQuest.new()
+	quest.level = VipCalls.LEVEL
+	quest.plan(tim, bus, [], waiting, RandomNumberGenerator.new())
+	($SolarSystem/Cabin as Cabin).board(tim)
+	quest.accept()
+	var giver := $SolarSystem/QuestGiver as QuestGiver
+	giver.enabled = false
+	giver.take_on(quest)
 
 
 func _show_quest() -> void:
