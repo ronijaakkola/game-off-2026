@@ -11,6 +11,8 @@ extends RefCounted
 
 ## [param upgrade] was researched, and its effects are on the bus.
 signal researched(upgrade: Upgrade)
+## Every upgrade was taken back out ([method clear]).
+signal cleared
 ## [param stage] opened, counting from 0.
 signal stage_opened(stage: int)
 ## Research opened, every tree on the open stages.
@@ -147,3 +149,19 @@ func research(upgrade: Upgrade) -> void:
 	if upgrade.is_built():
 		_stats.add_modifier(_upgrade_count)
 	researched.emit(upgrade)
+
+
+## Takes every researched upgrade back out, its modifiers and traits off the bus, for the
+## debug panel. Research and its stages stay as open as they were.
+func clear() -> void:
+	if _researched.is_empty():
+		return
+	for upgrade: Upgrade in _researched:
+		for modifier: StatModifier in upgrade.modifiers:
+			_stats.remove_modifier(modifier)
+		for type: BusTraits.Type in upgrade.traits:
+			_stats.get_traits().remove(type)
+		if upgrade.is_built():
+			_stats.remove_modifier(_upgrade_count)
+	_researched.clear()
+	cleared.emit()
