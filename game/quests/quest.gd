@@ -62,6 +62,13 @@ func get_planet() -> Planet:
 	return null
 
 
+## The planet [param _bus] goes to for it, for the way the goal panel shows while the
+## pointer is on its row ([QuestWay]): [method get_planet], unless a kind sends the bus
+## somewhere it doesn't name.
+func get_way(_bus: FrameshiftBus) -> Planet:
+	return get_planet()
+
+
 ## What follows the planet's name in what it asks, such as "when hot enough", or empty.
 func get_condition() -> String:
 	return ""

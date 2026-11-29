@@ -45,8 +45,7 @@ enum Type {
 	WARM_DRIVE = 13,
 	## Docked at a planet that sells fuel, the pump fills the tank by itself ([FuelPump]).
 	PIT_CREW = 14,
-	## Running dry in flight opens a reserve, once each time the tank is filled up
-	## ([FuelTank]).
+	## Collecting a capsule also fills the tank ([CapsuleField]).
 	RESERVE_TANK = 15,
 	## Warping through a gate costs half the fuel ([GateService]).
 	GATE_TUNING = 16,
@@ -66,6 +65,10 @@ enum Type {
 	RESEARCH_GRANT = 23,
 	## The bus has a horn, and the bus bar its Honk key ([BusHorn]).
 	HONK = 24,
+	## Docked, the player can move the star system's pair of warp gates ([GateMover]).
+	GATE_MOVER = 25,
+	## Flying near a planet, the bus flies faster for a while ([Slingshot]).
+	SLINGSHOT = 26,
 }
 
 # How many times each trait the bus has was added and not yet taken out.

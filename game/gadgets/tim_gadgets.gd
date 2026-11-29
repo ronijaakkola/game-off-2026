@@ -7,6 +7,8 @@ extends Node
 ## [GadgetEffects] make them work. Kept with the run. The debug panel's button gives the
 ## next one the player doesn't have.
 
+## The gadgets the player has changed: the run has something new to keep.
+signal changed
 ## Major Tim's [param gadget] turned up on the bus, just now.
 signal given(gadget: Gadget)
 ## The run was continued with [param gadget], given before.
@@ -35,6 +37,7 @@ func give(gadget: Gadget) -> void:
 	if not gadget or has(gadget.id):
 		return
 	_gadgets.append(gadget)
+	changed.emit()
 	given.emit(gadget)
 
 
@@ -82,6 +85,7 @@ func _on_quest_done(gadget: Gadget) -> void:
 	if has(gadget.id):
 		return
 	_gadgets.append(gadget)
+	changed.emit()
 	get_tree().create_timer(QUEST_DELAY, false).timeout.connect(given.emit.bind(gadget))
 
 

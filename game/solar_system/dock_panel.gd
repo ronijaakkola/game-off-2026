@@ -198,12 +198,17 @@ func show_fuel(fraction: float, cost: int, can_fuel: bool, reason: String, payer
 	(%FuelButton as FuelButton).show_fuel(fraction, cost, can_fuel, reason, payer)
 
 
-## Shows the Teleport button reading [param text], on or off by [param can_teleport], or
-## hides its row while [param text] is empty.
-func show_teleport(text: String, can_teleport: bool) -> void:
+## Shows the Teleport button reading [param text], on or off by [param can_teleport] and in
+## the loss's red while [param short] of what it costs, or hides its row while [param text]
+## is empty.
+func show_teleport(text: String, can_teleport: bool, short := false) -> void:
 	var button := %TeleportButton as Button
 	button.text = text
 	button.disabled = not can_teleport
+	if short:
+		button.add_theme_color_override(&"font_disabled_color", Tooltip.WARNING_COLOR)
+	else:
+		button.remove_theme_color_override(&"font_disabled_color")
 	var changed := _teleport_text.is_empty() != text.is_empty()
 	_teleport_text = text
 	if changed:

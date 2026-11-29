@@ -102,6 +102,10 @@ _Avoid_: warm and cold (those are the frameshift drive's), cabin temperature, he
 The area round the star where flying raises the temperature. Its inner part, nearest the star, is the **hot zone**, where it rises much faster.
 _Avoid_: core (that is core systems'), danger zone
 
+**Pull**:
+The space round a planet, 1.5 units off its surface, where the **Slingshot** upgrade speeds the bus up while it flies, leaving, nearing or passing the planet. `Slingshot.is_in_pull()` in code.
+_Avoid_: gravity well, gravity field
+
 **Swell**:
 An unstable star's heat zone growing out and back, over and over, as Sol's does: it rests, swells, holds at its widest and shrinks back, heating faster the wider it is. `StarSystem.get_swell()` in code.
 _Avoid_: flare, pulse (the star's own, which warns of it)
@@ -202,7 +206,7 @@ What one passenger asks of the player mid-ride, in a transmission, for a reward.
 _Avoid_: task, mission, errand (for any quest: it is the one kind)
 
 **Capsule**:
-A small capsule drifting in space, holding credits, research points, fuel or the **castaway**, which the bus collects by flying into it. Not a stop: the route never follows one. `Capsule` in code; the `CapsuleField` makes them, drifts them and hands out what they hold.
+A small capsule drifting in space, holding credits, research points or the **castaway**, which the bus collects by flying into it. Not a stop: the route never follows one. `Capsule` in code; the `CapsuleField` makes them, drifts them and hands out what they hold.
 _Avoid_: pickup, loot, crate, pod
 
 **Castaway**:

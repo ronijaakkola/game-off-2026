@@ -10,16 +10,33 @@ What plays, what is missing, and what each clip is. Levels are the mixer's table
 
 | File | Plays when | Level | Status |
 |---|---|---|---|
-| `ui/audio/bgm1.ogg` | The main menu, Level 1 (Vela) and Level 3 (Sol). 88 bpm, 96 beats, loops from beat 32; everything that lands on the beat reads its grid | 0.7 | Done |
-| `ui/audio/bgm2.ogg` | Level 2 (Lyra). It fades in as the track before fades out, over 2 s, as the bus crosses into the system or the level starts. 88 bpm, 192 beats, loops from beat 64 (0:43.63 to 2:10.90) | 0.7 | Done |
-| `ui/audio/menu_music.ogg` | Nothing: the menu plays `bgm1.ogg`. The itch.io build leaves it out (the Web preset in `export_presets.cfg`), so it shows in the mixer only in the editor and the preview build | 0.7 | Unused |
+| `ui/audio/bgm1.tres` | The main menu and Level 1 (Vela). 88 bpm, 96 beats, loops from beat 32 (0:21.82 to 1:05.45); everything that lands on the beat reads its grid | 0.55 | Done |
+| `ui/audio/bgm2.tres` | Level 2 (Lyra). It fades in as the track before fades out, over 2 s, as the bus crosses into the system or the level starts. 88 bpm, 192 beats, loops from beat 64 (0:43.63 to 2:10.90) | 0.55 | Done |
+| `ui/audio/bgm3.tres` | Level 3 (Sol), faded in as `bgm2.tres` is. 88 bpm, 256 beats, loops from beat 64 (0:43.63 to 2:54.55). It has a plain version and one with effects, played in step: while Sol's sun is swollen halfway or more (from halfway through the 20 s it swells over to halfway through the 15 s it shrinks over), it fades over about 3 s to the one with effects (`ui/audio/bgm3_fx.tres`, with a level of its own), and back. | 0.55, with effects 0.55 | Done |
+| `ui/audio/menu_music.ogg` | Nothing: the menu plays `bgm1.tres`. The itch.io build leaves it out (the Web preset in `export_presets.cfg`), so it shows in the mixer only in the editor and the preview build | 0.55 | Unused |
+
+The three tracks are cut for the web, which can't loop from a loop point (`docs/web-constraints.md`, Audio). Each is a `SplitTrack` resource whose files are in the folder of its name (`ui/audio/bgm1/` and so on), cut from its 48 kHz WAV and encoded at Vorbis quality 6:
+
+- `intro.ogg`: the track from its top to one beat past the loop point. Not looped.
+- `loop.ogg`: the part from the loop point on, turned round: the track's last samples, as many as come before the loop point, then the rest from the loop point. Looped from the top.
+
+| Track | WAV, in samples | Loop point | `intro.ogg` ends at | `loop.ogg` |
+|---|---|---|---|---|
+| `bgm1` | 3,141,818 | 1,047,273 | 1,080,000 | 2,094,545 to the end, then 1,047,273 to 2,094,545 |
+| `bgm2` | 6,283,636 | 2,094,545 | 2,127,272 | 4,189,091 to the end, then 2,094,545 to 4,189,091 |
+| `bgm3` | 8,378,182 | 2,094,545 | 2,127,272 | 6,283,637 to the end, then 2,094,545 to 6,283,637 |
+
+`bgm3`'s two WAVs were first normalised to -19.5 LUFS by gain alone, about as loud as the other two (+3.3 dB plain, +1.3 dB with effects). Its version with effects is `fx_intro.ogg` and `fx_loop.ogg`, cut the same way.
+
+A track's files start together, the loops silent. Just past the loop point, where an intro and its loop hold the same audio, the loops take over (`MusicDeck`). The mixer shows one row for each track, and one more for `bgm3_fx.tres`; a row's level covers the intro and the loop, and Play plays that version alone.
 
 ### Bus
 
 | File | Plays when | Level | Status |
 |---|---|---|---|
 | `game/bus/flying.ogg` | The bus flies: fades in over 0.5 s at once, in time with the music (4 beats long: it loops all along, and while silent starts again from its top each time the music comes round to 4 beats) and fades out over 0.5 s when the flight ends or the game pauses. No seek, pitch or speed change | 0.7 | Done |
-| `game/bus/arrival.ogg` | The bus starts to park at a planet, about 1.6 s before it has docked: from there on no change of course turns it away. The flying sound fades out under it | 0.8 | Done |
+| `game/bus/arrival.ogg` | The bus starts to park at a planet, about 1.6 s before it has docked: from there on no change of course turns it away. The flying sound fades out under it | 1.0 | Done |
+| `game/bus/charge.ogg` | The Frameshift key is held to charge the drive. It starts partway in, as far as the charge still needed says, so its main part ends as the drive is charged; its tail rings on as the bus leaves. Let go, a cancel or a pause fades it out over 0.1 s. Fades in over 0.03 s. Three versions, one sound stretched with its pitch kept, and the one nearest the charge under way plays: this one for 1.67 s by the clock (1.5 s of the game), and in `game/bus/charge_stretched/`, `charge_quick.ogg` for 1.11 s (Quick charge) and `charge_warm.ogg` for 0.56 s (a drive still warm). A drive fully warm needs no charge, so nothing plays. This clip's level is all three's | 0.7 | Done |
 | `game/asteroid_field/asteroid01.ogg`, `asteroid02.ogg` | A rock knocks the bus, as it and the camera shake: about every 0.8 s among the rocks. Each knock plays one of the two at random. Its pitch varies at random by up to 15%, and its volume with how hard the knock is, picked at random too, the lightest at 40% of the hardest | 0.52 and 0.45 | Done |
 | `game/bus/honk.ogg` | The Honk key goes down, after the key's click. Synthesised: one reedy note that sags as it ends, 0.42 s | 0.6 | Placeholder |
 | `game/bus/tow.ogg` | The tow ship flies: in time with the music as `flying.ogg` is (2 beats long). The ship is new for each tow, so it fades in over 0.5 s once the music comes round to 2 beats, up to 1.4 s after it shifts in, and fades out over 0.5 s as it shifts out again. While it tows, the bus's `flying.ogg` plays too | 0.5 | Done |
@@ -44,8 +61,8 @@ The two don't stack: a new click or hover fades out the one still playing over 0
 
 | File | Plays when | Level | Status |
 |---|---|---|---|
-| `core/feedback/btn.ogg` | Anything clickable is pressed down: every button, in the menus and in the game (the bus keys, with Space on the Frameshift key, and the held fuel, serve and reset buttons included), a research tile (again as its hold completes, and for one that can't be researched), a waiting passenger's row, a stop's remove badge and the web build's title card. Also when the SFX slider is let go in Settings. The mixer's play buttons are silent | 0.94 | Done |
-| `core/feedback/hover.ogg` | The mouse moves onto any of those that can be pressed (the title card apart), or onto a creator's photo on the Credits screen. Silent for a touch, for focus moved with the keys, and for what slides under a still pointer | 0.93 | Done |
+| `core/feedback/btn.ogg` | Anything clickable is pressed down: every button, in the menus and in the game (the bus keys, with Space on the Frameshift key, and the held fuel, serve and reset buttons included), a research tile (again as its hold completes, and for one that can't be researched), a waiting passenger's row, a stop's remove badge and the web build's title card. Also when the SFX slider is let go in Settings. The mixer's play buttons are silent | 1.06 | Done |
+| `core/feedback/hover.ogg` | The mouse moves onto any of those that can be pressed (the title card apart), or onto a creator's photo on the Credits screen. Silent for a touch, for focus moved with the keys, and for what slides under a still pointer | 1.0 | Done |
 
 ### Alien voices
 
@@ -69,7 +86,7 @@ Nothing in the specs asks for these, so none is a bug. No event below has a soun
 - **Boarding and getting off.** A passenger picked up, a passenger paid out, and a rating (a 5-star ride deserves more than a 3).
 - **Serving.** The hold that serves a snack request (1.2 s, like the fuel pump), the slide that pours a drink, and the request done.
 - **Setting a course.** A stop added to the route with a right click, a stop removed, the route cleared, the route set.
-- **The drive.** Holding the Frameshift key charges the drive (the charge builds over 1.5 s), letting go drains it, and the bus leaves. Warm drive. The quick stop's window.
+- **The drive.** The bus leaving with its drive fully warm, which needs no charge. The charge draining as the key is let go. The quick stop's window.
 - **Notices.** An info notice showing ("The bus is already full!"), a warning, a goal done. A call being hung up.
 - **The transmission.** The modal opening and closing, the tube turning on.
 
@@ -89,7 +106,7 @@ Nothing in the specs asks for these, so none is a bug. No event below has a soun
 
 ### Trouble
 
-- **Heat.** The bus getting too hot (above 32°), overheating and coasting to a stop, the smoke. Sol's unstable sun swelling and shrinking back.
+- **Heat.** The bus getting too hot (above 32°), overheating and coasting to a stop, the smoke. Sol's unstable sun swelling and shrinking back has only the music's change.
 - **Fuel.** The tank running low (the gauge sends out red rings), and empty.
 - **The tow.** The tow ship's frameshifts in and out, the cable hitching and twanging taut, the beacon and the cable reeling in. Its flying has a sound.
 - **The asteroid field.** Rocks slowing the bus.
@@ -98,13 +115,13 @@ Nothing in the specs asks for these, so none is a bug. No event below has a soun
 ### Passenger life
 
 - **Amenities.** The Food Dispenser, Waiter Droids, In-Flight Movies, Space Invaders, Pillows and Sleeping pods, a passenger dozing off. The Door chime is named for a sound the player buys, and only adds the waiting markers.
-- **Drive upgrades.** Quick charge and the Warm drive (a faster charge), the Reserve tank starting up, Faster pumps and Pit crew (a faster, bigger pump).
+- **Drive upgrades.** Quick charge and the Warm drive (a faster charge), Faster pumps and Pit crew (a faster, bigger pump).
 - **Not built yet.** Karaoke will want a sound once it is in.
 
 ### Music and ambience
 
 - **Menu music.** `menu_music.ogg` is in the project and unused, and left out of the itch.io build. The menus play the game's track. Take it off the Web preset's `exclude_filter` when something plays it.
-- **A track for Level 3** (Sol), which plays Level 1's for now, and one for the tutorial.
+- **A track for the tutorial.**
 - **A level-complete jingle.**
 - **Space ambience** under the map, and the heat zone.
 

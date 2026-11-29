@@ -10,11 +10,12 @@ extends RefCounted
 ## Level by the clip's path from the project root, in path order. It is a table of data, not
 ## a use of the clips: the clips stay in the folder of the feature that plays them.
 const LEVELS: Dictionary[String, float] = {
-	"core/feedback/btn.ogg": 0.94,
-	"core/feedback/hover.ogg": 0.93,
+	"core/feedback/btn.ogg": 1.06,
+	"core/feedback/hover.ogg": 1.0,
 	"game/asteroid_field/asteroid01.ogg": 0.52,
 	"game/asteroid_field/asteroid02.ogg": 0.45,
-	"game/bus/arrival.ogg": 0.8,
+	"game/bus/arrival.ogg": 1.0,
+	"game/bus/charge.ogg": 0.7,
 	"game/bus/flying.ogg": 0.7,
 	"game/bus/honk.ogg": 0.6,
 	"game/bus/tow.ogg": 0.5,
@@ -22,9 +23,11 @@ const LEVELS: Dictionary[String, float] = {
 	"game/solar_system/ringtone.ogg": 0.15,
 	"game/solar_system/warp_in.ogg": 0.5,
 	"game/solar_system/warp_out.ogg": 0.5,
-	"ui/audio/bgm1.ogg": 0.7,
-	"ui/audio/bgm2.ogg": 0.7,
-	"ui/audio/menu_music.ogg": 0.7,
+	"ui/audio/bgm1.tres": 0.55,
+	"ui/audio/bgm2.tres": 0.55,
+	"ui/audio/bgm3.tres": 0.55,
+	"ui/audio/bgm3_fx.tres": 0.55,
+	"ui/audio/menu_music.ogg": 0.55,
 }
 ## The level of a clip with no entry.
 const DEFAULT := 1.0
