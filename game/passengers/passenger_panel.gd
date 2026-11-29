@@ -20,6 +20,12 @@ extends MarginContainer
 ## [member arrivals_held], as in the tutorial while the panel itself comes in, a passenger
 ## who boards slides in only once it is let go. Without [member kicks_allowed], which
 ## follows the bus's Airlock, no card offers a kick, and The Boss's card never does.
+## The pointer on a group's header points out the planet its passengers are going to, and a
+## right click on it glides the camera onto that planet ([method CameraRig.glide_to]).
+
+## The pointer came onto the header of the group going to [param planet], or left it, with
+## null.
+signal destination_previewed(planet: Planet)
 
 const CARD := preload("res://game/passengers/passenger_card.tscn")
 const GROUP := preload("res://game/passengers/destination_group.tscn")
@@ -35,6 +41,9 @@ const FIVE_STARS_ICON := preload("res://shared/icons/star.svg")
 ## The quick text over the bus, which stamps "Five stars!" as each card's fifth star
 ## fills.
 @export var quick_text: BusQuickText
+## The camera a click on a group's header glides onto its planet. Without one, the click
+## does nothing.
+@export var rig: CameraRig
 ## The goals The Boss's are among, shown under their card. Without one, nothing shows there.
 @export var goals: GoalTracker
 ## The cabin whose passengers it shows. The cards for those already on board show at
@@ -95,6 +104,8 @@ var _groups: Dictionary[Variant, DestinationGroup] = {}
 var _seats_shown := Vector2i(-1, -1)
 # Who boarded while arrivals were held, in order.
 var _held: Array[Passenger] = []
+# The planet last sent in destination_previewed.
+var _previewed: Planet
 
 
 func _ready() -> void:
@@ -104,6 +115,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	# An empty list would still leave its gap under the header.
 	(%Cards as Control).visible = (%Cards as Control).get_child_count() > 0
+	_preview()
 	if not cabin:
 		return
 	var shown := Vector2i(Seating.count(cabin.get_passengers(), cabin.seats), cabin.seats)
@@ -114,6 +126,18 @@ func _process(_delta: float) -> void:
 		var card: PassengerCard = _cards[passenger]
 		card.docked = cabin.docked and not cabin.parking
 		card.comfort = cabin.get_comfort(passenger)
+
+
+# Tells the parent when the planet whose group's header the pointer is on changes. A group
+# going to no planet, or folding away, points out nothing.
+func _preview() -> void:
+	var pointed: Planet = null
+	for group: DestinationGroup in _groups.values():
+		if group.planet and group.is_header_hovered():
+			pointed = group.planet
+	if pointed != _previewed:
+		_previewed = pointed
+		destination_previewed.emit(pointed)
 
 
 func _show_all() -> void:
@@ -187,12 +211,20 @@ func _group_for(key: Variant) -> DestinationGroup:
 		group.title = BossPassenger.NAME
 		group.goals = goals
 	group.emptied.connect(_on_group_emptied.bind(group))
+	group.header_clicked.connect(_on_header_clicked.bind(group))
 	group.folded.connect(group.queue_free)
 	_groups[key] = group
 	%Cards.add_child(group)
 	if key is StringName:
 		%Cards.move_child(group, 0)
 	return group
+
+
+# Not while the camera is locked, as through the map's zoom out, or follows an open planet
+# or the bus.
+func _on_header_clicked(group: DestinationGroup) -> void:
+	if group.planet and rig and not rig.locked and not rig.is_focused():
+		rig.glide_to(group.planet.get_body())
 
 
 func _on_group_emptied(group: DestinationGroup) -> void:

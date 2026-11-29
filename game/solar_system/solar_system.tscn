@@ -688,9 +688,10 @@ hud = NodePath("../Hud")
 [node name="PortraitStudio" parent="." unique_id=1933731670 instance=ExtResource("22_studio")]
 unique_name_in_owner = true
 
-[node name="TripArc" parent="." unique_id=1848385847 node_paths=PackedStringArray("camera") instance=ExtResource("26_trip")]
+[node name="TripArc" parent="." unique_id=1848385847 node_paths=PackedStringArray("camera", "bus") instance=ExtResource("26_trip")]
 unique_name_in_owner = true
 camera = NodePath("../Camera")
+bus = NodePath("../Bus")
 
 [node name="Hud" type="CanvasLayer" parent="." unique_id=468736522]
 script = ExtResource("102_hud")
@@ -782,10 +783,11 @@ map_zoom = NodePath("../../MapZoom")
 system_jump = NodePath("../../SystemJump")
 rig = NodePath("../../CameraRig")
 
-[node name="PassengerPanel" parent="Hud" unique_id=1354414167 node_paths=PackedStringArray("quick_text", "goals") instance=ExtResource("17_panel")]
+[node name="PassengerPanel" parent="Hud" unique_id=1354414167 node_paths=PackedStringArray("quick_text", "goals", "rig") instance=ExtResource("17_panel")]
 unique_name_in_owner = true
 quick_text = NodePath("../BusQuickText")
 goals = NodePath("../../Goals")
+rig = NodePath("../../CameraRig")
 
 [node name="TopRight" type="MarginContainer" parent="Hud" unique_id=304030688]
 unique_name_in_owner = true
@@ -895,3 +897,4 @@ star_map = NodePath("../StarMap")
 game_saver = NodePath("../GameSaver")
 
 [connection signal="pressed" from="Hud/PauseButton" to="PauseMenu" method="open"]
+[connection signal="destination_previewed" from="Hud/PassengerPanel" to="TripArc" method="show_destination"]
