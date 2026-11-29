@@ -8,8 +8,8 @@ extends Node
 ## system becomes the one the bus works in, its lines start empty, the capsules adrift go,
 ## and the bus's model flies there over the chart; the chart then closes into that system,
 ## where the bus comes out beside the planet its stargate floats by and flies in to dock.
-## It costs no fuel. The [ChartCloseButton] ("Back to Vela"), or Esc, closes the chart with
-## nothing changed.
+## It costs no fuel. The [ChartCloseButton], the card's Back button on the star the bus is
+## beside, or Esc, closes the chart with nothing changed.
 ## Nothing saves from the jump until the chart has closed.
 ## While the headquarters' star is still to show, the chart opens with it growing in
 ## ([HeadquartersTrip]), and the player picks a star once that is over.
@@ -56,6 +56,7 @@ var _arrival: Planet
 func _ready() -> void:
 	boss_pick_up.travel_pressed.connect(open)
 	card.jump_pressed.connect(_on_jump_pressed)
+	card.back_pressed.connect(_close)
 	close_button.pressed.connect(_close)
 	close_button.hide()
 
@@ -94,7 +95,6 @@ func open() -> void:
 		await star_chart.open()
 	_opening = false
 	_picking = true
-	close_button.show_star(star_map.get_current())
 	close_button.modulate.a = 0.0
 	close_button.show()
 	create_tween().tween_property(close_button, ^"modulate:a", 1.0, FADE_SECONDS)
