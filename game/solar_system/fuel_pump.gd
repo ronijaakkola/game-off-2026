@@ -9,13 +9,18 @@ extends Node
 ## happens.
 ## The button is the dock panel's fuel button, and each frame it shows there whether it
 ## can pump. With the Pit crew it pumps as if the button were held. While The Boss pays
-## ([method BossPickUp.pays]) fuel is free, and the button says so.
+## ([method BossPickUp.pays]) fuel is free, and the button says so. With
+## [member free_fill] on, it fills the tank by itself, fast and for free.
 
 ## Fuel a second the pump gives as the button goes down, the most it speeds up to, and the
 ## seconds it takes to get there. The bus's PUMP_SPEED stat scales both rates.
 const START_RATE := 5.1
 const MAX_RATE := 25.5
 const RAMP_SECONDS := 1.5
+## How many times as fast it pumps while [member free_fill] is on.
+const FREE_FILL_SPEED := 2.0
+## Who the fuel button says pays while [member free_fill] is on.
+const FREE_TEXT := "free"
 
 ## One cycle of the pump's sound. It repeats while the pump runs, so its import loops it
 ## (a clip that loops cleanly), and its pitch rises the longer the pump runs: from
@@ -36,6 +41,9 @@ const RAMP_SECONDS := 1.5
 
 ## The credits that pay for fuel. The parent sets it; without one, it does nothing.
 var ledger: Ledger
+## While on, it pumps as if the button were held, [constant FREE_FILL_SPEED] times as fast,
+## and the fuel costs nothing: the tutorial's way to fill the tank once the bus is home.
+var free_fill := false
 
 # Seconds the pump has run since the button went down.
 var _pump_time := 0.0
@@ -62,7 +70,7 @@ func _process(delta: float) -> void:
 	var docked: Planet = bus.get_docked_planet() if bus.is_at_planet() else null
 	var reason := get_stop(docked, tank, ledger) if docked else ""
 	var fill_cost := ceili((tank.capacity - tank.fuel) * docked.fuel_price) if docked else 0
-	var payer := BossPickUp.PAYS_TEXT if _boss_pays() else ""
+	var payer := FREE_TEXT if free_fill else BossPickUp.PAYS_TEXT if _boss_pays() else ""
 	var can_fuel := docked != null and reason.is_empty()
 	var stop := reason.trim_suffix(".")
 	dock_panel.show_fuel(tank.get_fraction(), fill_cost, can_fuel, stop, payer)
@@ -70,7 +78,8 @@ func _process(delta: float) -> void:
 		# Not while the drive is held to charge: the two holds take turns, as they must for
 		# a player with only a mouse.
 		var crew := bus.get_stats().get_traits().has(BusTraits.Type.PIT_CREW)
-		var held := (dock_panel.is_fuel_held() or crew) and not bus.frameshift_held
+		var by_itself := crew or free_fill
+		var held := (dock_panel.is_fuel_held() or by_itself) and not bus.frameshift_held
 		run(delta, docked, held, tank, ledger)
 	else:
 		stop(ledger)
@@ -100,10 +109,12 @@ func run(delta: float, planet: Planet, held: bool, tank: FuelTank, ledger: Ledge
 	var rise := clampf(_pump_time / pitch_rise_seconds, 0.0, 1.0)
 	_player.pitch_scale = lerpf(pitch_start, pitch_end, rise)
 	var rate := lerpf(START_RATE, MAX_RATE, ramp) * _get_speed()
+	if free_fill:
+		rate *= FREE_FILL_SPEED
 	var amount := minf(rate * delta, _affordable(planet, ledger))
 	amount = minf(amount, tank.capacity - tank.fuel)
 	tank.refuel(amount)
-	if not _boss_pays():
+	if not _is_free():
 		_owed += amount * planet.fuel_price
 
 
@@ -146,8 +157,13 @@ func _boss_pays() -> bool:
 	return boss_pick_up != null and boss_pick_up.pays()
 
 
-# How much fuel the credits left buy at [param planet], or all of it while The Boss pays.
+# Whether the fuel costs the player nothing: filling for free, or The Boss pays.
+func _is_free() -> bool:
+	return free_fill or _boss_pays()
+
+
+# How much fuel the credits left buy at [param planet], or all of it while it is free.
 func _affordable(planet: Planet, ledger: Ledger) -> float:
-	if planet.fuel_price <= 0.0 or _boss_pays():
+	if planet.fuel_price <= 0.0 or _is_free():
 		return INF
 	return maxf(ledger.credits - _owed, 0.0) / planet.fuel_price
