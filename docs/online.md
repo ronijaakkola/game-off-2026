@@ -30,10 +30,13 @@ Once, by a human:
 | Editor (F5, F6) and desktop builds | Off | None |
 | Headless: CI, `check.py`, gdUnit4, agents | Off | None |
 | No `access_key` | Off | None |
+| Developer mode (below) | Off | None |
 
 Only web builds send anything, so nobody's local runs reach Talo. The one local run that does is serving an exported web build (`check.py export --preview`, then a local web server) and opening it in a browser; that sends dev data.
 
 Dev data is marked in the dashboard and kept apart from live data; dev players stay dev. Talo decides it from the build's `debug` feature tag ([Exporting](https://docs.trytalo.com/1.x/godot/exporting)).
+
+**Developer mode** turns Online off for one browser, in any build: press Ctrl+F2 anywhere in the game. A notice says which way it went, and the build label on the main menu and the pause menu reads "Developer mode, online off". It is kept in `user://online.cfg`, so it holds for that browser on that site (the itch.io page and a preview build are different sites) until Ctrl+F2 again or the site's data is cleared. Turned on, nothing more is sent at once; turned off, Online starts with the next page load. Each of the team turns it on before playing the released game, so their play stays out of the jam's data. A browser's first visit identifies before anyone can press the key, so it leaves one live player with no events: delete it on the dashboard's **Players** page.
 
 Offline, every `Online` call is safe: it does nothing, or returns null or an empty array.
 

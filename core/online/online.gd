@@ -25,11 +25,20 @@ const MAX_WAITING_EVENTS := 50
 const IDENTIFY_RETRY_SECONDS := 5.0
 const IDENTIFY_RETRY_MAX_SECONDS := 60.0
 const TRACKING := preload("res://core/online/tracking.gd")
+## With Ctrl held, turns developer mode on or off.
+const DEVELOPER_KEY := KEY_F2
+## What the notice says for a few seconds after the key, by the mode it turned to.
+const DEVELOPER_NOTICES: Dictionary[bool, String] = {
+	true: "Developer mode on: this browser sends nothing online",
+	false: "Developer mode off: reload the page to go online",
+}
+const NOTICE_SECONDS := 4.0
 
 var _waiting_events: Array[Dictionary] = []
 var _stat_changes: Dictionary[String, float] = {}
 var _identify_retry_seconds := IDENTIFY_RETRY_SECONDS
 var _identify_retry: Timer
+var _developer_mode := false
 var _send_soon: Timer
 # Stat changes sent by themselves ([method add_stat_now]) that Talo hasn't answered yet.
 var _stats_on_their_way := 0
@@ -41,6 +50,9 @@ func _ready() -> void:
 	# Flush while the game is paused too.
 	process_mode = PROCESS_MODE_ALWAYS
 	add_child(TRACKING.new())
+	var file := ConfigFile.new()
+	file.load(PLAYER_PATH)  # A missing file is no developer's.
+	_developer_mode = file.get_value("player", "developer", false)
 	if not is_enabled():
 		return
 	var timer := Timer.new()
@@ -67,15 +79,44 @@ func _ready() -> void:
 	_identify()
 
 
+# In every build, the release build above all: it is how the team plays the released game.
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if not key or not key.pressed or key.echo or not key.ctrl_pressed:
+		return
+	if key.physical_keycode == DEVELOPER_KEY:
+		set_developer_mode(not is_developer_mode())
+		_show_notice(DEVELOPER_NOTICES[is_developer_mode()])
+		get_viewport().set_input_as_handled()
+
+
 func _notification(what: int) -> void:
 	# Talo sends its event queue then too, but not the stat changes queued here.
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST]:
 		flush()
 
 
-## True when Online talks to Talo: a web build with an access key.
+## True when Online talks to Talo: a web build with an access key, out of developer mode.
 func is_enabled() -> bool:
+	if _developer_mode:
+		return false
 	return OS.has_feature("web") and not Talo.settings.access_key.is_empty()
+
+
+## Whether this browser is a developer's, which sends nothing online, so the team can play
+## the released game without adding to its data. Kept in [constant PLAYER_PATH].
+func is_developer_mode() -> bool:
+	return _developer_mode
+
+
+## Turns developer mode on or off, for this visit and every later one. On, nothing more is
+## sent at once. Off, Online starts with the next visit: it sets itself up as the game boots.
+func set_developer_mode(on: bool) -> void:
+	_developer_mode = on
+	var file := ConfigFile.new()
+	file.load(PLAYER_PATH)
+	file.set_value("player", "developer", on)
+	file.save(PLAYER_PATH)
 
 
 ## True once Talo knows who the player is. Calls before then wait (events) or do nothing.
@@ -182,6 +223,18 @@ func get_player_name() -> String:
 func set_player_name(player_name: String) -> void:
 	if is_identified():
 		Talo.current_player.set_prop(NAME_PROP, player_name)
+
+
+# Says [param text] at the top of the screen, over everything, for a few seconds.
+func _show_notice(text: String) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 128
+	var label := Label.new()
+	label.text = text
+	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 16)
+	layer.add_child(label)
+	add_child(layer)
+	get_tree().create_timer(NOTICE_SECONDS, true, false, true).timeout.connect(layer.queue_free)
 
 
 func _on_identified(_alias: TaloPlayerAlias) -> void:

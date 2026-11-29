@@ -34,3 +34,14 @@ func test_calls_are_safe_offline() -> void:
 	await Online.add_stat_now("ending-killed")
 	assert_float(await Online.get_stat_total("ending-killed")).is_equal(-1.0)
 	assert_that(await EndingVotes.count()).is_equal(Vector2i(-1, -1))
+
+
+func test_developer_mode_is_kept_and_keeps_online_off() -> void:
+	Online.set_developer_mode(true)
+	var file := ConfigFile.new()
+	file.load(Online.PLAYER_PATH)
+	assert_bool(file.get_value("player", "developer", false)).is_true()
+	assert_bool(Online.is_enabled()).is_false()
+
+	Online.set_developer_mode(false)
+	assert_bool(Online.is_developer_mode()).is_false()
