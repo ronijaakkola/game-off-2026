@@ -267,6 +267,10 @@ func test_the_run_starts_with_the_tutorials_credits_skipped_or_left_out() -> voi
 	assert_int(ledger.credits).is_equal(TutorialRules.CREDITS)
 	assert_int(ledger.get_rating_count()).is_equal(1)
 	assert_float(ledger.get_recent_rating()).is_equal(TutorialRules.STARS)
+	# The HUD held the skip's rating back for a commit that never came, and showed a dash.
+	var bar := runner.find_child("ResourceBar") as ResourceBar
+	var average := bar.find_child("AverageLabel") as Label
+	await assert_func(average, "get_text").wait_until(3000).is_equal("%.1f" % TutorialRules.STARS)
 
 	SaveGame.start_new()
 	runner = scene_runner(SCENE)
