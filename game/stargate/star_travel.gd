@@ -5,11 +5,11 @@ extends Node
 ## star, or on its card once that is open, shows the [StarCard] above it: the star's name
 ## and planets, what The Boss has the player fetch there and a button to jump there, which
 ## works for a star one link away ([method StarMap.can_travel]). Pressed, that star's
-## system becomes the one the bus works in, its lines start empty, and the bus's model
-## flies there over the chart; the chart then closes into that system, where the bus
-## comes out beside the planet its stargate floats by and flies in to dock. It costs no
-## fuel. The Close star chart button closes the chart with nothing changed. Nothing saves
-## from the jump until the chart has closed.
+## system becomes the one the bus works in, its lines start empty, the capsules adrift go,
+## and the bus's model flies there over the chart; the chart then closes into that system,
+## where the bus comes out beside the planet its stargate floats by and flies in to dock.
+## It costs no fuel. The Close star chart button closes the chart with nothing changed.
+## Nothing saves from the jump until the chart has closed.
 ## While the headquarters' star is still to show, the chart opens with it growing in
 ## ([HeadquartersTrip]), and the player picks a star once that is over.
 
@@ -35,6 +35,8 @@ const FADE_SECONDS := 0.2
 @export var bus: FrameshiftBus
 ## Its lines start empty in the system the bus comes to.
 @export var waiting: WaitingPassengers
+## Its capsules go with the system the bus leaves, so the new one starts with none.
+@export var capsules: CapsuleField
 ## Saves nothing through a jump.
 @export var saver: GameSaver
 @export var card: StarCard
@@ -123,6 +125,8 @@ func _enter(system: StarSystem) -> void:
 	var from := star_map.get_current().global_position
 	star_map.enter(system)
 	waiting.set_planets(system.get_planets())
+	if capsules:
+		capsules.clear()
 	var gate := Stargate.find(get_tree(), system)
 	_arrival = gate.planet if gate else system.home
 	var out := RouteStop.flat(_arrival.get_body_global_position() - system.global_position)
