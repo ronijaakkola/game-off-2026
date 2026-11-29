@@ -385,6 +385,7 @@ In the top left corner: how many seats are taken ("3/4") and, under it, a card f
   - The striped end and the pause mark keep their own tooltips where they are.
 - **The activity line morphs** when it changes: a wave sweeps left to right, the old letters drift up and blur away and the new ones rise into focus, in about half a second. Under Reduce motion the lines crossfade.
 - **A request.** A serve button takes the place of the activity line, with the need's icon and label: "Hand a snack" with a sandwich, "Pour a drink" with a cup. A faint cyan fill sweeps across the button as it is held, or as an amenity serves.
+  - As it opens, their photo and its badges pop about the photo's centre, once: 6 to 10 % bigger after about 0.07 s, then back on a spring that dips about 2 % under and is still within 0.6 s, twisting 1 to 3° to either side at the peak on the same spring. No two are alike: the size, the spring's pace and the twist are picked anew each time. Nothing moves under Reduce motion.
   - Sound: as it opens, the passenger calls out with their race's annoyed stinger, as in a transmission, at their own pitch. A race with no voice makes no sound.
   - Served: "Munching a snack".
   - Amenities have their own lines: "Getting a snack from the dispenser", "Waiting for the dispenser", "A droid brings a snack", "Waiting for a droid".
