@@ -22,7 +22,7 @@ func test_a_vip_on_a_full_bus_kicks_two_one_after_the_other_and_nobody_else_is_s
 	await runner.simulate_frames(2)
 	var cabin := _fill(runner, 0)
 	var kicked: Array[Passenger] = []
-	cabin.kicked.connect(func(passenger: Passenger) -> void: kicked.append(passenger))
+	cabin.kicked.connect(func(who: Passenger, _room: bool) -> void: kicked.append(who))
 	var vip := _vip(runner)
 
 	assert_bool(Seating.fits(vip, cabin)).is_false()
@@ -48,7 +48,7 @@ func test_a_vip_with_one_seat_free_kicks_one() -> void:
 	await runner.simulate_frames(2)
 	var cabin := _fill(runner, 1)
 	var kicked: Array[Passenger] = []
-	cabin.kicked.connect(func(passenger: Passenger) -> void: kicked.append(passenger))
+	cabin.kicked.connect(func(who: Passenger, _room: bool) -> void: kicked.append(who))
 	var vip := _vip(runner)
 
 	Seating.pick_up(cabin, vip)
@@ -104,7 +104,7 @@ func test_clearing_the_bus_kicks_everyone_one_after_the_other() -> void:
 	await runner.simulate_frames(2)
 	var cabin := _fill(runner, 2)
 	var kicked: Array[Passenger] = []
-	cabin.kicked.connect(func(passenger: Passenger) -> void: kicked.append(passenger))
+	cabin.kicked.connect(func(who: Passenger, _room: bool) -> void: kicked.append(who))
 
 	Seating.clear(cabin)
 

@@ -231,13 +231,29 @@ func test_clicking_the_kick_button_kicks_the_passenger_off() -> void:
 	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	await runner.await_input_processed()
 
-	await assert_signal(cabin).is_emitted("kicked", [passenger])
+	await assert_signal(cabin).is_emitted("kicked", [passenger, false])
 	assert_array(cabin.get_passengers()).not_contains([passenger])
 
 
 func test_with_kicks_off_a_hovered_card_offers_no_kick() -> void:
 	var runner := scene_runner(SCENE)
+	(runner.scene() as PassengerPanel).kicks_allowed = false
 	_cabin(runner).board(_passenger(auto_free(Planet.new()), 1000.0))
+	await runner.simulate_frames(30, 30)
+
+	var panel := runner.find_child("Panel") as Control
+	runner.simulate_mouse_move(panel.get_global_rect().get_center())
+	await runner.await_input_processed()
+	await runner.simulate_frames(20, 20)
+
+	var kick := runner.find_child("KickButton") as Control
+	assert_float(kick.modulate.a).is_equal(0.0)
+	assert_int(kick.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+
+
+func test_the_boss_s_card_offers_no_kick() -> void:
+	var runner := scene_runner(SCENE)
+	_cabin(runner).board(BossPassenger.create(auto_free(Planet.new())))
 	await runner.simulate_frames(30, 30)
 
 	var panel := runner.find_child("Panel") as Control

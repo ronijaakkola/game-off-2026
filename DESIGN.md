@@ -264,8 +264,7 @@ What the comfort upgrades give everyone on board. Each line has one main job:
 
 ### Kicking
 
-- *(off for now)* No card offers the kick until it has a place on screen that isn't the happiness breakdown's. The rule stands for when it does.
-- The player can kick a passenger off the bus at once, wherever it is.
+- The player can kick a passenger off the bus at once, wherever it is, from their card. The Boss can't be kicked.
 - Their seat frees up, they pay nothing, rate nothing and earn no research point, and everyone left on board takes the kick's shock. Passengers kicked to make room for a VIP (Goals, VIP tour) cost no shock.
 - A passenger who is getting off can't be kicked.
 
@@ -450,7 +449,7 @@ There are three trees, all paid for with the same research points. In Vela, Fros
   - A first try: the zone's size and the window's length are untested, and nobody but the castaway is asked to go this deep.
 - **Bump.** In Sol the castaway asks to be bumped off the bus by a VIP. A VIP picked up with fewer seats free than the two they take kicks passengers off to make room (VIP tour), the castaway first, and being thrown off by someone famous is what they want.
   - **It is done** the moment a VIP kicks them off, or The Boss boarding does (The Boss's pick-up): they fly out of the door as anyone kicked does. A VIP picked up with room to spare changes nothing, and the next VIP gets another go.
-  - **Nothing fails it** but their leaving the bus another way, as when left behind at the jump. While the player's own kick is off, a kick is only ever a VIP's or The Boss's.
+  - **Nothing fails it** but their leaving the bus another way: kicked by the player, which is no famous bump, or left behind at the jump.
   - **Saying what to do.** A player rarely knows a VIP kicks anyone until it happens, so the castaway says so as they ask, the ask reads "Board a VIP with the bus full", and while it is under way the quest's row says whether a VIP would fit now (`docs/ui.md`).
   - It pays as a hop. A first try: with one seat free the player can fill the bus at the VIP's own planet before picking them up, so it may rarely be a routing problem, and on a bus with more seats it takes more passengers on board.
 - **VIP tour.** In Sol, a VIP (Passenger types) waiting at a planet calls the bus: pick them up there and take them to three stops in order. All of its numbers are first guesses, unmeasured.

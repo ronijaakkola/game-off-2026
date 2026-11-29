@@ -434,7 +434,7 @@ func _on_delivered(passenger: Passenger, payout: int) -> void:
 	_ledger.earn_research((%Cabin as Cabin).get_research_points(passenger))
 
 
-func _on_kicked(passenger: Passenger) -> void:
+func _on_kicked(passenger: Passenger, _made_room: bool) -> void:
 	var bus := %Bus as FrameshiftBus
 	var figure := KICKED_PASSENGER.instantiate() as KickedPassenger
 	figure.light_source = bus.get_model().light_source

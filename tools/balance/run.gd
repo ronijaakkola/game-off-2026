@@ -120,7 +120,9 @@ func _ready() -> void:
 	_bus.left_quickly.connect(func() -> void: _recorder.quick_stops += 1)
 	_cabin.boarded.connect(_on_boarded)
 	_cabin.delivered.connect(_on_delivered)
-	_cabin.kicked.connect(func(_passenger: Passenger) -> void: _recorder.kicks += 1)
+	_cabin.kicked.connect(
+		func(_passenger: Passenger, _made_room: bool) -> void: _recorder.kicks += 1
+	)
 	_lab.get_research().researched.connect(_recorder.research)
 
 
