@@ -28,9 +28,13 @@ const NOTICES := "res://game/solar_system/notice_stack.gd"
 const GATE_MOVER := "res://game/warp_gate/gate_mover.gd"
 const HEAT := "res://game/solar_system/heat_warning.gd"
 const HORN := "res://game/bus/bus_horn.gd"
+const STATUS_PANEL := "res://game/bus/bus_status_panel"
 const TREES := "res://game/research/trees/%s_tree.tres"
 const HAPPINESS := "res://game/passengers/happiness_cause.gd"
 const PASSENGER_TYPE := "res://game/passengers/passenger_type.gd"
+const QUEST := "res://game/quests/quest.gd"
+const GATE_SERVICE := "res://game/warp_gate/gate_service.gd"
+const CARD := "res://game/passengers/passenger_card.gd"
 
 ## A quest's file, what its lines are called there, who says them, and how its
 ## transmission asks: the key of what it asks (in the quest's file) and what the stage needs
@@ -45,15 +49,27 @@ const QUESTS: Array[Array] = [
 	["rock_ride", ["LINES"], "business", "get_ask", {planet = false}],
 	["sauna", ["LINES"], "business", "get_ask", {planet = false}],
 	["rescue", ["LINES", "RETURNING_LINES"], "castaway", "get_ask", {}],
-	["hop", ["HOP_LINES", "HOP_RETURNING_LINES"], "castaway", "get_ask", {planet = false}],
+	[
+		"hop",
+		["HOP_LINES", "HOP_RETURNING_LINES"],
+		"castaway",
+		"get_ask",
+		{planet = false, gadget = true},
+	],
 	[
 		"window_hop",
 		["WINDOW_LINES", "WINDOW_RETURNING_LINES"],
 		"castaway",
 		"get_ask",
-		{condition = "get_condition"},
+		{condition = "get_condition", gadget = true},
 	],
-	["bump", ["BUMP_LINES", "BUMP_RETURNING_LINES"], "castaway", "ASK", {planet = false}],
+	[
+		"bump",
+		["BUMP_LINES", "BUMP_RETURNING_LINES"],
+		"castaway",
+		"ASK",
+		{planet = false, gadget = true},
+	],
 	["vip_tour", ["LINES"], "vip", "get_ask#2", {wait = "2:00", stops = true}],
 ]
 ## The passenger types that ask quests, each with what they say once it is answered.
@@ -82,6 +98,7 @@ func build() -> Array[Section]:
 	_add_tutorial()
 	_add_first_shift()
 	_add_shift()
+	_add_boss_warnings()
 	_add_passengers()
 	_add_hints()
 	_add_quests()
@@ -90,6 +107,7 @@ func build() -> Array[Section]:
 	_add_ending()
 	_add_menus()
 	_add_names()
+	_add_place_names()
 	add_rest()
 	return _sections
 
@@ -158,7 +176,8 @@ func _add_shift() -> void:
 	all("res://game/solar_system/dock_panel.tscn", "node:", "label")
 	all("res://game/solar_system/dock_panel.gd", "_show_buttons", "label", {button = true})
 	all("res://game/solar_system/boarding_row.gd", "_show_along", "label")
-	all("res://game/solar_system/fuel_button.gd", "IDLE_TEXT", "label", {button = true})
+	for key: String in ["IDLE_TEXT", "PAID_TEXT", "UNDER_ONE_TEXT"]:
+		all("res://game/solar_system/fuel_button.gd", key, "label", {button = true})
 	one("Boss pays", "label", {text = ["res://game/stargate/boss_pick_up.gd", "PAYS_TEXT"]})
 	all("res://game/solar_system/fuel_pump.gd", "get_stop", "notice", {kind = "error"})
 	all("res://game/bus/route_bar.gd", "STATE_TEXTS/", "label")
@@ -208,6 +227,17 @@ func _add_shift() -> void:
 	all("res://game/capsules/capsule_field.gd", "_collect", "label")
 	one("Honk brings one", "quick", {text = [HORN, "ANSWER_TEXT"]}, {kind = "gain"})
 	one("Honk brings more", "quick", {text = [HORN, "ANSWER_TEXT_MANY"]}, {kind = "gain"})
+	tooltip(
+		"Honk", "res://game/bus/bus_status_panel.tscn", "node:BusBar/Row/Controls/HonkKey/Tooltip"
+	)
+	# The shield's tooltip names it in the scene and says what it does from the script.
+	for tip: String in ["SHIELD_TIP", "SHIELD_ROCKS_TIP"]:
+		var roles := {
+			title =
+			[STATUS_PANEL + ".tscn", "node:BusBar/Row/Controls/ShieldKey/ShieldTooltip/title"],
+			text = [STATUS_PANEL + ".gd", tip]
+		}
+		one("Tooltip: shield" + (", rocks too" if tip.contains("ROCKS") else ""), "tooltip", roles)
 	tooltip("Credits", "res://game/solar_system/credits_counter.tscn", "node:Tooltip")
 	tooltip("Research points", "res://game/solar_system/research_counter.tscn", "node:Tooltip")
 	tooltip("Rating", "res://game/solar_system/rating_counter.tscn", "node:Tooltip")
@@ -221,11 +251,26 @@ func _add_shift() -> void:
 	]:
 		one("Tooltip: %s" % tip[0], "tooltip", {title = [tip[1], tip[2]]})
 	all("res://game/solar_system/waiting_markers.gd", "_show_tooltip", "tooltip", {role = "text"})
-	all("res://game/warp_gate/gate_service.gd", "TEXT", "label", {button = true})
+	all(GATE_SERVICE, "TEXT", "label", {button = true})
+	one(
+		"Tooltip: a warp gate's route",
+		"tooltip",
+		{title = [GATE_SERVICE, "ROUTE_TEXT"], text = [GATE_SERVICE, "COST_TEXT"]}
+	)
+	one(
+		"Tooltip: a warp gate, short of fuel",
+		"tooltip",
+		{title = [GATE_SERVICE, "ROUTE_TEXT"], text = [GATE_SERVICE, "SHORT_TEXT"]}
+	)
 	for key: String in ["MOVE_TEXT", "COOLDOWN_TEXT", "SHORT_TEXT"]:
 		all(GATE_MOVER, key, "label", {button = true})
-	one("Moving a gate", "notice", {text = [GATE_MOVER, "REMOVE_TEXT"]}, {kind = "warning"})
-	one("Moving a gate, then", "notice", {text = [GATE_MOVER, "PICK_TEXT"]}, {kind = "warning"})
+	for step: Array in [["Moving a gate", "REMOVE_TEXT"], ["Moving a gate, then", "PICK_TEXT"]]:
+		one(
+			step[0],
+			"notice",
+			{text = [GATE_MOVER, step[1]], action = [GATE_MOVER, "CANCEL_TEXT"]},
+			{kind = "warning"}
+		)
 	all("res://game/bus/bus_panel.tscn", "node:", "label")
 	all("res://game/bus/bus_panel.gd", "STAT_NAMES/", "label")
 	all("res://game/bus/bus_panel.gd", "TRAIT_NAMES/", "label")
@@ -257,12 +302,20 @@ func _add_passengers() -> void:
 		{text = ["res://game/passengers/cabin.gd", "STATION_LINE"]},
 		{width = 150}
 	)
+	one("Getting off", "label", {text = [CARD, "show_rating"]}, {width = 150})
+	one("Five-star ride", "label", {text = [CARD, "FIVE_STAR_TEXT"]}, {width = 150})
 	one(
-		"Getting off",
+		"Five stars, on the panel",
 		"label",
-		{text = ["res://game/passengers/passenger_card.gd", "show_rating"]},
-		{width = 150}
+		{text = ["res://game/passengers/passenger_panel.gd", "FIVE_STARS"]}
 	)
+	one(
+		"Tooltip: kick",
+		"tooltip",
+		{title = [CARD, "KICK_TOOLTIP_TITLE"], text = [CARD, "KICK_TOOLTIP_TEXT"]}
+	)
+	for key: String in ["NOWHERE_TEXT", "VIP_TEXT"]:
+		all("res://game/passengers/destination_group.gd", key, "label")
 	all(HAPPINESS, "get_ups", "label", {width = 150})
 	all(HAPPINESS, "get_downs", "label", {width = 150})
 	all(HAPPINESS, "EVENT_LABELS/", "label", {width = 150})
@@ -324,6 +377,8 @@ func _add_quests() -> void:
 		for lines: String in quest[1]:
 			for key: String in keys(path, lines + "/"):
 				var roles := {text = [path, key], quest = [path, quest[3]]}
+				roles.decline = [QUEST, "get_transmission#1"]
+				roles.accept = [QUEST, "get_transmission"]
 				if options.has("condition"):
 					roles.condition = [path, options.condition]
 				var returning := "returning " if lines.contains("RETURNING") else ""
@@ -337,6 +392,13 @@ func _add_quests() -> void:
 			all(path, "get_ask", "label")
 			all(path, "get_transmission", "label")
 			goal("res://game/goals/%s_goal.gd" % quest[0])
+	one(
+		"Capsule: Major Tim's passenger bumped",
+		"quick",
+		{text = ["res://game/capsules/capsule_field.gd", "BUMPED_TEXT"]},
+		{kind = "gain"}
+	)
+	_add_gadgets()
 	one("VIP: unknown caller", "label", {text = [VIP_CALLS, "UNKNOWN_NAME"]})
 	one("VIP: waiting marker", "tooltip", {title = [VIP_CALLS, "MARKER_LINE"]})
 	hint("quests")
@@ -385,11 +447,12 @@ func _add_research() -> void:
 		"label",
 		{text = ["res://game/research/research_screen.gd", "SHIPMENT_DUE_TEXT"]}
 	)
-	one(
-		"Can't afford", "label", {text = ["res://game/research/upgrade_tooltip.gd", "LACKING_TEXT"]}
-	)
+	for key: String in ["LACKING_TEXT", "UNKNOWN_TEXT"]:
+		all("res://game/research/upgrade_tooltip.gd", key, "label")
+	for key: String in ["BUY_POINT_TEXT", "SELL_POINT_TEXT"]:
+		all("res://game/research/research_screen.gd", key, "label", {button = true})
 	for tree: String in ["blue", "green", "orange"]:
-		groups(TREES % tree, "sub:", "tooltip", {}, "Upgrade: ")
+		upgrades(TREES % tree)
 	call_from("Rusty's second shipment", MECHANIC, "mechanic", "", ["STAGE_TEXTS/0"], "ANSWER")
 	call_from("Rusty's last shipment", MECHANIC, "mechanic", "", ["STAGE_TEXTS/1"], "ANSWER")
 	one(
@@ -403,6 +466,8 @@ func _add_research() -> void:
 func _add_menus() -> void:
 	section("11. Menus (any time)")
 	all("res://ui/pause_menu/pause_menu.tscn", "node:", "label", {button = true})
+	all("res://ui/pause_menu/pause_menu.gd", "_show_last_save", "label")
+	all("res://ui/pause_menu/pause_menu.gd", "_ago", "label")
 	all("res://ui/settings/settings_menu.tscn", "node:", "label")
 	all("res://ui/controls/controls_screen.tscn", "node:", "label")
 	all("res://ui/campaign/campaign_screen.tscn", "node:", "label")
@@ -416,6 +481,8 @@ func _add_menus() -> void:
 func _add_names() -> void:
 	section("12. Passenger types, names and titles")
 	one("The castaway", "label", {text = ["res://game/capsules/castaway.gd", "NAME"]})
+	for key: String in ["from_boss", "MECHANIC_NAME", "CEO_NAME"]:
+		all("res://game/transmissions/transmission.gd", key, "label")
 	for type: String in PASSENGER_TYPES:
 		var path := TYPES % type
 		one("Type: %s" % type, "label", {text = [path, "resource/display_name"]})

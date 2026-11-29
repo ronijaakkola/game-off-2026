@@ -100,7 +100,7 @@ func show_entry(entry: Entry, replay := false) -> void:
 		"guide":
 			_show_guide(entry, values)
 		"tooltip":
-			_show_tooltip(values)
+			_show_tooltip(entry, values)
 		"notice":
 			_show_notice(entry, values, replay)
 		"quick":
@@ -179,14 +179,22 @@ func _show_call(entry: Entry, values: Dictionary[String, String], replay: bool) 
 		if entry.options.get("stops", false):
 			call.quest_stops.assign(_planets.slice(2, 4))
 			call.destination = null
-		call.reward_credits = 140
-		call.reward_research = 2
-		call.accept_text = "Yes"
-		call.decline_text = "No"
+		if entry.options.get("gadget", false):
+			call.reward_gadget = Gadget.make(Gadget.BEACON)
+		else:
+			call.reward_credits = 140
+			call.reward_research = 2
+	# Why The Boss fired the player, where a quest's ask would be, with no reward.
+	if values.has("reason"):
+		call.quest = fill(values["reason"])
+		call.quest_flag = false
 	call.accept_text = values.get("accept", call.accept_text)
 	call.decline_text = values.get("decline", call.decline_text)
-	if entry.options.get("mood", "") == "annoyed":
+	var mood: String = entry.options.get("mood", "")
+	if mood == "annoyed":
 		call.mood = Passenger.Mood.ANNOYED
+	elif mood == "furious":
+		call.mood = Passenger.Mood.FURIOUS
 	if _panel.is_open() and not replay:
 		_panel._fill(call)
 		return
@@ -206,7 +214,21 @@ func _show_guide(entry: Entry, values: Dictionary[String, String]) -> void:
 	_guide.open()
 
 
-func _show_tooltip(values: Dictionary[String, String]) -> void:
+func _show_tooltip(entry: Entry, values: Dictionary[String, String]) -> void:
+	# An upgrade's card has its cost under the text; a gadget's, who gave it.
+	var upgrade: Upgrade = entry.options.get("upgrade")
+	if upgrade:
+		UpgradeTooltip.show(
+			_tooltip, upgrade, Research.State.AVAILABLE, upgrade.credits, upgrade.points
+		)
+	elif values.has("source"):
+		var source := Label.new()
+		source.text = fill(values["source"])
+		source.add_theme_color_override(&"font_color", GadgetHead.SOURCE_COLOR)
+		source.add_theme_font_size_override(&"font_size", GadgetHead.SOURCE_FONT_SIZE)
+		_tooltip.extra = source
+	else:
+		_tooltip.extra = null
 	_tooltip.title = fill(values.get("title", ""))
 	_tooltip.sentence = fill(values.get("text", ""))
 	_tooltip.open(true)
