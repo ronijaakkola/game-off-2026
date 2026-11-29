@@ -33,9 +33,9 @@ const SCRAMBLE_STEP := 0.09
 ## The temperature gauge's label, and its short form beside both the Shield and Honk keys.
 const TEMPERATURE := "Temperature"
 const TEMPERATURE_SHORT := "Temp"
-## What the Shield key's tooltip says, and says once the shield keeps the rocks off too.
-const SHIELD_TIP := "While up, the star heats the bus far less. Flying burns more fuel."
-const SHIELD_ROCKS_TIP := "While up, less heat and no rocks reach the bus. Flying burns more fuel."
+## What the Shield key's tooltip says, and says once the bus surfs the rocks too.
+const SHIELD_TIP := "While up, less heat and no knocks from rocks. Flying burns more fuel."
+const SHIELD_SURF_TIP := "While up, less heat and no rocks reach the bus. Flying burns more fuel."
 
 ## The bus whose status it shows.
 @export var bus: FrameshiftBus:
@@ -130,7 +130,7 @@ func _show() -> void:
 		shield_key.up = shield.is_up()
 		shield_key.disabled = not (shield_key.up or shield.is_ready())
 		var tip := %ShieldTooltip as Tooltip
-		var sentence := SHIELD_ROCKS_TIP if shield.keeps_rocks_off() else SHIELD_TIP
+		var sentence := SHIELD_SURF_TIP if shield.surfs_rocks() else SHIELD_TIP
 		if tip.sentence != sentence:
 			tip.sentence = sentence
 	# With both small keys the full word no longer fits beside a fuel gauge as wide.

@@ -232,13 +232,13 @@ func _add_shift() -> void:
 		"Honk", "res://game/bus/bus_status_panel.tscn", "node:BusBar/Row/Controls/HonkKey/Tooltip"
 	)
 	# The shield's tooltip names it in the scene and says what it does from the script.
-	for tip: String in ["SHIELD_TIP", "SHIELD_ROCKS_TIP"]:
+	for tip: String in ["SHIELD_TIP", "SHIELD_SURF_TIP"]:
 		var roles := {
 			title =
 			[STATUS_PANEL + ".tscn", "node:BusBar/Row/Controls/ShieldKey/ShieldTooltip/title"],
 			text = [STATUS_PANEL + ".gd", tip]
 		}
-		one("Tooltip: shield" + (", rocks too" if tip.contains("ROCKS") else ""), "tooltip", roles)
+		one("Tooltip: shield" + (", surfing" if tip.contains("SURF") else ""), "tooltip", roles)
 	tooltip("Credits", "res://game/solar_system/credits_counter.tscn", "node:Tooltip")
 	tooltip("Research points", "res://game/solar_system/research_counter.tscn", "node:Tooltip")
 	tooltip("Rating", "res://game/solar_system/rating_counter.tscn", "node:Tooltip")

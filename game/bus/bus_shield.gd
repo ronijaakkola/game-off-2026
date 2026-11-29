@@ -4,11 +4,13 @@ extends Node3D
 ## ([constant BusTraits.Type.HEAT_SHIELD]). Raised ([method raise]), a pale bubble closes
 ## round the bus and stays until it is lowered ([method lower]) or the tank runs dry: while
 ## it is up only [constant HEAT_LEFT] of the star's heat reaches the bus ([HeatZone]), and
-## with Asteroid shielding ([method keeps_rocks_off]) rocks neither slow it nor knock it
-## ([AsteroidField]). While it is up, flying burns [constant UP_BURN] times the fuel, and
-## more while it wards something off ([method ward_off]): [constant HEAT_BURN] times the
-## heat, [constant ROCKS_BURN] times the rocks, the larger when it wards off both. At rest
-## the bus burns nothing, so it costs nothing docked.
+## rocks no longer knock it, though they still slow it ([AsteroidField]); with Asteroid
+## surfing ([method surfs_rocks]) they don't, and it flies among them [constant SURF_BOOST]
+## percent faster. While it is up, flying burns
+## [constant UP_BURN] times the fuel, and more while it wards something off
+## ([method ward_off]): [constant HEAT_BURN] times the heat, [constant ROCKS_BURN] times the
+## rocks, or [constant SURF_BURN] times with Asteroid surfing, the larger when it wards off
+## both. At rest the bus burns nothing, so it costs nothing docked.
 
 ## What the shield keeps off the bus.
 enum Ward { HEAT, ROCKS }
@@ -16,10 +18,14 @@ enum Ward { HEAT, ROCKS }
 ## The share of the star's heat that still reaches the bus while the shield is up.
 const HEAT_LEFT := 0.25
 ## The fuel burnt flying, as a multiple of the usual, while the shield is up, while it
-## keeps the heat off, and while it keeps the rocks off.
-const UP_BURN := 1.25
-const HEAT_BURN := 2.5
+## keeps the heat off, and while it keeps the rocks off, without Asteroid surfing and with it.
+const UP_BURN := 1.5
+const HEAT_BURN := 3.0
 const ROCKS_BURN := 4.0
+const SURF_BURN := 2.0
+## How much faster the bus may fly among the rocks while it surfs them, in percent of its top
+## speed ([AsteroidField]).
+const SURF_BOOST := 10.0
 ## How far the bubble reaches from the bus's middle, and how flat it is on the orbit plane.
 const RADIUS := 0.75
 const FLATTEN := 0.6
@@ -93,15 +99,16 @@ func is_warding(ward: Ward) -> bool:
 func get_burn_scale() -> float:
 	if not _up:
 		return 1.0
+	var scale := HEAT_BURN if is_warding(Ward.HEAT) else UP_BURN
 	if is_warding(Ward.ROCKS):
-		return ROCKS_BURN
-	return HEAT_BURN if is_warding(Ward.HEAT) else UP_BURN
+		scale = maxf(scale, SURF_BURN if surfs_rocks() else ROCKS_BURN)
+	return scale
 
 
-## Whether it keeps the rocks' knocks out too while it is up: Asteroid shielding is
-## researched.
-func keeps_rocks_off() -> bool:
-	return bus != null and bus.get_stats().get_traits().has(BusTraits.Type.ASTEROID_SHIELD)
+## Whether, while it is up, the rocks don't slow the bus either and it burns less among
+## them: Asteroid surfing is researched.
+func surfs_rocks() -> bool:
+	return bus != null and bus.get_stats().get_traits().has(BusTraits.Type.ASTEROID_SURFING)
 
 
 ## Whether it can be raised now: fitted, down, and with fuel in the tank to burn.

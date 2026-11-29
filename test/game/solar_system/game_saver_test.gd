@@ -59,7 +59,7 @@ func test_a_save_in_the_second_layout_finds_the_upgrades_that_moved_trees() -> v
 	var lab := runner.find_child("ResearchLab") as ResearchLab
 	var research := lab.get_research()
 	var moved: Array[Upgrade] = [
-		_upgrade_at(lab, "Performance", 5, 2),
+		_upgrade_at(lab, "Performance", 4, 0),
 		_upgrade_at(lab, "Planets", 5, 2),
 		_upgrade_at(lab, "Comfort", 4, 1),
 		_upgrade_at(lab, "Planets", 4, 4),
@@ -69,6 +69,24 @@ func test_a_save_in_the_second_layout_finds_the_upgrades_that_moved_trees() -> v
 		titles.append(upgrade.title)
 		assert_bool(research.is_researched(upgrade)).is_true()
 	assert_array(titles).is_equal(["Slingshot", "Warp gate", "Express service", "Research grant"])
+
+
+func test_a_save_in_the_third_layout_moves_slingshot_and_drops_asteroid_shielding() -> void:
+	# Asteroid shielding and Slingshot where the third layout had them.
+	SaveGame.write({"research": ["blue_tree/4/1", "blue_tree/5/2"], "research_layout": 3})
+	SaveGame.continue_saved()
+
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+
+	var lab := runner.find_child("ResearchLab") as ResearchLab
+	var research := lab.get_research()
+	var slingshot := _upgrade_at(lab, "Performance", 4, 0)
+	var surfing := _upgrade_at(lab, "Performance", 5, 2)
+	assert_str(slingshot.title).is_equal("Slingshot")
+	assert_bool(research.is_researched(slingshot)).is_true()
+	assert_str(surfing.title).is_equal("Asteroid surfing")
+	assert_bool(research.is_researched(surfing)).is_false()
 
 
 func test_a_new_game_after_the_tutorial_starts_docked_at_terra() -> void:
