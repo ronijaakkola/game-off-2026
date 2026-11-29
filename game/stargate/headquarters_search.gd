@@ -122,6 +122,7 @@ func _meet() -> void:
 	hud.cover()
 	await get_tree().create_timer(ARRIVE_SECONDS, false).timeout
 	var call := Transmission.from_boss(true)
+	call.outfit = BossPassenger.DRESSED_TYPE
 	call.caller_name = GoalsMetCall.CALLER
 	call.text = BOSS_TEXT
 	call.accept_text = BOSS_ANSWER

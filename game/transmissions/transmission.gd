@@ -40,6 +40,10 @@ var in_space := false
 ## The caller's passenger type, whose badges sit on the screen's corner with their tooltip,
 ## as on a passenger's portrait, or null for a caller who isn't a passenger.
 var type: PassengerType
+## What the caller wears and carries on their portrait, as a passenger of this type does,
+## when it isn't [member type]'s: The Boss's briefcase and bowtie once they are fetched. Its
+## badges don't show.
+var outfit: PassengerType
 ## Where the caller is going, shown after their name, or null.
 var destination: Planet
 ## Whether the caller sits in the dark: only their outline shows, with no eyes, colour or
