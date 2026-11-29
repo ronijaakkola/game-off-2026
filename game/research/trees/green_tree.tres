@@ -155,18 +155,6 @@ traits = Array[int]([22])
 tier = 4
 column = 2
 
-[sub_resource type="Resource" id="Resource_express_service"]
-script = ExtResource("2_upgrade")
-title = "Express service"
-description = "Flying near a passenger's destination, drop them off from their card: they pay as at their stop, without the bus docking."
-icon = ExtResource("31_placeholder")
-credits = 800
-points = 10
-requires = Array[Resource]([SubResource("Resource_destination_sign"), SubResource("Resource_business_class")])
-traits = Array[int]([31])
-tier = 4
-column = 4
-
 [sub_resource type="Resource" id="Resource_research_grant"]
 script = ExtResource("2_upgrade")
 title = "Research grant"
@@ -174,8 +162,20 @@ description = "Trade credits and research points both ways in the research scree
 icon = ExtResource("31_placeholder")
 credits = 1100
 points = 14
-requires = Array[Resource]([SubResource("Resource_remote_terminal"), SubResource("Resource_express_service"), SubResource("Resource_bottomless_complaints_box")])
+requires = Array[Resource]([SubResource("Resource_destination_sign"), SubResource("Resource_business_class")])
 traits = Array[int]([23])
+tier = 4
+column = 4
+
+[sub_resource type="Resource" id="Resource_warp_gate"]
+script = ExtResource("2_upgrade")
+title = "Warp gate"
+description = "Move the system's warp gates: docked at a planet, place one end there and the other at a planet you pick."
+icon = ExtResource("31_placeholder")
+credits = 1100
+points = 14
+requires = Array[Resource]([SubResource("Resource_remote_terminal"), SubResource("Resource_research_grant"), SubResource("Resource_bottomless_complaints_box")])
+traits = Array[int]([25])
 tier = 5
 column = 2
 
@@ -184,4 +184,4 @@ script = ExtResource("1_tree")
 title = "Planets"
 icon = ExtResource("20_globe")
 palette = 2
-upgrades = Array[ExtResource("2_upgrade")]([ExtResource("40_door_chime"), SubResource("Resource_station_waiting_lounge"), SubResource("Resource_tip_jar"), SubResource("Resource_free_station_coffee"), SubResource("Resource_timetables"), SubResource("Resource_honk"), SubResource("Resource_station_cameras"), SubResource("Resource_gate_tuning"), SubResource("Resource_destination_sign"), SubResource("Resource_passenger_happiness_survey"), SubResource("Resource_business_class"), SubResource("Resource_bottomless_complaints_box"), SubResource("Resource_remote_terminal"), SubResource("Resource_express_service"), SubResource("Resource_research_grant")])
+upgrades = Array[ExtResource("2_upgrade")]([ExtResource("40_door_chime"), SubResource("Resource_station_waiting_lounge"), SubResource("Resource_tip_jar"), SubResource("Resource_free_station_coffee"), SubResource("Resource_timetables"), SubResource("Resource_honk"), SubResource("Resource_station_cameras"), SubResource("Resource_gate_tuning"), SubResource("Resource_destination_sign"), SubResource("Resource_passenger_happiness_survey"), SubResource("Resource_business_class"), SubResource("Resource_bottomless_complaints_box"), SubResource("Resource_remote_terminal"), SubResource("Resource_research_grant"), SubResource("Resource_warp_gate")])

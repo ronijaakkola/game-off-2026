@@ -206,18 +206,6 @@ modifiers = Array[ExtResource("3_modifier")]([SubResource("Resource_speed_3_mod"
 tier = 4
 column = 2
 
-[sub_resource type="Resource" id="Resource_slingshot"]
-script = ExtResource("2_upgrade")
-title = "Slingshot"
-description = "Flying near a planet, leaving or passing it, the bus flies 40% faster, fading over 4 s once it is clear."
-icon = ExtResource("31_placeholder")
-credits = 1100
-points = 14
-requires = Array[Resource]([SubResource("Resource_speed_3")])
-traits = Array[int]([26])
-tier = 4
-column = 3
-
 [sub_resource type="Resource" id="Resource_fuel_tank_3"]
 script = ExtResource("2_upgrade")
 title = "Solar fuel"
@@ -230,15 +218,15 @@ traits = Array[int]([30])
 tier = 4
 column = 4
 
-[sub_resource type="Resource" id="Resource_warp_gate"]
+[sub_resource type="Resource" id="Resource_slingshot"]
 script = ExtResource("2_upgrade")
-title = "Warp gate"
-description = "Move the system's warp gates: docked at a planet, place one end there and the other at a planet you pick."
+title = "Slingshot"
+description = "Flying near a planet, leaving or passing it, the bus flies 40% faster, fading over 4 s once it is clear."
 icon = ExtResource("31_placeholder")
 credits = 1100
 points = 14
 requires = Array[Resource]([SubResource("Resource_fuel_tank_3"), SubResource("Resource_asteroid_shielding"), SubResource("Resource_speed_3")])
-traits = Array[int]([25])
+traits = Array[int]([26])
 tier = 5
 column = 2
 
@@ -246,4 +234,4 @@ column = 2
 script = ExtResource("1_tree")
 title = "Performance"
 icon = ExtResource("20_rocket")
-upgrades = Array[ExtResource("2_upgrade")]([ExtResource("40_speed_1"), SubResource("Resource_fuel_tank_1"), SubResource("Resource_warm_drive"), SubResource("Resource_quick_charge"), SubResource("Resource_faster_pumps"), SubResource("Resource_speed_2"), SubResource("Resource_fuel_tank_2"), SubResource("Resource_pit_crew"), SubResource("Resource_heat_shielding"), SubResource("Resource_efficient_burn"), SubResource("Resource_reserve_tank"), SubResource("Resource_slingshot"), SubResource("Resource_shield_capacitors"), SubResource("Resource_asteroid_shielding"), SubResource("Resource_speed_3"), SubResource("Resource_fuel_tank_3"), SubResource("Resource_warp_gate")])
+upgrades = Array[ExtResource("2_upgrade")]([ExtResource("40_speed_1"), SubResource("Resource_fuel_tank_1"), SubResource("Resource_warm_drive"), SubResource("Resource_quick_charge"), SubResource("Resource_faster_pumps"), SubResource("Resource_speed_2"), SubResource("Resource_fuel_tank_2"), SubResource("Resource_pit_crew"), SubResource("Resource_heat_shielding"), SubResource("Resource_efficient_burn"), SubResource("Resource_reserve_tank"), SubResource("Resource_shield_capacitors"), SubResource("Resource_asteroid_shielding"), SubResource("Resource_speed_3"), SubResource("Resource_fuel_tank_3"), SubResource("Resource_slingshot")])

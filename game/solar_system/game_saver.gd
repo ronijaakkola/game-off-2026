@@ -28,8 +28,8 @@ const PLANET_TREES: Dictionary[String, String] = {
 	"Giant": "orange_tree",
 }
 ## Which layout of the research trees a save keys its upgrades by. A save from before the
-## trees were laid out again keys them by the first layout, saved as no number.
-const RESEARCH_LAYOUT := 2
+## trees were first laid out again keys them by the first layout, saved as no number.
+const RESEARCH_LAYOUT := 3
 ## Where each upgrade the first layout kept somewhere else sits now, or "" for one that is
 ## gone, by its key then.
 const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
@@ -60,6 +60,15 @@ const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
 	"orange_tree/4/0": "orange_tree/4/2",
 	"orange_tree/4/2": "orange_tree/4/0",
 	"orange_tree/5/1": "orange_tree/5/2",
+}
+## Where each upgrade the second layout kept somewhere else sits now, by its key then:
+## the Warp gate moved to the green tree's last row, Slingshot took its place, Research
+## grant took the Express service's, and the Express service moved to the orange tree.
+const SECOND_LAYOUT_PLACES: Dictionary[String, String] = {
+	"blue_tree/4/3": "blue_tree/5/2",
+	"blue_tree/5/2": "green_tree/5/2",
+	"green_tree/4/4": "orange_tree/4/1",
+	"green_tree/5/2": "green_tree/4/4",
 }
 
 ## The bus whose planet, fuel and stats are kept.
@@ -317,11 +326,13 @@ func _write(at: Planet = null) -> void:
 func _restore() -> void:
 	var upgrades := _get_upgrades_by_key()
 	var research := research_lab.get_research()
-	var first_layout := int(_saved.get("research_layout", 1)) < RESEARCH_LAYOUT
+	var layout := int(_saved.get("research_layout", 1))
 	for key: Variant in _saved.get("research", []):
 		var found := _upgrade_key(str(key))
-		if first_layout:
+		if layout < 2:
 			found = FIRST_LAYOUT_PLACES.get(found, found)
+		if layout < 3:
+			found = SECOND_LAYOUT_PLACES.get(found, found)
 		if upgrades.has(found):
 			research.research(upgrades[found])
 	for stage: int in range(1, int(_saved.get("research_stages", 1))):
