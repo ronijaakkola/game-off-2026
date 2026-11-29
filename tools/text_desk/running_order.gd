@@ -27,6 +27,7 @@ const NOTICE := "res://game/solar_system/notice.gd"
 const NOTICES := "res://game/solar_system/notice_stack.gd"
 const GATE_MOVER := "res://game/warp_gate/gate_mover.gd"
 const HEAT := "res://game/solar_system/heat_warning.gd"
+const HORN := "res://game/bus/bus_horn.gd"
 const TREES := "res://game/research/trees/%s_tree.tres"
 const HAPPINESS := "res://game/passengers/happiness_cause.gd"
 const PASSENGER_TYPE := "res://game/passengers/passenger_type.gd"
@@ -204,6 +205,8 @@ func _add_shift() -> void:
 		{kind = "gain"}
 	)
 	all("res://game/capsules/capsule_field.gd", "_collect", "label")
+	one("Honk brings one", "quick", {text = [HORN, "ANSWER_TEXT"]}, {kind = "gain"})
+	one("Honk brings more", "quick", {text = [HORN, "ANSWER_TEXT_MANY"]}, {kind = "gain"})
 	tooltip("Credits", "res://game/solar_system/credits_counter.tscn", "node:Tooltip")
 	tooltip("Research points", "res://game/solar_system/research_counter.tscn", "node:Tooltip")
 	tooltip("Rating", "res://game/solar_system/rating_counter.tscn", "node:Tooltip")
