@@ -17,11 +17,15 @@ const UNREST_PULSE := 0.035
 @export var display_name := ""
 ## The music while the bus works here, which [SystemMusic] plays.
 @export var music: AudioStream
-## Where the bus docks when it jumps in, and where the first passengers wait.
+## Where the first passengers wait, and where the bus docks when it jumps in unless
+## [member jump_planet] says otherwise.
 @export var home: Planet
-## Where the bus comes to rest in space when it jumps in, from the star, on the orbit
-## plane. At the star itself, the default, it docks at [member home] instead.
-@export var jump_arrival := Vector3.ZERO
+## Where the bus docks when it jumps in, if not at [member home].
+@export var jump_planet: Planet
+## Where the first passengers go, in pairs: a planet, then where the next of those waiting
+## there as the lines start goes. A planet named twice sends its first two, in that order.
+## Everyone else goes where they roll.
+@export var first_rides: Array[Planet] = []
 ## How far the camera's look-at point may go from the star while the bus works here, on
 ## the orbit plane.
 @export_range(1.0, 200.0, 0.1, "or_greater") var bounds_radius := 18.0
@@ -45,9 +49,8 @@ const UNREST_PULSE := 0.035
 @export_group("Goals")
 ## The goals a promotion takes here: deliver this many passengers, this many of them
 ## Business, and keep this recent rating. Once VIPs call here ([VipCalls]), deliver this
-## many of them on time too, and earn this many credits here. A 0 has no such goal, but for
-## the deliveries.
-@export_range(1, 1000, 1) var deliveries := 30
+## many of them on time too, and earn this many credits here. A 0 has no such goal.
+@export_range(0, 1000, 1) var deliveries := 30
 @export_range(0, 1000, 1) var business_deliveries := 0
 @export_range(0, 100, 1) var vip_deliveries := 0
 @export_range(0, 1000000, 500) var credits := 0
@@ -61,6 +64,9 @@ const UNREST_PULSE := 0.035
 @export_range(0.0, 50.0, 0.1) var zone_radius := 6.3
 @export_range(0.0, 50.0, 0.1) var hot_zone_radius := 4.5
 @export_range(0.0, 50.0, 0.1) var star_radius := 2.4
+## Whether the star is a black hole: its heat zone leaves the bus's temperature alone and
+## scrambles the fuel and temperature readouts instead, the more the nearer the bus is.
+@export var scrambles_gauges := false
 ## The heat zone's glow, where the hot zone starts, and its smoke. Their alpha is how
 ## strongly each shows.
 @export var zone_color := Color(0.98, 0.72, 0.38, 0.07)
@@ -98,6 +104,14 @@ const UNREST_PULSE := 0.035
 @export var fog_accent_color := Color(0.17, 0.1, 0.26)
 @export var sky_star_color := Color(0.9, 0.88, 1.0)
 
+## Whether the swell's cycle and the star's pulse hold, the star at its plain size, as
+## while the star chart shows it.
+var held := false:
+	set(value):
+		held = value
+		if held and star and swells():
+			star.scale = Vector3.ONE
+
 var _planets: Array[Planet] = []
 # Seconds into the swell's cycle.
 var _swell_time := 0.0
@@ -116,7 +130,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	for planet: Planet in _get_planets():
 		planet.light_source = global_position
-	if not swells():
+	if not swells() or held:
 		return
 	if _swelling:
 		_swell_time = fmod(_swell_time + delta, _get_cycle_seconds())
@@ -223,6 +237,16 @@ func _pulse_star(delta: float) -> void:
 ## Every planet and moon in it.
 func get_planets() -> Array[Planet]:
 	return _get_planets().duplicate()
+
+
+## Where the first passengers waiting at [param planet] go, first first ([member
+## first_rides]): empty when it is left to their rolls.
+func get_first_rides(planet: Planet) -> Array[Planet]:
+	var rides: Array[Planet] = []
+	for i: int in range(0, first_rides.size() - 1, 2):
+		if first_rides[i] == planet:
+			rides.append(first_rides[i + 1])
+	return rides
 
 
 ## Whether [param planet] is in it.

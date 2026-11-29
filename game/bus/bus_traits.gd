@@ -56,16 +56,18 @@ enum Type {
 	HAPPINESS_SURVEY = 18,
 	## Business passengers put up with more stops ([Cabin]).
 	BUSINESS_CLASS = 19,
-	## Asteroid knocks shock less, and the rocks slow the bus less ([AsteroidField]).
-	SHOCK_ABSORBERS = 20,
+	## The player can kick passengers off the bus from their cards ([PassengerPanel]).
+	AIRLOCK = 20,
 	## Rides rated under 3 stars don't count toward the rating ([Ledger]).
 	COMPLAINTS_BOX = 21,
 	## Docked at any planet, the player can research there, lab or not ([ResearchLab]).
 	REMOTE_TERMINAL = 22,
 	## The research screen sells research points for credits ([ResearchLab]).
 	RESEARCH_GRANT = 23,
+	## The bus has a horn, and the bus bar its Honk key ([BusHorn]).
+	HONK = 24,
 	## Docked, the player can move the star system's pair of warp gates ([GateMover]).
-	GATE_MOVER = 24,
+	GATE_MOVER = 25,
 }
 
 # How many times each trait the bus has was added and not yet taken out.

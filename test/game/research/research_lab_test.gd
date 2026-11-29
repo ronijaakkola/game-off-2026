@@ -26,6 +26,8 @@ func before_test() -> void:
 	(_runner.find_child("WaitingPassengers") as Node).set_process(false)
 	_lab = _runner.find_child("ResearchLab") as ResearchLab
 	_ledger = _system.get_ledger()
+	# No credits given as the screen first opens, so each test's credits are all it set.
+	_lab.first_gift = null
 	# As the mechanic's first call does: research opens, and the Research button shows.
 	_lab.get_research().open()
 	(_runner.find_child("DockPanel") as DockPanel).research_hidden = false

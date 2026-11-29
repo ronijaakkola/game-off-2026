@@ -16,6 +16,12 @@ const MECHANIC_HEAD := preload("res://game/transmissions/models/head_mechanic.gl
 const MECHANIC_SKIN := Color(0.52, 0.33, 0.2)
 const MECHANIC_BACKDROP := Color(0.3, 0.5, 0.56)
 const MECHANIC_RACE := Race.Type.BLUE
+## Who the company's CEO is: a wide, peaked cap of a head on a long thin neck, over narrow
+## shoulders with a high pointed collar. Nobody ever sees more than the outline; they talk
+## in the green race's voice.
+const CEO_NAME := "The CEO"
+const CEO_HEAD := preload("res://game/transmissions/models/head_ceo.glb")
+const CEO_RACE := Race.Type.GREEN
 
 ## Who calls, and how their portrait looks.
 var caller_name := ""
@@ -34,6 +40,10 @@ var in_space := false
 ## The caller's passenger type, whose badges sit on the screen's corner with their tooltip,
 ## as on a passenger's portrait, or null for a caller who isn't a passenger.
 var type: PassengerType
+## What the caller wears and carries on their portrait, as a passenger of this type does,
+## when it isn't [member type]'s: The Boss's briefcase and bowtie once they are fetched. Its
+## badges don't show.
+var outfit: PassengerType
 ## Where the caller is going, shown after their name, or null.
 var destination: Planet
 ## Whether the caller sits in the dark: only their outline shows, with no eyes, colour or
@@ -58,6 +68,9 @@ var text := ""
 ## set, follows it with its icon and name.
 var quest := ""
 var quest_planet: Planet
+## Whether the quest row starts with its flag. Off for a row that only says why, as The
+## Boss's firing says why the player was fired.
+var quest_flag := true
 ## What follows the planet's name there, such as "when hot enough", or empty.
 var quest_condition := ""
 ## The planets a quest asks for after that one, in order, shown under it, as a VIP's tour.
@@ -73,6 +86,10 @@ var decline_text := ""
 ## the primary button, as wide as each other, the decline label on the left, and either
 ## accepts.
 var answers_alike := false
+## Icons before the primary and the quiet button's labels, or null for none, as for answers
+## that leave the game rather than talk back.
+var accept_icon: Texture2D
+var decline_icon: Texture2D
 
 
 ## A transmission from [param passenger], in their look, mood and badges. The [Castaway]
@@ -119,6 +136,17 @@ static func from_mechanic() -> Transmission:
 	transmission.race = MECHANIC_RACE
 	transmission.backdrop_color = MECHANIC_BACKDROP
 	transmission.mood = Passenger.Mood.HAPPY
+	return transmission
+
+
+## A transmission from the company's CEO, who sits in the dark and stays there.
+static func from_ceo() -> Transmission:
+	var transmission := Transmission.new()
+	transmission.caller_name = CEO_NAME
+	transmission.look = AlienLook.new()
+	transmission.look.head = CEO_HEAD
+	transmission.race = CEO_RACE
+	transmission.shadowed = true
 	return transmission
 
 

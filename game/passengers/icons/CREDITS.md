@@ -10,3 +10,4 @@ The icons are from [Lucide](https://lucide.dev) (`lucide-static` 0.460.0), as th
 | `crown.svg` | `crown` | ISC (`LICENSE.txt`) |
 | `arrow_up.svg`, `arrow_down.svg` | `arrow-up`, `arrow-down`, from `lucide-static` 1.52.0 | ISC (`LICENSE.txt`) |
 | `smile.svg`, `meh.svg`, `frown.svg`, `angry.svg` | `smile`, `meh`, `frown`, `angry`, from `lucide-static` 1.52.0 | ISC (`LICENSE.txt`) |
+| `bow_tie.svg` | Drawn for this game, in Lucide's line style | The game's own |

@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://1q2tmncwvq81"]
+
+[ext_resource type="Script" uid="uid://0knmeupmoqs3" path="res://ui/end_screen/choice_plate.gd" id="1_plate"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tag"]
+content_margin_left = 6.0
+content_margin_top = 1.0
+content_margin_right = 6.0
+content_margin_bottom = 1.0
+bg_color = Color(0.957, 0.945, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="ChoicePlate" type="MarginContainer" unique_id=249216717]
+custom_minimum_size = Vector2(348, 44)
+mouse_filter = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_right = 22
+script = ExtResource("1_plate")
+
+[node name="Content" type="HBoxContainer" parent="." unique_id=1359812625]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Percent" type="Label" parent="Content" unique_id=2081074359]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SlantLabel"
+theme_override_font_sizes/font_size = 20
+text = "62%"
+vertical_alignment = 1
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+
+[node name="What" type="Label" parent="Content" unique_id=1797545095]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SlantLabel"
+text = "killed The Boss"
+vertical_alignment = 1
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+
+[node name="Spacer" type="Control" parent="Content" unique_id=602829661]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Tag" type="PanelContainer" parent="Content" unique_id=1703184950]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tag")
+
+[node name="TagLabel" type="Label" parent="Content/Tag" unique_id=2044602841]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.1059, 0.0902, 0.251, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "Your choice"
+vertical_alignment = 1

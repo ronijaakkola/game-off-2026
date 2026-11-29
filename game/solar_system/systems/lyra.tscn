@@ -7,7 +7,7 @@
 [ext_resource type="Shader" uid="uid://c22csuensnsq" path="res://game/solar_system/star_halo.gdshader" id="5_halo"]
 [ext_resource type="Script" uid="uid://b3wlb2uewmlfq" path="res://game/warp_gate/warp_gate.gd" id="9_gate"]
 [ext_resource type="PackedScene" uid="uid://3uyf4jdy67ft" path="res://game/stargate/stargate.tscn" id="10_stargate"]
-[ext_resource type="AudioStream" uid="uid://bxki2d1flchda" path="res://ui/audio/bgm2.ogg" id="90_music"]
+[ext_resource type="AudioStream" uid="uid://b0fjcj8j83r2k" path="res://ui/audio/bgm2.tres" id="90_music"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_star"]
 radius = 2.9
@@ -137,12 +137,12 @@ shader_parameter/band_count = 2.0
 shader_parameter/gap = 0.16
 shader_parameter/opacity = 1.0
 
-[node name="Lyra" type="Node3D" unique_id=546292341 node_paths=PackedStringArray("home", "star", "halo")]
+[node name="Lyra" type="Node3D" unique_id=546292341 node_paths=PackedStringArray("home", "jump_planet", "star", "halo")]
 script = ExtResource("1_system")
 display_name = "Lyra"
 music = ExtResource("90_music")
 home = NodePath("Hither")
-jump_arrival = Vector3(0, 0, 12)
+jump_planet = NodePath("Cinder")
 bounds_radius = 22.5
 max_distance = 63.0
 arrival_call = "This is your second shift. The planets in this system are full of business passengers. They are a bit picky, but they have [money]money[/money]. [shout]I want that money.[/shout] Again, we track everything you do. Do. Not. Fail."
@@ -187,7 +187,7 @@ start_angle = 270.0
 spin_period = 22.0
 surface_material = SubResource("ShaderMaterial_cinder")
 icon_color = Color(0.949, 0.651, 0.353, 1)
-fuel_price = 0.14
+fuel_price = 0.18
 tagline = "Glassworks on the day side"
 lore = "Cinder is too close to Lyra to be comfortable and too rich in sand to leave alone. Its glassblowers work through the long noon behind mirrored shutters, and every window in the system was made here."
 orbit_material = SubResource("StandardMaterial3D_orbit")
@@ -201,7 +201,7 @@ orbit_period = 50.0
 spin_period = 0.0
 surface_material = SubResource("ShaderMaterial_pip")
 icon_color = Color(0.933, 0.965, 1, 1)
-fuel_price = 0.16
+fuel_price = 0.18
 tagline = "Scorched, then frozen"
 lore = "Every orbit, Janus swings in close enough to Lyra to blister its paint, then out past Cinder into a frost that cracks it. Its one town packs up twice a turn, and the locals judge a bus driver entirely by which half of the year they arrive in."
 orbit_width = 0.03
@@ -218,7 +218,7 @@ spin_period = 30.0
 tilt = 12.0
 surface_material = SubResource("ShaderMaterial_verdance")
 icon_color = Color(0.416, 0.82, 0.627, 1)
-fuel_price = 0.11
+fuel_price = 0.18
 has_lab = true
 tagline = "Gardens, and a view of Yon"
 lore = "Hither grows the food for the whole of Lyra in terraced valleys, and looks across the star at Yon, its twin on the same orbit, which it will never catch. The depot here is new and very proud of its timetable, which it reprints every week whether anything changed or not."
@@ -235,7 +235,7 @@ spin_period = 26.0
 tilt = -10.0
 surface_material = SubResource("ShaderMaterial_yon")
 icon_color = Color(1, 0.561, 0.659, 1)
-fuel_price = 0.08
+fuel_price = 0.18
 tagline = "Always over there"
 lore = "Yon shares Hither's orbit and has never once come closer. The two towns signal each other across the star every evening, and argue, slowly and with great affection, about which of them is the far one."
 show_orbit = false
@@ -252,7 +252,7 @@ spin_period = 44.0
 tilt = 78.0
 surface_material = SubResource("ShaderMaterial_brume")
 icon_color = Color(0.604, 0.525, 1, 1)
-fuel_price = 0.09
+fuel_price = 0.18
 has_lab = true
 tagline = "Labs in the haze"
 lore = "Brume's violet clouds hide floating labs that study the storms below. The researchers pay well for anything brought in from outside, and better for a quiet ride: the haze is loud enough."

@@ -73,6 +73,10 @@ const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
 @export var quest_giver: QuestGiver
 ## How close VIPs are to calling, so a VIP goal comes back before the goals' progress.
 @export var vips: VipCalls
+## How many passengers have been delivered towards the mechanic's next call.
+@export var mechanic: MechanicCall
+## How many passengers have been delivered towards each request's feature hint.
+@export var request_hints: Array[RequestHint] = []
 ## Which upgrades are researched, whether research and which stages are open, and every
 ## research tree.
 @export var research_lab: ResearchLab
@@ -87,6 +91,10 @@ const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
 @export var boss_pick_up: BossPickUp
 ## The player's own pair of warp gates, and how long until the next move.
 @export var gate_mover: GateMover
+## How far the trip to the company headquarters has got.
+@export var headquarters_trip: HeadquartersTrip
+## Whether the spot beside the black hole is marked.
+@export var headquarters_search: HeadquartersSearch
 
 ## Who waits at each planet. The parent sets it before [method start].
 var waiting: WaitingPassengers
@@ -105,6 +113,9 @@ var _ledger: Ledger
 var _planets: Array[Planet] = []
 # Something kept changed since the last save.
 var _dirty := false
+# When the run was last saved, or continued as saved, in [method Time.get_ticks_msec]; -1
+# before then.
+var _saved_msec := -1
 
 
 func _process(_delta: float) -> void:
@@ -131,6 +142,8 @@ func place_world(planets: Array[Planet], ledger: Ledger) -> void:
 		return
 	_continued = not _saved.is_empty()
 	_saved_system = SavedStarMap.get_system(SavedStarMap.of(_saved))
+	if _continued and _recording:
+		_saved_msec = Time.get_ticks_msec()
 	if not _continued:
 		if _recording and new_run_planet:
 			bus.start_planet = new_run_planet
@@ -169,6 +182,14 @@ func is_saved_run() -> bool:
 	return _recording
 
 
+## Seconds since the run was last saved, or continued from the save, or -1 before either,
+## as through the tutorial or in a scene run on its own.
+func get_seconds_since_save() -> float:
+	if _saved_msec < 0:
+		return -1.0
+	return (Time.get_ticks_msec() - _saved_msec) / 1000.0
+
+
 ## Whether the main menu started this run afresh, rather than continuing a save or the
 ## scene being run on its own.
 func is_new_run() -> bool:
@@ -184,7 +205,7 @@ func start() -> void:
 	_saved = {}
 	bus.docked.connect(_on_changed.unbind(1))
 	cabin.stop_finished.connect(_on_changed)
-	cabin.kicked.connect(_on_changed.unbind(1))
+	cabin.kicked.connect(_on_changed.unbind(2))
 	cabin.left_behind.connect(_on_changed.unbind(1))
 	if quest_giver:
 		quest_giver.changed.connect(_on_changed)
@@ -194,7 +215,12 @@ func start() -> void:
 		boss_pick_up.changed.connect(_on_changed)
 	if gate_mover:
 		gate_mover.changed.connect(_on_changed)
+	if headquarters_trip:
+		headquarters_trip.changed.connect(_on_changed)
+	if headquarters_search:
+		headquarters_search.changed.connect(_on_changed)
 	research_lab.get_research().researched.connect(_on_changed.unbind(1))
+	research_lab.get_research().cleared.connect(_on_changed)
 	research_lab.get_research().stage_opened.connect(_on_changed.unbind(1))
 	research_lab.get_research().opened.connect(_on_changed)
 	_ledger.credits_earned.connect(_on_changed.unbind(1))
@@ -208,11 +234,20 @@ func start() -> void:
 		fast_forward.apply()
 
 
+## Saves the run now, for a run the main menu started, as if the bus were docked at
+## [param planet] wherever it is, holding or not: the [FastForward] keeps where each level it
+## passes through began, as a player's first save there would.
+func save_at(planet: Planet) -> void:
+	if _recording:
+		_write(planet)
+
+
 func _on_changed() -> void:
 	_dirty = true
 
 
-func _write() -> void:
+# Saves the run, with the bus docked at [param at], or where it is docked without one.
+func _write(at: Planet = null) -> void:
 	_dirty = false
 	var orbits := {}
 	var lines := {}
@@ -220,7 +255,7 @@ func _write() -> void:
 		orbits[planet.name] = planet.orbit_time
 		var seen := waiting.get_seen(planet)
 		lines[planet.name] = {
-			"seen": seen.map(func(p: Passenger) -> Dictionary: return p.to_save()),
+			"seen": seen.map(PassengerSave.to_save),
 			"unseen": waiting.count_at(planet) - seen.size(),
 			"found_abandoned": planet.found_abandoned,
 		}
@@ -230,11 +265,11 @@ func _write() -> void:
 	for key: String in upgrades:
 		if research.is_researched(upgrades[key]):
 			researched.append(key)
-	var on_board := cabin.get_passengers().map(func(p: Passenger) -> Dictionary: return p.to_save())
+	var on_board := cabin.get_passengers().map(PassengerSave.to_save)
 	var progress := goals.get_goals().map(func(g: Goal) -> Dictionary: return g.to_save())
 	var run := {
 		"planets": orbits,
-		"bus_planet": String(bus.get_docked_planet().name),
+		"bus_planet": String((at if at else bus.get_docked_planet()).name),
 		"fuel": bus.get_fuel_tank().fuel,
 		"reserve_used": bus.get_fuel_tank().reserve_used,
 		"ledger": _ledger.to_save(),
@@ -249,14 +284,20 @@ func _write() -> void:
 		"castaway_met": waiting.castaway_met,
 		"castaway_misses": capsules.castaway_misses if capsules else 0,
 		"castaway_found": capsules.castaway_found if capsules else false,
+		"call_answered": capsules.call_answered if capsules else false,
 		"returning": waiting.get_returning().to_save(),
 		"goals": progress,
 		"quests": quest_giver.to_save(cabin.get_passengers()) if quest_giver else [],
 		"vips": vips.to_save() if vips else {},
+		"mechanic": mechanic.to_save() if mechanic else {},
+		"request_hints": _save_request_hints(),
 		"boss_pick_up": boss_pick_up.to_save() if boss_pick_up else {},
 		"moved_gates": gate_mover.to_save() if gate_mover else {},
+		"headquarters_trip": headquarters_trip.to_save() if headquarters_trip else {},
+		"headquarters_search": headquarters_search.to_save() if headquarters_search else {},
 	}
 	SaveGame.write(run)
+	_saved_msec = Time.get_ticks_msec()
 	if star_map:
 		# The level's system: going through the stargate enters no level.
 		var system := String(star_map.get_furthest().name)
@@ -296,19 +337,20 @@ func _restore() -> void:
 	if capsules:
 		capsules.castaway_misses = int(_saved.get("castaway_misses", 0))
 		capsules.castaway_found = bool(_saved.get("castaway_found", false))
+		capsules.call_answered = bool(_saved.get("call_answered", false))
 	waiting.get_returning().load_save(_saved.get("returning", []), types)
 	var lines: Dictionary = _saved.get("lines", {})
 	for planet: Planet in _planets:
 		var line: Dictionary = lines.get(String(planet.name), {})
 		var seen: Array[Passenger] = []
 		for saved: Variant in line.get("seen", []):
-			var passenger := Passenger.from_save(saved as Dictionary, types, by_name)
+			var passenger := PassengerSave.from_save(saved as Dictionary, types, by_name)
 			if passenger:
 				seen.append(passenger)
 		waiting.restore(planet, seen, int(line.get("unseen", 0)))
 		planet.found_abandoned = bool(line.get("found_abandoned", false))
 	for saved: Variant in _saved.get("cabin", []):
-		var passenger := Passenger.from_save(saved as Dictionary, types, by_name)
+		var passenger := PassengerSave.from_save(saved as Dictionary, types, by_name)
 		if passenger:
 			if Castaway.is_castaway(passenger):
 				Castaway.dress(passenger, passenger.returning)
@@ -319,6 +361,11 @@ func _restore() -> void:
 			cabin.board(passenger)
 	if vips:
 		vips.load_save(_saved.get("vips", {}))
+	if mechanic:
+		mechanic.load_save(_saved.get("mechanic", {}))
+	var saved_hints: Dictionary = _saved.get("request_hints", {})
+	for request_hint: RequestHint in request_hints:
+		request_hint.load_save(saved_hints.get(String(request_hint.hint), {}))
 	var saved_goals: Array = _saved.get("goals", [])
 	var tracked := goals.get_goals()
 	for i: int in mini(saved_goals.size(), tracked.size()):
@@ -331,6 +378,18 @@ func _restore() -> void:
 		boss_pick_up.load_save(_saved.get("boss_pick_up", {}))
 	if gate_mover:
 		gate_mover.load_save(_saved.get("moved_gates", {}), by_name)
+	if headquarters_trip:
+		headquarters_trip.load_save(_saved.get("headquarters_trip", {}))
+	if headquarters_search:
+		headquarters_search.load_save(_saved.get("headquarters_search", {}))
+
+
+# How many passengers have been delivered towards each request's feature hint, by the hint.
+func _save_request_hints() -> Dictionary:
+	var saved := {}
+	for request_hint: RequestHint in request_hints:
+		saved[String(request_hint.hint)] = request_hint.to_save()
+	return saved
 
 
 func _get_planets_by_name() -> Dictionary[String, Planet]:

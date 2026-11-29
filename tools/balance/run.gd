@@ -59,8 +59,6 @@ var _progression: Progression
 var _mechanic: MechanicCall
 var _jump: SystemJump
 var _giver: QuestGiver
-# Whether the bus has come out of a jump and not yet set off from where it rests.
-var _arrived := false
 
 
 func _ready() -> void:
@@ -93,6 +91,8 @@ func _ready() -> void:
 	# Unless told where to, nobody is promoted, so the run stays on the first research
 	# stage after the goals.
 	_progression.promotes = _config.has("promote_to")
+	# Nobody is there to answer a firing, and the run must play on.
+	(_system.get_node(^"%BossWarning") as BossWarning).watches = false
 	# Nobody is there to press Start.
 	_jump.shows_loading_screen = false
 	_jump.finished.connect(_on_jumped)
@@ -122,7 +122,9 @@ func _ready() -> void:
 	_bus.left_quickly.connect(func() -> void: _recorder.quick_stops += 1)
 	_cabin.boarded.connect(_on_boarded)
 	_cabin.delivered.connect(_on_delivered)
-	_cabin.kicked.connect(func(_passenger: Passenger) -> void: _recorder.kicks += 1)
+	_cabin.kicked.connect(
+		func(_passenger: Passenger, _made_room: bool) -> void: _recorder.kicks += 1
+	)
 	_lab.get_research().researched.connect(_recorder.research)
 
 
@@ -153,7 +155,6 @@ func _process(delta: float) -> void:
 	else:
 		_decided = false
 		_serve(delta)
-		_leave_space()
 		_detour.steer()
 
 
@@ -456,19 +457,8 @@ func _on_delivered(passenger: Passenger, payout: int) -> void:
 	_recorder.deliver(passenger, payout, _ledger)
 
 
-# The bus came out of a jump at rest in space: once The Boss's call lets it, it flies to
-# the system's home planet, where the starting passengers wait.
-func _leave_space() -> void:
-	if not _arrived or _bus.route_locked or _bus.state != FrameshiftBus.State.HOLDING:
-		return
-	_arrived = false
-	_detour.plot(_star_map.get_current().home)
-	_bus.frameshift_held = true
-
-
 func _on_jumped(system: StarSystem) -> void:
 	_planets = _star_map.get_active_planets()
-	_arrived = not _bus.is_at_planet()
 	_recorder.arrive(system.display_name)
 	# The mechanic opens the next stage a few deliveries in, as in play.
 	_mechanic.enabled = true

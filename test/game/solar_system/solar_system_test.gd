@@ -542,8 +542,8 @@ func test_running_dry_in_space_offers_a_tow_and_sends_one_ship_once_requested() 
 
 	var is_ship := func(node: Node) -> bool: return node is TowShip
 	var offer := notices.get_notices().filter(is_tow)[0] as Notice
-	var button := offer.find_child("ActionButton") as Button
-	assert_str(button.text).is_equal("Tow (%d credits)" % TowDispatch.TOW_FEE)
+	var button := offer.find_child("ActionButton") as InlineIconButton
+	assert_str(button.get_line_text()).is_equal("Tow $%d" % TowDispatch.TOW_FEE)
 	assert_int(dispatch.get_children().filter(is_ship).size()).is_equal(0)
 
 	button.pressed.emit()

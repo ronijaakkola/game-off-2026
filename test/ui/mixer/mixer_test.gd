@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
 
-const DOCK_BELL := "game/bus/dock_bell.ogg"
-const BG := preload("res://ui/audio/bgm1.ogg")
+const ARRIVAL_PATH := "game/bus/arrival.ogg"
+const BG := preload("res://ui/audio/bgm1.tres")
 const RINGTONE := preload("res://game/solar_system/ringtone.ogg")
-const BELL := preload("res://game/bus/dock_bell.ogg")
+const ARRIVAL := preload("res://game/bus/arrival.ogg")
 
 
 # The mixer's edits last the run, so a test puts back what it moved.
@@ -24,7 +24,7 @@ func test_the_mixer_lists_every_clip_but_the_voices() -> void:
 	var runner := scene_runner("res://ui/mixer/mixer.tscn")
 	var rows: Array[Node] = runner.scene().find_children("*", "MixerRow", true, false)
 	assert_int(rows.size()).is_equal(ClipFinder.find().size())
-	assert_array(ClipFinder.find()).contains([DOCK_BELL, "ui/audio/bgm1.ogg"])
+	assert_array(ClipFinder.find()).contains([ARRIVAL_PATH, "ui/audio/bgm1.tres"])
 	for path: String in ClipFinder.find():
 		(
 			assert_bool(path.begins_with("game/transmissions/voice/"))
@@ -37,7 +37,7 @@ func test_music_is_a_track_and_a_ringtone_is_a_loop() -> void:
 	assert_bool(ClipFinder.is_track(BG)).is_true()
 	assert_bool(ClipFinder.is_track(RINGTONE)).is_false()
 	assert_bool(ClipFinder.loops(RINGTONE)).is_true()
-	assert_bool(ClipFinder.loops(BELL)).is_false()
+	assert_bool(ClipFinder.loops(ARRIVAL)).is_false()
 
 
 func test_setting_a_level_changes_how_loud_the_clip_plays_and_what_copy_gives() -> void:
@@ -45,15 +45,15 @@ func test_setting_a_level_changes_how_loud_the_clip_plays_and_what_copy_gives() 
 	var mixer := runner.scene() as Mixer
 	var row: MixerRow
 	for candidate: MixerRow in runner.scene().find_children("*", "MixerRow", true, false):
-		if candidate.path == DOCK_BELL:
+		if candidate.path == ARRIVAL_PATH:
 			row = candidate
 	assert_bool(row.is_edited()).is_false()
 	(row.find_child("Level") as LevelControl)._take(1.35)
-	assert_float(Audio.get_clip_volume(BELL)).is_equal_approx(1.35, 0.001)
+	assert_float(Audio.get_clip_volume(ARRIVAL)).is_equal_approx(1.35, 0.001)
 	assert_bool(row.is_edited()).is_true()
-	assert_str(mixer.table_text()).contains('\t"%s": 1.35,' % DOCK_BELL)
+	assert_str(mixer.table_text()).contains('\t"%s": 1.35,' % ARRIVAL_PATH)
 	row.reset()
-	assert_float(Audio.get_clip_volume(BELL)).is_equal_approx(ClipLevels.of(BELL), 0.001)
+	assert_float(Audio.get_clip_volume(ARRIVAL)).is_equal_approx(ClipLevels.of(ARRIVAL), 0.001)
 	assert_bool(row.is_edited()).is_false()
 
 
@@ -62,10 +62,10 @@ func test_copy_keeps_a_clip_in_the_table_that_the_build_left_out() -> void:
 	var mixer := runner.scene() as Mixer
 	# As in a pack without the clip: the mixer found no row for it.
 	for row: MixerRow in mixer._rows.duplicate():
-		if row.path == DOCK_BELL:
+		if row.path == ARRIVAL_PATH:
 			mixer._rows.erase(row)
-	var level := Mixer.level_text(ClipLevels.LEVELS[DOCK_BELL])
-	assert_str(mixer.table_text()).contains('\t"%s": %s,' % [DOCK_BELL, level])
+	var level := Mixer.level_text(ClipLevels.LEVELS[ARRIVAL_PATH])
+	assert_str(mixer.table_text()).contains('\t"%s": %s,' % [ARRIVAL_PATH, level])
 
 
 func test_a_voice_level_goes_to_its_voice_and_into_copy() -> void:

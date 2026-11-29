@@ -987,6 +987,28 @@ opentype_features = {
 spacing_top = -2
 spacing_bottom = -4
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kick"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(1, 1, 1, 0.1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kick_hover"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.949, 0.302, 0.4, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [resource]
 default_font = SubResource("FontVariation_600")
 default_font_size = 13
@@ -1117,6 +1139,14 @@ KeyButton/styles/hover_pressed = SubResource("StyleBoxEmpty_check")
 KeyButton/styles/normal = SubResource("StyleBoxEmpty_check")
 KeyButton/styles/pressed = SubResource("StyleBoxEmpty_check")
 Label/colors/font_color = Color(0.957, 0.945, 1, 1)
+KickButton/base_type = &"Button"
+KickButton/colors/icon_hover_color = Color(1, 1, 1, 1)
+KickButton/colors/icon_normal_color = Color(0.957, 0.945, 1, 0.75)
+KickButton/styles/focus = SubResource("StyleBoxEmpty_check")
+KickButton/styles/hover = SubResource("StyleBoxFlat_kick_hover")
+KickButton/styles/hover_pressed = SubResource("StyleBoxFlat_kick_hover")
+KickButton/styles/normal = SubResource("StyleBoxFlat_kick")
+KickButton/styles/pressed = SubResource("StyleBoxFlat_kick_hover")
 LargePrimaryButton/base_type = &"Button"
 LargePrimaryButton/colors/font_color = Color(0.1059, 0.0902, 0.251, 1)
 LargePrimaryButton/colors/font_focus_color = Color(0.1059, 0.0902, 0.251, 1)
@@ -1197,6 +1227,9 @@ SlantButton/styles/hover = SubResource("StyleBoxFlat_slant_hover")
 SlantButton/styles/hover_pressed = SubResource("StyleBoxFlat_slant_pressed")
 SlantButton/styles/normal = SubResource("StyleBoxFlat_slant")
 SlantButton/styles/pressed = SubResource("StyleBoxFlat_slant_pressed")
+SlantLabel/base_type = &"Label"
+SlantLabel/font_sizes/font_size = 17
+SlantLabel/fonts/font = SubResource("FontVariation_700_italic")
 SlantPrimaryButton/base_type = &"SlantButton"
 SlantPrimaryButton/colors/font_color = Color(0.1059, 0.0902, 0.251, 1)
 SlantPrimaryButton/colors/font_focus_color = Color(0.1059, 0.0902, 0.251, 1)

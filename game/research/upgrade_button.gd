@@ -8,8 +8,8 @@ extends Control
 ## researched is a solid fill in the race's colour with a line icon in its deep shade;
 ## available is dark, tinted toward the race's colour, with a border in it; can't afford is
 ## dark with a faint border in it, a dim icon and a red badge for what the player lacks;
-## locked is dark and dim with a thin grey outline; and hidden is a near-black tile with a
-## faint silhouette of its icon. Every tile is flat. Holding it down
+## locked is dark and dim with a thin grey outline; and hidden, or in a stage not open yet, is
+## a dark tile with a darker silhouette of its icon. Every tile is flat. Holding it down
 ## while available sweeps a fill up from the bottom; held for
 ## [constant HOLD_SECONDS] it tells its parent, which researches it, and once researched the
 ## fill fades off the lit tile as it pops. Letting go or leaving it first drains the fill.
@@ -73,12 +73,12 @@ const SHADES: Dictionary[Race.Type, Dictionary] = {
 ## An available tile's fill: dark, tinted this far toward the race's colour.
 const AVAILABLE_COLOR := Color("281f47")
 const AVAILABLE_TINT := 0.24
-## The fills of can't afford, locked, and a silhouette (hidden).
+## The fills of can't afford, locked, and a silhouette (hidden, or its stage not open).
 const UNAFFORDABLE_COLOR := Color("2f2757")
 const LOCKED_COLOR := Color("2a2450")
-const SILHOUETTE_COLOR := Color("15102e")
+const SILHOUETTE_COLOR := Color("211b45")
 ## A silhouette's icon.
-const SILHOUETTE_INK := Color("3b3269")
+const SILHOUETTE_INK := Color("0f0b24")
 const TEXT_COLOR := Color("f4f1ff")
 const BADGE_COLOR := Color("1b1740")
 const BADGE_RADIUS := 8.0
@@ -86,9 +86,6 @@ const BADGE_ICON_SIZE := 10.0
 const DOLLAR := preload("res://shared/icons/dollar_sign.svg")
 const FLASK := preload("res://shared/icons/flask_conical.svg")
 const TOOLTIP := preload("res://ui/tooltip/tooltip.tscn")
-## Placeholder clicks: once a hold completes, and for a press it can't act on.
-const HELD_SOUND := preload("res://ui/audio/ui_click.ogg")
-const REFUSED_SOUND := preload("res://ui/audio/key_click.ogg")
 const ROMAN := ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"]
 
 ## The race whose shades it shows in, its tree's ([member ResearchTree.palette]).
@@ -230,6 +227,8 @@ func _gui_input(event: InputEvent) -> void:
 	if not click or click.button_index != MOUSE_BUTTON_LEFT:
 		return
 	accept_event()
+	if click.pressed:
+		Feedback.click_sound()
 	if click.pressed and _state != Research.State.AVAILABLE:
 		_nudge_tile()
 	_set_holding(click.pressed and _state == Research.State.AVAILABLE)
@@ -246,7 +245,7 @@ func _process(delta: float) -> void:
 	_holding = false
 	set_process(false)
 	_researching = true
-	Audio.play_sfx(HELD_SOUND)
+	Feedback.click_sound()
 	held.emit()
 	_drain_fill(DONE_SECONDS)
 
@@ -316,7 +315,6 @@ func _pop_tile() -> void:
 # A press it can't act on: the border flashes, and the badge of one the player can't afford
 # pulses, so the player looks at what is lacking.
 func _nudge_tile() -> void:
-	Audio.play_sfx(REFUSED_SOUND)
 	if _nudge:
 		_nudge.kill()
 	_nudge = create_tween().set_parallel()
@@ -472,6 +470,8 @@ func _badge_center() -> Vector2:
 
 
 func _on_mouse_entered() -> void:
+	if _state == Research.State.AVAILABLE:
+		Feedback.hover_sound()
 	_hover = true
 	queue_redraw()
 

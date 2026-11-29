@@ -189,13 +189,13 @@ func is_fuel_held() -> bool:
 
 
 ## Shows the bus's fuel at [param fraction] of a full tank in the fuel button, with
-## [param cost], the credits to fill it, and turns it on or off. Off, it lets go and reads
-## [param reason] instead.
-func show_fuel(fraction: float, cost: int, can_fuel: bool, reason: String) -> void:
+## [param cost], the credits filling it costs, or [param payer] in its place while someone
+## else pays, and turns it on or off. Off, it lets go and reads [param reason] instead.
+func show_fuel(fraction: float, cost: int, can_fuel: bool, reason: String, payer := "") -> void:
 	if fuel_locked and can_fuel:
-		(%FuelButton as FuelButton).show_fuel(fraction, cost, false, FuelButton.IDLE_TEXT % cost)
+		(%FuelButton as FuelButton).show_fuel(fraction, cost, false, "", payer)
 		return
-	(%FuelButton as FuelButton).show_fuel(fraction, cost, can_fuel, reason)
+	(%FuelButton as FuelButton).show_fuel(fraction, cost, can_fuel, reason, payer)
 
 
 ## Shows the Teleport button reading [param text], on or off by [param can_teleport] and in

@@ -4,11 +4,10 @@ extends Node3D
 ## slowly about it as the planets do, with gaps the bus flies through freely. Flying among
 ## the rocks, the bus is slowed to [member rough_speed], braking into it rather than
 ## stopping dead, and every [member bump_seconds] a rock knocks it: everyone on board takes
-## a shock of [member bump_shock] ([method Cabin.bump], which lifts a rock lover instead) and
-## is thrown about in their seat, the bus rocks and the camera shakes. Holding still among
-## them, or towed, costs nothing. With Shock absorbers the bus flies among them at
-## [member absorbed_speed] and each shock is [member absorbed_share] as big. Put it at the
-## star's centre.
+## a shock of [member bump_shock] and gets over it slowly for [member shaken_seconds]
+## ([method Cabin.bump], which lifts a rock lover instead), and is thrown about in their
+## seat, the bus rocks and the camera shakes. Holding still among them, or towed, costs
+## nothing. Put it at the star's centre.
 ##
 ## The rocks are two MultiMeshes, big rocks and pebbles, each one draw call, built at load
 ## from [RockMesh] shapes, so there is nothing to model and nothing to update per frame but
@@ -26,6 +25,8 @@ signal bumped
 
 const ALERT := preload("res://shared/icons/triangle_alert.svg")
 const ROUGH_RIDE := "Rough ride!"
+## The lightest knock's share of the hardest one's strength.
+const LIGHTEST_BUMP := 0.35
 
 ## Where the rocks are and where the gaps are.
 @export var belt: AsteroidBelt
@@ -51,10 +52,9 @@ const ROUGH_RIDE := "Rough ride!"
 @export_range(0.1, 10.0, 0.05) var bump_seconds := 0.8
 ## How much happiness each bump takes from everyone on board.
 @export_range(-50.0, 0.0, 0.5) var bump_shock := -1.0
-## With Shock absorbers, the fastest the bus flies among the rocks, and the share of
-## [member bump_shock] each bump takes.
-@export_range(0.05, 5.0, 0.05) var absorbed_speed := 0.6
-@export_range(0.0, 1.0, 0.05) var absorbed_share := 0.5
+## Seconds of flying after a bump in which everyone it shocked climbs back slowly
+## ([member Passenger.shaken]), so the shock outlasts the rocks.
+@export_range(0.0, 300.0, 1.0) var shaken_seconds := 60.0
 ## How hard the hardest bump throws the passengers about and rocks the bus, in units a
 ## second, each second, from one side or the other. Each bump is a third of that or more.
 @export_range(0.0, 3.5, 0.1) var bump_jolt := 3.0
@@ -66,6 +66,14 @@ const ROUGH_RIDE := "Rough ride!"
 ## How much further the bus may stray past a gap's side, among its first rocks, before they
 ## count: a gap flies this much wider on each side than it looks.
 @export_range(0.0, 2.0, 0.01) var gap_leeway := 0.5
+@export_group("Sound")
+## The sounds of a knock, one picked at random for each. None is silent.
+@export var bump_sounds: Array[AudioStream] = []
+## How far its pitch strays at random from knock to knock (0.15 is ±15%).
+@export_range(0.0, 0.5, 0.01) var bump_pitch_jitter := 0.15
+## How loud the lightest knock sounds, as a share of the hardest one: in between, a harder
+## knock is louder.
+@export_range(0.0, 1.0, 0.05) var light_bump_volume := 0.4
 @export_group("Look")
 @export var rock_seed := 7
 @export_range(0, 10000) var rock_count := 350
@@ -157,7 +165,7 @@ func _ride(delta: float) -> void:
 		if quick_text:
 			quick_text.show_text(ROUGH_RIDE, ALERT, BusQuickText.Kind.LOSS)
 		entered_rocks.emit()
-	_cap = move_toward(_cap, absorbed_speed if _absorbs() else rough_speed, brake * delta)
+	_cap = move_toward(_cap, rough_speed, brake * delta)
 	bus.speed_cap = minf(bus.speed_cap, _cap)
 	_until_bump -= delta
 	if _until_bump <= 0.0:
@@ -167,16 +175,15 @@ func _ride(delta: float) -> void:
 
 func _bump() -> void:
 	if cabin:
-		cabin.bump(bump_shock * (absorbed_share if _absorbs() else 1.0))
+		cabin.bump(bump_shock, shaken_seconds)
 	# From one side or the other, a light knock or a hard one.
-	var side := randf_range(0.35, 1.0) * (1.0 if randf() < 0.5 else -1.0)
+	var strength := randf_range(LIGHTEST_BUMP, 1.0)
+	var side := strength * (1.0 if randf() < 0.5 else -1.0)
 	bus.felt_push.jolt(Vector2(side, randf_range(-0.5, 0.5)) * bump_jolt)
 	bus.get_model().jolt(side * bump_jolt / FeltPush.MAX)
 	var heading := bus.global_basis.z
 	Feedback.shake(bump_shake, Vector2(heading.x, heading.z))
+	if not bump_sounds.is_empty():
+		var volume := remap(strength, LIGHTEST_BUMP, 1.0, light_bump_volume, 1.0)
+		Audio.play_sfx(bump_sounds.pick_random(), bump_pitch_jitter, volume)
 	bumped.emit()
-
-
-# Whether the bus has Shock absorbers.
-func _absorbs() -> bool:
-	return bus.get_stats().get_traits().has(BusTraits.Type.SHOCK_ABSORBERS)

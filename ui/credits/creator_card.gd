@@ -1,9 +1,15 @@
 class_name CreatorCard
-extends MarginContainer
+extends Container
 ## One of the game's makers on the credits screen: their portrait as a passenger's photo,
 ## a white print tilted a little over a hard shadow, with their name and what they did
 ## under it. The screen renders the portrait and hands the card its picture
-## ([method show_photo]).
+## ([method show_photo]). The end screen's credits show them as rows instead
+## ([code]creator_row.tscn[/code]): a small print with their name and what they did beside
+## it.
+
+## The photo was clicked or tapped, [param across] it from 0 at its left edge to 1 at its
+## right.
+signal photo_tapped(across: float)
 
 ## Whose card it is.
 @export var creator := CreatorPortrait.Creator.RONI
@@ -24,6 +30,9 @@ func _ready() -> void:
 	(%GuestName as Label).text = guest_name
 	(%GuestRoles as Label).text = guest_roles
 	(%Frame as Control).rotation = deg_to_rad(-tilt)
+	(%Frame as Control).gui_input.connect(_on_frame_gui_input)
+	# It only hovers: its click is answered in the creator's voice.
+	(%Frame as Control).mouse_entered.connect(Feedback.hover_sound)
 	var backdrop := (%Backdrop as ColorRect).material as ShaderMaterial
 	var race := CreatorPortrait.RACES[creator]
 	backdrop.set_shader_parameter(&"backdrop_color", Race.BACKDROP_COLORS[race])
@@ -39,3 +48,10 @@ func show_guest(here: float) -> void:
 ## Shows [param photo], the render of their portrait, in the frame.
 func show_photo(photo: Texture2D) -> void:
 	(%Photo as TextureRect).texture = photo
+
+
+# A touch arrives as a left click too, as Godot makes one from it.
+func _on_frame_gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		photo_tapped.emit(click.position.x / (%Frame as Control).size.x)

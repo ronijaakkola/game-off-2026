@@ -69,10 +69,16 @@ func get_notices() -> Array[Notice]:
 	return notices
 
 
-## The out of fuel notice: a tow for [param fee] credits. It stays until its button is
-## pressed.
-func offer_tow(fee: int) -> Notice:
-	return push("You ran out of fuel", Notice.Kind.ERROR, false, 0.0, "Tow (%d credits)" % fee)
+## The out of fuel notice: a tow for [param fee] credits, by a gold dollar sign, or
+## [param payer] in its place, as "Tow (Boss pays)", while someone else pays. It stays
+## until its button is pressed.
+func offer_tow(fee: int, payer := "") -> Notice:
+	var notice := push("You ran out of fuel", Notice.Kind.ERROR, false, 0.0, "Tow")
+	if payer:
+		notice.show_action("Tow (%s)" % payer)
+	else:
+		notice.price_action(fee)
+	return notice
 
 
 ## [param caller] calls the bus: their photo and name over "Incoming transmission...", or

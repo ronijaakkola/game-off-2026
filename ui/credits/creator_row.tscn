@@ -1,0 +1,107 @@
+[gd_scene format=3 uid="uid://cobtre0mebax0"]
+
+[ext_resource type="Script" uid="uid://bskxvwiqu4nho" path="res://ui/credits/creator_card.gd" id="1_card"]
+[ext_resource type="Shader" uid="uid://jsmh20iu8g0q" path="res://shared/photo_backdrop.gdshader" id="2_backdrop"]
+[ext_resource type="Shader" uid="uid://cwnp137jgu3rr" path="res://ui/credits/straight_alpha.gdshader" id="3_straight"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
+bg_color = Color(0.97, 0.96, 0.93, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0.043, 0.035, 0.125, 0.6)
+shadow_size = 1
+shadow_offset = Vector2(4, 4)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_backdrop"]
+resource_local_to_scene = true
+shader = ExtResource("2_backdrop")
+shader_parameter/backdrop_color = null
+shader_parameter/shadow_color = null
+shader_parameter/seed = null
+shader_parameter/space = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_photo"]
+shader = ExtResource("3_straight")
+
+[node name="CreatorRow" type="HBoxContainer" unique_id=410941760]
+mouse_filter = 2
+theme_override_constants/separation = 18
+script = ExtResource("1_card")
+
+[node name="PhotoSpace" type="Control" parent="." unique_id=220790143]
+custom_minimum_size = Vector2(82, 82)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Frame" type="Panel" parent="PhotoSpace" unique_id=456537943]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 82.0
+offset_bottom = 82.0
+pivot_offset = Vector2(41, 41)
+mouse_default_cursor_shape = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
+
+[node name="Backdrop" type="ColorRect" parent="PhotoSpace/Frame" unique_id=634769798]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_backdrop")
+layout_mode = 0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 77.0
+offset_bottom = 77.0
+mouse_filter = 2
+
+[node name="Photo" type="TextureRect" parent="PhotoSpace/Frame" unique_id=216152861]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_photo")
+layout_mode = 0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 77.0
+offset_bottom = 77.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="." unique_id=43397411]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Text" unique_id=159422321]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SlantLabel"
+theme_override_font_sizes/font_size = 26
+
+[node name="Roles" type="Label" parent="Text" unique_id=1713843810]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BodyTextLabel"
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.957, 0.945, 1, 0.651)
+
+[node name="Guest" type="VBoxContainer" parent="." unique_id=2094878439]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="GuestName" type="Label" parent="Guest" unique_id=965664328]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SlantLabel"
+theme_override_font_sizes/font_size = 26
+
+[node name="GuestRoles" type="Label" parent="Guest" unique_id=1240821116]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BodyTextLabel"
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.957, 0.945, 1, 0.651)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Upgrade" format=3 uid="uid://geb8ij0tdl0p"]
+
+[ext_resource type="Script" uid="uid://b44yubtso85h1" path="res://game/research/upgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://dpn2s273nxiq5" path="res://game/research/icons/rendered/door_chime_36.png" id="2_door_chime"]
+[ext_resource type="Script" uid="uid://c771vit4e4v6a" path="res://game/bus/stat_modifier.gd" id="3_modifier"]
+
+[resource]
+script = ExtResource("1_upgrade")
+title = "Door chime"
+description = "Shows how many passengers wait at each planet, under its name."
+icon = ExtResource("2_door_chime")
+credits = 120
+points = 2
+traits = Array[int]([1])
+column = 1

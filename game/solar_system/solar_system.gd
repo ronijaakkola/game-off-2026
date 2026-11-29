@@ -93,6 +93,8 @@ func _enter_tree() -> void:
 	if saver.wants_tutorial() or TUTORIAL_ARG in OS.get_cmdline_user_args():
 		(%MapZoom as MapZoom).zoom_in()
 		saver.holding = true
+	elif saver.is_new_run():
+		_start_as_after_tutorial()
 
 
 func _ready() -> void:
@@ -342,9 +344,11 @@ func _start_passengers() -> void:
 	(%Goals as GoalTracker).ledger = _ledger
 	var progression := %Progression as Progression
 	progression.ledger = _ledger
+	(%BossWarning as BossWarning).ledger = _ledger
 	(%CapsuleField as CapsuleField).ledger = _ledger
 	if not (%MapZoom as MapZoom).is_zoomed():
 		progression.start()
+		(%BossWarning as BossWarning).start()
 	var lab := %ResearchLab as ResearchLab
 	lab.ledger = _ledger
 	# Researching takes the time a quick stop doesn't have.
@@ -353,6 +357,7 @@ func _start_passengers() -> void:
 	cabin.unloaded.connect(func() -> void: bus.unloading = false)
 	cabin.stop_finished.connect(_on_stop_finished)
 	(%PassengerPanel as PassengerPanel).cabin = cabin
+	(%PassengerPanel as PassengerPanel).traits = bus.get_stats().get_traits()
 	cabin.follow(bus.get_stats())
 	(%FuelPump as FuelPump).ledger = _ledger
 	var saver := %GameSaver as GameSaver
@@ -368,9 +373,22 @@ func _start_passengers() -> void:
 # The tutorial is over: whatever is open closes, and the map zooms out.
 func _on_tutorial_finished() -> void:
 	(%GameSaver as GameSaver).finish_tutorial()
+	_start_as_after_tutorial()
+	# Skipped before the ride, its rating is new to the HUD, which shows it only once
+	# committed, as on getting off.
+	(%ResearchLab as ResearchLab).commit()
 	close_planet()
 	close_bus()
 	(%MapZoom as MapZoom).zoom_out()
+
+
+# A new run starts with what the tutorial leaves the player, whether they went through
+# it, skipped it or started without it: its credits, and its ride rated, counted as the
+# first delivery.
+func _start_as_after_tutorial() -> void:
+	_ledger.credits = maxi(_ledger.credits, TutorialRules.CREDITS)
+	if _ledger.get_rating_count() == 0:
+		_ledger.rate(TutorialRules.STARS)
 
 
 # The run proper starts on the whole map: every planet's line, the goals, saving, and The
@@ -380,6 +398,7 @@ func _on_map_zoomed_out() -> void:
 	waiting.set_planets((%StarMap as StarMap).get_active_planets())
 	waiting.add_starting_passengers((%Bus as FrameshiftBus).get_docked_planet())
 	(%Progression as Progression).start()
+	(%BossWarning as BossWarning).start()
 	(%MechanicCall as MechanicCall).start()
 	(%GameSaver as GameSaver).holding = false
 	(%FirstShiftCall as FirstShiftCall).play()
@@ -422,7 +441,7 @@ func _on_delivered(passenger: Passenger, payout: int) -> void:
 	_ledger.earn_research((%Cabin as Cabin).get_research_points(passenger))
 
 
-func _on_kicked(passenger: Passenger) -> void:
+func _on_kicked(passenger: Passenger, _made_room: bool) -> void:
 	var bus := %Bus as FrameshiftBus
 	var figure := KICKED_PASSENGER.instantiate() as KickedPassenger
 	figure.light_source = bus.get_model().light_source

@@ -7,9 +7,10 @@ extends PanelContainer
 ## A [constant Kind.TUTORIAL_STEP] shows step dots for how far along the tutorial is, when
 ## [member step_count] is more than one, and
 ## goes once its owner sees the player did what it says. A [constant Kind.FEATURE_HINT]
-## shows a "Game paused" tag and a Got it button, which emits [signal acknowledged]; its
-## owner pauses and resumes the game. A tutorial step with [member got_it] has the Got it
-## button too, beside its step dots. It works while the game is paused.
+## shows a "Game paused" tag and a Got it button, which emits [signal acknowledged], unless
+## it [member awaits_action]; its owner pauses and resumes the game. A tutorial step with
+## [member got_it] has the Got it button too, beside its step dots. It works while the game
+## is paused.
 ## It sits on the [member side] of its target that its owner gives, or on the opposite
 ## side while only that one has room on screen and keeps off [member avoid_rect], follows
 ## the target as it moves, stays [constant SCREEN_MARGIN] pixels inside the screen, and
@@ -76,10 +77,18 @@ const DOT_TO_COME := Color(1, 1, 1, 0.141)
 		text = value
 		if is_node_ready():
 			_show_content()
-## Whether a tutorial step has the Got it button. A feature hint always has it.
+## Whether a tutorial step has the Got it button. A feature hint always has it, unless
+## [member awaits_action].
 @export var got_it := false:
 	set(value):
 		got_it = value
+		if is_node_ready():
+			_show_content()
+## Whether a feature hint has no Got it button and goes only once its owner sees the
+## player did what it says, as a tutorial step does.
+@export var awaits_action := false:
+	set(value):
+		awaits_action = value
 		if is_node_ready():
 			_show_content()
 @export var side := Side.BELOW
@@ -255,10 +264,11 @@ func _show_content() -> void:
 	(%TitleLabel as Label).text = title
 	ControlIcons.write(%BodyLabel as RichTextLabel, text)
 	(%PausedTag as Control).visible = feature
-	(%GotItButton as Control).visible = feature or got_it
+	var button := (feature and not awaits_action) or got_it
+	(%GotItButton as Control).visible = button
 	var dots := %StepDots as Control
 	dots.visible = not feature and step_count > 1
-	(%Footer as Control).visible = dots.visible or feature or got_it
+	(%Footer as Control).visible = dots.visible or button
 	dots.custom_minimum_size.x = CURRENT_DOT_SIZE + (step_count - 1) * (DOT_SIZE + DOT_GAP)
 	dots.queue_redraw()
 	reset_size()

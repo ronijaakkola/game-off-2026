@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## A passenger card's happiness bar shows their mood's colour, and blends into the new
 ## mood's when it changes. Getting off, the bar's row gives way to the stars they rate the
-## ride, which fill up. The
+## ride, which fill up, and five stars cheer. The
 ## card's linger-then-slide-out is tested in passenger_panel_test.gd.
 
 const SCENE := preload("res://game/passengers/passenger_card.tscn")
@@ -48,7 +48,7 @@ func test_showing_the_rating_swaps_the_trip_row_for_stars_that_fill_up() -> void
 	card.show_rating(2.0)
 	var stars := card.find_child("RatingStars", true, false) as StarIcon
 	var trip := card.find_child("Trip", true, false) as Control
-	await get_tree().create_timer(PassengerCard.SWAP_SECONDS * 0.5).timeout
+	await get_tree().create_timer(RatingRow.SWAP_SECONDS * 0.5).timeout
 	# The row sinks as it fades, and the stars come from above, still empty.
 	assert_float(trip.position.y).is_greater(0.0)
 	assert_float(trip.modulate.a).is_less(1.0)
@@ -56,11 +56,11 @@ func test_showing_the_rating_swaps_the_trip_row_for_stars_that_fill_up() -> void
 	assert_float(stars.fill).is_equal(0.0)
 	assert_float(stars.position.y).is_less((trip.size.y - stars.size.y) * 0.5)
 
-	await get_tree().create_timer(PassengerCard.SWAP_SECONDS + 0.1).timeout
+	await get_tree().create_timer(RatingRow.SWAP_SECONDS + 0.1).timeout
 	# Filling, one star after another.
 	assert_float(stars.fill).is_greater(0.0)
 	assert_float(stars.fill).is_less(2.0)
-	await get_tree().create_timer(2.0 * PassengerCard.STAR_FILL_SECONDS + 0.1).timeout
+	await get_tree().create_timer(2.0 * RatingRow.STAR_FILL_SECONDS + 0.1).timeout
 
 	assert_float(stars.fill).is_equal(2.0)
 	assert_int(stars.count).is_equal(5)
@@ -83,11 +83,85 @@ func test_reduce_motion_only_crossfades_the_rating_in() -> void:
 	card.show_rating(5.0)
 	var stars := card.find_child("RatingStars", true, false) as StarIcon
 	var trip := card.find_child("Trip", true, false) as Control
-	await get_tree().create_timer(PassengerCard.SWAP_SECONDS * 0.5).timeout
+	await get_tree().create_timer(RatingRow.SWAP_SECONDS * 0.5).timeout
 
 	assert_float(trip.position.y).is_equal(0.0)
 	assert_float(stars.position.y).is_equal_approx((trip.size.y - stars.size.y) * 0.5, 0.01)
 	assert_bool(stars.bump).is_false()
+
+
+func test_five_stars_cheer_once_the_last_star_fills() -> void:
+	_set_reduce_motion(false)
+	var card := _card(1.0)
+	await await_idle_frame()
+	monitor_signals(card)
+
+	card.show_rating(5.0)
+	var stars := card.find_child("RatingStars", true, false) as StarIcon
+	var activity := card.find_child("ActivityLabel", true, false) as Label
+	await assert_signal(card).wait_until(3000).is_emitted("cheered")
+
+	assert_float(stars.fill).is_equal(5.0)
+	assert_str(activity.text).is_equal(PassengerCard.FIVE_STAR_TEXT)
+	# The stars jump up as they cheer, then settle back.
+	await await_idle_frame()
+	assert_float(stars.scale.x).is_greater(1.0)
+	await get_tree().create_timer(1.0).timeout
+	assert_vector(stars.scale).is_equal_approx(Vector2.ONE, Vector2.ONE * 0.01)
+
+
+func test_fewer_than_five_stars_dont_cheer() -> void:
+	_set_reduce_motion(false)
+	var card := _card(0.8)
+	await await_idle_frame()
+	monitor_signals(card)
+
+	card.show_rating(4.0)
+	await get_tree().create_timer(2.0).timeout
+
+	await assert_signal(card).wait_until(100).is_not_emitted("cheered")
+	var activity := card.find_child("ActivityLabel", true, false) as Label
+	assert_str(activity.text).is_equal("Getting off")
+	var stars := card.find_child("RatingStars", true, false) as StarIcon
+	assert_vector(stars.scale).is_equal(Vector2.ONE)
+
+
+func test_under_reduce_motion_five_stars_cheer_without_jumping() -> void:
+	_set_reduce_motion(true)
+	var card := _card(1.0)
+	await await_idle_frame()
+	monitor_signals(card)
+
+	card.show_rating(5.0)
+	await assert_signal(card).wait_until(3000).is_emitted("cheered")
+	await await_idle_frame()
+
+	var stars := card.find_child("RatingStars", true, false) as StarIcon
+	assert_vector(stars.scale).is_equal(Vector2.ONE)
+	var activity := card.find_child("ActivityLabel", true, false) as Label
+	assert_str(activity.text).is_equal(PassengerCard.FIVE_STAR_TEXT)
+
+
+func test_one_star_grumbles_as_the_stars_finish_filling() -> void:
+	var card := _card(0.1)
+	await await_idle_frame()
+
+	card.show_rating(1.0)
+	await await_idle_frame()
+	assert_bool(_stinger_playing(card)).is_false()
+	await get_tree().create_timer(RatingRow.SWAP_STAGGER + RatingRow.SWAP_SECONDS + 0.3).timeout
+
+	assert_bool(_stinger_playing(card)).is_true()
+
+
+func test_two_stars_say_nothing() -> void:
+	var card := _card(0.3)
+	await await_idle_frame()
+
+	card.show_rating(2.0)
+	await get_tree().create_timer(1.5).timeout
+
+	assert_bool(_stinger_playing(card)).is_false()
 
 
 func test_once_rated_the_card_stops_following_the_passenger() -> void:
@@ -198,7 +272,7 @@ func test_a_request_open_when_the_game_was_saved_stays_silent_on_load() -> void:
 	var types: Dictionary[String, PassengerType] = {COMMUTER.resource_path: COMMUTER}
 	var planets: Dictionary[String, Planet] = {"Frost": planet}
 	var card: PassengerCard = auto_free(SCENE.instantiate())
-	card.passenger = Passenger.from_save(asking.to_save(), types, planets)
+	card.passenger = PassengerSave.from_save(PassengerSave.to_save(asking), types, planets)
 	card.passenger.race = Race.Type.BLUE
 	add_child(card)
 	await await_idle_frame()
@@ -249,8 +323,8 @@ func _hush() -> void:
 			(node as AudioStreamPlayer).stop()
 
 
-func _stinger_playing(card: PassengerCard) -> bool:
-	var stingers := VoiceSpeaker.VOICES[card.passenger.race].get_stingers(Voice.Stinger.ANNOYED)
+func _stinger_playing(card: PassengerCard, stinger := Voice.Stinger.ANNOYED) -> bool:
+	var stingers := VoiceSpeaker.VOICES[card.passenger.race].get_stingers(stinger)
 	for node: Node in card.get_children():
 		if node is VoiceSpeaker:
 			for player: Node in node.get_children():

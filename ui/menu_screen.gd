@@ -78,9 +78,9 @@ func open(covered: Control, covered_rows := Callable()) -> void:
 	FocusRing.grab(_first_control())
 	_covered_items = covered_rows.call()
 	var motion := _start_motion()
-	var left := _stagger(motion, _covered_items, -1.0, 0.0, false)
+	var left := stagger(motion, _covered_items, -1.0, 0.0, false)
 	motion.tween_callback(covered.hide).set_delay(left)
-	var done := _stagger(motion, items, 1.0, maxf(left, _enter_delay()), true)
+	var done := stagger(motion, items, 1.0, maxf(left, _enter_delay()), true)
 	motion.tween_callback(set_mouse_filter.bind(Control.MOUSE_FILTER_IGNORE)).set_delay(done)
 
 
@@ -100,18 +100,18 @@ func close() -> void:
 	# all gone, one shown since starts gone too, rather than popping in.
 	for row: Control in _covered_items:
 		if row not in covered_items:
-			_settle([row])
+			settle([row])
 	if not _covered.visible:
 		for row: Control in covered_items:
 			row.modulate.a = 0.0
 	_covered_items = covered_items
 	var motion := _start_motion()
-	var left := _stagger(motion, items, 1.0, 0.0, false)
+	var left := stagger(motion, items, 1.0, 0.0, false)
 	motion.tween_callback(hide).set_delay(left)
 	# The screen hides once its items have left, so the wait starts then.
 	var wait := maxf(_enter_delay(), LAYOUT_SECONDS)
-	var done := _stagger(motion, covered_items, -1.0, left + wait, true)
-	motion.tween_callback(_settle.bind(items)).set_delay(done)
+	var done := stagger(motion, covered_items, -1.0, left + wait, true)
+	motion.tween_callback(settle.bind(items)).set_delay(done)
 
 
 ## Where [param item] sits in its container, even while it slides.
@@ -172,21 +172,22 @@ func _start_motion() -> Tween:
 	return _motion
 
 
-# Moves [param items] one after another from where each is, starting [param delay] in, in
-# to their places when [param entering] or else out, sliding to the [param side] (1 right,
-# -1 left). Returns when the last one ends.
-func _stagger(
+## Moves [param items] one after another from where each is, starting [param delay] in, in
+## to their places when [param entering] or else out, sliding to the [param side] (1 right,
+## -1 left), as part of [param motion]. Returns when the last one ends. The end screen
+## swaps its steps with it too.
+static func stagger(
 	motion: Tween, items: Array[Control], side: float, delay: float, entering: bool
 ) -> float:
 	var seconds := ENTER_SECONDS if entering else LEAVE_SECONDS
-	var stagger := ENTER_STAGGER if entering else LEAVE_STAGGER
+	var gap := ENTER_STAGGER if entering else LEAVE_STAGGER
 	var shift := 0.0 if Settings.reduce_motion else side * SHIFT
 	var end := delay
 	for i: int in items.size():
 		var item := items[i]
 		var away := 1.0 - item.modulate.a
 		var to := 0.0 if entering else 1.0
-		var start := delay + i * stagger
+		var start := delay + i * gap
 		(
 			motion
 			. tween_method(_place.bind(item, shift), away, to, seconds)
@@ -202,7 +203,7 @@ func _stagger(
 # pixels across and faded. Its place is kept from the first step, since the container
 # would put it back on a re-sort. Gone, it goes back to its place unseen, so the container
 # can lay it out anew before it comes back.
-func _place(away: float, item: Control, shift: float) -> void:
+static func _place(away: float, item: Control, shift: float) -> void:
 	if not is_instance_valid(item):
 		return
 	if not item.has_meta(REST):
@@ -210,14 +211,14 @@ func _place(away: float, item: Control, shift: float) -> void:
 	item.position = rest_position(item) + Vector2(shift * away, 0.0)
 	item.modulate.a = 1.0 - away
 	if away == 0.0:
-		_settle([item])
+		settle([item])
 	elif away == 1.0:
-		_settle([item])
+		settle([item])
 		item.modulate.a = 0.0
 
 
-# Puts [param items] back in place and fully shown.
-func _settle(items: Array[Control]) -> void:
+## Puts [param items] back in place and fully shown.
+static func settle(items: Array[Control]) -> void:
 	for item: Control in items:
 		if not is_instance_valid(item):
 			continue
@@ -238,8 +239,8 @@ func _on_visibility_changed() -> void:
 	if not _closing:
 		if _motion:
 			_motion.kill()
-		_settle(_items())
-		_settle(_covered_items)
+		settle(_items())
+		settle(_covered_items)
 	_closing = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_covered.show()

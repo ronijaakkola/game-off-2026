@@ -3,7 +3,7 @@ extends Node
 ## It owns the current camera's [member Camera3D.h_offset] and [member Camera3D.v_offset],
 ## so game cameras keep them at 0. It pauses with the game, so a shake freezes under the
 ## pause menu and finishes after Resume. Its [ButtonFeel] child gives buttons their press
-## and runs while paused.
+## and its [ButtonSounds] child their sounds; both run while paused.
 
 ## Seconds a full shake takes to fade out.
 const FADE := 0.5
@@ -20,12 +20,25 @@ var _direction := Vector2.ZERO
 var _time := 0.0
 var _noise := FastNoiseLite.new()
 var _button_feel := ButtonFeel.new()
+var _button_sounds := ButtonSounds.new()
 
 
 func _ready() -> void:
 	_noise.frequency = NOISE_FREQUENCY
 	get_tree().scene_changed.connect(_on_scene_changed)
 	add_child(_button_feel)
+	add_child(_button_sounds)
+
+
+## Plays the click of something pressed. A button clicks by itself ([ButtonSounds]).
+func click_sound() -> void:
+	_button_sounds.click()
+
+
+## Plays the sound of the pointer moving onto something that can be clicked. A button does
+## by itself ([ButtonSounds]).
+func hover_sound() -> void:
+	_button_sounds.hover()
 
 
 ## Shakes the camera. [param amount] adds to the trauma, which is capped at 1 and fades

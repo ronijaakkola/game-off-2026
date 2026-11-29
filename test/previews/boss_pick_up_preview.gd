@@ -14,6 +14,10 @@ extends Node
 ## `jump`, the bus then jumps there with a click on the card, docks where the briefcase is,
 ## jumps back to Sol and closes the chart with its button. With `dressed`, The Boss is on
 ## board and a second in has their briefcase and bowtie, which grow onto their portrait.
+## With `fetch`, The Boss is on board with their briefcase to fetch from Mars and their
+## bowtie from Saturn, so both pictures show over planets in view, the pointer on Mars.
+## With `pays`, The Boss is on board at Mars with half a tank, and the tank has just run
+## dry, so the fuel button and the tow both read "Boss pays".
 
 ## Seconds the transmission shows before the preview skips to its end, then answers.
 const READ_SECONDS := 4.5
@@ -25,7 +29,8 @@ const PRESS_SECONDS := 2.0
 # Before the solar system's own, so it starts the run in Sol.
 func _enter_tree() -> void:
 	var bus := find_child("Bus") as FrameshiftBus
-	var planet := "Mars" if "quest" in OS.get_cmdline_user_args() else "Earth"
+	var args := OS.get_cmdline_user_args()
+	var planet := "Mars" if "quest" in args or "pays" in args else "Earth"
 	bus.start_planet = find_child(planet) as Planet
 
 
@@ -49,6 +54,9 @@ func _ready() -> void:
 		return
 	if "dressed" in args:
 		_dress(pick_up)
+		return
+	if "fetch" in args or "pays" in args:
+		_show_built(pick_up, "fetch" in args)
 		return
 	if "travel" in args or "jump" in args:
 		if "jump" in args:
@@ -119,8 +127,26 @@ func _travel(pick_up: BossPickUp, jumps: bool) -> void:
 	await chart.closed
 	await bus.docked
 	await travel.open()
-	_click((find_child("CloseStarChart") as Button).get_global_rect().get_center())
+	var close := find_child("ChartCloseButton").find_child("Button") as Button
+	_click(close.get_global_rect().get_center())
 	await chart.closed
+
+
+# The stargate is built: with [param fetching], what to fetch waits at Mars and Saturn, the
+# pointer on Mars; without, the tank has just run dry from half.
+func _show_built(pick_up: BossPickUp, fetching: bool) -> void:
+	if fetching:
+		pick_up.briefcase_planet = find_child("Mars") as Planet
+		pick_up.bowtie_planet = find_child("Saturn") as Planet
+	pick_up.load_save({"stage": BossPickUp.Stage.BUILT})
+	if not fetching:
+		var bus := find_child("Bus") as FrameshiftBus
+		bus.get_fuel_tank().fuel = bus.get_fuel_tank().capacity * 0.5
+		bus.ran_out_of_fuel.emit()
+		return
+	await get_tree().create_timer(0.5).timeout
+	var mars := (find_child("Mars") as Planet).get_body_global_position()
+	get_viewport().warp_mouse(get_viewport().get_camera_3d().unproject_position(mars))
 
 
 # The Boss is on board, and a second in has their briefcase and their bowtie, which grow

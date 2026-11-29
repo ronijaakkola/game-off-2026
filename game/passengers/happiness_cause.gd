@@ -78,9 +78,10 @@ static func get_ups(passenger: Passenger, comfort: Comfort) -> Array[String]:
 
 
 ## What costs [param passenger] happiness on a bus giving [param comfort], a few words
-## each, the largest first: a request nobody serves, the event under way, stops past
-## their tolerance, a late ride, the heat. A request costs nothing while it is being served,
-## as the station does while the bus is [param docked].
+## each, the largest first: a request nobody serves, the event under way, a knock from the
+## rocks they are still getting over, stops past their tolerance, a late ride, the heat.
+## A request costs nothing while it is being served, as the station does while the bus is
+## [param docked].
 static func get_downs(passenger: Passenger, comfort: Comfort, docked: bool) -> Array[String]:
 	var downs: Array[String] = []
 	# An open request costs them once it sends them toward 0, unless something serves it.
@@ -89,6 +90,8 @@ static func get_downs(passenger: Passenger, comfort: Comfort, docked: bool) -> A
 		downs.append("Waiting for %s" % passenger.request.item)
 	if passenger.cause.event != Type.NONE:
 		downs.append(EVENT_LABELS[passenger.cause.event])
+	if passenger.shaken > 0.0:
+		downs.append("Shaken")
 	var stops := passenger.ride.get_extra_stops()
 	if stops == 1:
 		downs.append("Extra stop")

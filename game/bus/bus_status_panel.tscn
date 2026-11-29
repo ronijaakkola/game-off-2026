@@ -11,6 +11,9 @@
 [ext_resource type="Script" uid="uid://dcdn22pu2jb5x" path="res://game/bus/temperature_gauge.gd" id="9_gauge"]
 [ext_resource type="Script" uid="uid://cxpievv81snbv" path="res://ui/hairline.gd" id="10_hairline"]
 [ext_resource type="Script" uid="uid://dnnbag3cs4vji" path="res://game/bus/fuel_gauge.gd" id="11_fuel_gauge"]
+[ext_resource type="Script" uid="uid://bj02o6o147fhb" path="res://game/bus/temperature_readout.gd" id="12_temperature_readout"]
+[ext_resource type="Texture2D" uid="uid://dk45rmsg1kyic" path="res://game/bus/icons/honk.svg" id="13_honk"]
+[ext_resource type="PackedScene" uid="uid://buwt7muuiolkm" path="res://ui/tooltip/tooltip.tscn" id="14_tooltip"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fuel"]
 bg_color = Color(0.6, 0.949, 1, 1)
@@ -113,11 +116,13 @@ mouse_filter = 2
 script = ExtResource("10_hairline")
 
 [node name="TemperatureBox" type="MarginContainer" parent="BusBar/Row" unique_id=855712255]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
 theme_override_constants/margin_bottom = 4
+script = ExtResource("12_temperature_readout")
 
 [node name="TemperatureColumn" type="VBoxContainer" parent="BusBar/Row/TemperatureBox" unique_id=1787444508]
 unique_name_in_owner = true
@@ -178,7 +183,7 @@ script = ExtResource("10_hairline")
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="WindowsKey" type="Button" parent="BusBar/Row/Controls" unique_id=609719169]
 visible = false
@@ -189,12 +194,21 @@ theme_type_variation = &"KeyButton"
 script = ExtResource("7_bus_key")
 
 [node name="HonkKey" type="Button" parent="BusBar/Row/Controls" unique_id=1020392020]
+unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(42, 44)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"KeyButton"
 script = ExtResource("7_bus_key")
+symbol = ExtResource("13_honk")
+
+[node name="Tooltip" parent="BusBar/Row/Controls/HonkKey" unique_id=1216278118 node_paths=PackedStringArray("target") instance=ExtResource("14_tooltip")]
+layout_mode = 0
+target = NodePath("..")
+title = "Honk"
+sentence = "Near a planet, someone new may turn up to wait there."
+side = 1
 
 [node name="FrameshiftKey" type="Button" parent="BusBar/Row/Controls" unique_id=1574264474]
 unique_name_in_owner = true
@@ -204,5 +218,6 @@ theme_type_variation = &"KeyButton"
 disabled = true
 script = ExtResource("4_key")
 
+[connection signal="button_down" from="BusBar/Row/Controls/HonkKey" to="." method="_on_honk_key_button_down"]
 [connection signal="button_down" from="BusBar/Row/Controls/FrameshiftKey" to="." method="_on_frameshift_key_button_down"]
 [connection signal="button_up" from="BusBar/Row/Controls/FrameshiftKey" to="." method="_on_frameshift_key_button_up"]

@@ -2,7 +2,8 @@ class_name PassengerPanel
 extends MarginContainer
 ## The On board panel in the top left corner: how many seats are taken, then a card for each
 ## passenger in [member cabin], grouped by where they are going ([DestinationGroup]), a VIP
-## on a tour in a group of their own on top. The
+## on a tour in a group of their own on top, as The Boss is, with where they still have the
+## player go under their card ([member goals]). The
 ## groups run in the order their planet first came up among those on board, and each
 ## group's cards in the order they boarded. A passenger who boards slides in from the left
 ## at the bottom of their group, or of a new group at the bottom. When the bus stops at
@@ -17,8 +18,14 @@ extends MarginContainer
 ## out of the old group, then slides back in at the bottom of the new one, its place there
 ## opening as the old one folds. While
 ## [member arrivals_held], as in the tutorial while the panel itself comes in, a passenger
-## who boards slides in only once it is let go. Without [member kicks_allowed], which is
-## how the game runs for now, no card offers a kick.
+## who boards slides in only once it is let go. Without [member kicks_allowed], which
+## follows the bus's Airlock, no card offers a kick, and The Boss's card never does.
+## The pointer on a group's header points out the planet its passengers are going to, and a
+## right click on it glides the camera onto that planet ([method CameraRig.glide_to]).
+
+## The pointer came onto the header of the group going to [param planet], or left it, with
+## null. [param color] is the race colour of the group's top passenger.
+signal destination_previewed(planet: Planet, color: Color)
 
 const CARD := preload("res://game/passengers/passenger_card.tscn")
 const GROUP := preload("res://game/passengers/destination_group.tscn")
@@ -27,7 +34,18 @@ const VIP_KEY := &"vip"
 const BOSS_KEY := &"boss"
 ## Pixels between the board's edge and a card's options, which sit outside it.
 const OPTIONS_GAP := 6.0
+## What the quick text over the bus says when someone getting off rates the ride five stars.
+const FIVE_STARS := "Five stars!"
+const FIVE_STARS_ICON := preload("res://shared/icons/star.svg")
 
+## The quick text over the bus, which stamps "Five stars!" as each card's fifth star
+## fills.
+@export var quick_text: BusQuickText
+## The camera a click on a group's header glides onto its planet. Without one, the click
+## does nothing.
+@export var rig: CameraRig
+## The goals The Boss's are among, shown under their card. Without one, nothing shows there.
+@export var goals: GoalTracker
 ## The cabin whose passengers it shows. The cards for those already on board show at
 ## once, without sliding in.
 @export var cabin: Cabin:
@@ -36,14 +54,14 @@ const OPTIONS_GAP := 6.0
 			cabin.boarded.disconnect(_on_boarded)
 			cabin.getting_off.disconnect(_on_getting_off)
 			cabin.delivered.disconnect(_on_delivered)
-			cabin.kicked.disconnect(_on_gone)
+			cabin.kicked.disconnect(_on_kicked)
 			cabin.left_behind.disconnect(_on_gone)
 		cabin = value
 		if cabin:
 			cabin.boarded.connect(_on_boarded)
 			cabin.getting_off.connect(_on_getting_off)
 			cabin.delivered.connect(_on_delivered)
-			cabin.kicked.connect(_on_gone)
+			cabin.kicked.connect(_on_kicked)
 			cabin.left_behind.connect(_on_gone)
 		if is_node_ready():
 			_show_all()
@@ -62,13 +80,23 @@ var arrivals_held := false:
 		for passenger: Passenger in held:
 			_on_boarded(passenger)
 
-## Whether the cards offer to kick their passenger off. Off until the option has a place
-## that isn't the happiness breakdown's.
+## The bus's traits: the cards offer the kick while it has an Airlock
+## ([constant BusTraits.Type.AIRLOCK]), as [member kicks_allowed] follows.
+var traits: BusTraits:
+	set(value):
+		if traits:
+			traits.changed.disconnect(_on_trait_changed)
+		traits = value
+		if traits:
+			traits.changed.connect(_on_trait_changed)
+		kicks_allowed = traits != null and traits.has(BusTraits.Type.AIRLOCK)
+
+## Whether the cards offer to kick their passenger off. The Boss's never does.
 var kicks_allowed := false:
 	set(value):
 		kicks_allowed = value
-		for card: PassengerCard in _cards.values():
-			card.kickable = value
+		for passenger: Passenger in _cards:
+			_cards[passenger].kickable = _is_kickable(passenger)
 
 var _cards: Dictionary[Passenger, PassengerCard] = {}
 # By where they are going: a planet, null for nowhere, or one of the keys below.
@@ -76,6 +104,8 @@ var _groups: Dictionary[Variant, DestinationGroup] = {}
 var _seats_shown := Vector2i(-1, -1)
 # Who boarded while arrivals were held, in order.
 var _held: Array[Passenger] = []
+# The planet last sent in destination_previewed.
+var _previewed: Planet
 
 
 func _ready() -> void:
@@ -85,6 +115,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	# An empty list would still leave its gap under the header.
 	(%Cards as Control).visible = (%Cards as Control).get_child_count() > 0
+	_preview()
 	if not cabin:
 		return
 	var shown := Vector2i(Seating.count(cabin.get_passengers(), cabin.seats), cabin.seats)
@@ -95,6 +126,27 @@ func _process(_delta: float) -> void:
 		var card: PassengerCard = _cards[passenger]
 		card.docked = cabin.docked and not cabin.parking
 		card.comfort = cabin.get_comfort(passenger)
+
+
+# Tells the parent when the planet whose group's header the pointer is on changes. A group
+# going to no planet, or folding away, points out nothing.
+func _preview() -> void:
+	var pointed: Planet = null
+	for group: DestinationGroup in _groups.values():
+		if group.planet and group.is_header_hovered():
+			pointed = group.planet
+	if pointed != _previewed:
+		_previewed = pointed
+		destination_previewed.emit(pointed, _get_lead_color(pointed))
+
+
+# The race colour of the top passenger going to [param planet]: the first among the cards,
+# which run in the order the group shows them, or white with nobody.
+func _get_lead_color(planet: Planet) -> Color:
+	for passenger: Passenger in _cards:
+		if is_same(_get_key(passenger), planet):
+			return Race.SKIN_COLORS[passenger.race]
+	return Color.WHITE
 
 
 func _show_all() -> void:
@@ -132,9 +184,12 @@ func _add_card(passenger: Passenger) -> PassengerCard:
 	var board := $Board as Control
 	card.options_gap = board.get_theme_stylebox(&"panel").content_margin_right + OPTIONS_GAP
 	card.passenger = passenger
-	card.kickable = kicks_allowed
+	card.kickable = _is_kickable(passenger)
 	card.serve_held.connect(func(held: bool) -> void: cabin.hold_serve(passenger, held))
+	# PROTOTYPE: a serve minigame's move serves that much more of their open request.
+	card.serve_fed.connect(_on_serve_fed.bind(passenger))
 	card.kick_pressed.connect(func() -> void: cabin.kick(passenger))
+	card.cheered.connect(_on_card_cheered.bind(card))
 	var on_rerouted := _on_rerouted.bind(passenger)
 	if not passenger.rerouted.is_connected(on_rerouted):
 		passenger.rerouted.connect(on_rerouted)
@@ -163,13 +218,22 @@ func _group_for(key: Variant) -> DestinationGroup:
 	group.vip = key is StringName and key == VIP_KEY
 	if key is StringName and key == BOSS_KEY:
 		group.title = BossPassenger.NAME
+		group.goals = goals
 	group.emptied.connect(_on_group_emptied.bind(group))
+	group.header_clicked.connect(_on_header_clicked.bind(group))
 	group.folded.connect(group.queue_free)
 	_groups[key] = group
 	%Cards.add_child(group)
 	if key is StringName:
 		%Cards.move_child(group, 0)
 	return group
+
+
+# Not while the camera is locked, as through the map's zoom out, or follows an open planet
+# or the bus.
+func _on_header_clicked(group: DestinationGroup) -> void:
+	if group.planet and rig and not rig.locked and not rig.is_focused():
+		rig.glide_to(group.planet.get_body())
 
 
 func _on_group_emptied(group: DestinationGroup) -> void:
@@ -200,6 +264,15 @@ func _on_getting_off(passenger: Passenger) -> void:
 		card.show_rating(passenger.get_rating())
 
 
+# A card's last star has filled on five: a stamp over the bus too, where the player looks
+# as it docks, one for each, and the passenger sounds happy as theirs lands.
+func _on_card_cheered(card: PassengerCard) -> void:
+	var wait := 0.0
+	if quick_text:
+		wait = quick_text.stamp(FIVE_STARS, FIVE_STARS_ICON, BusQuickText.Kind.REMARK)
+	card.speak(Voice.Stinger.HAPPY, wait)
+
+
 func _on_delivered(passenger: Passenger, _payout: int) -> void:
 	_held.erase(passenger)
 	var card: PassengerCard = _cards.get(passenger)
@@ -212,6 +285,19 @@ func _on_delivered(passenger: Passenger, _payout: int) -> void:
 		card.show_rating(passenger.get_rating())
 		card.leave()
 		_show_counts()
+
+
+func _on_trait_changed(type: BusTraits.Type) -> void:
+	if type == BusTraits.Type.AIRLOCK:
+		kicks_allowed = traits.has(type)
+
+
+func _is_kickable(passenger: Passenger) -> bool:
+	return kicks_allowed and not BossPassenger.is_boss(passenger)
+
+
+func _on_kicked(passenger: Passenger, _made_room: bool) -> void:
+	_on_gone(passenger)
 
 
 func _on_gone(passenger: Passenger) -> void:
@@ -257,3 +343,10 @@ func _forget(passenger: Passenger) -> void:
 	var on_rerouted := _on_rerouted.bind(passenger)
 	if passenger.rerouted.is_connected(on_rerouted):
 		passenger.rerouted.disconnect(on_rerouted)
+
+
+# PROTOTYPE: the player's move in a serve minigame served amount more of passenger's open
+# request, as a fraction of all of it.
+func _on_serve_fed(amount: float, passenger: Passenger) -> void:
+	if passenger in cabin.get_passengers():
+		passenger.feed(amount, cabin.portion)

@@ -2,7 +2,9 @@ class_name HintDim
 extends ColorRect
 ## The dim under a feature hint: dark navy over the whole screen but a rounded hole round
 ## the hint's [member target], whose edge sits under the target's [GuideRing]. It sits over
-## the HUD and under the guide cards, and takes no clicks.
+## the HUD and under the guide cards, and takes no clicks; set to take them
+## ([constant Control.MOUSE_FILTER_STOP]), it takes every one but those in its hole, which
+## reach the target.
 ## [method fade_in] and [method fade_out] ease it in and out from where it is, also under
 ## Reduce motion. A new [member target] while it shows glides the hole over to it, or
 ## moves it at once under Reduce motion. It works while the game is paused.
@@ -70,6 +72,12 @@ func _process(_delta: float) -> void:
 	shader_material.set_shader_parameter(
 		&"radius", minf(GuideRing.CORNER + GROW, minf(half.x, half.y))
 	)
+
+
+func _has_point(point: Vector2) -> bool:
+	# The hole is in screen pixels, as the target's rect is.
+	var inside := Rect2(Vector2.ZERO, size).has_point(point)
+	return inside and not _hole.has_point(point + global_position)
 
 
 ## Eases the dim in round [member target].

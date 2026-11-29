@@ -11,8 +11,8 @@ extends CanvasLayer
 ## It fades in; it closes at once, as the game picks up again at once. Settings and Controls
 ## open over it as from the main menu, its rows staggering out and back.
 ## While [member offers_skip_tutorial], as through the tutorial, a Skip tutorial button
-## sits at the bottom, a little apart from the rest: it closes the menu and
-## [signal skip_tutorial_pressed].
+## sits at the bottom, a little apart from the rest, unless [member hides_skip_tutorial]: it
+## closes the menu and [signal skip_tutorial_pressed].
 
 ## The player pressed Skip tutorial.
 signal skip_tutorial_pressed
@@ -27,19 +27,27 @@ const MAIN_MENU_SCENE := "res://ui/main_menu/main_menu.tscn"
 ## Where the game is, to know which level Restart level starts over. Without it, as in the
 ## menu's own scene, it is the saved run's level.
 @export var star_map: StarMap
+## What saves the run, to say under the buttons how long ago it last saved. Without it, as
+## in the menu's own scene, nothing says so.
+@export var game_saver: GameSaver
 
 ## Whether the window shrinking opens the menu. In browser fullscreen, Esc only leaves
 ## fullscreen and the game never receives it, so leaving fullscreen opens the menu, as that Esc
 ## would have. On only on the web; a test turns it on to reach it.
 var opens_when_window_shrinks := OS.has_feature("web")
 
-## Whether the menu offers to skip the tutorial.
+## Whether the tutorial is under way, so the menu offers to skip it unless
+## [member hides_skip_tutorial].
 var offers_skip_tutorial := false:
 	set(value):
 		offers_skip_tutorial = value
-		if is_node_ready():
-			(%SkipTutorialButton as Control).visible = value
-			(%SkipGap as Control).visible = value
+		_show_skip()
+## Whether Skip tutorial hides though the tutorial is under way: once its passenger has
+## boarded, so a skip never starts the run mid-ride or away from home.
+var hides_skip_tutorial := false:
+	set(value):
+		hides_skip_tutorial = value
+		_show_skip()
 
 var _window_size := Vector2i.ZERO
 
@@ -106,7 +114,33 @@ func open() -> void:
 	var fade := root.create_tween()
 	fade.tween_property(root, ^"modulate:a", 1.0, FADE_IN_SECONDS).set_ease(Tween.EASE_OUT)
 	FocusRing.grab(%ResumeButton as Control)
+	_show_last_save()
 	hold(self)
+
+
+# Under the title, how long ago the autosave last saved the run. Through the tutorial, which
+# nothing saves, or in a run that isn't saved, as one the scene runs on its own, it says
+# nothing.
+func _show_last_save() -> void:
+	var text := ""
+	if game_saver and game_saver.is_saved_run() and not offers_skip_tutorial:
+		var seconds := game_saver.get_seconds_since_save()
+		if seconds >= 0.0:
+			text = "Autosaved %s" % _ago(seconds)
+	var label := %LastSaveLabel as Label
+	label.text = text
+	label.visible = not text.is_empty()
+
+
+# [param seconds] as "just now", "1 minute ago", "5 minutes ago", "2 hours ago".
+static func _ago(seconds: float) -> String:
+	var minutes := int(seconds / 60.0)
+	if minutes < 1:
+		return "just now"
+	if minutes < 60:
+		return "1 minute ago" if minutes == 1 else "%d minutes ago" % minutes
+	var hours := int(minutes / 60.0)
+	return "1 hour ago" if hours == 1 else "%d hours ago" % hours
 
 
 ## Hides the menu, and any screen open over it, and unpauses the game.
@@ -165,3 +199,11 @@ func _level() -> Level:
 
 func _on_main_menu_button_pressed() -> void:
 	SceneFlow.go_to(MAIN_MENU_SCENE)
+
+
+# Skip tutorial shows while the tutorial is under way, unless it is hidden.
+func _show_skip() -> void:
+	if is_node_ready():
+		var shown := offers_skip_tutorial and not hides_skip_tutorial
+		(%SkipTutorialButton as Control).visible = shown
+		(%SkipGap as Control).visible = shown

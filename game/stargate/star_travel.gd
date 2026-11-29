@@ -5,11 +5,14 @@ extends Node
 ## star, or on its card once that is open, shows the [StarCard] above it: the star's name
 ## and planets, what The Boss has the player fetch there and a button to jump there, which
 ## works for a star one link away ([method StarMap.can_travel]). Pressed, that star's
-## system becomes the one the bus works in, its lines start empty, and the bus's model
-## flies there over the chart; the chart then closes into that system, where the bus
-## comes out beside the planet its stargate floats by and flies in to dock. It costs no
-## fuel. The Close star chart button closes the chart with nothing changed. Nothing saves
-## from the jump until the chart has closed.
+## system becomes the one the bus works in, its lines start empty, the capsules adrift go,
+## and the bus's model flies there over the chart; the chart then closes into that system,
+## where the bus comes out beside the planet its stargate floats by and flies in to dock.
+## It costs no fuel. The [ChartCloseButton], the card's Back button on the star the bus is
+## beside, or Esc, closes the chart with nothing changed.
+## Nothing saves from the jump until the chart has closed.
+## While the headquarters' star is still to show, the chart opens with it growing in
+## ([HeadquartersTrip]), and the player picks a star once that is over.
 
 ## How far off its planet's surface the bus comes out, on the stargate's side, and how
 ## fast it flies in from there, as a share of its top speed.
@@ -25,18 +28,25 @@ const CARD_GAP := 8.0
 const FADE_SECONDS := 0.2
 
 @export var boss_pick_up: BossPickUp
+## Grows the headquarters' star in as the chart opens, the first time since The Boss sent
+## the player there. None, and the chart only opens.
+@export var headquarters_trip: HeadquartersTrip
 @export var star_chart: StarChart
 @export var star_map: StarMap
 @export var bus: FrameshiftBus
 ## Its lines start empty in the system the bus comes to.
 @export var waiting: WaitingPassengers
+## Its capsules go with the system the bus leaves, so the new one starts with none.
+@export var capsules: CapsuleField
 ## Saves nothing through a jump.
 @export var saver: GameSaver
 @export var card: StarCard
-@export var close_button: Button
+@export var close_button: ChartCloseButton
 
 # Whether the chart is open for the player to pick a star.
 var _picking := false
+# Whether the chart is opening for it.
+var _opening := false
 # The star the card is on.
 var _star: StarSystem
 # Where the bus comes out: the planet, and the way out from its star.
@@ -46,8 +56,17 @@ var _arrival: Planet
 func _ready() -> void:
 	boss_pick_up.travel_pressed.connect(open)
 	card.jump_pressed.connect(_on_jump_pressed)
+	card.back_pressed.connect(_close)
 	close_button.pressed.connect(_close)
 	close_button.hide()
+
+
+# Before the pause menu's, which would open on the same Esc. While anything pauses the game
+# this doesn't run, and the Esc is the menu's.
+func _input(event: InputEvent) -> void:
+	if _picking and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		_close()
 
 
 func _process(_delta: float) -> void:
@@ -67,11 +86,15 @@ func _process(_delta: float) -> void:
 
 ## Opens the star chart for the player to pick a star, or lets them pick on the open one.
 func open() -> void:
-	if _picking:
+	if _picking or _opening:
 		return
-	_picking = true
-	if not star_chart.is_open():
+	_opening = true
+	if headquarters_trip and headquarters_trip.is_due():
+		await headquarters_trip.reveal()
+	elif not star_chart.is_open():
 		await star_chart.open()
+	_opening = false
+	_picking = true
 	close_button.modulate.a = 0.0
 	close_button.show()
 	create_tween().tween_property(close_button, ^"modulate:a", 1.0, FADE_SECONDS)
@@ -112,6 +135,8 @@ func _enter(system: StarSystem) -> void:
 	var from := star_map.get_current().global_position
 	star_map.enter(system)
 	waiting.set_planets(system.get_planets())
+	if capsules:
+		capsules.clear()
 	var gate := Stargate.find(get_tree(), system)
 	_arrival = gate.planet if gate else system.home
 	var out := RouteStop.flat(_arrival.get_body_global_position() - system.global_position)

@@ -4,6 +4,7 @@
 [ext_resource type="Theme" uid="uid://67yr7b2dkwjh" path="res://ui/theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" uid="uid://c1ob2wrywiacn" path="res://ui/icons/arrow_left.svg" id="3_back"]
 [ext_resource type="PackedScene" uid="uid://bpsihuf3fuyn8" path="res://ui/credits/creator_card.tscn" id="4_card"]
+[ext_resource type="PackedScene" uid="uid://ds6jncdwe0hp1" path="res://ui/credits/creator_studio.tscn" id="5_studio"]
 
 [node name="CreditsScreen" type="Control" unique_id=595488104]
 layout_mode = 3
@@ -16,20 +17,7 @@ mouse_filter = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_screen")
 
-[node name="Studio" type="SubViewport" parent="." unique_id=1140564012]
-unique_name_in_owner = true
-own_world_3d = true
-transparent_bg = true
-msaa_3d = 2
-size = Vector2i(1344, 448)
-render_target_update_mode = 0
-
-[node name="Camera" type="Camera3D" parent="Studio" unique_id=434848093]
-unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
-projection = 1
-
-[node name="Portraits" type="Node3D" parent="Studio" unique_id=1090561952]
+[node name="Studio" parent="." unique_id=24023662 instance=ExtResource("5_studio")]
 unique_name_in_owner = true
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=779772719]

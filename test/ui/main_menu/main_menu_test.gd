@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 
 const MENU := "res://ui/main_menu/main_menu.tscn"
 const GAME := "res://game/solar_system/solar_system.tscn"
-const MUSIC := preload("res://ui/audio/bgm1.ogg")
+const MUSIC := preload("res://ui/audio/bgm1.tres")
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
 
 var _window_size: Vector2i
@@ -65,6 +65,12 @@ func test_play_opens_the_campaign_whose_play_goes_to_the_game_and_back() -> void
 	await await_signal_on(get_tree(), "scene_changed", [], 2000)
 	assert_str(get_tree().current_scene.scene_file_path).is_equal(MENU)
 	await assert_func(get_tree().root, "is_input_disabled").wait_until(2000).is_false()
+
+
+func test_play_on_a_first_run_opens_the_campaign_screen() -> void:
+	var runner := scene_runner(MENU)
+	await _click(runner, runner.find_child("PlayButton"))
+	assert_bool((runner.find_child("CampaignScreen") as Control).visible).is_true()
 
 
 func test_level_1_offers_the_tutorial_box_only_once_the_tutorial_is_done() -> void:
@@ -244,8 +250,8 @@ func _focused() -> Control:
 
 
 func _music_playing() -> bool:
-	for player: AudioStreamPlayer in Audio.find_children("*", "AudioStreamPlayer", false, false):
-		if player.playing and player.stream == MUSIC:
+	for player: AudioStreamPlayer in Audio.find_children("*", "AudioStreamPlayer", true, false):
+		if player.playing and player.stream == MUSIC.intro:
 			return true
 	return false
 
@@ -258,3 +264,13 @@ func test_a_level_in_progress_shows_continue_naming_it_and_levels() -> void:
 	assert_bool((runner.find_child("LevelsButton") as Control).visible).is_true()
 	assert_str((runner.find_child("Where") as Label).text).is_equal("Rough ride")
 	assert_object(_focused()).is_same(runner.find_child("ContinueButton"))
+
+
+func test_an_ending_seen_gives_the_background_its_render() -> void:
+	var background := scene_runner(MENU).find_child("Background") as TextureRect
+	assert_str(background.texture.resource_path).is_equal("res://ui/main_menu/background.jpg")
+	get_tree().unload_current_scene()
+
+	Campaign.finish(Campaign.Ending.SAVED)
+	background = scene_runner(MENU).find_child("Background") as TextureRect
+	assert_str(background.texture.resource_path).is_equal("res://ui/main_menu/background_saved.jpg")

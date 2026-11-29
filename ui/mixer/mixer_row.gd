@@ -37,6 +37,8 @@ func setup(clip_path: String, stream: AudioStream) -> void:
 	level.set_level(Audio.get_clip_volume(stream))
 	level.changed.connect(_on_level_changed)
 	(%PlayButton as Button).pressed.connect(_on_play_pressed)
+	# The clip is heard on its own.
+	(%PlayButton as Button).add_to_group(ButtonSounds.QUIET)
 	_show_mark()
 
 

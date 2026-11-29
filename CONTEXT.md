@@ -165,6 +165,9 @@ How content a passenger is, from 0 to 100, starting the ride at, and then slidin
 _Avoid_: satisfaction
 _Never_: morale, patience (what it replaced)
 
+**Shaken**:
+How a passenger is for a while after an asteroid knock: their happiness climbs back more slowly, so the knock outlasts the rocks. `Passenger.shaken` in code, the seconds of flying left.
+
 **Frustration**:
 What a ride running past the time a passenger expects, or a stop past their type's **stop tolerance** (how many stops on the way they take calmly), takes off the most the bus can lift their happiness to. It never takes them under a floor, and the bus still lifts them up to what is left. `Passenger.frustration` in code, worked out by `RideProgress`.
 
@@ -206,6 +209,10 @@ _Avoid_: pickup, loot, crate, pod
 The one passenger a capsule ever holds, always the same person, who keeps drifting off in space and turns up once in each star system. Rescued again in a run, they come back as a **returning passenger**, and never wait in a line. They go nowhere: in the first two star systems they **hop** out, in open space, then near a moon while it is hot, and in the third they want a **VIP** to **bump** them off the bus. `Castaway` in code.
 _Avoid_: survivor, stranded passenger
 
+**Boss warning**:
+The Boss's call when the player is in trouble: a recent rating under 2 stars, or credits under 0. Still in trouble a while later, The Boss calls again and the player is **fired**: the level is over, to restart or leave. `BossWarning` in code.
+_Avoid_: game over, strike, warning alone (a notice kind)
+
 **Transmission**:
 A call that pauses the game: someone, a passenger, the player's boss or the **mechanic**, talks from a screen in a modal, and the player answers with a button. A **message** only says something; a quest transmission asks the player to take on a quest, shows its reward, and is accepted or declined. `Transmission`, shown by the `TransmissionPanel`, in code.
 _Avoid_: dialog, popup, call screen
@@ -222,6 +229,10 @@ _Never_: wallet
 **Credits screen**:
 The main menu's screen naming the people who made the game, opened by its Credits button. Not the player's credits, the money the resource bar shows. In `ui/credits/`.
 _Avoid_: about screen
+
+**End screen**:
+What shows once the player has made the last choice, to kill The Boss or save them, before the main menu: the ending (what happened next, and what the other players chose), the credits and a thank-you, three steps over the ending's picture. In `ui/end_screen/`.
+_Avoid_: game over screen, outro
 
 **Research tree**:
 The upgrades for one part of the bus, linked by which ones each needs first, split into three **stages** by row. Every tree opens at once, with the **mechanic's** first call. The player researches from every tree at any planet with a **lab**, while the bus is docked or charging there. `ResearchTree` in code; `Research` keeps which upgrades are researched, and whether research and which stages are open.
@@ -242,6 +253,10 @@ What the player earns by meeting every goal a star system gives at once, with Th
 **Star system**:
 A star and the planets round it, one of several in the same space: Vela, Lyra and Sol. The bus works in one at a time until a promotion in the last one **joins** them, and then flies between them. `StarSystem` in code, kept in order by the `StarMap`. The game's scene, which holds them all, is still `SolarSystem`.
 _Avoid_: level (the stage of the run played in one), galaxy, sector, stage (a band of research rows)
+
+**Headquarters**:
+The company's star system, where The Boss is going for their promotion: Horizon, a black hole with one planet, Terminus. It is no level and no promotion opens it; The Boss sends its coordinates once their briefcase and bowtie are fetched, and it then shows on the **star chart** before Vela. "HQ" in what The Boss and the goals say. `StarMap.headquarters` in code; the story from the last thing fetched to the bus docking there is `HeadquartersTrip`, from there to the CEO's call, `HeadquartersSearch`, and the last choice and its two endings, `HeadquartersEnding`.
+_Avoid_: final level, end system, home base
 
 **Level**:
 The stage of the run played in one star system: Level 1 in Vela, Level 2 in Lyra, Level 3 in Sol. It is **done** once a promotion there opens the next system, and the next level is **open** once the one before is done. `Level` in code, a resource in `shared/level_art/` with its name and picture.

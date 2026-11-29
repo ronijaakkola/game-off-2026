@@ -26,6 +26,9 @@ const MAX_COUNT_SECONDS := 0.6
 const TINT_OUT_SECONDS := 0.2
 ## The most credits shown exactly; more are shortened.
 const MAX_EXACT := 9999
+## The gold of the dollar sign that stands for credits.
+const COLOR := Color(1, 0.831, 0.361)
+const DOLLAR := preload("res://shared/icons/dollar_sign.svg")
 
 ## The credits it shows. Until one is set, or when set to null, it shows a ledger
 ## of its own, so the scene runs by itself.
@@ -33,10 +36,12 @@ var ledger: Ledger:
 	set(value):
 		if ledger:
 			ledger.credits_earned.disconnect(_on_earned)
+			ledger.credits_given.disconnect(_on_earned)
 			ledger.credits_spent.disconnect(_on_spent)
 			ledger.credits_set.disconnect(_on_set)
 		ledger = value if value else Ledger.new()
 		ledger.credits_earned.connect(_on_earned)
+		ledger.credits_given.connect(_on_earned)
 		ledger.credits_spent.connect(_on_spent)
 		ledger.credits_set.connect(_on_set)
 		_on_set()

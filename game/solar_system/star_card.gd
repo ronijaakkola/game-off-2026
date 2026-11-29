@@ -3,16 +3,19 @@ extends Control
 ## What the [StarChart] says about one star while the pointer is on it: its name over how
 ## many planets it has, what the player has to fetch there as a transmission shows a quest
 ## (a flag, what it asks and its planet), and a button to jump there. The button is off for a
-## star more than one link away, and the star the bus is beside has "You are here" in its
-## place. A solid dark card with a notch pointing down at the star ([method place]). It
-## comes as a tooltip does ([method appear]): rising a little from the star while it fades
-## in and grows out of the notch's tip, fast at first, with no overshoot. It goes quicker
-## ([method leave]), fading and shrinking a little toward the tip. Either turns round from
-## where the other left it. Under Reduce motion it only fades.
+## star more than one link away. The star the bus is beside has "You are here" by its name,
+## and its button goes back to it, closing the chart. A solid dark card with a notch
+## pointing down at the star ([method place]). It comes as a tooltip does
+## ([method appear]): rising a little from the star while it fades in and grows out of the
+## notch's tip, fast at first, with no overshoot. It goes quicker ([method leave]), fading
+## and shrinking a little toward the tip. Either turns round from where the other left it.
+## Under Reduce motion it only fades.
 ## The root sits where [method place] puts it; [b]Body[/b], inside it, does the motion.
 
 ## The player pressed the button to jump to the star.
 signal jump_pressed
+## The player pressed the button to go back to the star the bus is beside.
+signal back_pressed
 
 ## Where the star is from the bus: the one it is beside, one link away, or further.
 enum Reach { HERE, NEAR, FAR }
@@ -33,8 +36,10 @@ const LEAVE_TO := 0.97
 const LEAVE_SECONDS := 0.1
 const JUMP_TEXT := "Jump here"
 const FAR_TEXT := "Too far to jump"
+const BACK_TEXT := "Back to %s"
 
 var _shown := false
+var _reach := Reach.NEAR
 var _body_height := 0.0
 var _tween: Tween
 
@@ -48,11 +53,13 @@ func _ready() -> void:
 ## Fills the card for [param system], [param reach] from the bus, with [param fetch] still
 ## to do there, or null.
 func show_star(system: StarSystem, reach: Reach, fetch: FetchGoal) -> void:
+	_reach = reach
 	(%NameLabel as Label).text = system.display_name
 	var planets := system.get_planets().filter(
 		func(planet: Planet) -> bool: return planet.get_parent() == system
 	)
-	(%PlanetsLabel as Label).text = "%d planets" % planets.size()
+	var count := planets.size()
+	(%PlanetsLabel as Label).text = "1 planet" if count == 1 else "%d planets" % count
 	(%Dot as Panel).self_modulate = get_star_color(system)
 	(%Here as Control).visible = reach == Reach.HERE
 	(%Quest as Control).visible = fetch != null
@@ -61,9 +68,14 @@ func show_star(system: StarSystem, reach: Reach, fetch: FetchGoal) -> void:
 		(%QuestPlanetIcon as PlanetIcon).planet = fetch.planet
 		(%QuestPlanetLabel as Label).text = fetch.planet.display_name
 	var button := %JumpButton as Button
-	button.visible = reach != Reach.HERE
 	button.disabled = reach == Reach.FAR
-	button.text = FAR_TEXT if reach == Reach.FAR else JUMP_TEXT
+	match reach:
+		Reach.HERE:
+			button.text = BACK_TEXT % system.display_name
+		Reach.NEAR:
+			button.text = JUMP_TEXT
+		Reach.FAR:
+			button.text = FAR_TEXT
 	button.theme_type_variation = &"Button" if reach == Reach.FAR else &"PrimaryButton"
 	var content := %Content as Control
 	_body_height = content.get_combined_minimum_size().y + PADDING * 2.0
@@ -134,7 +146,10 @@ func leave() -> void:
 
 
 func _on_jump_button_pressed() -> void:
-	jump_pressed.emit()
+	if _reach == Reach.HERE:
+		back_pressed.emit()
+	else:
+		jump_pressed.emit()
 
 
 # The card's outline with the notch, filled, and its thin light border.

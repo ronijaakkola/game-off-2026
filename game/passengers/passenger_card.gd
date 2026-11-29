@@ -35,8 +35,12 @@ extends Control
 ## The serve button for [member passenger]'s open request was pressed down, with
 ## [param held] true, or let go, with it false.
 signal serve_held(held: bool)
+## PROTOTYPE: a serve minigame's move served [param amount] more of the open request.
+signal serve_fed(amount: float)
 ## The kick button was pressed: the player wants [member passenger] off the bus.
 signal kick_pressed
+## The passenger rated the ride five stars, and the last star has just filled.
+signal cheered
 ## The card has slid out of sight after [method leave], and its place starts to fold.
 signal slid_out
 ## The card has slid out and folded away after [method leave]. It can be freed.
@@ -65,20 +69,21 @@ const TRAIL_SHRINK_RATE := 0.5
 ## Seconds the bar's colour takes to blend into the new mood's. A blend is no motion, so
 ## Reduce motion keeps it.
 const MOOD_FADE_SECONDS := 0.3
-## Seconds the bottom row takes to swap the happiness bar for the stars: the bar sinks and
-## fades out while the stars drop in from above and fade in, a little behind it.
-const SWAP_SECONDS := 0.3
-const SWAP_STAGGER := 0.1
-## How far the bar sinks and the stars drop, in pixels. Reduce motion only fades them.
-const SWAP_PIXELS := 6.0
 ## Seconds the options take to fade in, or out. A fade is no motion, so Reduce motion keeps
 ## it.
 const OPTIONS_SECONDS := 0.18
-## Seconds each star takes to fill once the stars are in.
-const STAR_FILL_SECONDS := 0.18
+const TOOLTIP := preload("res://ui/tooltip/tooltip.tscn")
+const KICK_TOOLTIP_TITLE := "Kick off the bus"
+const KICK_TOOLTIP_TEXT := "They pay nothing, and everyone else on board loses happiness."
 ## Seconds the card shows the rating before it can slide out, counted from
-## [method show_rating]. Long enough for five stars to fill and be read.
+## [method show_rating]. Long enough for five stars to fill and be read, and for five to
+## cheer and their line to be read.
 const LINGER_SECONDS := 2.2
+const FIVE_STAR_LINGER_SECONDS := 3.0
+## What the activity says once five stars cheer, in the stars' gold.
+const FIVE_STAR_TEXT := "Five-star ride!"
+## A rating this low or lower says so in the annoyed stinger as its stars finish filling.
+const GRUMBLE_STARS := 1.0
 
 const MOOD_COLORS: Dictionary[Passenger.Mood, Color] = {
 	Passenger.Mood.HAPPY: Color(0.549, 0.851, 0.4),
@@ -137,8 +142,6 @@ var _linger_left := 0.0
 # How many requests the passenger had opened when last shown, so a new one is heard
 # once. -1 before the first show: one open by then was heard on its old card, if any.
 var _requests_heard := -1
-# The middle row's swap from the happiness bar to the stars, then the stars filling.
-var _rating_swap: Tween
 # Whether the card is on its way out, after leave().
 var _leaving := false
 # How far the options have faded in: 0 gone, 1 shown.
@@ -159,7 +162,7 @@ func _ready() -> void:
 	photo.riding = true
 	photo.studio = portrait_studio
 	photo.passenger = passenger
-	(%Options as Control).add_theme_constant_override(&"margin_left", roundi(options_gap))
+	_add_kick_tooltip()
 	_show()
 	_fit_slot()
 
@@ -204,17 +207,16 @@ func tuck() -> void:
 
 
 ## Shows that the passenger is getting off and rated the ride [param stars] out of
-## [constant Passenger.MAX_STARS]. The bottom row swaps: the happiness bar sinks and fades
-## out while empty stars drop in from above and fade in, then the stars fill up to the
-## rating one after another, each swelling as it fills. The activity morphs to "Getting
-## off", and the serve button goes. The name stays. The card
-## stops following the passenger. Under Reduce motion the row only crossfades and the
-## stars only change colour. Only the first call counts.
+## [constant Passenger.MAX_STARS]: the bottom row swaps the happiness bar for the stars
+## ([RatingRow]), the activity morphs to "Getting off", and the serve button goes. The name
+## stays. Five stars cheer: the activity turns to [constant FIVE_STAR_TEXT] in gold and the
+## passenger dances. The card stops following the passenger. Only the first call counts.
 func show_rating(stars: float) -> void:
 	if _rated:
 		return
 	_rated = true
-	_linger_left = LINGER_SECONDS
+	var five := stars >= Passenger.MAX_STARS
+	_linger_left = FIVE_STAR_LINGER_SECONDS if five else LINGER_SECONDS
 	var button := %ServeButton as ServeButton
 	button.release()
 	button.disabled = true
@@ -222,37 +224,7 @@ func show_rating(stars: float) -> void:
 	# The bar fades out, and so does asking about it.
 	(%HappinessBreakdown as Control).visible = false
 	(%ActivityLabel as Control).visible = true
-	var still := Settings.reduce_motion
-	var drop := 0.0 if still else SWAP_PIXELS
-	var trip := %Trip as Control
-	var rating := %RatingStars as StarIcon
-	var rest_y := (trip.size.y - rating.size.y) * 0.5
-	rating.fill = 0.0
-	rating.bump = not still
-	rating.modulate.a = 0.0
-	rating.position.y = rest_y - drop
-	rating.visible = true
-	if _rating_swap:
-		_rating_swap.kill()
-	_rating_swap = create_tween().set_parallel()
-	_rating_swap.tween_property(trip, ^"modulate:a", 0.0, SWAP_SECONDS)
-	(
-		_rating_swap
-		. tween_property(trip, ^"position:y", drop, SWAP_SECONDS)
-		. set_trans(Tween.TRANS_QUAD)
-		. set_ease(Tween.EASE_OUT)
-	)
-	_rating_swap.tween_property(rating, ^"modulate:a", 1.0, SWAP_SECONDS).set_delay(SWAP_STAGGER)
-	(
-		_rating_swap
-		. tween_property(rating, ^"position:y", rest_y, SWAP_SECONDS)
-		. set_delay(SWAP_STAGGER)
-		. set_trans(Tween.TRANS_QUAD)
-		. set_ease(Tween.EASE_OUT)
-	)
-	_rating_swap.chain().tween_property(
-		rating, ^"fill", clampf(stars, 0.0, rating.count), stars * STAR_FILL_SECONDS
-	)
+	(%Middle as RatingRow).reveal(stars)
 	(%ActivityLabel as MorphLabel).morph_to("Getting off")
 
 
@@ -267,8 +239,8 @@ func get_happiness_bar() -> Control:
 
 
 ## The rating's stars, for a guide card to point at.
-func get_rating_stars() -> Control:
-	return %RatingStars
+func get_rating_stars() -> StarIcon:
+	return %RatingStars as StarIcon
 
 
 ## Whether the card shows the rating, after [method show_rating].
@@ -394,16 +366,21 @@ func _fade_options(open: bool) -> void:
 	)
 
 
-# The options sit right of the card, past [member options_gap], centred on the panel.
+# The kick button sits at the end of the name row, faded by [member _reveal]. It keeps its
+# room while hidden, so the name never shifts, and takes the pointer only once it shows.
 func _place_options() -> void:
-	var options := %Options as Control
-	options.visible = _reveal > 0.0
-	if not options.visible:
-		return
-	var panel := %Panel as Control
-	options.size = options.get_combined_minimum_size()
-	options.position = Vector2(size.x + _shift, GAP + (panel.size.y - options.size.y) * 0.5)
-	options.modulate.a = _reveal
+	var kick := %KickButton as Button
+	kick.modulate.a = _reveal
+	kick.mouse_filter = Control.MOUSE_FILTER_STOP if _reveal > 0.5 else Control.MOUSE_FILTER_IGNORE
+
+
+func _add_kick_tooltip() -> void:
+	var tooltip := TOOLTIP.instantiate() as Tooltip
+	tooltip.target = %KickButton
+	tooltip.title = KICK_TOOLTIP_TITLE
+	tooltip.sentence = KICK_TOOLTIP_TEXT
+	tooltip.side = Tooltip.Side.RIGHT
+	(%KickButton as Button).add_child(tooltip)
 
 
 func _show() -> void:
@@ -449,12 +426,27 @@ func _show() -> void:
 		button.show_request(label, passenger.request.icon)
 
 
-# The passenger asks for something: they call out in their race's annoyed stinger, at their own
-# pitch. A race with no voice yet is silent.
-func _call_out() -> void:
+## The passenger sounds [param stinger] in their race's voice, at their own pitch, after
+## [param delay] seconds, unless the card has gone by then. A race with no voice yet is
+## silent.
+func speak(stinger: Voice.Stinger, delay := 0.0) -> void:
+	if delay <= 0.0:
+		_say(stinger)
+		return
+	get_tree().create_timer(delay).timeout.connect(_say.bind(stinger))
+
+
+func _say(stinger: Voice.Stinger) -> void:
+	if not passenger:
+		return
 	var speaker := %Speaker as VoiceSpeaker
 	speaker.begin(passenger.race, passenger.name)
-	speaker.play_stinger(Voice.Stinger.ANNOYED)
+	speaker.play_stinger(stinger)
+
+
+# The passenger asks for something: they call out in the annoyed stinger.
+func _call_out() -> void:
+	speak(Voice.Stinger.ANNOYED)
 
 
 # The trail behind the bar: a drop of TRAIL_JUMP or more holds it where it was for
@@ -490,6 +482,24 @@ func _morph_text(label: MorphLabel, text: String, at_once: bool) -> void:
 
 func _on_serve_button_hold_changed(held: bool) -> void:
 	serve_held.emit(held)
+
+
+func _on_serve_button_fed(amount: float) -> void:
+	serve_fed.emit(amount)
+
+
+# One star or none: they grumble as the stars finish filling.
+func _on_middle_filled(rating: float) -> void:
+	if rating <= GRUMBLE_STARS:
+		speak(Voice.Stinger.ANNOYED)
+
+
+func _on_middle_cheered() -> void:
+	var label := %ActivityLabel as MorphLabel
+	label.add_theme_color_override(&"font_color", (%RatingStars as StarIcon).color)
+	label.morph_to(FIVE_STAR_TEXT)
+	(%PassengerPhoto as PassengerPhoto).cheering = true
+	cheered.emit()
 
 
 func _on_kick_button_pressed() -> void:
