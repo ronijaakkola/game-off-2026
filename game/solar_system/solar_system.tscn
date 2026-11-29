@@ -93,6 +93,7 @@
 [ext_resource type="Script" uid="uid://dpxhbjjpynnie" path="res://game/stargate/headquarters_search.gd" id="213_headquarters_search"]
 [ext_resource type="Script" uid="uid://cuking3iv0alh" path="res://game/stargate/headquarters_ending.gd" id="214_headquarters_ending"]
 [ext_resource type="PackedScene" uid="uid://ctphds1gpidh" path="res://game/transmissions/choice_panel.tscn" id="215_choice_panel"]
+[ext_resource type="Script" uid="uid://dydii7ajg4f0h" path="res://game/stargate/fetch_markers.gd" id="fetch_markers"]
 [ext_resource type="Script" uid="uid://vt32sfu7gpqh" path="res://game/solar_system/fast_forward.gd" id="ff_fast_forward"]
 [ext_resource type="Resource" uid="uid://be5jdsgim3cu2" path="res://game/passengers/needs/drink.tres" id="need_drink"]
 [ext_resource type="Resource" uid="uid://luqs0adq8oj6" path="res://game/passengers/needs/snack.tres" id="need_snack"]
@@ -696,6 +697,11 @@ script = ExtResource("212_star_flags")
 star_chart = NodePath("../../StarChart")
 star_map = NodePath("../../StarMap")
 goals = NodePath("../../Goals")
+
+[node name="FetchMarkers" type="Node" parent="Hud" unique_id=873050969 node_paths=PackedStringArray("goals", "pick_up_markers")]
+script = ExtResource("fetch_markers")
+goals = NodePath("../../Goals")
+pick_up_markers = NodePath("../PickUpMarkers")
 
 [node name="LabBadges" parent="Hud" unique_id=26987481 node_paths=PackedStringArray("camera", "pick_up_markers", "bus") instance=ExtResource("113_lab_badges")]
 unique_name_in_owner = true
