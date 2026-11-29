@@ -158,12 +158,12 @@ column = 2
 [sub_resource type="Resource" id="Resource_express_service"]
 script = ExtResource("2_upgrade")
 title = "Express service"
-description = "Kicking a passenger out near their destination planet delivers them.
-NOT IMPLEMENTED"
+description = "Flying near a passenger's destination, drop them off from their card: they pay as at their stop, without the bus docking."
 icon = ExtResource("31_placeholder")
 credits = 800
 points = 10
 requires = Array[Resource]([SubResource("Resource_destination_sign"), SubResource("Resource_business_class")])
+traits = Array[int]([31])
 tier = 4
 column = 4
 
