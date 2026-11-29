@@ -64,6 +64,20 @@ func get_ask() -> String:
 	return "Take the warp drive"
 
 
+## The planet of the shown gate nearest [param bus], since either gate does.
+func get_way(bus: FrameshiftBus) -> Planet:
+	var nearest: Planet
+	var distance := INF
+	for gate: WarpGate in bus.get_tree().get_nodes_in_group(WarpGate.GROUP):
+		if not gate.planet or not gate.is_visible_in_tree():
+			continue
+		var to := bus.global_position.distance_to(gate.planet.get_body_global_position())
+		if to < distance:
+			nearest = gate.planet
+			distance = to
+	return nearest
+
+
 func get_transmission() -> Transmission:
 	var transmission := super()
 	transmission.text = _line
