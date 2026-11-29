@@ -13,7 +13,10 @@ extends MeshInstance3D
 ## and as it arrives the ring closes in. The dashes then flow toward the destination, and
 ## the ring sends out a pulse now and then. Under Reduce motion it fades in whole and holds
 ## still. It follows both planets as they orbit, and the camera after it has moved each
-## frame. It draws in global space.
+## frame. It draws in global space. While the pointer is on a group in the On board panel
+## ([method show_destination]), it shows the way from the [member bus] to that group's
+## planet in white, in place of any trip asked for, following the bus as it flies, and goes
+## back to that trip once the pointer leaves.
 
 const SHADER := preload("res://game/solar_system/trip_arc.gdshader")
 ## Straight pieces in the arc, and in each ring.
@@ -26,6 +29,8 @@ const RING_CLOSE := 0.3
 
 ## The camera the arc faces and is sized for.
 @export var camera: Camera3D
+## Where the way to an On board group's planet starts.
+@export var bus: FrameshiftBus
 ## The line's width and its outline's, on screen, in pixels at the base window height.
 @export var line_pixels := 4.0
 @export var outline_pixels := 1.5
@@ -56,10 +61,18 @@ const RING_CLOSE := 0.3
 ## Multiplies the arc's opacity: the parent fades it with the planets' names.
 var opacity := 1.0
 
-var _from: Planet
+# Where the arc starts, a planet or the bus, and the planet it ends at.
+var _from: Node3D
 var _to: Planet
 var _color := Color.WHITE
 var _showing := false
+# The trip last asked for with show_trip, and whether it still is.
+var _asked_from: Planet
+var _asked_to: Planet
+var _asked_color := Color.WHITE
+var _asked := false
+# The planet rung in place of the asked trip, or null.
+var _pointed: Planet
 # 0 hidden, 1 shown: the fade in and out.
 var _alpha := 0.0
 # Seconds since the arc started growing.
@@ -97,14 +110,11 @@ func show_passenger(passenger: Passenger) -> void:
 ## Shows the arc from [param from] to [param to] in [param color]. The same trip again, even
 ## while it fades out, carries on without growing again.
 func show_trip(from: Planet, to: Planet, color := Color.WHITE) -> void:
-	_color = color
-	if from != _from or to != _to:
-		_from = from
-		_to = to
-		_grow_time = 0.0
-		_pulse = 0.0
-		_bow_side = 0.0
-	_showing = true
+	_asked_from = from
+	_asked_to = to
+	_asked_color = color
+	_asked = true
+	_aim()
 
 
 ## Shows the way through a warp gate from [param from] to [param to] in white, or hides the
@@ -118,7 +128,36 @@ func show_gate(from: Planet, to: Planet) -> void:
 
 ## Fades the arc out.
 func hide_trip() -> void:
-	_showing = false
+	_asked = false
+	_aim()
+
+
+## Shows the way from the bus to [param planet] in white, over any trip asked for, or with
+## null goes back to that trip.
+func show_destination(planet: Planet) -> void:
+	_pointed = planet
+	_aim()
+
+
+# Shows the way to the pointed planet, else the trip asked for, else nothing.
+func _aim() -> void:
+	if _pointed and bus:
+		_show(bus, _pointed, Color.WHITE)
+	elif _asked:
+		_show(_asked_from, _asked_to, _asked_color)
+	else:
+		_showing = false
+
+
+func _show(from: Node3D, to: Planet, color: Color) -> void:
+	_color = color
+	if from != _from or to != _to:
+		_from = from
+		_to = to
+		_grow_time = 0.0
+		_pulse = 0.0
+		_bow_side = 0.0
+	_showing = true
 
 
 ## The planet the arc shows the way to, or null while it is hidden or fading out.
@@ -152,7 +191,7 @@ func _process(delta: float) -> void:
 # meets the destination's ring: a strip facing the camera, with UV.x the pixels along it on
 # screen, so the dashes keep their length. Nothing while the two overlap on screen.
 func _draw_arc(grown: float) -> void:
-	var from := _from.get_body_global_position()
+	var from := _center_of(_from)
 	var to := _to.get_body_global_position()
 	var bulge := _bulge(from, to)
 	var start := _edge_t(from, to, bulge, _from, start_gap_pixels, 0.0)
@@ -269,15 +308,15 @@ func _point(from: Vector3, to: Vector3, bulge: Vector3, t: float) -> Vector3:
 	return from.lerp(to, t) + bulge * (4.0 * t * (1.0 - t))
 
 
-# Where the arc crosses gap_pixels past planet's edge on screen, searched for between
-# inside, the end of the arc in the planet, and the middle. The middle when even that is
-# no farther out, as when the two planets overlap on screen.
+# Where the arc crosses gap_pixels past body's edge on screen, searched for between
+# inside, the end of the arc in the body, and the middle. The middle when even that is
+# no farther out, as when the two ends overlap on screen.
 func _edge_t(
-	from: Vector3, to: Vector3, bulge: Vector3, planet: Planet, gap_pixels: float, inside: float
+	from: Vector3, to: Vector3, bulge: Vector3, body: Node3D, gap_pixels: float, inside: float
 ) -> float:
-	var center := planet.get_body_global_position()
+	var center := _center_of(body)
 	var on_screen := camera.unproject_position(center)
-	var edge := camera.unproject_position(center + camera.global_basis.x * planet.get_body_radius())
+	var edge := camera.unproject_position(center + camera.global_basis.x * _radius_of(body))
 	var reach := on_screen.distance_to(edge) + gap_pixels
 	var outside := 0.5
 	if camera.unproject_position(_point(from, to, bulge, outside)).distance_to(on_screen) <= reach:
@@ -290,6 +329,18 @@ func _edge_t(
 		else:
 			outside = middle
 	return outside
+
+
+# The middle of an end of the arc: a planet's body, or the bus.
+func _center_of(body: Node3D) -> Vector3:
+	var planet := body as Planet
+	return planet.get_body_global_position() if planet else body.global_position
+
+
+# How far an end of the arc reaches from its middle.
+func _radius_of(body: Node3D) -> float:
+	var planet := body as Planet
+	return planet.get_body_radius() if planet else FrameshiftBus.RADIUS
 
 
 func _vertex(point: Vector3, uv: Vector2, alpha: float) -> void:
