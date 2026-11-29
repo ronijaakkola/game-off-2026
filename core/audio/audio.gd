@@ -129,7 +129,11 @@ func get_muffle() -> float:
 ## [method muffle_music] does), at once: the caller eases it. It stands apart from
 ## [method muffle_music], so a call closing doesn't clear it; the deeper of the two is heard.
 func set_view_muffle(amount: float) -> void:
-	_view_muffle = clampf(amount, 0.0, 1.0)
+	amount = clampf(amount, 0.0, 1.0)
+	# Called every frame with the chart closed, so it leaves the mixer alone when nothing moves.
+	if amount == _view_muffle:
+		return
+	_view_muffle = amount
 	_apply_muffle()
 
 
