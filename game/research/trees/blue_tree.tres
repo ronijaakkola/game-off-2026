@@ -125,21 +125,15 @@ traits = Array[int]([14])
 tier = 2
 column = 4
 
-[sub_resource type="Resource" id="Resource_heat_shielding_mod"]
-script = ExtResource("3_modifier")
-stat = 9
-kind = 1
-amount = -30.0
-
 [sub_resource type="Resource" id="Resource_heat_shielding"]
 script = ExtResource("2_upgrade")
 title = "Heat shielding"
-description = "The bus heats up 30% slower near a star."
+description = "A shield for the bus. Raise it, and for a few seconds the star can't heat the bus and rocks can't knock it."
 icon = ExtResource("30_heat_shielding")
 credits = 300
 points = 4
 requires = Array[Resource]([SubResource("Resource_warm_drive")])
-modifiers = Array[ExtResource("3_modifier")]([SubResource("Resource_heat_shielding_mod")])
+traits = Array[int]([27])
 tier = 3
 
 [sub_resource type="Resource" id="Resource_efficient_burn_mod"]

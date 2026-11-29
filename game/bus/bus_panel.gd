@@ -68,6 +68,7 @@ const TRAIT_NAMES := {
 	BusTraits.Type.REMOTE_TERMINAL: "Remote terminal",
 	BusTraits.Type.RESEARCH_GRANT: "Research grant",
 	BusTraits.Type.HONK: "Honk",
+	BusTraits.Type.HEAT_SHIELD: "Heat shielding",
 	BusTraits.Type.AIRLOCK: "Airlock",
 	BusTraits.Type.GATE_MOVER: "Warp gate",
 }

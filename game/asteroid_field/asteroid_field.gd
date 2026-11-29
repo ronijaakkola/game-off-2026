@@ -7,7 +7,8 @@ extends Node3D
 ## a shock of [member bump_shock] and gets over it slowly for [member shaken_seconds]
 ## ([method Cabin.bump], which lifts a rock lover instead), and is thrown about in their
 ## seat, the bus rocks and the camera shakes. Holding still among them, or towed, costs
-## nothing. Put it at the star's centre.
+## nothing, and so does flying among them with the bus's [member shield] up, but for the
+## slowing. Put it at the star's centre.
 ##
 ## The rocks are two MultiMeshes, big rocks and pebbles, each one draw call, built at load
 ## from [RockMesh] shapes, so there is nothing to model and nothing to update per frame but
@@ -38,6 +39,9 @@ const LIGHTEST_BUMP := 0.35
 @export var quick_text: BusQuickText
 ## Turns the belt at the planets' pace, slowing when they do. None turns it at full speed.
 @export var orbit_clock: OrbitClock
+## While it is up, no rock knocks the bus, though the rocks still slow it. None, and
+## nothing shields it.
+@export var shield: BusShield
 ## Seconds per turn of the belt, at full speed. Negative turns it the other way. The gaps
 ## move with it, so the slower it turns the easier they are to hit: at 600 a gap halfway
 ## across the belt drifts about 0.18 units a second, a third of a unit while the bus crosses.
@@ -162,7 +166,7 @@ func _ride(delta: float) -> void:
 	if not was_in:
 		_cap = bus.get_stats().get_stat(BusStats.Type.MAX_SPEED).get_value()
 		_until_bump = 0.0
-		if quick_text:
+		if quick_text and not _shielded():
 			quick_text.show_text(ROUGH_RIDE, ALERT, BusQuickText.Kind.LOSS)
 		entered_rocks.emit()
 	_cap = move_toward(_cap, rough_speed, brake * delta)
@@ -170,7 +174,12 @@ func _ride(delta: float) -> void:
 	_until_bump -= delta
 	if _until_bump <= 0.0:
 		_until_bump += bump_seconds
-		_bump()
+		if not _shielded():
+			_bump()
+
+
+func _shielded() -> bool:
+	return shield != null and shield.is_up()
 
 
 func _bump() -> void:
