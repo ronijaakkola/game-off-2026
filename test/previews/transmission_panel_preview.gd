@@ -1,7 +1,8 @@
 extends Node
 ## The solar system with a transmission open: the boss's message by default, from the dark
-## or with `revealed` in the light; with `quest` a passenger's quest with a reward and Yes
-## and No; with `vip` a VIP's call with their tour; or with `goals_met` The Boss's call
+## or with `revealed` in the light, with `dressed` in their briefcase and bowtie; with
+## `quest` a passenger's quest with a reward and Yes and No; with `vip` a VIP's call with
+## their tour; or with `goals_met` The Boss's call
 ## once every goal is met (`unanswered` for the
 ## call left ringing); or with `mechanic` the mechanic's first call; or with `ceo` the
 ## CEO's call from the dark. `skip` shows it all
@@ -49,6 +50,8 @@ func _ready() -> void:
 		transmission.text = "So you are the driver I keep hearing about. We should talk."
 	else:
 		transmission = Transmission.from_boss("revealed" in args)
+		if "dressed" in args:
+			transmission.outfit = BossPassenger.DRESSED_TYPE
 		transmission.mood = Passenger.Mood.HAPPY
 		transmission.text = (
 			"Good work out there, driver. Hold a 4.0 rating until the end of the week"
