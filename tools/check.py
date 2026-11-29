@@ -242,6 +242,7 @@ EVENTS_SCRIPT = "core/events/events.gd"
 DEV_COMMANDS = "core/dev_console/dev_commands.gd"
 ONLINE_FOLDER = "core/online/"
 AUDIO_FOLDER = "core/audio/"
+GAME_SAVER = "game/solar_system/game_saver.gd"
 BUS_LAYOUT = "core/audio/default_bus_layout.tres"
 LINTED = (".gd", ".tscn", ".gdshader")
 # Vendored, generated or ignored by git: nothing in these folders is ours to lint.
@@ -754,6 +755,8 @@ def script_problems(path: str, hook: bool) -> list[str]:
         problems += talo_problems(path, code)
     if not (outside or path.startswith(AUDIO_FOLDER)):
         problems += bus_name_problems(path, code, source)
+    if path.startswith("game/") and path != GAME_SAVER:
+        problems += run_write_problems(path, code)
     problems += user_path_problems(path, strings, outside)
     if not outside:
         problems += saved_enum_problems(path, code)
@@ -1005,6 +1008,33 @@ def talo_problems(path: str, code: str) -> list[str]:
         problem(path, line_at(code, m.start()), "talo-through-online", message, ONLINE)
         for m in re.finditer(r"\bTalo\b", code)
     ]
+
+
+# What only the game's GameSaver writes while a run plays: the run, the campaign's record
+# and the tutorial, and the claim of the run the main menu started.
+RUN_WRITE = re.compile(
+    r"\b(SaveGame\.(?:write|write_campaign|mark_tutorial_done|claim_run)"
+    r"|Campaign\.(?:finish|record))\s*\("
+)
+
+
+def run_write_problems(path: str, code: str) -> list[str]:
+    """Only a run the main menu started is saved, and GameSaver is what knows whether this
+    one was. A game script that writes the save itself loads and passes its tests, and in a
+    scene run on its own (F6, a smoke run, a test) writes over the player's save, as the
+    last choice once recorded an ending for any run."""
+    problems = []
+    for m in RUN_WRITE.finditer(code):
+        message = (
+            f"only {GAME_SAVER} writes the save while a run plays, since it alone knows "
+            f"whether the main menu started this run. Instead of {m.group(1)}(), call the "
+            "GameSaver's method (finish_campaign(), finish_tutorial(), save_at()), or add one "
+            "there that checks is_saved_run()."
+        )
+        problems.append(
+            problem(path, line_at(code, m.start()), "save-through-saver", message, AUTOLOADS)
+        )
+    return problems
 
 
 def user_path_problems(path: str, strings: list[tuple[int, str]], outside: bool) -> list[str]:

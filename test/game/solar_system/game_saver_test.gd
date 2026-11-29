@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 ## open. A New game after the tutorial starts at Terra. The first save in another star
 ## system keeps the run as that level began, and starting the level from it starts there.
 ## Going back to an earlier star through the stargate leaves the run in the furthest level.
+## Once the last choice has ended the run, nothing saves over it.
 
 const SCENE := "res://game/solar_system/solar_system.tscn"
 
@@ -132,6 +133,23 @@ func test_starting_level_2_from_its_kept_start_docks_in_lyra() -> void:
 	assert_str(String(bus.get_docked_planet().name)).is_equal("Hither")
 	var star_map := runner.find_child("StarMap") as StarMap
 	assert_str(String(star_map.get_current().name)).is_equal("Lyra")
+
+
+# A tow or a jump after the last choice docks the bus, and a save then would bring the
+# finished run back as one to continue.
+func test_nothing_saves_over_the_run_the_last_choice_ended() -> void:
+	SaveGame.delete()
+	SaveGame.start_new()
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var saver := runner.find_child("GameSaver") as GameSaver
+
+	saver.finish_campaign(Campaign.Ending.SAVED)
+	saver.save_at(runner.find_child("Terra") as Planet)
+
+	assert_bool(SaveGame.get_saved_run().get(Campaign.FINISHED_KEY, false)).is_true()
+	assert_bool(saver.is_saved_run()).is_false()
+	assert_int(Campaign.get_ending()).is_equal(Campaign.Ending.SAVED)
 
 
 func _kept_starts() -> Dictionary:
