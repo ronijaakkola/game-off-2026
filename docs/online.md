@@ -17,24 +17,28 @@ Once, by a human:
    - `continuityRequests` (write): replays requests that failed while offline.
 3. Paste the key into `access_key` in `core/online/talo_settings.cfg` and commit it. It isn't a secret: the file ships in every build as plain text, so anyone who downloads the game can read it, and committing it spares the team a setup step. Until then, `Online` is offline and a web build logs one error at boot (`Unable to create key file`, from Talo's crypto manager).
 4. **Game settings** page: set **Display name prop key** to `name`. Leaderboards then show the name a player picks with `Online.set_player_name()` instead of their random identifier.
-5. **Game settings › Data retention**: turn on **Purge dev players**. Every browser that opens a preview build makes a dev player, and this deletes the ones inactive for 60 days. Leave **Purge live players** off: it deletes real players who stop playing, with their leaderboard entries.
+5. **Game settings › Data retention**: turn on **Purge dev players**. Every browser that opens a build that sends dev data makes a dev player, and this deletes the ones inactive for 60 days. Leave **Purge live players** off: it deletes real players who stop playing, with their leaderboard entries.
 6. **Stats** page: create `ending-killed` and `ending-saved`, the two endings' vote counts (The last choice). For each: **Global** on, default value 0, min value 0, max value 1, max change 1, **Min time between updates** 0. The max value is what keeps it to one vote a player.
-7. Check it in a preview build (Trying it out): click into the game, open the console (F1) and type `online`. It answers `Online as <identifier>, name not set, session open`, and the player appears on the dashboard's **Players** page.
+7. Check it in a preview build opened with `?online` (Trying it out): click into the game, open the console (F1) and type `online`. It answers `Online as <identifier>, name not set, session open`, and the player appears on the dashboard's **Players** page.
 
 ## When it's on
 
 | Run | Online | Data |
 |---|---|---|
-| Preview build (web, debug template) | On | Dev |
-| itch.io build (web, release template) | On | Live |
+| Preview build (web, debug template) | Off | None |
+| Preview build opened with `?online` after its address | On | Dev |
+| Release build (web, release template) until launch, with the Web preset's `talo_dev` feature | On | Dev |
+| itch.io build at launch (web, release template, the feature removed) | On | Live |
 | Editor (F5, F6) and desktop builds | Off | None |
 | Headless: CI, `check.py`, gdUnit4, agents | Off | None |
 | No `access_key` | Off | None |
 | Developer mode (below) | Off | None |
 
-Only web builds send anything, so nobody's local runs reach Talo. The one local run that does is serving an exported web build (`check.py export --preview`, then a local web server) and opening it in a browser; that sends dev data.
+Only release web builds send anything by themselves, so nobody's local runs or pull request previews reach Talo. A debug web build sends only when its page's address ends in `?online`, for that visit: a pull request's preview at `.../pr-preview/pr-123/?online`, or `check.py export --preview` served locally. Serving a release export locally (`check.py export`) sends as the released build does.
 
-Dev data is marked in the dashboard and kept apart from live data; dev players stay dev. Talo decides it from the build's `debug` feature tag ([Exporting](https://docs.trytalo.com/1.x/godot/exporting)).
+Dev data is marked in the dashboard and kept apart from live data; dev players stay dev. Talo decides it from the build: a debug build is dev, and so is any build exported with the `talo_dev` feature ([Exporting](https://docs.trytalo.com/1.x/godot/exporting)). A build that sends dev data says "Dev data" in the build label on the main menu and the pause menu.
+
+**Until launch, every build sends dev data:** the Web preset in `export_presets.cfg` has `custom_features="talo_dev"`. For the launch build, set it to `""`, bump `application/config/version` in `project.godot`, export, and check the build label no longer says "Dev data" before uploading. A browser that played a dev build on the same site stays a dev player after launch, so the team's own browsers stay out of the players' data, and their votes on the last choice don't count: cast those from a fresh browser profile.
 
 **Developer mode** turns Online off for one browser, in any build: press Ctrl+F2 anywhere in the game. A notice says which way it went, and the build label on the main menu and the pause menu reads "Developer mode, online off". It is kept in `user://online.cfg`, so it holds for that browser on that site (the itch.io page and a preview build are different sites) until Ctrl+F2 again or the site's data is cleared. Turned on, nothing more is sent at once; turned off, Online starts with the next page load. Each of the team turns it on before playing the released game, so their play stays out of the jam's data. A browser's first visit identifies before anyone can press the key, so it leaves one live player with no events: delete it on the dashboard's **Players** page.
 
@@ -98,11 +102,11 @@ The run's stats: `deliveries`, `kicks` (the player's own) and `tows` in this lev
 
 Each ending has a stat, `ending-killed` and `ending-saved` (Setup, step 6), which `EndingVotes` (`core/online/ending_votes.gd`) adds 1 to at the choice, in a request of its own. The stat's max value of 1 makes its global value the number of players who chose that ending; a player who plays again and chooses the other counts in both. The end screen reads both totals once the write is answered and shows each ending's share, from 3 votes in all (`EndScreen.MIN_VOTES`).
 
-A debug build casts no vote, so preview builds leave the count alone, and the vote can only be tried in a release build. Before launch, reset both stats in the dashboard if anything was tried there.
+A build that sends dev data casts no vote, so the vote can only be tried in a build exported without the `talo_dev` feature. Reset both stats in the dashboard after trying it.
 
 ## Trying it out
 
-The dev console (F1) has commands for each part. Online is on only in web builds, so try them in a pull request's preview build, in Chrome and Safari. In an editor run they report that Online is offline.
+The dev console (F1) has commands for each part. Try them in a pull request's preview build opened with `?online` after its address, in Chrome and Safari. Without it, and in an editor run, they report that Online is offline.
 
 | Command | Does |
 |---|---|

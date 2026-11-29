@@ -2,8 +2,9 @@ extends Node
 ## The online services, through Talo (https://trytalo.com): the player's identity, analytics
 ## events and stats, leaderboards and play sessions. Game code calls this, not Talo.
 ##
-## Online is on only in web builds with an access key in core/online/talo_settings.cfg. Editor
-## runs, desktop builds and headless runs (CI, check.py, tests) send nothing. Every call is safe
+## Online is on only in release web builds with an access key in core/online/talo_settings.cfg.
+## Editor runs, desktop builds, headless runs (CI, check.py, tests) and debug web builds send
+## nothing, the last unless asked to ([constant DEBUG_QUERY]). Every call is safe
 ## when offline: it does nothing, or returns an empty result. docs/online.md has the setup.
 
 ## Keeps the player's anonymous identifier between sessions.
@@ -25,6 +26,9 @@ const MAX_WAITING_EVENTS := 50
 const IDENTIFY_RETRY_SECONDS := 5.0
 const IDENTIFY_RETRY_MAX_SECONDS := 60.0
 const TRACKING := preload("res://core/online/tracking.gd")
+## In the page's address, turns Online on for this visit to a debug build: a pull request's
+## preview build opened as [code].../pr-preview/pr-123/?online[/code].
+const DEBUG_QUERY := "online"
 ## With Ctrl held, turns developer mode on or off.
 const DEVELOPER_KEY := KEY_F2
 ## What the notice says for a few seconds after the key, by the mode it turned to.
@@ -39,6 +43,7 @@ var _stat_changes: Dictionary[String, float] = {}
 var _identify_retry_seconds := IDENTIFY_RETRY_SECONDS
 var _identify_retry: Timer
 var _developer_mode := false
+var _debug_online := false
 var _send_soon: Timer
 # Stat changes sent by themselves ([method add_stat_now]) that Talo hasn't answered yet.
 var _stats_on_their_way := 0
@@ -53,6 +58,9 @@ func _ready() -> void:
 	var file := ConfigFile.new()
 	file.load(PLAYER_PATH)  # A missing file is no developer's.
 	_developer_mode = file.get_value("player", "developer", false)
+	if OS.has_feature("web"):
+		var asked := "new URLSearchParams(location.search).has('%s')" % DEBUG_QUERY
+		_debug_online = bool(JavaScriptBridge.eval(asked))
 	if not is_enabled():
 		return
 	var timer := Timer.new()
@@ -96,11 +104,20 @@ func _notification(what: int) -> void:
 		flush()
 
 
-## True when Online talks to Talo: a web build with an access key, out of developer mode.
+## True when Online talks to Talo: a web build with an access key, out of developer mode. A
+## debug build, such as a pull request's preview build, only when its page's address asks
+## for it ([constant DEBUG_QUERY]), so the team's everyday builds send nothing.
 func is_enabled() -> bool:
-	if _developer_mode:
+	if _developer_mode or (OS.is_debug_build() and not _debug_online):
 		return false
 	return OS.has_feature("web") and not Talo.settings.access_key.is_empty()
+
+
+## Whether what this build sends is dev data, which Talo keeps apart from the players': a
+## debug build, or any build exported with Talo's [code]talo_dev[/code] feature, as the Web
+## preset has until the game is released (docs/online.md).
+func is_dev_data() -> bool:
+	return Talo.settings.is_debug_build()
 
 
 ## Whether this browser is a developer's, which sends nothing online, so the team can play
