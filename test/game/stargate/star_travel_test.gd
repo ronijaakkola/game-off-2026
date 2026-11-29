@@ -4,8 +4,8 @@ extends GdUnitTestSuite
 ## closes into that star's system, and the bus flies in to dock beside its stargate
 ## burning no fuel, so an almost empty tank still gets there. Docking there is no quick
 ## stop, and the drive comes in cold even with the Warm drive. The capsules adrift in the
-## system the bus left go with it. Esc closes the chart, staying in the same system, and
-## leaves the pause menu shut.
+## system the bus left go with it. The way back names the star the bus is beside, and it or
+## Esc closes the chart, staying in the same system, and leaves the pause menu shut.
 
 const SOL := "res://test/previews/sol_preview.tscn"
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
@@ -92,6 +92,8 @@ func test_esc_closes_the_chart_and_not_into_the_pause_menu() -> void:
 	var chart := runner.find_child("StarChart") as StarChart
 	var sol := star_map.get_current()
 	await (runner.find_child("StarTravel") as StarTravel).open()
+	var back := runner.find_child("ChartCloseButton").find_child("Button") as Button
+	assert_str(back.text).is_equal("Back to %s" % sol.display_name)
 
 	var event := InputEventAction.new()
 	event.action = &"pause"
