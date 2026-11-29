@@ -22,6 +22,10 @@ const UNREST_PULSE := 0.035
 @export var home: Planet
 ## Where the bus docks when it jumps in, if not at [member home].
 @export var jump_planet: Planet
+## Where the first passengers go, in pairs: a planet, then where the next of those waiting
+## there as the lines start goes. A planet named twice sends its first two, in that order.
+## Everyone else goes where they roll.
+@export var first_rides: Array[Planet] = []
 ## How far the camera's look-at point may go from the star while the bus works here, on
 ## the orbit plane.
 @export_range(1.0, 200.0, 0.1, "or_greater") var bounds_radius := 18.0
@@ -233,6 +237,16 @@ func _pulse_star(delta: float) -> void:
 ## Every planet and moon in it.
 func get_planets() -> Array[Planet]:
 	return _get_planets().duplicate()
+
+
+## Where the first passengers waiting at [param planet] go, first first ([member
+## first_rides]): empty when it is left to their rolls.
+func get_first_rides(planet: Planet) -> Array[Planet]:
+	var rides: Array[Planet] = []
+	for i: int in range(0, first_rides.size() - 1, 2):
+		if first_rides[i] == planet:
+			rides.append(first_rides[i + 1])
+	return rides
 
 
 ## Whether [param planet] is in it.
