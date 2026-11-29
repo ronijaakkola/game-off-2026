@@ -99,6 +99,11 @@ func test_in_the_first_star_system_the_castaway_hops_out_where_the_bus_comes_to_
 	assert_int(ledger.credits).is_equal(credits)
 	var gadgets := runner.find_child("TimGadgets") as TimGadgets
 	assert_bool(gadgets.has(Gadget.BEACON)).is_true()
+	# The gadget is the player's at once, and turns up on the bus a little later.
+	var row := runner.find_child("GadgetRow") as GadgetRow
+	assert_array(row.get_heads()).is_empty()
+	await PauseProofWait.for_condition(func() -> bool: return not row.get_heads().is_empty(), 6000)
+	assert_int(row.get_heads().size()).is_equal(1)
 	assert_int(ledger.get_rating_count()).is_equal(rated)
 
 

@@ -7,11 +7,14 @@ extends Node
 ## [GadgetEffects] make them work. Kept with the run. The debug panel's button gives the
 ## next one the player doesn't have.
 
-## Major Tim gave [param gadget], just now.
+## Major Tim's [param gadget] turned up on the bus, just now.
 signal given(gadget: Gadget)
 ## The run was continued with [param gadget], given before.
 signal put_back(gadget: Gadget)
 
+## Seconds from a quest being done to its gadget turning up on the bus, so Major Tim is
+## seen leaving first. The gadget is the player's, and kept with the run, from the start.
+const QUEST_DELAY := 2.0
 const DEBUG_TEXT := "Give a gadget"
 const DEBUG_GROUP := "Gadgets"
 
@@ -71,7 +74,15 @@ func load_save(saved: Array) -> void:
 
 func _on_quest_added(quest: Quest) -> void:
 	if quest.reward_gadget:
-		quest.goal.completed.connect(give.bind(quest.reward_gadget), CONNECT_ONE_SHOT)
+		quest.goal.completed.connect(_on_quest_done.bind(quest.reward_gadget), CONNECT_ONE_SHOT)
+
+
+# The player has [param gadget] at once, and it turns up [constant QUEST_DELAY] later.
+func _on_quest_done(gadget: Gadget) -> void:
+	if has(gadget.id):
+		return
+	_gadgets.append(gadget)
+	get_tree().create_timer(QUEST_DELAY, false).timeout.connect(given.emit.bind(gadget))
 
 
 func _debug_give() -> void:
