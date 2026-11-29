@@ -6,9 +6,9 @@ extends Node
 ## Pressed ([method pick_from]), the player picks the other end on the map: every other
 ## planet in the system can take it, a ghost gate floating beside those with no gate, the
 ## way there shows as the pointer rests on one, and the notice warns that the pair where it
-## stands now will be removed. A click on one, its ghost or its gate moves the pair there for
-## [constant CREDITS] credits: each gate shrinks away where it stood and grows in at its new
-## planet, and a gate already at the picked planet stays. A right click anywhere else, the
+## stands now will be removed. A click on one, its ghost or its gate moves the pair there, at
+## no cost: each gate shrinks away where it stood and grows in at its new planet, and a gate
+## already at the picked planet stays. A right click anywhere else, the
 ## notice's Cancel or the bus leaving calls it off; a left click elsewhere still drags the
 ## camera. After a move, the next waits [constant COOLDOWN_SECONDS] of play, the row
 ## counting down. Since a gate moves only to a planet with none, the bus has also docked at
@@ -18,13 +18,10 @@ extends Node
 ## A pair was moved.
 signal changed
 
-## What moving a pair costs, in credits.
-const CREDITS := 1500
 ## Seconds of play after a move before the next.
 const COOLDOWN_SECONDS := 120.0
-const MOVE_TEXT := "Move warp gate here (%d credits)"
+const MOVE_TEXT := "Move warp gate here"
 const COOLDOWN_TEXT := "Warp gate can move again in %d:%02d"
-const SHORT_TEXT := "Not enough credits (%d)"
 ## What the notice says while the player picks the other end: the first line, then the
 ## second.
 const REMOVE_TEXT := "The warp gate between %s and %s will be removed."
@@ -39,8 +36,6 @@ const STARGATE_SIDE_DEGREES := 90.0
 @export var notices: NoticeStack
 ## Shows the way to the planet under the pointer while the player picks.
 @export var trip_arc: TripArc
-## Whose ledger pays for the move: the player's credits.
-@export var research_lab: ResearchLab
 ## Nothing is picked while a jump or a warp is under way.
 @export var system_jump: SystemJump
 
@@ -101,8 +96,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## What the warp row offers at [param at], a planet with no gate: empty without the upgrade
-## or where the system has no pair, else to move the pair there at the price, how long
-## until the next move, or that the player is short of the price.
+## or where the system has no pair, else to move the pair there, or how long until the next
+## move.
 func get_offer(at: Planet) -> String:
 	if not _has_trait() or not at or not at.star_system or WarpGate.of(at):
 		return ""
@@ -111,18 +106,13 @@ func get_offer(at: Planet) -> String:
 	if _cooldown > 0.0:
 		var seconds := ceili(_cooldown)
 		return COOLDOWN_TEXT % [seconds / 60, seconds % 60]
-	return (MOVE_TEXT if _can_pay() else SHORT_TEXT) % CREDITS
-
-
-## Whether the warp row at [param at] offers a move the player is short of the credits for.
-func is_short(at: Planet) -> bool:
-	return not get_offer(at).is_empty() and _cooldown <= 0.0 and not _can_pay()
+	return MOVE_TEXT
 
 
 ## Whether the player can start picking the other end from [param at] now: the pair can move
-## there, the wait is over and they can pay.
+## there and the wait is over.
 func can_move(at: Planet) -> bool:
-	return not get_offer(at).is_empty() and _cooldown <= 0.0 and _can_pay()
+	return not get_offer(at).is_empty() and _cooldown <= 0.0
 
 
 ## Starts the player picking the other end from [param at], the planet the bus is docked at.
@@ -186,10 +176,6 @@ func load_save(saved: Dictionary, by_name: Dictionary[String, Planet]) -> void:
 
 
 func _move_pair(from: Planet, to: Planet) -> void:
-	if not _can_pay():
-		cancel()
-		return
-	research_lab.ledger.spend(CREDITS)
 	cancel()
 	_place(from, to, true)
 	_cooldown = COOLDOWN_SECONDS
@@ -283,8 +269,3 @@ func _get_side(planet: Planet) -> float:
 
 func _has_trait() -> bool:
 	return bus.get_stats().get_traits().has(BusTraits.Type.GATE_MOVER)
-
-
-func _can_pay() -> bool:
-	var ledger := research_lab.ledger
-	return ledger != null and ledger.credits >= CREDITS

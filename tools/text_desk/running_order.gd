@@ -263,7 +263,7 @@ func _add_shift() -> void:
 		"tooltip",
 		{title = [GATE_SERVICE, "ROUTE_TEXT"], text = [GATE_SERVICE, "SHORT_TEXT"]}
 	)
-	for key: String in ["MOVE_TEXT", "COOLDOWN_TEXT", "SHORT_TEXT"]:
+	for key: String in ["MOVE_TEXT", "COOLDOWN_TEXT"]:
 		all(GATE_MOVER, key, "label", {button = true})
 	for step: Array in [["Moving a gate", "REMOVE_TEXT"], ["Moving a gate, then", "PICK_TEXT"]]:
 		one(
