@@ -46,7 +46,7 @@ const POINT_PRICE := 200
 ## Every research tree, in the order the screen shows them.
 @export var trees: Array[ResearchTree] = []
 ## The upgrade whose credits and research points the player is given as the screen first
-## opens with nothing researched, so they can pay for it: Speed 1, which the research guide
+## opens with nothing researched, so they can pay for it: Door chime, which the research guide
 ## points at.
 @export var first_gift: Upgrade
 
