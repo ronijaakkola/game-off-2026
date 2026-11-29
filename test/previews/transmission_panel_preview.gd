@@ -62,9 +62,7 @@ func _ready() -> void:
 	elif "mechanic" in args:
 		transmission = Transmission.from_mechanic()
 		transmission.text = MechanicCall.RESEARCH_TEXT
-		transmission.decline_text = MechanicCall.RESEARCH_ANSWERS[0]
-		transmission.accept_text = MechanicCall.RESEARCH_ANSWERS[1]
-		transmission.answers_alike = true
+		transmission.accept_text = MechanicCall.ANSWER
 	elif "ceo" in args:
 		transmission = Transmission.from_ceo()
 		transmission.text = "So you are the driver I keep hearing about. We should talk."

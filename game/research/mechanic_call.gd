@@ -38,13 +38,12 @@ signal research_added
 
 ## Seconds of play the call notice shows, unanswered, before the transmission opens by itself.
 const ANSWER_SECONDS := 10.0
-## What the mechanic says as research opens, and the two answers, which mean the same.
+## What the mechanic says as research opens.
 const RESEARCH_TEXT := (
 	"Hey! I'm Rusty, the company mechanic. The boss didn't tell you about upgrading your "
 	+ "bus? Keep this between us, but the boss just wants to save company money. Open the "
 	+ "research lab here, and let's get your bus in shape!"
 )
-const RESEARCH_ANSWERS: Array[String] = ["Thanks Rusty!", "Let's do it!"]
 ## What the mechanic says as each stage after the first opens, from the second.
 const STAGE_TEXTS: Array[String] = [
 	(
@@ -53,8 +52,8 @@ const STAGE_TEXTS: Array[String] = [
 	),
 	"Last shipment, and the best I've got. The lab has the final upgrades in every tree.",
 ]
-## The two answers to a call that opens a stage, which mean the same.
-const ANSWERS: Array[String] = ["Thanks, Rusty!", "Will do!"]
+## What the player answers each of the mechanic's calls.
+const ANSWER := "Thanks, Rusty!"
 const DEBUG_TEXT := "Mechanic calls"
 const DEBUG_UNLOCK_TEXT := "Unlock research"
 const DEBUG_UNLOCK_ALL_TEXT := "Unlock all"
@@ -241,7 +240,6 @@ func _open() -> void:
 	_talking = true
 	var stage := _opens_stage()
 	var call := Transmission.from_mechanic()
-	var answers := ANSWERS
 	var system := star_map.get_current()
 	if stage and _research().get_open_stages() == _system_index() and system.mechanic_call:
 		call.text = system.mechanic_call
@@ -249,10 +247,7 @@ func _open() -> void:
 		call.text = STAGE_TEXTS[mini(_research().get_open_stages() - 1, STAGE_TEXTS.size() - 1)]
 	else:
 		call.text = RESEARCH_TEXT
-		answers = RESEARCH_ANSWERS
-	call.decline_text = answers[0]
-	call.accept_text = answers[1]
-	call.answers_alike = true
+	call.accept_text = ANSWER
 	transmission_panel.open(call)
 	await transmission_panel.answered
 	_talking = false
