@@ -182,15 +182,18 @@ func _add_shift() -> void:
 	one("Overheating", "notice", {text = [HEAT, "WARNING_TEXT"]}, {kind = "warning"})
 	one("Overheated", "notice", {text = [HEAT, "OVERHEATED_TEXT"]}, {kind = "error"})
 	one("Cooled down", "notice", {text = [HEAT, "COOLED_TEXT"]})
-	one(
-		"Reserve tank opens", "quick", {text = ["res://game/bus/bus_quick_text.gd", "RESERVE_TEXT"]}
-	)
 	one("Quick stop", "quick", {text = ["res://game/solar_system/solar_system.gd", "QUICK_STOP"]})
 	one(
 		"Knocked in the rocks",
 		"quick",
 		{text = ["res://game/asteroid_field/asteroid_field.gd", "ROUGH_RIDE"]},
 		{kind = "loss"}
+	)
+	one(
+		"Capsule: full tank",
+		"quick",
+		{text = ["res://game/capsules/capsule_field.gd", "FULL_TANK_TEXT"]},
+		{kind = "gain"}
 	)
 	one(
 		"Capsule: someone inside",

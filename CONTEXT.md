@@ -202,7 +202,7 @@ What one passenger asks of the player mid-ride, in a transmission, for a reward.
 _Avoid_: task, mission, errand (for any quest: it is the one kind)
 
 **Capsule**:
-A small capsule drifting in space, holding credits, research points, fuel or the **castaway**, which the bus collects by flying into it. Not a stop: the route never follows one. `Capsule` in code; the `CapsuleField` makes them, drifts them and hands out what they hold.
+A small capsule drifting in space, holding credits, research points or the **castaway**, which the bus collects by flying into it. Not a stop: the route never follows one. `Capsule` in code; the `CapsuleField` makes them, drifts them and hands out what they hold.
 _Avoid_: pickup, loot, crate, pod
 
 **Castaway**:
