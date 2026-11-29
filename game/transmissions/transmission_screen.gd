@@ -81,9 +81,12 @@ func show_caller(transmission: Transmission) -> void:
 
 
 ## Dresses [param portrait], already in the tree, as [param transmission]'s caller: their
-## mood on their face, or with [param dark], only their outline, with no eyes or colour.
+## mood on their face, or with [param dark], only their outline, with no eyes or colour,
+## and in their [member Transmission.outfit] if they have one.
 ## The small [CallerPhoto] dresses its portrait here too, so the two never differ.
 static func dress(portrait: AlienPortrait, transmission: Transmission, dark: bool) -> void:
+	if transmission and transmission.outfit:
+		portrait.props.dress(transmission.outfit)
 	if dark:
 		portrait.paint_over(SHADOW_SKIN)
 	elif transmission.stern:

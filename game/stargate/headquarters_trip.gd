@@ -161,6 +161,7 @@ func _is_all_fetched() -> bool:
 func _call() -> void:
 	_calling = true
 	var ready := Transmission.from_boss(true)
+	ready.outfit = BossPassenger.DRESSED_TYPE
 	ready.caller_name = GoalsMetCall.CALLER
 	ready.text = CALL_TEXT
 	ready.accept_text = CALL_ANSWER
