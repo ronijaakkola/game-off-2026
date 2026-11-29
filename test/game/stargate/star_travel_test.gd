@@ -4,7 +4,8 @@ extends GdUnitTestSuite
 ## closes into that star's system, and the bus flies in to dock beside its stargate
 ## burning no fuel, so an almost empty tank still gets there. Docking there is no quick
 ## stop, and the drive comes in cold even with the Warm drive. The capsules adrift in the
-## system the bus left go with it.
+## system the bus left go with it. Esc closes the chart, staying in the same system, and
+## leaves the pause menu shut.
 
 const SOL := "res://test/previews/sol_preview.tscn"
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
@@ -79,6 +80,29 @@ func test_jumping_to_lyra_docks_beside_its_stargate_without_burning_fuel_or_a_qu
 	assert_float(tank.fuel).is_equal(0.5 * tank.burn_per_unit)
 	assert_bool(bus.drive.is_quick_stop()).is_false()
 	assert_float(bus.get_warmth()).is_equal(0.0)
+
+
+func test_esc_closes_the_chart_and_not_into_the_pause_menu() -> void:
+	var runner := scene_runner(SOL)
+	await runner.simulate_frames(2)
+	(runner.find_child("FirstShiftCall") as FirstShiftCall).cancel()
+	var star_map := runner.find_child("StarMap") as StarMap
+	star_map.restore({"reached": 3}, runner.find_child("Mars") as Planet)
+	(runner.find_child("BossPickUp") as BossPickUp).load_save({"stage": BossPickUp.Stage.BUILT})
+	var chart := runner.find_child("StarChart") as StarChart
+	var sol := star_map.get_current()
+	await (runner.find_child("StarTravel") as StarTravel).open()
+
+	var event := InputEventAction.new()
+	event.action = &"pause"
+	event.pressed = true
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	var closed := await PauseProofWait.for_signal(chart.closed, 8000)
+
+	assert_bool(closed).override_failure_message("The chart never closed").is_true()
+	assert_bool((runner.find_child("PauseMenu") as PauseMenu).visible).is_false()
+	assert_object(star_map.get_current()).is_same(sol)
 
 
 # Through Input alone, at the window's base size, where its pixels are the viewport's.

@@ -128,7 +128,8 @@ func _travel(pick_up: BossPickUp, jumps: bool) -> void:
 	await chart.closed
 	await bus.docked
 	await travel.open()
-	_click((find_child("CloseStarChart") as Button).get_global_rect().get_center())
+	var close := find_child("ChartCloseButton").find_child("Button") as Button
+	_click(close.get_global_rect().get_center())
 	await chart.closed
 
 
