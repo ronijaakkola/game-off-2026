@@ -1,4 +1,4 @@
-extends "res://tools/text_desk/order_builder.gd"
+extends "res://tools/text_desk/late_order.gd"
 ## The text desk's running order: every text the player reads, in sections in the order
 ## a run meets them, each with the stage that shows it as the game does. Text that comes
 ## at no fixed moment, such as what a passenger is doing, has its own sections after the
@@ -19,9 +19,6 @@ const LOADING := "res://core/scene_flow/loading_card.gd"
 const TUTORIAL_CALL := "res://game/tutorial/tutorial_call.gd"
 const TUTORIAL_CARDS := "res://game/tutorial/tutorial_cards.gd"
 const TUTORIAL_RIDE := "res://game/tutorial/tutorial_ride.gd"
-const FIRST_SHIFT := "res://game/goals/first_shift_call.gd"
-const GOAL_PANEL := "res://game/goals/goal_panel.gd"
-const GOALS_MET := "res://game/goals/goals_met_call.gd"
 const MECHANIC := "res://game/research/mechanic_call.gd"
 const RESEARCH_GUIDE := "res://game/research/research_guide.gd"
 const QUEST_GIVER := "res://game/quests/quest_giver.gd"
@@ -29,24 +26,49 @@ const VIP_CALLS := "res://game/quests/vip_calls.gd"
 const NOTICE := "res://game/solar_system/notice.gd"
 const NOTICES := "res://game/solar_system/notice_stack.gd"
 const HEAT := "res://game/solar_system/heat_warning.gd"
-const PROGRESSION := "res://game/solar_system/progression.gd"
 const TREES := "res://game/research/trees/%s_tree.tres"
 const HAPPINESS := "res://game/passengers/happiness_cause.gd"
 const PASSENGER_TYPE := "res://game/passengers/passenger_type.gd"
 
-## A quest's file, what its lines are called there, and who says them.
+## A quest's file, what its lines are called there, who says them, and how its
+## transmission asks: the key of what it asks (in the quest's file) and what the stage needs
+## to show it, as whether a planet's name follows.
 const QUESTS: Array[Array] = [
-	["errand", ["LINES"], "passenger"],
-	["errand", ["BUSINESS_LINES"], "business"],
-	["express", ["LINES"], "passenger"],
-	["flyby", ["LINES"], "passenger"],
-	["warp", ["LINES"], "passenger"],
-	["photo_stop", ["PHOTO_LINES"], "business"],
-	["rock_ride", ["LINES"], "business"],
-	["sauna", ["LINES"], "business"],
-	["rescue", ["LINES", "RETURNING_LINES"], "castaway"],
-	["hop", ["HOP_LINES", "HOP_RETURNING_LINES"], "castaway"],
-	["vip_tour", ["LINES"], "vip"],
+	["errand", ["LINES"], "passenger", "get_ask", {}],
+	["errand", ["BUSINESS_LINES"], "business", "get_ask", {}],
+	["express", ["LINES"], "passenger", "get_transmission", {}],
+	["flyby", ["LINES"], "passenger", "get_ask", {}],
+	["warp", ["LINES"], "passenger", "get_ask", {planet = false}],
+	["photo_stop", ["PHOTO_LINES"], "business", "get_ask", {}],
+	["rock_ride", ["LINES"], "business", "get_ask", {planet = false}],
+	["sauna", ["LINES"], "business", "get_ask", {planet = false}],
+	["rescue", ["LINES", "RETURNING_LINES"], "castaway", "get_ask", {}],
+	["hop", ["HOP_LINES", "HOP_RETURNING_LINES"], "castaway", "get_ask", {planet = false}],
+	[
+		"window_hop",
+		["WINDOW_LINES", "WINDOW_RETURNING_LINES"],
+		"castaway",
+		"get_ask",
+		{condition = "get_condition"},
+	],
+	["bump", ["BUMP_LINES", "BUMP_RETURNING_LINES"], "castaway", "ASK", {planet = false}],
+	["vip_tour", ["LINES"], "vip", "get_ask#2", {wait = "2:00", stops = true}],
+]
+## The passenger types that ask quests, each with what they say once it is answered.
+const QUEST_ASKERS: Array[String] = ["commuter", "business", "vip"]
+## What a passenger is up to on board, as each type's resource lists it.
+const ACTIVITY_LINES: Array[String] = [
+	"idle_lines",
+	"sleep_lines",
+	"watch_lines",
+	"stop_lines",
+	"late_lines",
+	"overheat_lines",
+	"docked_lines",
+]
+const TYPES := "res://game/passengers/types/%s.tres"
+const PASSENGER_TYPES: Array[String] = [
+	"commuter", "business", "vip", "boss", "boss_briefcase", "boss_bowtie", "boss_dressed"
 ]
 
 
@@ -63,7 +85,9 @@ func build() -> Array[Section]:
 	_add_quests()
 	_add_research()
 	_add_promotion()
+	_add_ending()
 	_add_menus()
+	_add_names()
 	add_rest()
 	return _sections
 
@@ -81,6 +105,11 @@ func _add_start() -> void:
 			{title = ["res://shared/level_art/level_%d.tres" % level, "resource/title"]}
 		)
 	all(LOADING, "TIPS/", "label", {width = 360})
+	one("Tip: saving", "label", {text = [LOADING, "SAVE_TIP"]}, {width = 360})
+	for level: int in [1, 2, 3]:
+		all(
+			"res://shared/level_art/level_%d.tres" % level, "resource/tips/", "label", {width = 360}
+		)
 	all(LOADING, "show_", "label")
 
 
@@ -204,6 +233,9 @@ func _add_passengers() -> void:
 	)
 	all(PASSENGER_TYPE, "idle_lines/", "label", {width = 150})
 	all(PASSENGER_TYPE, "docked_lines/", "label", {width = 150})
+	for type: String in PASSENGER_TYPES:
+		for lines: String in ACTIVITY_LINES:
+			all(TYPES % type, "resource/%s/" % lines, "label", {width = 150})
 	for need: String in ["snack", "drink"]:
 		all("res://game/passengers/needs/%s.tres" % need, "resource/", "label", {width = 150})
 	for amenity: String in ["food_dispenser", "serving_robots"]:
@@ -260,7 +292,15 @@ func _add_passengers() -> void:
 func _add_hints() -> void:
 	section("6. Feature hints, as the player meets each")
 	for hint: String in [
-		"business", "returning", "quests", "heat_zone", "asteroid_field", "warp_drive", "vip"
+		"requests",
+		"drinks",
+		"business",
+		"returning",
+		"quests",
+		"heat_zone",
+		"asteroid_field",
+		"warp_drive",
+		"vip",
 	]:
 		hint(hint)
 
@@ -269,14 +309,23 @@ func _add_quests() -> void:
 	section("7. Quests: passengers calling")
 	for quest: Array in QUESTS:
 		var path := "res://game/quests/%s_quest.gd" % quest[0]
+		var options: Dictionary = quest[4]
 		for lines: String in quest[1]:
 			for key: String in keys(path, lines + "/"):
-				var roles := {text = [path, key], quest = [path, "get_ask"]}
-				var title := "%s (%s) %s" % [str(quest[0]).capitalize(), quest[2], key.get_file()]
-				one(title, "transmission", roles, {caller = quest[2]})
-		all(path, "get_ask#", "label")
-		all(path, "get_transmission", "label")
-		all("res://game/goals/%s_goal.gd" % quest[0], "get_text", "label", {width = 200})
+				var roles := {text = [path, key], quest = [path, quest[3]]}
+				if options.has("condition"):
+					roles.condition = [path, options.condition]
+				var returning := "returning " if lines.contains("RETURNING") else ""
+				var title := (
+					"%s (%s) %s%s"
+					% [str(quest[0]).capitalize(), quest[2], returning, key.get_file()]
+				)
+				one(title, "transmission", roles, options.merged({caller = quest[2]}))
+		# What it asks on the goal panel, and its goal's lines, once for a quest listed twice.
+		if quest[0] != QUESTS[(QUESTS.find(quest) + 1) % QUESTS.size()][0]:
+			all(path, "get_ask", "label")
+			all(path, "get_transmission", "label")
+			goal("res://game/goals/%s_goal.gd" % quest[0])
 	one("VIP: unknown caller", "label", {text = [VIP_CALLS, "UNKNOWN_NAME"]})
 	one("VIP: waiting marker", "tooltip", {title = [VIP_CALLS, "MARKER_LINE"]})
 	hint("quests")
@@ -289,6 +338,9 @@ func _add_quests() -> void:
 		{text = [QUEST_GIVER, "_on_goal_failed"]},
 		{kind = "warning"}
 	)
+	for type: String in QUEST_ASKERS:
+		for lines: String in ["quest_declined_lines", "quest_failed_lines", "quest_done_lines"]:
+			all(TYPES % type, "resource/%s/" % lines, "label", {width = 150})
 
 
 func _add_research() -> void:
@@ -323,92 +375,8 @@ func _add_research() -> void:
 	)
 
 
-func _add_promotion() -> void:
-	section("9. Promotion and the next star systems")
-	one(
-		"The Boss's promotion",
-		"transmission",
-		{
-			caller = [GOALS_MET, "CALLER"],
-			opening = [GOALS_MET, "TEXT"],
-			text = [GOALS_MET, "OFFER"],
-			decline = [GOALS_MET, "STAY_ANSWER"],
-			accept = [GOALS_MET, "JUMP_ANSWER"]
-		},
-		{caller = "boss"}
-	)
-	one(
-		"The Boss's promotion, left ringing",
-		"transmission",
-		{
-			caller = [GOALS_MET, "CALLER"],
-			opening = [GOALS_MET, "UNANSWERED_TEXT"],
-			text = [GOALS_MET, "OFFER"],
-			decline = [GOALS_MET, "STAY_ANSWER"],
-			accept = [GOALS_MET, "JUMP_ANSWER"]
-		},
-		{caller = "boss", mood = "annoyed"}
-	)
-	one("Promoted", "label", {text = [GOAL_PANEL, "PROMOTED_HEADER"]})
-	one("Jump card", "label", {text = ["res://game/goals/jump_card.gd", "LEVEL"]}, {button = true})
-	hint("jump")
-	one(
-		"Lyra: the Boss on arrival",
-		"transmission",
-		{
-			caller = [FIRST_SHIFT, "CALLER"],
-			text = [SYSTEMS % "lyra", "node:./arrival_call"],
-			decline = [FIRST_SHIFT, "ANSWERS/0"],
-			accept = [FIRST_SHIFT, "ANSWERS/1"]
-		},
-		{caller = "boss", alike = true}
-	)
-	planets("lyra")
-	one(
-		"Lyra: the Boss's promotion",
-		"transmission",
-		{
-			caller = [GOALS_MET, "CALLER"],
-			opening = [GOALS_MET, "TEXT"],
-			text = [SYSTEMS % "lyra", "node:./promotion_call"],
-			decline = [GOALS_MET, "STAY_ANSWER"],
-			accept = [GOALS_MET, "JUMP_ANSWER"]
-		},
-		{caller = "boss"}
-	)
-	one(
-		"Sol: the Boss on arrival",
-		"transmission",
-		{
-			caller = [FIRST_SHIFT, "CALLER"],
-			text = [SYSTEMS % "sol", "node:./arrival_call"],
-			decline = [FIRST_SHIFT, "ANSWERS/0"],
-			accept = [FIRST_SHIFT, "ANSWERS/1"]
-		},
-		{caller = "boss", alike = true}
-	)
-	planets("sol")
-	all(
-		"res://game/solar_system/dock_panel.tscn",
-		"node:Card/Clip/Content/AbandonedMessage",
-		"label"
-	)
-	one(
-		"The Boss joins every system",
-		"transmission",
-		{
-			caller = [GOALS_MET, "CALLER"],
-			opening = [GOALS_MET, "TEXT"],
-			text = [GOALS_MET, "JOIN_OFFER"],
-			accept = [GOALS_MET, "JOIN_ANSWER"]
-		},
-		{caller = "boss"}
-	)
-	one("Every system joined", "notice", {text = [PROGRESSION, "JOINED"]})
-
-
 func _add_menus() -> void:
-	section("10. Menus (any time)")
+	section("11. Menus (any time)")
 	all("res://ui/pause_menu/pause_menu.tscn", "node:", "label", {button = true})
 	all("res://ui/settings/settings_menu.tscn", "node:", "label")
 	all("res://ui/controls/controls_screen.tscn", "node:", "label")
@@ -418,3 +386,15 @@ func _add_menus() -> void:
 	all("res://ui/credits/credits_screen.tscn", "node:", "label")
 	all("res://ui/guide_card/guide_card.tscn", "node:Pad/Rows/Header", "label")
 	all("res://ui/guide_card/guide_card.tscn", "node:Pad/Rows/Footer", "label", {button = true})
+
+
+func _add_names() -> void:
+	section("12. Passenger types, names and titles")
+	one("The castaway", "label", {text = ["res://game/capsules/castaway.gd", "NAME"]})
+	for type: String in PASSENGER_TYPES:
+		var path := TYPES % type
+		one("Type: %s" % type, "label", {text = [path, "resource/display_name"]})
+		if _store.has(path, "resource/description"):
+			one("Badge: %s" % type, "tooltip", {text = [path, "resource/description"]})
+		all(path, "resource/titles/", "label")
+		all(path, "resource/names/", "label")
