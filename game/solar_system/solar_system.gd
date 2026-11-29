@@ -355,6 +355,7 @@ func _start_passengers() -> void:
 	cabin.unloaded.connect(func() -> void: bus.unloading = false)
 	cabin.stop_finished.connect(_on_stop_finished)
 	(%PassengerPanel as PassengerPanel).cabin = cabin
+	(%PassengerPanel as PassengerPanel).traits = bus.get_stats().get_traits()
 	cabin.follow(bus.get_stats())
 	(%FuelPump as FuelPump).ledger = _ledger
 	var saver := %GameSaver as GameSaver

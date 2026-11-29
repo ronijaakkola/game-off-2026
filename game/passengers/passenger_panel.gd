@@ -17,8 +17,8 @@ extends MarginContainer
 ## out of the old group, then slides back in at the bottom of the new one, its place there
 ## opening as the old one folds. While
 ## [member arrivals_held], as in the tutorial while the panel itself comes in, a passenger
-## who boards slides in only once it is let go. Without [member kicks_allowed], no card
-## offers a kick, and The Boss's card never does.
+## who boards slides in only once it is let go. Without [member kicks_allowed], which
+## follows the bus's Airlock, no card offers a kick, and The Boss's card never does.
 
 const CARD := preload("res://game/passengers/passenger_card.tscn")
 const GROUP := preload("res://game/passengers/destination_group.tscn")
@@ -68,8 +68,19 @@ var arrivals_held := false:
 		for passenger: Passenger in held:
 			_on_boarded(passenger)
 
+## The bus's traits: the cards offer the kick while it has an Airlock
+## ([constant BusTraits.Type.AIRLOCK]), as [member kicks_allowed] follows.
+var traits: BusTraits:
+	set(value):
+		if traits:
+			traits.changed.disconnect(_on_trait_changed)
+		traits = value
+		if traits:
+			traits.changed.connect(_on_trait_changed)
+		kicks_allowed = traits != null and traits.has(BusTraits.Type.AIRLOCK)
+
 ## Whether the cards offer to kick their passenger off. The Boss's never does.
-var kicks_allowed := true:
+var kicks_allowed := false:
 	set(value):
 		kicks_allowed = value
 		for passenger: Passenger in _cards:
@@ -229,6 +240,11 @@ func _on_delivered(passenger: Passenger, _payout: int) -> void:
 		card.show_rating(passenger.get_rating())
 		card.leave()
 		_show_counts()
+
+
+func _on_trait_changed(type: BusTraits.Type) -> void:
+	if type == BusTraits.Type.AIRLOCK:
+		kicks_allowed = traits.has(type)
 
 
 func _is_kickable(passenger: Passenger) -> bool:

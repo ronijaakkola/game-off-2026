@@ -251,6 +251,27 @@ func test_with_kicks_off_a_hovered_card_offers_no_kick() -> void:
 	assert_int(kick.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
 
 
+func test_a_card_offers_the_kick_once_the_bus_has_an_airlock() -> void:
+	var runner := scene_runner(SCENE)
+	var traits := BusTraits.new()
+	(runner.scene() as PassengerPanel).traits = traits
+	_cabin(runner).board(_passenger(auto_free(Planet.new()), 1000.0))
+	await runner.simulate_frames(30, 30)
+	var panel := runner.find_child("Panel") as Control
+	runner.simulate_mouse_move(panel.get_global_rect().get_center())
+	await runner.await_input_processed()
+	await runner.simulate_frames(20, 20)
+	var kick := runner.find_child("KickButton") as Control
+	# No Airlock yet: the pointer on the card shows nothing.
+	assert_float(kick.modulate.a).is_equal(0.0)
+
+	traits.add(BusTraits.Type.AIRLOCK)
+	await runner.simulate_frames(20, 20)
+
+	assert_float(kick.modulate.a).is_equal(1.0)
+	assert_int(kick.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
+
+
 func test_the_boss_s_card_offers_no_kick() -> void:
 	var runner := scene_runner(SCENE)
 	_cabin(runner).board(BossPassenger.create(auto_free(Planet.new())))

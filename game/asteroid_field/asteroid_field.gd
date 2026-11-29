@@ -6,9 +6,7 @@ extends Node3D
 ## stopping dead, and every [member bump_seconds] a rock knocks it: everyone on board takes
 ## a shock of [member bump_shock] ([method Cabin.bump], which lifts a rock lover instead) and
 ## is thrown about in their seat, the bus rocks and the camera shakes. Holding still among
-## them, or towed, costs nothing. With Shock absorbers the bus flies among them at
-## [member absorbed_speed] and each shock is [member absorbed_share] as big. Put it at the
-## star's centre.
+## them, or towed, costs nothing. Put it at the star's centre.
 ##
 ## The rocks are two MultiMeshes, big rocks and pebbles, each one draw call, built at load
 ## from [RockMesh] shapes, so there is nothing to model and nothing to update per frame but
@@ -53,10 +51,6 @@ const LIGHTEST_BUMP := 0.35
 @export_range(0.1, 10.0, 0.05) var bump_seconds := 0.8
 ## How much happiness each bump takes from everyone on board.
 @export_range(-50.0, 0.0, 0.5) var bump_shock := -1.0
-## With Shock absorbers, the fastest the bus flies among the rocks, and the share of
-## [member bump_shock] each bump takes.
-@export_range(0.05, 5.0, 0.05) var absorbed_speed := 0.6
-@export_range(0.0, 1.0, 0.05) var absorbed_share := 0.5
 ## How hard the hardest bump throws the passengers about and rocks the bus, in units a
 ## second, each second, from one side or the other. Each bump is a third of that or more.
 @export_range(0.0, 3.5, 0.1) var bump_jolt := 3.0
@@ -167,7 +161,7 @@ func _ride(delta: float) -> void:
 		if quick_text:
 			quick_text.show_text(ROUGH_RIDE, ALERT, BusQuickText.Kind.LOSS)
 		entered_rocks.emit()
-	_cap = move_toward(_cap, absorbed_speed if _absorbs() else rough_speed, brake * delta)
+	_cap = move_toward(_cap, rough_speed, brake * delta)
 	bus.speed_cap = minf(bus.speed_cap, _cap)
 	_until_bump -= delta
 	if _until_bump <= 0.0:
@@ -177,7 +171,7 @@ func _ride(delta: float) -> void:
 
 func _bump() -> void:
 	if cabin:
-		cabin.bump(bump_shock * (absorbed_share if _absorbs() else 1.0))
+		cabin.bump(bump_shock)
 	# From one side or the other, a light knock or a hard one.
 	var strength := randf_range(LIGHTEST_BUMP, 1.0)
 	var side := strength * (1.0 if randf() < 0.5 else -1.0)
@@ -189,8 +183,3 @@ func _bump() -> void:
 		var volume := remap(strength, LIGHTEST_BUMP, 1.0, light_bump_volume, 1.0)
 		Audio.play_sfx(bump_sounds.pick_random(), bump_pitch_jitter, volume)
 	bumped.emit()
-
-
-# Whether the bus has Shock absorbers.
-func _absorbs() -> bool:
-	return bus.get_stats().get_traits().has(BusTraits.Type.SHOCK_ABSORBERS)
