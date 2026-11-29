@@ -2,38 +2,38 @@ class_name BusShield
 extends Node3D
 ## The bus's shield, which the Heat shielding upgrade fits
 ## ([constant BusTraits.Type.HEAT_SHIELD]). Raised ([method raise]), a pale bubble closes
-## round the bus for [constant UP_SECONDS] ([constant CAPACITOR_UP_SECONDS] with Shield
-## capacitors, [constant BusTraits.Type.SHIELD_CAPACITORS]): while it is up the star heats
-## the bus not at all ([HeatZone]), and with Asteroid shielding ([method keeps_rocks_off])
-## rocks neither slow it nor knock it ([AsteroidField]). Then it drops, and
-## can't be raised again for [constant COOLDOWN_SECONDS]
-## ([constant CAPACITOR_COOLDOWN_SECONDS]). Its last seconds up, the bubble flickers, so the
-## player sees it is about to go; under Reduce motion it only dims.
+## round the bus and stays until it is lowered ([method lower]) or the tank runs dry: while
+## it is up only [constant HEAT_LEFT] of the star's heat reaches the bus ([HeatZone]), and
+## with Asteroid shielding ([method keeps_rocks_off]) rocks neither slow it nor knock it
+## ([AsteroidField]). While it is up, flying burns [constant UP_BURN] times the fuel, and
+## more while it wards something off ([method ward_off]): [constant HEAT_BURN] times the
+## heat, [constant ROCKS_BURN] times the rocks, the larger when it wards off both. At rest
+## the bus burns nothing, so it costs nothing docked.
 
-## Seconds the shield stays up once raised.
-const UP_SECONDS := 6.0
-## Seconds after it drops before it can be raised again.
-const COOLDOWN_SECONDS := 30.0
-## The same two with Shield capacitors.
-const CAPACITOR_UP_SECONDS := 9.0
-const CAPACITOR_COOLDOWN_SECONDS := 20.0
+## What the shield keeps off the bus.
+enum Ward { HEAT, ROCKS }
+
+## The share of the star's heat that still reaches the bus while the shield is up.
+const HEAT_LEFT := 0.25
+## The fuel burnt flying, as a multiple of the usual, while the shield is up, while it
+## keeps the heat off, and while it keeps the rocks off.
+const UP_BURN := 1.25
+const HEAT_BURN := 2.5
+const ROCKS_BURN := 4.0
 ## How far the bubble reaches from the bus's middle, and how flat it is on the orbit plane.
 const RADIUS := 0.75
 const FLATTEN := 0.6
 ## Seconds the bubble takes to close round the bus, and to open as the shield drops.
 const GROW_SECONDS := 0.2
 const FADE_SECONDS := 0.35
-## Its last seconds up, the bubble flickers this many times a second.
-const FLICKER_FROM := 1.5
-const FLICKER_RATE := 6.0
 const SHADER := preload("res://game/bus/bus_shield.gdshader")
 
-## The bus it is on.
+## The bus it is on, whose tank it burns.
 @export var bus: FrameshiftBus
 
-# Seconds the shield stays up, and seconds until it can be raised again.
-var _up_left := 0.0
-var _cooldown_left := 0.0
+var _up := false
+# The last process frame each Ward said the shield kept it off, -1 for never.
+var _warded_frames: Dictionary[Ward, int] = {Ward.HEAT: -1, Ward.ROCKS: -1}
 # The bubble's material, held from the start so its shader compiles under the loading card.
 var _material := ShaderMaterial.new()
 # Made in _ready, so a shield that never enters the tree leaves nothing behind.
@@ -57,17 +57,14 @@ func _ready() -> void:
 	add_child(_bubble)
 
 
-func _process(delta: float) -> void:
-	if _up_left > 0.0:
-		_up_left = maxf(_up_left - delta, 0.0)
-		if _up_left == 0.0:
-			_cooldown_left = (CAPACITOR_COOLDOWN_SECONDS if _has_capacitors() else COOLDOWN_SECONDS)
-			_drop_bubble()
-	elif _cooldown_left > 0.0:
-		_cooldown_left = maxf(_cooldown_left - delta, 0.0)
+func _process(_delta: float) -> void:
+	if _up:
+		var tank := bus.get_fuel_tank()
+		tank.burn_scale = get_burn_scale()
+		if tank.is_empty():
+			lower()
 	if _bubble.visible and bus:
 		_bubble.global_position = bus.global_position
-		ShaderValues.show(_material, &"flicker", _flicker())
 
 
 ## Whether the bus has a shield: Heat shielding is researched.
@@ -77,7 +74,28 @@ func is_fitted() -> bool:
 
 ## Whether the shield is up now, keeping out the star's heat.
 func is_up() -> bool:
-	return _up_left > 0.0
+	return _up
+
+
+## Says the shield keeps [param ward] off the bus this frame, so flying burns more fuel.
+## Whatever it wards off says so every frame it does.
+func ward_off(ward: Ward) -> void:
+	_warded_frames[ward] = Engine.get_process_frames()
+
+
+## Whether it is up and kept [param ward] off the bus this frame or the last, whichever of
+## the two processes first.
+func is_warding(ward: Ward) -> bool:
+	return _up and _warded_frames[ward] >= Engine.get_process_frames() - 1
+
+
+## The fuel burnt flying now, as a multiple of the usual: 1 with the shield down.
+func get_burn_scale() -> float:
+	if not _up:
+		return 1.0
+	if is_warding(Ward.ROCKS):
+		return ROCKS_BURN
+	return HEAT_BURN if is_warding(Ward.HEAT) else UP_BURN
 
 
 ## Whether it keeps the rocks' knocks out too while it is up: Asteroid shielding is
@@ -86,16 +104,24 @@ func keeps_rocks_off() -> bool:
 	return bus != null and bus.get_stats().get_traits().has(BusTraits.Type.ASTEROID_SHIELD)
 
 
-## Whether it can be raised now: fitted, down and cooled down.
+## Whether it can be raised now: fitted, down, and with fuel in the tank to burn.
 func is_ready() -> bool:
-	return is_fitted() and _up_left == 0.0 and _cooldown_left == 0.0
+	return is_fitted() and not _up and not bus.get_fuel_tank().is_empty()
+
+
+## Raises the shield if it is down, lowers it if it is up.
+func toggle() -> void:
+	if _up:
+		lower()
+	else:
+		raise()
 
 
 ## Raises the shield, if it is ready.
 func raise() -> void:
 	if not is_ready():
 		return
-	_up_left = CAPACITOR_UP_SECONDS if _has_capacitors() else UP_SECONDS
+	_up = true
 	_bubble.global_position = bus.global_position
 	_bubble.visible = true
 	if _look:
@@ -107,11 +133,12 @@ func raise() -> void:
 	_look.tween_method(_show_opacity, 0.0, 1.0, GROW_SECONDS)
 
 
-func _has_capacitors() -> bool:
-	return bus != null and bus.get_stats().get_traits().has(BusTraits.Type.SHIELD_CAPACITORS)
-
-
-func _drop_bubble() -> void:
+## Lowers the shield, if it is up.
+func lower() -> void:
+	if not _up:
+		return
+	_up = false
+	bus.get_fuel_tank().burn_scale = 1.0
 	if _look:
 		_look.kill()
 	_look = create_tween().set_parallel().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
@@ -123,13 +150,3 @@ func _drop_bubble() -> void:
 
 func _show_opacity(value: float) -> void:
 	_material.set_shader_parameter(&"opacity", value)
-
-
-# How much the bubble dims now, from 0 to 1: nothing until its last FLICKER_FROM seconds,
-# then a flicker, or under Reduce motion a steady dimming.
-func _flicker() -> float:
-	if _up_left <= 0.0 or _up_left > FLICKER_FROM:
-		return 0.0
-	if Settings.reduce_motion:
-		return 0.5 * (1.0 - _up_left / FLICKER_FROM)
-	return 0.5 + 0.5 * sin(TAU * FLICKER_RATE * _up_left)

@@ -7,8 +7,9 @@ extends Node3D
 ## a shock of [member bump_shock] and gets over it slowly for [member shaken_seconds]
 ## ([method Cabin.bump], which lifts a rock lover instead), and is thrown about in their
 ## seat, the bus rocks and the camera shakes. Holding still among them, or towed, costs
-## nothing, and so does flying among them with the bus's [member shield] up and keeping the
-## rocks off: they neither slow it nor knock it. Put it at the star's centre.
+## nothing. With the bus's [member shield] up and keeping the rocks off, they neither slow
+## it nor knock it, and the field tells the shield so, which burns more fuel for it. Put it
+## at the star's centre.
 ##
 ## The rocks are two MultiMeshes, big rocks and pebbles, each one draw call, built at load
 ## from [RockMesh] shapes, so there is nothing to model and nothing to update per frame but
@@ -172,6 +173,7 @@ func _ride(delta: float) -> void:
 	if _shielded():
 		# The shield keeps the rocks off: they neither slow nor knock the bus. Should it
 		# drop among them, the bus brakes in from top speed and the next knock comes then.
+		shield.ward_off(BusShield.Ward.ROCKS)
 		if bus.speed_cap == _cap:
 			bus.speed_cap = INF
 		_cap = bus.get_stats().get_stat(BusStats.Type.MAX_SPEED).get_value()

@@ -180,7 +180,7 @@ func test_the_temperature_label_shortens_beside_both_small_keys_so_the_gauges_ma
 	assert_float(temperature.size.x).is_equal(fuel.size.x)
 
 
-func test_pressing_the_shield_key_raises_the_shield_and_latches_the_key() -> void:
+func test_the_shield_key_raises_the_shield_and_latches_and_again_lowers_it() -> void:
 	var runner := scene_runner(SCENE)
 	await runner.simulate_frames(2)
 	var bus := runner.find_child("Bus") as FrameshiftBus
@@ -193,16 +193,24 @@ func test_pressing_the_shield_key_raises_the_shield_and_latches_the_key() -> voi
 	assert_bool(key.up).is_false()
 	assert_bool(key.disabled).is_false()
 
+	await _click(runner, key)
+	assert_bool(shield.is_up()).is_true()
+	assert_bool(key.up).is_true()
+	# It stays on, so a second press can lower the shield.
+	assert_bool(key.disabled).is_false()
+
+	await _click(runner, key)
+	assert_bool(shield.is_up()).is_false()
+	assert_bool(key.up).is_false()
+
+
+func _click(runner: GdUnitSceneRunner, key: Control) -> void:
 	runner.set_mouse_position(key.get_global_rect().get_center())
 	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
 	await runner.await_input_processed()
 	runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
 	await runner.await_input_processed()
 	await runner.simulate_frames(2)
-
-	assert_bool(shield.is_up()).is_true()
-	assert_bool(key.up).is_true()
-	assert_bool(key.disabled).is_true()
 
 
 func _text(runner: GdUnitSceneRunner, label: String) -> String:

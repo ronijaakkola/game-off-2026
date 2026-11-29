@@ -1,9 +1,9 @@
 class_name ShieldKey
 extends BusKey
-## The Shield key in the bus bar, a small [BusKey] with a lamp under its symbol. The bus
-## status sets what it shows: while the shield is [member up] the key stays down and the
-## lamp is lit in the shield's pale blue; disabled, as while the shield cools down, the cap
-## and the symbol are dim.
+## The Shield key in the bus bar, a small [BusKey] with a lamp under its symbol, that
+## toggles the shield. The bus status sets what it shows: while the shield is [member up]
+## the key stays down and the lamp is lit in the shield's pale blue; disabled, as with the
+## tank empty, the cap and the symbol are dim.
 
 const LAMP_SIZE := Vector2(10.0, 3.0)
 const LAMP_GAP := 3.0

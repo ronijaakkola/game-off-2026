@@ -211,7 +211,7 @@ unique_name_in_owner = true
 layout_mode = 0
 target = NodePath("..")
 title = "Shield"
-sentence = "For a few seconds, the star can't heat the bus."
+sentence = "While up, the star heats the bus far less. Flying burns more fuel."
 side = 1
 
 [node name="HonkKey" type="Button" parent="BusBar/Row/Controls" unique_id=1020392020]

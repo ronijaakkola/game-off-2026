@@ -34,8 +34,8 @@ const SCRAMBLE_STEP := 0.09
 const TEMPERATURE := "Temperature"
 const TEMPERATURE_SHORT := "Temp"
 ## What the Shield key's tooltip says, and says once the shield keeps the rocks off too.
-const SHIELD_TIP := "For a few seconds, the star can't heat the bus."
-const SHIELD_ROCKS_TIP := "For a few seconds, the star can't heat the bus and rocks can't knock it."
+const SHIELD_TIP := "While up, the star heats the bus far less. Flying burns more fuel."
+const SHIELD_ROCKS_TIP := "While up, less heat and no rocks reach the bus. Flying burns more fuel."
 
 ## The bus whose status it shows.
 @export var bus: FrameshiftBus:
@@ -46,7 +46,8 @@ const SHIELD_ROCKS_TIP := "For a few seconds, the star can't heat the bus and ro
 
 ## The bus's horn, which the Honk key sounds. Without one, the key never shows.
 @export var horn: BusHorn
-## The bus's shield, which the Shield key raises. Without one, the key never shows.
+## The bus's shield, which the Shield key raises and lowers. Without one, the key never
+## shows.
 @export var shield: BusShield
 
 # Whether the bus waited to leave last frame, to pop the key up the moment it does.
@@ -126,8 +127,8 @@ func _show() -> void:
 	var shield_key := %ShieldKey as ShieldKey
 	shield_key.visible = shield != null and shield.is_fitted()
 	if shield_key.visible:
-		shield_key.disabled = not shield.is_ready()
 		shield_key.up = shield.is_up()
+		shield_key.disabled = not (shield_key.up or shield.is_ready())
 		var tip := %ShieldTooltip as Tooltip
 		var sentence := SHIELD_ROCKS_TIP if shield.keeps_rocks_off() else SHIELD_TIP
 		if tip.sentence != sentence:
@@ -226,4 +227,4 @@ func _on_honk_key_button_down() -> void:
 
 func _on_shield_key_button_down() -> void:
 	if shield:
-		shield.raise()
+		shield.toggle()
