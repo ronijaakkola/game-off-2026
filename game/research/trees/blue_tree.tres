@@ -175,12 +175,12 @@ column = 4
 [sub_resource type="Resource" id="Resource_slingshot"]
 script = ExtResource("2_upgrade")
 title = "Slingshot"
-description = "Driving past planet's gravitational field give the bus a speed boost.
-NOT IMPLEMENTED"
+description = "Flying near a planet, leaving or passing it, the bus flies 40% faster, fading over 4 s once it is clear."
 icon = ExtResource("31_placeholder")
 credits = 1100
 points = 14
 requires = Array[Resource]([SubResource("Resource_efficient_burn"), SubResource("Resource_heat_shielding")])
+traits = Array[int]([26])
 tier = 4
 column = 1
 

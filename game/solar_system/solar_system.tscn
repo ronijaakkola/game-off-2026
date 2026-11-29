@@ -102,6 +102,7 @@
 [ext_resource type="Script" uid="uid://cwo330k58mjv6" path="res://game/feature_hints/gate_mover_hint.gd" id="gate_mover_hint"]
 [ext_resource type="Resource" uid="uid://be5jdsgim3cu2" path="res://game/passengers/needs/drink.tres" id="need_drink"]
 [ext_resource type="Resource" uid="uid://luqs0adq8oj6" path="res://game/passengers/needs/snack.tres" id="need_snack"]
+[ext_resource type="Script" uid="uid://ch6qu6a3r2qif" path="res://game/bus/slingshot.gd" id="slingshot"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_heat_zone"]
 render_priority = -2
@@ -704,6 +705,11 @@ bus = NodePath("../Bus")
 waiting = NodePath("../WaitingPassengers")
 star_map = NodePath("../StarMap")
 quick_text = NodePath("../Hud/BusQuickText")
+
+[node name="Slingshot" type="Node" parent="." unique_id=60200741 node_paths=PackedStringArray("bus", "star_map")]
+script = ExtResource("slingshot")
+bus = NodePath("../Bus")
+star_map = NodePath("../StarMap")
 
 [node name="SystemJump" parent="." unique_id=380382441 node_paths=PackedStringArray("bus", "rig", "hud") instance=ExtResource("119_jump")]
 unique_name_in_owner = true
