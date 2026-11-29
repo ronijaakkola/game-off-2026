@@ -68,6 +68,8 @@ enum Type {
 	HONK = 24,
 	## Docked, the player can move the star system's pair of warp gates ([GateMover]).
 	GATE_MOVER = 25,
+	## Flying near a planet, the bus flies faster for a while ([Slingshot]).
+	SLINGSHOT = 26,
 }
 
 # How many times each trait the bus has was added and not yet taken out.
