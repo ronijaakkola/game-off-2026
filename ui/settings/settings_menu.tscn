@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://dxo3qfdhj8t17" path="res://ui/icons/rotate_ccw.svg" id="9_reset"]
 [ext_resource type="Texture2D" uid="uid://dbbhejvffjis7" path="res://ui/icons/slider_notch.svg" id="10_notch"]
 [ext_resource type="PackedScene" uid="uid://buwt7muuiolkm" path="res://ui/tooltip/tooltip.tscn" id="10_tooltip"]
+[ext_resource type="Texture2D" uid="uid://c4wc5owrqvxse" path="res://shared/icons/flag.svg" id="11_flag"]
 
 [node name="SettingsMenu" type="Control" unique_id=432771015]
 layout_mode = 3
@@ -214,7 +215,6 @@ layout_mode = 2
 size_flags_vertical = 4
 
 [node name="EdgeScrollRow" type="HBoxContainer" parent="Margin/Column/Cards/ComfortCard/Rows" unique_id=341330043]
-unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 16
 
@@ -238,27 +238,6 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="ShowFpsRow" type="HBoxContainer" parent="Margin/Column/Cards/ComfortCard/Rows" unique_id=1776265917]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="Text" type="VBoxContainer" parent="Margin/Column/Cards/ComfortCard/Rows/ShowFpsRow" unique_id=1775388638]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 3
-alignment = 1
-
-[node name="Label" type="Label" parent="Margin/Column/Cards/ComfortCard/Rows/ShowFpsRow/Text" unique_id=1067039927]
-layout_mode = 2
-theme_type_variation = &"RowLabel"
-text = "Show FPS"
-
-[node name="ShowFps" type="CheckButton" parent="Margin/Column/Cards/ComfortCard/Rows/ShowFpsRow" unique_id=1366501193]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 4
-
 [node name="DataCard" type="PanelContainer" parent="Margin/Column/Cards" unique_id=544534340]
 unique_name_in_owner = true
 material = ExtResource("3_glass")
@@ -268,6 +247,26 @@ theme_type_variation = &"SheetPanel"
 [node name="Rows" type="VBoxContainer" parent="Margin/Column/Cards/DataCard" unique_id=1525261646]
 layout_mode = 2
 theme_override_constants/separation = 10
+
+[node name="Heading" type="HBoxContainer" parent="Margin/Column/Cards/DataCard/Rows" unique_id=1701978473]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DataHeadingIcon" type="TextureRect" parent="Margin/Column/Cards/DataCard/Rows/Heading" unique_id=1479323119]
+unique_name_in_owner = true
+self_modulate = Color(0.957, 0.945, 1, 0.651)
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("11_flag")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DataHeading" type="Label" parent="Margin/Column/Cards/DataCard/Rows/Heading" unique_id=1609788802]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+text = "Data and progress"
 
 [node name="ShareGameplayDataRow" type="HBoxContainer" parent="Margin/Column/Cards/DataCard/Rows" unique_id=331102203]
 unique_name_in_owner = true

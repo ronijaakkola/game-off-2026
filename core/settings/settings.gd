@@ -38,11 +38,6 @@ var edge_scroll := true:
 	set(value):
 		edge_scroll = value
 		_queue_save()
-## Whether the frame rate shows in the top right corner, for checking performance.
-var show_fps := false:
-	set(value):
-		show_fps = value
-		_queue_save()
 ## Whether the player shares their anonymous gameplay data, which turns [code]Online[/code] on
 ## where it can go on. Off until they agree in the data consent dialog, which asks once.
 var share_gameplay_data := false:
