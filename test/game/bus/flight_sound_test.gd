@@ -58,6 +58,18 @@ func test_a_pause_turns_the_sound_down_and_it_comes_back_in_time() -> void:
 	assert_float(_seconds_out_of_time()).is_less(IN_TIME)
 
 
+func test_a_towed_bus_is_silent_so_only_the_tow_ship_is_heard() -> void:
+	_bus.state = FrameshiftBus.State.FLYING
+	await _wait_for(_is_heard)
+
+	var planet := auto_free(Planet.new()) as Planet
+	_bus.tow_to(planet)
+
+	await _wait_for(func() -> bool: return _player.volume_linear == 0.0)
+	assert_bool(_sound.is_flying()).is_false()
+	assert_int(_bus.state).is_equal(FrameshiftBus.State.FLYING)
+
+
 func _is_heard() -> bool:
 	return _player.playing and _player.volume_linear > 0.1
 

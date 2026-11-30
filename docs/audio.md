@@ -37,15 +37,17 @@ A track's files start together, the loops silent. Just past the loop point, wher
 
 | File | Plays when | Level | Status |
 |---|---|---|---|
-| `game/bus/flying.ogg` | The bus flies: fades in over 0.5 s at once, in time with the music (4 beats long: it loops all along, and while silent starts again from its top each time the music comes round to 4 beats) and fades out over 0.5 s when the flight ends or the game pauses. No seek, pitch or speed change | 0.7 | Done |
+| `game/bus/flying.ogg` | The bus flies: fades in over 0.5 s at once, in time with the music (4 beats long: it loops all along, and while silent starts again from its top each time the music comes round to 4 beats) and fades out over 0.5 s when the flight ends or the game pauses. Silent while the bus is towed, as only the tow ship is heard then. No seek, pitch or speed change | 0.7 | Done |
 | `game/bus/arrival.ogg` | The bus starts to park at a planet, about 1.6 s before it has docked: from there on no change of course turns it away. The flying sound fades out under it | 1.05 | Done |
-| `game/bus/charge.ogg` | The Frameshift key is held to charge the drive. It starts partway in, as far as the charge still needed says, so its main part ends as the drive is charged; its tail rings on as the bus leaves. Let go, a cancel or a pause fades it out over 0.1 s. Starts at its full level (each file has a 10 ms fade-in at its top). Three versions, one sound stretched with its pitch kept, and the one nearest the charge under way plays: this one for 1.67 s by the clock (1.5 s of the game), and in `game/bus/charge_stretched/`, `charge_quick.ogg` for 1.11 s (Quick charge) and `charge_warm.ogg` for 0.56 s (a drive still warm). A drive fully warm needs no charge, so nothing plays. This clip's level is all three's | 0.76 | Done |
+| `game/bus/charge.ogg` | The Frameshift key is held to charge the drive. It starts partway in, as far as the charge still needed says, so its main part ends as the drive is charged; its tail rings on as the bus leaves. Let go, a cancel or a pause fades it out over 0.1 s. Starts at its full level (each file has a 10 ms fade-in at its top). Three versions, one sound stretched with its pitch kept, and the one nearest the charge under way plays: this one for 1.67 s by the clock (1.5 s of the game), and in `game/bus/charge_stretched/`, `charge_quick.ogg` for 1.11 s (Quick charge) and `charge_warm.ogg` for 0.56 s (a drive still warm). A drive fully warm needs no charge, so nothing plays. This clip's level is all three's | 0.82 | Done |
 | `game/asteroid_field/asteroid01.ogg`, `asteroid02.ogg` | A rock knocks the bus, as it and the camera shake: about every 0.8 s among the rocks. Each knock plays one of the two at random. Its pitch varies at random by up to 15%, and its volume with how hard the knock is, picked at random too, the lightest at 40% of the hardest | 0.34 and 0.22 | Done |
 | `game/bus/honk.ogg` | The Honk key goes down, after the key's click, and the horn holds until the key is let go: then it fades out over 0.06 s as its tail, `game/bus/honk_tail/honk_tail.ogg` (1.43 s), rings out. A tap still sounds 0.15 s first. A pause, the key hidden or the game no longer in front lets it go too. It doesn't loop, since a looping clip gaps on the web and starts again from its top: the file is the horn's start, then one 0.75 s stretch of it eleven times in all (8.7 s). Held to 8.4 s, a second player starts it again from 0.45 s over the same 0.06 s. This clip's level is the tail's too, and the mixer's Play holds the horn 2 beats and lets it go | 0.8 | Done |
 | `game/bus/shield_up.ogg` | The shield is raised, as the Shield key is pressed (after the key's click): 2 beats long at 88 bpm | 1.0 | Done |
 | `game/bus/shield_down.ogg` | The shield drops: the Shield key is pressed again (after the key's click), or the tank runs dry. 2 beats long | 1.0 | Done |
 | `game/capsules/pickup.ogg` | The bus collects a capsule, whatever it holds: 2 beats long at 88 bpm | 0.8 | Done |
-| `game/bus/tow.ogg` | The tow ship flies: in time with the music as `flying.ogg` is (2 beats long). The ship is new for each tow, so it fades in over 0.5 s once the music comes round to 2 beats, up to 1.4 s after it shifts in, and fades out over 0.5 s as it shifts out again. While it tows, the bus's `flying.ogg` plays too | 0.5 | Done |
+| `game/bus/tow.ogg` | The tow ship flies: in time with the music as `flying.ogg` is (2 beats long). The ship is new for each tow, so it fades in over 0.5 s once the music comes round to 2 beats, up to 1.4 s after it shifts in, and fades out over 0.5 s as it shifts out again | 0.5 | Done |
+| `game/solar_system/overheat.ogg` | The bus overheats. It plays through the cooldown, and its jingle, 8.86 s in, says the bus is good to go as the cooldown ends (8 s of the game, 8.89 s by the clock). A pause, research too, pauses it with the cooldown. 11.59 s long | 0.85 | Done |
+| `game/bus/tow_hook.ogg` | The tow ship hooks on to the bus: its main hit, 0.42 s in, comes as the cable latches on. It starts as the ship swings its stern round, and the ship holds the cable back until it is that far on: it is shot over the last 0.3 s of the game before the hit. 2 beats long | 1.0 | Done |
 
 ### Warping
 
@@ -68,7 +70,7 @@ The two don't stack: a new click or hover fades out the one still playing over 0
 | File | Plays when | Level | Status |
 |---|---|---|---|
 | `core/feedback/btn.ogg` | Anything clickable is pressed down: every button, in the menus and in the game (the bus keys, with Space on the Frameshift key, and the held fuel, serve and reset buttons included), a research tile (again as its hold completes, and for one that can't be researched), a waiting passenger's row, a stop's remove badge and the web build's title card. Also when the SFX slider is let go in Settings. The mixer's play buttons are silent | 1.14 | Done |
-| `core/feedback/hover.ogg` | The mouse moves onto any of those that can be pressed (the title card apart), or onto a creator's photo on the Credits screen. Silent for a touch, for focus moved with the keys, and for what slides under a still pointer | 0.3 | Done |
+| `core/feedback/hover.ogg` | The mouse moves onto any of those that can be pressed (the title card apart), or onto a creator's photo on the Credits screen. Silent for a touch, for focus moved with the keys, and for what slides under a still pointer | 0.32 | Done |
 
 ### Alien voices
 
@@ -112,9 +114,9 @@ Nothing in the specs asks for these, so none is a bug. No event below has a soun
 
 ### Trouble
 
-- **Heat.** The bus getting too hot (above 32°), overheating and coasting to a stop, the smoke. Sol's unstable sun swelling and shrinking back has only the music's change.
+- **Heat.** The bus getting too hot (above 32°), the smoke. Sol's unstable sun swelling and shrinking back has only the music's change.
 - **Fuel.** The tank running low (the gauge sends out red rings), and empty.
-- **The tow.** The tow ship's frameshifts in and out, the cable hitching and twanging taut, the beacon and the cable reeling in. Its flying has a sound.
+- **The tow.** The tow ship's frameshifts in and out, the cable twanging taut, the beacon and the cable reeling in. Its flying and its hooking on have sounds.
 - **The asteroid field.** Rocks slowing the bus.
 - **Passengers.** One leaving the line after 60 s, one losing a lot of happiness at once (a shock), and the mood changing to furious.
 

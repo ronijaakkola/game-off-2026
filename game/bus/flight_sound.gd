@@ -50,9 +50,15 @@ func is_flying() -> bool:
 	return _flying
 
 
-# Whether what it follows is flying now, and neither paused nor switched off.
+# Whether what it follows is flying now, and neither paused nor switched off. A bus under
+# tow isn't flying itself: only the tow ship is heard.
 func _should_play() -> bool:
-	return bus != null and bus.can_process() and bus.state == FrameshiftBus.State.FLYING
+	return (
+		bus != null
+		and bus.can_process()
+		and bus.state == FrameshiftBus.State.FLYING
+		and not bus.is_towing()
+	)
 
 
 # Starts the clip from its top as the music comes round to it, if it is silent, which takes up
