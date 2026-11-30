@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 ## fuel is left, and holding its Frameshift key charges the drive, but not while the bus
 ## cools down after overheating. Near a black hole its readouts scramble.
 
+const Pointer := preload("res://test/support/pointer.gd")
 const SCENE := "res://game/solar_system/solar_system.tscn"
 
 var _window_size: Vector2i
@@ -33,9 +34,7 @@ func test_holding_the_key_charges_and_letting_go_drains_and_keeps_the_course() -
 	assert_bool(key.disabled).is_false()
 	assert_float(key.charge).is_equal(0.0)
 
-	runner.set_mouse_position(key.get_global_rect().get_center())
-	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
-	await runner.await_input_processed()
+	await Pointer.press(runner, key)
 	await runner.simulate_frames(5)
 
 	assert_int(bus.state).is_equal(FrameshiftBus.State.CHARGING)
@@ -81,9 +80,7 @@ func test_the_key_pops_up_once_charged_and_its_release_doesnt_stop_the_bus() -> 
 	bus.plot_course(RouteStop.at_planet(runner.find_child("Terra") as Planet))
 	await runner.simulate_frames(2)
 	var key := runner.find_child("FrameshiftKey") as FrameshiftKey
-	runner.set_mouse_position(key.get_global_rect().get_center())
-	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
-	await runner.await_input_processed()
+	await Pointer.press(runner, key)
 
 	await assert_func(bus, "is_at_planet").wait_until(2000).is_false()
 	await runner.simulate_frames(1)
@@ -205,9 +202,7 @@ func test_the_shield_key_raises_the_shield_and_latches_and_again_lowers_it() -> 
 
 
 func _click(runner: GdUnitSceneRunner, key: Control) -> void:
-	runner.set_mouse_position(key.get_global_rect().get_center())
-	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
-	await runner.await_input_processed()
+	await Pointer.press(runner, key)
 	runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
 	await runner.await_input_processed()
 	await runner.simulate_frames(2)

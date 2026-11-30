@@ -1,12 +1,13 @@
 extends GdUnitTestSuite
-## A new run opens on the boss's call with only the bus bars showing; answering it with
-## either of the two answers starts the steps on the guide card beside the bus, and the
-## camera's card after it waits for the player to both pan and zoom the camera. Through the
-## call, the menu button still opens the pause menu. Skipping the tutorial puts back every
-## rule it changed and fills the tank, and the next new run starts without it. On the way
-## home a capsule of credits waits still on the spot, and the fare and it, less filling up at
-## the Moon, make the credits a run starts with, as it does after a skip or without it.
+## A new run opens on the boss's call with only the bus bars showing; answering it starts
+## the steps on the guide card beside the bus, and the camera's card after it waits for the
+## player to both pan and zoom the camera. Through the call, the menu button still opens the
+## pause menu. Skipping the tutorial puts back every rule it changed and fills the tank, and
+## the next new run starts without it. On the way home a capsule of credits waits still on
+## the spot, and the fare and it, less filling up at the Moon, make the credits a run starts
+## with, as it does after a skip or without it.
 
+const Pointer := preload("res://test/support/pointer.gd")
 const SCENE := "res://game/solar_system/solar_system.tscn"
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
 
@@ -46,14 +47,14 @@ func test_a_new_run_opens_on_the_call_and_answering_it_starts_the_steps() -> voi
 	var notices := runner.find_child("Notices") as NoticeStack
 	await assert_func(self, "_has_notice", [notices]).wait_until(5000).is_true()
 	await runner.simulate_frames(30)
-	_click(runner, notices.get_notices()[0].find_child("ActionButton") as Control)
+	await Pointer.click(runner, notices.get_notices()[0].find_child("ActionButton") as Control)
 	var panel := runner.find_child("TransmissionPanel") as TransmissionPanel
 	panel.skip()
 	await runner.simulate_frames(60)
 	assert_str((panel.find_child("CallerName") as Label).text).is_equal("Your Boss")
 
-	# Either answer goes on.
-	_click(runner, panel.find_child("DeclineButton") as Control)
+	# Its one answer goes on.
+	await Pointer.click(runner, panel.find_child("AcceptButton") as Control)
 	var answered := await PauseProofWait.for_signal(panel.answered, 3000)
 	assert_bool(answered).override_failure_message("The call never closed").is_true()
 	if is_failure():
@@ -78,7 +79,7 @@ func test_the_menu_button_opens_the_pause_menu_while_the_call_covers_the_screen(
 	var hovered := bars.get_viewport().gui_get_hovered_control()
 	assert_str(hovered.name if hovered else "").is_equal("ClickBlock")
 	var pause_button := runner.find_child("PauseButton").find_child("Button") as Control
-	_click(runner, pause_button)
+	await Pointer.click(runner, pause_button)
 	await runner.simulate_frames(5)
 	assert_bool((runner.find_child("PauseMenu") as CanvasLayer).visible).is_true()
 
@@ -90,15 +91,15 @@ func test_after_boarding_a_card_on_the_passenger_goes_on_to_the_course() -> void
 	var notices := runner.find_child("Notices") as NoticeStack
 	await assert_func(self, "_has_notice", [notices]).wait_until(5000).is_true()
 	await runner.simulate_frames(30)
-	_click(runner, notices.get_notices()[0].find_child("ActionButton") as Control)
+	await Pointer.click(runner, notices.get_notices()[0].find_child("ActionButton") as Control)
 	var panel := runner.find_child("TransmissionPanel") as TransmissionPanel
 	panel.skip()
 	await runner.simulate_frames(60)
-	_click(runner, panel.find_child("DeclineButton") as Control)
+	await Pointer.click(runner, panel.find_child("AcceptButton") as Control)
 	await PauseProofWait.for_signal(panel.answered, 3000)
 	var guide := runner.find_child("GuideCard") as GuideCard
 	await _wait_for_card(guide, "You are driving this bus.")
-	_click(runner, guide.find_child("GotItButton") as Control)
+	await Pointer.click(runner, guide.find_child("GotItButton") as Control)
 
 	# The camera card waits until the player has moved the camera.
 	await _wait_for_card(guide, "Hold {mouse_left} and drag")
@@ -120,7 +121,7 @@ func test_after_boarding_a_card_on_the_passenger_goes_on_to_the_course() -> void
 	var row := dock.get_row(waiting.get_waiting(home)[0])
 	# Once the station panel is in, the card on the row opens.
 	await _wait_for_card(guide, "Here you can see a list of waiting passengers.")
-	_click(runner, row.find_child("BoardButton") as Control)
+	await Pointer.click(runner, row.find_child("BoardButton") as Control)
 	# One card on the passenger's card says they are on board and what their bar shows.
 	await _wait_for_card(guide, "Your passenger is on board.")
 	var cabin := runner.find_child("Cabin") as Cabin
@@ -129,7 +130,7 @@ func test_after_boarding_a_card_on_the_passenger_goes_on_to_the_course() -> void
 	assert_object(guide.target).is_same(card)
 	assert_bool(guide.got_it).is_true()
 
-	_click(runner, guide.find_child("GotItButton") as Control)
+	await Pointer.click(runner, guide.find_child("GotItButton") as Control)
 	await _wait_for_card(guide, "Your passenger wants to go to")
 
 
@@ -329,8 +330,3 @@ func _has_row(dock: DockPanel, waiting: WaitingPassengers, home: Planet) -> bool
 
 func _has_notice(notices: NoticeStack) -> bool:
 	return not notices.get_notices().is_empty()
-
-
-func _click(runner: GdUnitSceneRunner, control: Control) -> void:
-	runner.set_mouse_position(control.get_global_rect().get_center())
-	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)

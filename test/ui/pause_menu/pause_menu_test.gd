@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 
+const Pointer := preload("res://test/support/pointer.gd")
 const SCENE := "res://ui/pause_menu/pause_menu.tscn"
 const MAIN_MENU := "res://ui/main_menu/main_menu.tscn"
 const PauseMenuScript := preload("res://ui/pause_menu/pause_menu.gd")
@@ -161,9 +162,7 @@ func test_main_menu_leaves_the_paused_game() -> void:
 	runner.invoke("open")
 	var button := runner.find_child("MainMenuButton") as Button
 	await runner.simulate_frames(1)
-	runner.set_mouse_position(button.get_global_rect().get_center())
-	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-	await runner.await_input_processed()
+	await Pointer.click(runner, button)
 	var changed := await PauseProofWait.for_signal(get_tree().scene_changed, 2000)
 	assert_bool(changed).override_failure_message("SceneFlow never left the paused game").is_true()
 	if is_failure():

@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 ## one card the tutorial reuses for every step does. A card with no room on its side of
 ## the target, or that would cover the spot it keeps off, sits on the opposite one.
 
+const Pointer := preload("res://test/support/pointer.gd")
 const SCENE := "res://ui/guide_card/guide_card.tscn"
 
 var _window_size: Vector2i
@@ -34,8 +35,7 @@ func test_got_it_shows_only_when_asked_and_acknowledges() -> void:
 	await runner.simulate_frames(2)
 	assert_bool(got_it.is_visible_in_tree()).is_true()
 	monitor_signals(card)
-	runner.set_mouse_position(got_it.get_global_rect().get_center())
-	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	await Pointer.click(runner, got_it)
 	await assert_signal(card).is_emitted("acknowledged")
 
 

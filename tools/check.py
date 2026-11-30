@@ -228,6 +228,9 @@ DEV_CONSOLE = "CODING_STANDARDS.md, Dev console"
 ONLINE = "CODING_STANDARDS.md, Online"
 AUTOLOADS = "CODING_STANDARDS.md, Autoloads (core systems)"
 TESTS = "CODING_STANDARDS.md, Tests"
+# The one way a test clicks a control (hand_click_problems).
+POINTER_SCRIPT = "test/support/pointer.gd"
+HAND_CLICK = re.compile(r"\b(simulate_mouse_button_press(?:ed)?)\s*\(")
 USER_FILES = "CODING_STANDARDS.md, Saved files"
 ASSETS = "CODING_STANDARDS.md, Assets"
 LAYOUT = "CODING_STANDARDS.md, Layout"
@@ -745,6 +748,8 @@ def script_problems(path: str, hook: bool) -> list[str]:
     if not outside:
         problems += surroundings_problems(path, code, strings)
         problems += private_member_problems(path, code)
+    if path.startswith("test/") and path != POINTER_SCRIPT:
+        problems += hand_click_problems(path, code)
     if path == EVENTS_SCRIPT:
         problems += bus_event_problems(path, code, source)
     elif path.startswith("core/"):
@@ -762,6 +767,22 @@ def script_problems(path: str, hook: bool) -> list[str]:
     # The hook leaves this out: a script may name a scene before it is written.
     if not (outside or hook):
         problems += missing_path_problems(path, strings)
+    return problems
+
+
+def hand_click_problems(path: str, code: str) -> list[str]:
+    """A test clicks a control through test/support/pointer.gd, which fails when the
+    pointer at the control's middle is on another control. A press by hand lands on
+    whatever is there: a hidden button keeps its last rect, so a click aimed at it goes
+    to its neighbour and the test passes without testing what it says."""
+    problems = []
+    for m in HAND_CLICK.finditer(code):
+        message = (
+            f"{m.group(1)}() presses wherever the pointer is, with no check that it is on "
+            "the control the test means. Use Pointer.click(runner, control), or "
+            "Pointer.press() to hold, from test/support/pointer.gd."
+        )
+        problems.append(problem(path, line_at(code, m.start()), "pointer-click", message, TESTS))
     return problems
 
 

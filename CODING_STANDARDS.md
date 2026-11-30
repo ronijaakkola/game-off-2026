@@ -200,6 +200,7 @@ A file in `user://` belongs to one script, which writes its path once, as a `con
 - `test/` mirrors the `res://` path of what it tests, and files are named `<name>_test.gd`: `core/audio/audio.gd` → `test/core/audio/audio_test.gd`.
 - The Web export drops `test/`.
 - A test that logs an error or warning fails, naming the line that logged it, as `smoke` does (`report/godot/push_error` in `project.godot`). A test that checks for an error uses `assert_error(callable).is_push_error(message)`.
+- A test clicks a control with `Pointer.click()` or `Pointer.press()` (`test/support/pointer.gd`), which fail the test when the pointer at the control's middle is on another one. A press by hand lands on whatever is there: a hidden button keeps its last rect, so a click aimed at it goes to its neighbour, and the test passes without testing what it says. `check.py lint` fails on `simulate_mouse_button_press()` or `simulate_mouse_button_pressed()` in a test (`pointer-click`).
 - A test may load any project file. When the file moves, the test fails naming it, and the fix is to update the path.
 - The `gdunit-tests` skill has the gdUnit4 patterns.
 
