@@ -115,12 +115,14 @@ func _first_button() -> Button:
 	return %ContinueButton if %ContinueButton.visible else %PlayButton
 
 
-# The logo and each plate shown, top to bottom, which stagger out as a screen opens.
+# The logo and each plate shown, top to bottom, then the galactic transmission, which
+# stagger out as a screen opens.
 func _rows() -> Array[Control]:
 	var rows: Array[Control] = [%LogoMargin]
 	for plate: Control in %Items.get_children():
 		if plate.visible:
 			rows.append(plate)
+	rows.append(%GalacticTransmission)
 	return rows
 
 

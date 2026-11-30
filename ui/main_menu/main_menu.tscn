@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" uid="uid://cnkby7aoge78f" path="res://ui/credits/credits_screen.tscn" id="16_credits"]
 [ext_resource type="Texture2D" uid="uid://cegpug3j7vho6" path="res://ui/icons/users.svg" id="17_credits_icon"]
 [ext_resource type="PackedScene" uid="uid://bl01xy5yjkwdf" path="res://ui/main_menu/title_card.tscn" id="18_title_card"]
+[ext_resource type="PackedScene" uid="uid://dajpi3bsk4mm0" path="res://ui/main_menu/galactic_transmission.tscn" id="19_transmission"]
 [ext_resource type="Script" uid="uid://ccakhq4ektqka" path="res://ui/build_label.gd" id="99_build"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_panorama"]
@@ -197,6 +198,18 @@ text = "Quit"
 icon = ExtResource("14_quit")
 alignment = 0
 
+[node name="TransmissionMargin" type="MarginContainer" parent="Home" unique_id=1905435550]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="GalacticTransmission" parent="Home/TransmissionMargin" unique_id=1884277354 instance=ExtResource("19_transmission")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+
 [node name="CampaignScreen" parent="." unique_id=571690517 instance=ExtResource("12_campaign")]
 unique_name_in_owner = true
 visible = false
@@ -226,13 +239,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_right = 12
+theme_override_constants/margin_left = 12
 theme_override_constants/margin_bottom = 12
 
 [node name="BuildLabel" type="Label" parent="BuildMargin" unique_id=1974554180]
 visible = false
 layout_mode = 2
-size_flags_horizontal = 8
+size_flags_horizontal = 0
 size_flags_vertical = 8
 theme_type_variation = &"FaintLabel"
 script = ExtResource("99_build")

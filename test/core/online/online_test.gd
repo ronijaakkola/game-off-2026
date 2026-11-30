@@ -34,6 +34,7 @@ func test_calls_are_safe_offline() -> void:
 	await Online.add_stat_now("ending-killed")
 	assert_float(await Online.get_stat_total("ending-killed")).is_equal(-1.0)
 	assert_that(await EndingVotes.count()).is_equal(Vector2i(-1, -1))
+	assert_str(Online.get_config("transmission_title")).is_empty()
 
 
 func test_developer_mode_is_kept_and_keeps_online_off() -> void:
