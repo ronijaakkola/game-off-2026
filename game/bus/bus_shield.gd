@@ -25,7 +25,7 @@ const ROCKS_BURN := 4.0
 const SURF_BURN := 2.0
 ## How much faster the bus may fly among the rocks while it surfs them, in percent of its top
 ## speed ([AsteroidField]).
-const SURF_BOOST := 10.0
+const SURF_BOOST := 20.0
 ## How far the bubble reaches from the bus's middle, and how flat it is on the orbit plane.
 const RADIUS := 0.65
 const FLATTEN := 0.85

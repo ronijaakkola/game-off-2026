@@ -110,6 +110,8 @@ var _races := RaceBag.new(_rng)
 # Where the next passenger decided at each planet goes, before any roll: the star system's
 # first rides ([member StarSystem.first_rides]), first first.
 var _first_rides: Dictionary[Planet, Array] = {}
+# How many of the undecided at each planet a honk brought as Business: the last decided.
+var _business_due: Dictionary[Planet, int] = {}
 var _returning := ReturningPassengers.new()
 
 
@@ -119,7 +121,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_returning.run(delta)
+	_returning.run(delta, _has(BusTraits.Type.LOYALTY_PROGRAM))
 	var held: Planet = bus.get_docked_planet() if bus and bus.is_at_planet() else null
 	for planet: Planet in _planets:
 		if planet == held:
@@ -165,6 +167,7 @@ func set_planets(planets: Array[Planet]) -> void:
 	_until_next.clear()
 	_first.clear()
 	_first_rides.clear()
+	_business_due.clear()
 	_until_leave.clear()
 	_waited.clear()
 	for planet: Planet in _planets:
@@ -191,6 +194,7 @@ func _open_line(planet: Planet) -> void:
 	_waiting[planet] = []
 	_waited[planet] = []
 	_undecided[planet] = 0
+	_business_due[planet] = 0
 	_until_next[planet] = _interval()
 
 
@@ -221,8 +225,9 @@ func add_starting_passengers(bus_planet: Planet) -> void:
 
 ## Puts someone new in line at [param planet], not yet decided, unless it is abandoned,
 ## [member max_per_planet] already wait there, a [member reserved] VIP among them, or
-## [member max_total] wait in all.
-func add(planet: Planet) -> void:
+## [member max_total] wait in all. With [param business_due], as a honk with the Business horn
+## brings them, they are a Business passenger where one could turn up there at all.
+func add(planet: Planet, business_due := false) -> void:
 	if not _waiting.has(planet) or planet.abandoned:
 		return
 	if count_at(planet) + (1 if reserved and reserved.origin == planet else 0) >= max_per_planet:
@@ -230,6 +235,8 @@ func add(planet: Planet) -> void:
 	if count_all() >= max_total:
 		return
 	_undecided[planet] += 1
+	if business_due:
+		_business_due[planet] += 1
 	_waited[planet].append(0.0)
 	changed.emit(planet)
 
@@ -239,6 +246,7 @@ func add(planet: Planet) -> void:
 func _drop_newest(planet: Planet) -> void:
 	if _undecided[planet] > 0:
 		_undecided[planet] -= 1
+		_business_due[planet] = mini(_business_due[planet], _undecided[planet])
 	elif not _waiting[planet].is_empty():
 		_waiting[planet].pop_back()
 	else:
@@ -266,9 +274,13 @@ func get_waiting(planet: Planet) -> Array[Passenger]:
 	if planet and planet.abandoned:
 		planet.found_abandoned = true
 	while _undecided.get(planet, 0) > 0:
+		var honked: bool = _undecided[planet] <= _business_due[planet]
 		_undecided[planet] -= 1
+		if honked:
+			_business_due[planet] -= 1
 		var rides: Array = _first_rides.get(planet, [])
-		var passenger := create(planet, null if rides.is_empty() else rides.pop_front())
+		var going_to: Planet = null if rides.is_empty() else rides.pop_front()
+		var passenger := create(planet, going_to, honked)
 		if passenger:
 			_waiting[planet].append(passenger)
 		else:
@@ -295,6 +307,7 @@ func restore(planet: Planet, seen: Array[Passenger], unseen: int) -> void:
 		return
 	_waiting[planet] = seen.slice(0, max_per_planet)
 	_undecided[planet] = clampi(unseen, 0, max_per_planet - _waiting[planet].size())
+	_business_due[planet] = 0
 	_waited[planet] = []
 	_waited[planet].resize(count_at(planet))
 	_waited[planet].fill(0.0)
@@ -336,7 +349,9 @@ func get_fare_per_unit() -> float:
 ## when there is no other planet or no type. They are not put in the line. They may be
 ## someone who comes back, with the name, type, race and look they had. They go to
 ## [param going_to] when it is one of the planets they could roll, or else where they roll.
-func create(origin: Planet, going_to: Planet = null) -> Passenger:
+## With [param business_due] they are Business where the line could take one, and never
+## someone who comes back.
+func create(origin: Planet, going_to: Planet = null, business_due := false) -> Passenger:
 	var line: Array = _waiting.get(origin, [])
 	var destination := _pick_destination(origin, line, going_to)
 	if not destination or types.is_empty():
@@ -344,9 +359,9 @@ func create(origin: Planet, going_to: Planet = null) -> Passenger:
 	var distance := origin.get_body_global_position().distance_to(
 		destination.get_body_global_position()
 	)
-	var back := _take_returning(line)
+	var back: ReturningPassengers.Person = null if business_due else _take_returning(line)
 	var passenger := Passenger.new(
-		back.type if back else _pick_type(origin, line),
+		back.type if back else _pick_type(origin, line, business_due),
 		destination,
 		get_trip_seconds(distance),
 		distance * get_fare_per_unit(),
@@ -447,8 +462,8 @@ func _pick_destination(origin: Planet, line: Array, going_to: Planet = null) -> 
 # place for someone ordinary, and none in the first star system. Past it, until a line is
 # decided at the planet the bus is docked at or heading for, the first decided in every line
 # is Business, so the player meets one at their first stop, however many lines they look at
-# before it.
-func _pick_type(origin: Planet, line: Array) -> PassengerType:
+# before it. With [param business_due], Business whenever the line has room for them.
+func _pick_type(origin: Planet, line: Array, business_due := false) -> PassengerType:
 	var ordinary := types[_rng.randi_range(0, types.size() - 1)]
 	if not business or _in_first_system():
 		return ordinary
@@ -457,6 +472,8 @@ func _pick_type(origin: Planet, line: Array) -> PassengerType:
 		first_business_dealt = _is_bus_stop(origin)
 		if count == 0:
 			return business
+	if business_due and count < max_per_planet - 1:
+		return business
 	var band := RatingBand.of(ledger.get_recent_rating() if ledger else 0.0)
 	var share := RatingBand.BUSINESS_SHARE[band]
 	var limit := mini(RatingBand.BUSINESS_PER_LINE[band], max_per_planet - 1)

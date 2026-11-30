@@ -199,9 +199,9 @@ func get_mood() -> Mood:
 
 
 ## The credits they pay on getting off now: their fare, and more for a good ride
-## ([Payment]). [param tip] is the Tip jar's.
-func get_payout(tip := 0.0) -> int:
-	return roundi(fare * Payment.multiple(get_rating(), tip, returning))
+## ([Payment]). [param tip] is the Tip jar's, and [param loyal] the Loyalty program's.
+func get_payout(tip := 0.0, loyal := false) -> int:
+	return roundi(fare * Payment.multiple(get_rating(), tip, returning, loyal))
 
 
 ## Puts off the first request for each of their needs, or only for [param need]: what is

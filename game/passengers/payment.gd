@@ -13,13 +13,16 @@ const TIP_FROM_STARS := 4.0
 ## What a returning passenger pays, as a multiple of what anyone else would for the same
 ## ride: on top of everything else.
 const RETURNING := 1.1
+## What a returning passenger pays instead once the bus has the Loyalty program.
+const LOYAL_RETURNING := 1.5
 
 
 ## The multiple of the fare a ride of [param stars] pays. [param tip] adds to what a ride
 ## that pays more than the fare pays: the Tip jar's. A [param returning] passenger pays
-## [constant RETURNING] times all of it, whatever the stars.
-static func multiple(stars: float, tip := 0.0, returning := false) -> float:
-	var loyalty := RETURNING if returning else 1.0
+## [constant RETURNING] times all of it, whatever the stars, or [constant LOYAL_RETURNING]
+## with the Loyalty program ([param loyal]).
+static func multiple(stars: float, tip := 0.0, returning := false, loyal := false) -> float:
+	var loyalty := (LOYAL_RETURNING if loyal else RETURNING) if returning else 1.0
 	if stars < TIP_FROM_STARS:
 		return loyalty
 	return ((FIVE_STARS if stars >= Passenger.MAX_STARS else FOUR_STARS) + tip) * loyalty

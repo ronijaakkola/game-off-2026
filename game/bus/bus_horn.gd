@@ -8,7 +8,9 @@ extends Node3D
 ## at too, may answer with someone new in its line ([method WaitingPassengers.add], so
 ## never past what a line holds), and then hears no honk for a while, so honking again
 ## gains nothing there. A planet that answers sends a small ring of its own, and the quick
-## text over the bus says how many came ([constant ANSWER_TEXT]).
+## text over the bus says how many came ([constant ANSWER_TEXT]). With the Business horn
+## ([constant BusTraits.Type.BUSINESS_HORN]), every planet that hears it gets someone new,
+## and they may be a Business passenger ([member business_chance]).
 
 ## What the quick text over the bus says when a honk brings someone, one or more.
 const ANSWER_TEXT := "+1 passenger"
@@ -42,8 +44,12 @@ const ANSWER_SECONDS := 0.9
 ## The quick text over the bus, which says how many a honk brought. None, and it says
 ## nothing.
 @export var quick_text: BusQuickText
-## The chance that a planet that hears a honk gets someone new in its line.
+## The chance that a planet that hears a honk gets someone new in its line. With the
+## Business horn, it always does.
 @export_range(0.0, 1.0, 0.05) var chance := 0.25
+## With the Business horn, the chance that someone a honk brings is a Business passenger,
+## where one could turn up at all. Otherwise they are whoever the line would have had.
+@export_range(0.0, 1.0, 0.05) var business_chance := 0.5
 
 var _rng := RandomNumberGenerator.new()
 var _sound: HornSound
@@ -100,16 +106,17 @@ func honk() -> void:
 	if not waiting or not star_map:
 		return
 	var came := 0
+	var business_horn := bus.get_stats().get_traits().has(BusTraits.Type.BUSINESS_HORN)
 	for planet: Planet in star_map.get_active_planets():
 		if _deaf.has(planet):
 			continue
 		if _flat(planet.get_body_global_position()).distance_to(_flat(bus.global_position)) > reach:
 			continue
 		_deaf[planet] = LISTEN_SECONDS
-		if _rng.randf() >= chance:
+		if not business_horn and _rng.randf() >= chance:
 			continue
 		var before := waiting.count_at(planet)
-		waiting.add(planet)
+		waiting.add(planet, business_horn and _rng.randf() < business_chance)
 		if waiting.count_at(planet) > before:
 			came += 1
 			_send_ring(planet.get_body_radius() + ANSWER_REACH, ANSWER_SECONDS, planet)

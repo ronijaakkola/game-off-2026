@@ -9,7 +9,7 @@ extends Node
 ## way: dropped off, it would fail before the cost of failing it could land.
 
 ## How far off the destination's surface the bus can drop someone off, in units.
-const REACH := 2.0
+const REACH := 4.0
 
 ## The bus whose trait it follows and whose place it measures.
 @export var bus: FrameshiftBus
