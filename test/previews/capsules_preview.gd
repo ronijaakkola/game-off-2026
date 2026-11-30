@@ -72,9 +72,9 @@ func _ready() -> void:
 # [param bus] and flies there.
 func _hop(bus: FrameshiftBus) -> void:
 	var giver := find_child("QuestGiver") as QuestGiver
-	while not giver.get_quest():
+	while not giver.get_castaway_quest():
 		await get_tree().process_frame
-	var goal := giver.get_quest().goal as HopGoal
+	var goal := giver.get_castaway_quest().goal as HopGoal
 	goal.spot = bus.global_position + HOP_OFFSET
 	bus.plot_course(RouteStop.at_point(goal.spot))
 	bus.frameshift_held = true
