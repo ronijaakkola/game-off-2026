@@ -46,3 +46,18 @@ func test_developer_mode_is_kept_and_keeps_online_off() -> void:
 
 	Online.set_developer_mode(false)
 	assert_bool(Online.is_developer_mode()).is_false()
+
+
+# Where Online can't go on, there is nothing to agree to, so the main menu never asks.
+func test_no_consent_is_asked_where_online_can_not_go_on() -> void:
+	Talo.settings.access_key = "a-key"
+	assert_bool(Online.can_go_online()).is_false()
+	assert_bool(Online.needs_consent()).is_false()
+
+
+func test_sharing_alone_does_not_turn_online_on_outside_web_builds() -> void:
+	var sharing := Settings.share_gameplay_data
+	Talo.settings.access_key = "a-key"
+	Settings.share_gameplay_data = true
+	assert_bool(Online.is_enabled()).is_false()
+	Settings.share_gameplay_data = sharing

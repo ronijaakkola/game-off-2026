@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://cegpug3j7vho6" path="res://ui/icons/users.svg" id="17_credits_icon"]
 [ext_resource type="PackedScene" uid="uid://bl01xy5yjkwdf" path="res://ui/main_menu/title_card.tscn" id="18_title_card"]
 [ext_resource type="PackedScene" uid="uid://dajpi3bsk4mm0" path="res://ui/main_menu/galactic_transmission.tscn" id="19_transmission"]
+[ext_resource type="PackedScene" uid="uid://dhr2ibrd5ifh6" path="res://ui/main_menu/data_consent.tscn" id="20_consent"]
 [ext_resource type="Script" uid="uid://ccakhq4ektqka" path="res://ui/build_label.gd" id="99_build"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_panorama"]
@@ -255,6 +256,10 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
+[node name="DataConsent" parent="." unique_id=325079763 instance=ExtResource("20_consent")]
+unique_name_in_owner = true
+layout_mode = 1
+
 [connection signal="pressed" from="Home/Column/Items/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="pressed" from="Home/Column/Items/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="Home/Column/Items/LevelsButton" to="." method="_on_levels_button_pressed"]
@@ -264,3 +269,4 @@ layout_mode = 1
 [connection signal="pressed" from="Home/Column/Items/QuitButton" to="." method="_on_quit_button_pressed"]
 [connection signal="campaign_reset" from="SettingsMenu" to="." method="_on_settings_menu_campaign_reset"]
 [connection signal="started" from="TitleCard" to="." method="_on_title_card_started"]
+[connection signal="answered" from="DataConsent" to="." method="_on_data_consent_answered"]

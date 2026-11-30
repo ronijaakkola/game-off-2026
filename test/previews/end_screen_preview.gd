@@ -1,7 +1,7 @@
 extends Node
 ## The end screen, for capturing its steps. `uv run tools/check.py capture
 ## res://test/previews/end_screen_preview.tscn`, with any of these after `--`: `saved` (the
-## player saved The Boss; else they killed them), `few`, `unreachable` or `waiting`
+## player saved The Boss; else they killed them), `few`, `unreachable`, `not_sharing` or `waiting`
 ## (where the stats on the other players' choices stand; with `waiting`, the numbers arrive
 ## 1.5 s after the picture is out of black), `credits` or `thanks` (Continue pressed once
 ## or twice, from 1 s after the picture is out of black and 1 s apart, or
@@ -24,6 +24,8 @@ func _ready() -> void:
 		screen.stats = EndScreen.Stats.TOO_FEW
 	elif "unreachable" in args:
 		screen.stats = EndScreen.Stats.UNREACHABLE
+	elif "not_sharing" in args:
+		screen.stats = EndScreen.Stats.NOT_SHARING
 	elif "waiting" in args:
 		screen.stats = EndScreen.Stats.WAITING
 	add_child(screen)

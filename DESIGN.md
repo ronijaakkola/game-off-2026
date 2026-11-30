@@ -568,8 +568,9 @@ main menu ──Play / Levels──▶ campaign ──Play / Continue / Play aga
 - **A transmission** pauses the game until the player answers it. Closing the pause menu over one leaves the game paused.
 - **The call shows who calls, once the player knows them:** The Boss always, a passenger on board always, and the mechanic from their second call in a run on, so a new run's first call from them, where they introduce themselves, comes from an unknown caller. Of the passengers, only those on board call.
 - **A caller's voice:** each race has its own set of short recorded clips (`game/transmissions/voice/`), strung together while the text types out. A race with no clips yet is silent. Every caller of a race has a pitch of their own, fixed by their name. The voice lab, from the debug panel on the main menu, is where the delivery is tuned.
-- **Settings:** Master, Music and SFX volume, Reduce motion, and Edge scrolling (on by default). They are saved across sessions.
+- **Settings:** Master, Music and SFX volume, Reduce motion, Edge scrolling (on by default), and Share gameplay data where the game can go online. They are saved across sessions.
 - On the web a title card comes before the main menu, and its click starts the music (`docs/web-constraints.md`, Audio).
+- **Data consent:** where the game can go online, the click on the title card opens a dialog from The Boss before the menu, once per browser, asking to share anonymous gameplay data: one checkbox, ticked as it opens, and Start. Nothing is sent before the answer, nor after a no, and the game plays the same either way; the end screen then can't show what other players chose and says how to turn sharing on. Settings' Share gameplay data changes the answer later, at once either way.
 
 ## Tutorial
 
