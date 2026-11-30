@@ -60,6 +60,27 @@ func test_a_promotion_is_the_level_done() -> void:
 	assert_bool((_completed[0][2] as Dictionary)["promoted"]).is_true()
 
 
+func test_requests_are_counted_by_who_served_them_and_kept_over_a_save() -> void:
+	var runner := scene_runner(SCENE)
+	var log := runner.find_child("PlayLog") as PlayLog
+	var cabin := runner.find_child("Cabin") as Cabin
+	await runner.simulate_frames(2)
+
+	cabin.request_served.emit(null, RequestServing.Server.PLAYER, 4.0)
+	cabin.request_served.emit(null, RequestServing.Server.STATION, 8.0)
+	cabin.request_left_open.emit(null)
+	# A save is JSON, which gives numbers and keys back as it likes.
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(log.to_save()))
+	log.load_save(saved)
+
+	var stats := log.get_stats()
+	assert_int(stats["requests_player"]).is_equal(1)
+	assert_int(stats["requests_amenity"]).is_equal(0)
+	assert_int(stats["requests_station"]).is_equal(1)
+	assert_int(stats["requests_left_open"]).is_equal(1)
+	assert_float(stats["request_wait"]).is_equal(6.0)
+
+
 func test_a_level_is_told_done_once() -> void:
 	var runner := scene_runner(SCENE)
 	await runner.simulate_frames(2)

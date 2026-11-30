@@ -94,6 +94,18 @@ A level is its number, from 1. The game's `PlayLog` (`game/solar_system/play_log
 
 The run's stats: `deliveries`, `kicks` (the player's own) and `tows` in this level, `recent_rating`, `average_rating`, `upgrades` owned, and `promoted`, true while the player stays in a level after its promotion.
 
+Requests are in the run's stats too, counted in this level:
+
+| Prop | Counts |
+|---|---|
+| `requests_player` | Requests the player served: a held snack, a slid drink |
+| `requests_amenity` | Those an amenity on the bus served by itself |
+| `requests_station` | Those the station served at a dock, which is where one the player let be ends up |
+| `requests_left_open` | Passengers who left the bus with one still open |
+| `request_wait` | Seconds a served request was open, on average, at the game's pace |
+
+A request several fed counts for whoever fed it last, the station before the player's hand and that before an amenity.
+
 - **Where players stop** is the last checkpoint a player sent: break `level_checkpoint_reached` down by `level` and `minute`. A player who quits leaves no other trace.
 - **Play time** counts unpaused play only, over every visit to the level, and starts over as the bus first comes into the next level.
 - **Telling jam data from test data:** every event carries `application/config/version`. Bump it in `project.godot` for the release build.
