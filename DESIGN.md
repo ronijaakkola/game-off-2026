@@ -278,7 +278,7 @@ What the comfort upgrades give everyone on board. Each line has one main job:
 - Business pays 1.6× with a slack of 1.2, tolerates 2 stops on the way, and asks for the Commuter's snack and drink at 0.6 of the time between requests.
 - The Commuter's slack stays loose (1.5) and it tolerates 4 stops: it is the passenger that makes a route with several stops work.
 - The player can tell a Business passenger from a Commuter wherever they pick passengers and on board.
-- **A VIP** never waits in a line: they call the bus to pick them up (Goals, VIP tour). They pay 1.6× with a slack of 1.5, tolerate 4 stops on the way, earn 3 research points and ask as often as Business does. They are gold, a colour no race has, in any race's shape and voice, and go by one of thirty titles before an ordinary name ("Baron Vontti", "Influencer Jen'na"). A five-star ride never brings one back.
+- **A VIP** never waits in a line: they call the bus to pick them up (Goals, VIP tour). They pay 1.6× with a slack of 1.5, tolerate 4 stops on the way, earn 3 research points and ask as often as Business does. They are gold, a colour no race has, in any race's shape and voice, and go by one of twenty-nine titles, each with its own call line, before an ordinary name ("Baron Vontti", "Influencer Jen'na"). A five-star ride never brings one back.
 - Race and type are independent: any race can be any type.
 
 ### Races and research points

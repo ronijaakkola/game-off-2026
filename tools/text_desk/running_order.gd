@@ -71,7 +71,7 @@ const QUESTS: Array[Array] = [
 		"ASK",
 		{planet = false, gadget = true},
 	],
-	["vip_tour", ["LINES"], "vip", "get_ask#2", {wait = "2:00", stops = true}],
+	["vip_tour", ["TITLE_LINES", "LINES"], "vip", "get_ask#2", {wait = "2:00", stops = true}],
 ]
 ## The passenger types that ask quests, each with what they say once it is answered.
 const QUEST_ASKERS: Array[String] = ["commuter", "business", "vip"]

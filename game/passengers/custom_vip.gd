@@ -9,7 +9,8 @@ extends Resource
 @export var title := ""
 ## Their name without the title, or empty for an ordinary one.
 @export var name := ""
-## What they say as they call, in BBCode as any transmission's text, or empty for one of
-## the VIPs' lines. [code]{pick_up}[/code] becomes the planet they wait at and
-## [code]{stops}[/code] their stops in order ("Giant, Ember and Moon").
+## What they say as they call, in BBCode as any transmission's text, or empty for their
+## title's line ([constant VipTourQuest.TITLE_LINES]). [code]{pick_up}[/code] becomes the
+## planet they wait at and [code]{stops}[/code] their stops in order ("Giant, Ember and
+## Moon").
 @export_multiline var text := ""
