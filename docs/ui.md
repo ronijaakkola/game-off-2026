@@ -289,7 +289,7 @@ In the top right corner, 264 px wide, with the dock panel 8 px under it: "To get
 
 - **A goal's row:** an icon, the goal's text and, at the right, how far along it is, over a 3 px bar.
 - **The icon** is an empty circle in faint white until the goal is met, then a green tick (`#8CD966`). The bar's fill is white, and green while met.
-- **Deliver 50 passengers:** the count ("12/50"), and the bar fills with it.
+- **Deliver 50 passengers:** the count ("12/50"), and the bar fills with it. Past the first system it reads "Deliver any 15 passengers", and a type's goal names it in lower case: "Deliver 10 business passengers".
 - **Earn 20,000 credits:** what has come in since the goal was given against the target, as the credits counter writes amounts ("8,240/20.0k"), and the bar fills with it.
 - **Get the briefcase from Brume:** the planet's icon and name after the text, as a quest's row has them, and no bar.
 - **Maintain 3.5 rating:** the recent rating ("3.7", or a dash before the first rating) on a bar of five stars, with a white mark at the target.
