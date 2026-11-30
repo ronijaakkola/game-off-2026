@@ -152,7 +152,7 @@ func test_in_the_first_star_system_the_castaway_hops_out_where_the_bus_comes_to_
 	assert_int(ledger.get_rating_count()).is_equal(rated)
 
 
-func test_with_the_reserve_tank_a_capsule_pays_and_fills_the_tank_too() -> void:
+func test_a_capsule_pays_and_adds_fuel_and_the_reserve_tank_fills_it() -> void:
 	var runner := scene_runner(PREVIEW)
 	await runner.simulate_frames(3)
 	var field := runner.find_child("CapsuleField") as CapsuleField
@@ -166,8 +166,18 @@ func test_with_the_reserve_tank_a_capsule_pays_and_fills_the_tank_too() -> void:
 	field.spawn(bus.global_position, Capsule.Contents.CREDITS)
 	await runner.simulate_frames(2)
 	assert_int(ledger.credits).is_greater(credits)
-	assert_float(tank.get_fraction()).is_equal(0.5)
+	assert_float(tank.get_fraction()).is_equal_approx(0.5 + field.fuel_gain, 0.001)
+	(
+		assert_array(Array(quick.get_texts()))
+		. is_equal(
+			[
+				"+%d" % (ledger.credits - credits),
+				CapsuleField.FUEL_GAIN_TEXT % roundi(field.fuel_gain * 100.0),
+			]
+		)
+	)
 
+	tank.fuel = tank.capacity * 0.5
 	bus.get_stats().get_traits().add(BusTraits.Type.RESERVE_TANK)
 	credits = ledger.credits
 	field.spawn(bus.global_position, Capsule.Contents.CREDITS)

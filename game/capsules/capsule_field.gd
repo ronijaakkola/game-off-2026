@@ -10,8 +10,9 @@ extends Node3D
 ## [Castaway] by [method get_castaway_chance], which climbs with every capsule that held
 ## someone else ([member castaway_misses]) until it is certain, else credits or research
 ## points, as likely one as another. Research points need research open
-## ([method _get_rewards]). With the Reserve tank, any capsule collected also fills the tank,
-## unless it is full or dry ([method _fill_tank]). The castaway turns up once in a star
+## ([method _get_rewards]). Any capsule collected also adds [member fuel_gain] of a full tank,
+## and with the Reserve tank fills it, unless it is full or dry ([method _fill_tank]). The
+## castaway turns up once in a star
 ## system ([member castaway_found]), not before the player has answered a passenger's call
 ## ([member call_answered]) or been taught quests (the quests feature hint,
 ## [member hints]), and only when they can board and call at once
@@ -49,6 +50,7 @@ const DOLLAR_ICON := preload("res://shared/icons/dollar_sign.svg")
 const RESEARCH_ICON := preload("res://shared/icons/flask_conical.svg")
 const FUEL_ICON := preload("res://shared/icons/fuel.svg")
 const FULL_TANK_TEXT := "Full tank!"
+const FUEL_GAIN_TEXT := "+%d%% fuel"
 const RESCUED_TEXT := "Someone was inside!"
 const RESCUED_ICON := preload("res://shared/icons/user.svg")
 const HOPPED_TEXT := "%s jumped out!"
@@ -62,6 +64,8 @@ const BUMPED_TEXT := "VIP kicked %s out!"
 ## Seconds between one capsule appearing and the next, a random value between the two.
 @export_range(1.0, 600.0, 1.0) var min_interval := 20.0
 @export_range(1.0, 600.0, 1.0) var max_interval := 30.0
+## How much of a full tank every capsule collected adds, on top of what it holds.
+@export_range(0.0, 1.0, 0.01) var fuel_gain := 0.15
 ## Seconds a capsule drifts before it is gone uncollected.
 @export_range(5.0, 600.0, 1.0) var lifetime := 90.0
 ## Units a second a capsule drifts: a fraction of the slowest planet.
@@ -246,8 +250,7 @@ func _is_touching(capsule: Capsule) -> bool:
 	return at.distance_to(capsule.get_flat_position()) < FrameshiftBus.RADIUS + Capsule.RADIUS
 
 
-# Collects [param capsule]: what it holds goes to the player, and with the Reserve tank,
-# fuel into the tank too.
+# Collects [param capsule]: what it holds goes to the player, and fuel into the tank too.
 func _collect(capsule: Capsule) -> void:
 	var at := capsule.get_flat_position()
 	var contents := _open(capsule)
@@ -277,17 +280,23 @@ func _pay(contents: Capsule.Contents, capsule: Capsule) -> void:
 		_pay_credits(capsule)
 
 
-# With the Reserve tank, a capsule fills the tank on top of what it holds: not a full one,
-# where it would show nothing, nor a dry one, which still needs its tow.
+# A capsule adds [member fuel_gain] of a full tank on top of what it holds, and with the
+# Reserve tank fills it: not a full one, where it would show nothing, nor a dry one, which
+# still needs its tow.
 func _fill_tank() -> void:
-	if not bus.get_stats().get_traits().has(BusTraits.Type.RESERVE_TANK):
-		return
 	var tank := bus.get_fuel_tank()
 	if tank.is_empty() or tank.get_fraction() >= 1.0:
 		return
-	tank.fill()
-	if quick_text:
-		quick_text.add_line(FULL_TANK_TEXT, FUEL_ICON, BusQuickText.Kind.GAIN)
+	if bus.get_stats().get_traits().has(BusTraits.Type.RESERVE_TANK):
+		tank.fill()
+	else:
+		tank.refuel(tank.capacity * fuel_gain)
+	if not quick_text:
+		return
+	var text := FUEL_GAIN_TEXT % roundi(fuel_gain * 100.0)
+	if tank.get_fraction() >= 1.0:
+		text = FULL_TANK_TEXT
+	quick_text.add_line(text, FUEL_ICON, BusQuickText.Kind.GAIN)
 
 
 # The castaway, [param passenger], was in [param capsule]: they come out of it as a figure

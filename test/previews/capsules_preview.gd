@@ -8,8 +8,9 @@ extends Node
 ## transmission they open is answered that way 1.75 s in. With `hop` after `accept`, their
 ## hop location is moved to just off the bus, which flies there and stops, so the zone
 ## shows and they hop out. With `hover`, the pointer rests on the credits capsule, so its
-## tooltip shows. With `reserve`, the bus has the Reserve tank and a half-full tank, so a
-## capsule it collects fills the tank too: `-- fly reserve`.
+## tooltip shows. With `half`, the bus has a half-full tank, so a capsule it collects adds
+## fuel too: `-- fly half`. With `reserve`, it has the Reserve tank as well, so the capsule
+## fills the tank: `-- fly reserve`.
 
 ## How far the camera stands from the bus.
 const NEAR_DISTANCE := 10.0
@@ -36,6 +37,7 @@ func _ready() -> void:
 	rig.move_to(bus.global_position)
 	if "reserve" in args:
 		bus.get_stats().get_traits().add(BusTraits.Type.RESERVE_TANK)
+	if "reserve" in args or "half" in args:
 		bus.get_fuel_tank().fuel = bus.get_fuel_tank().capacity * 0.5
 	var targets: Dictionary[Capsule.Contents, Vector3] = {}
 	for contents: Capsule.Contents in OFFSETS:
