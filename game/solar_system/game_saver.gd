@@ -29,7 +29,7 @@ const PLANET_TREES: Dictionary[String, String] = {
 }
 ## Which layout of the research trees a save keys its upgrades by. A save from before the
 ## trees were first laid out again keys them by the first layout, saved as no number.
-const RESEARCH_LAYOUT := 6
+const RESEARCH_LAYOUT := 7
 ## Where each upgrade the first layout kept somewhere else sits now, or "" for one that is
 ## gone, by its key then.
 const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
@@ -94,6 +94,22 @@ const FIFTH_LAYOUT_PLACES: Dictionary[String, String] = {
 	"blue_tree/3/4": "blue_tree/3/1",
 	"blue_tree/4/0": "blue_tree/5/2",
 	"blue_tree/5/2": "blue_tree/4/0",
+}
+## Where each upgrade the sixth layout kept somewhere else sits now, or "" for one that is
+## gone, by its key then: Honk and the Passenger happiness survey swapped places, the Remote
+## terminal moved to the right, Bigger portions I and II a column left and the Pneumatic
+## galley and the Food Dispenser one right; the Bottomless complaints box and the Research
+## grant are gone, the Business horn in the box's place.
+const SIXTH_LAYOUT_PLACES: Dictionary[String, String] = {
+	"green_tree/2/0": "green_tree/3/0",
+	"green_tree/3/0": "green_tree/2/0",
+	"green_tree/4/0": "",
+	"green_tree/4/2": "green_tree/4/4",
+	"green_tree/4/4": "",
+	"orange_tree/0/4": "orange_tree/0/3",
+	"orange_tree/1/3": "orange_tree/1/4",
+	"orange_tree/2/4": "orange_tree/2/3",
+	"orange_tree/3/3": "orange_tree/3/4",
 }
 
 ## The bus whose planet, fuel and stats are kept.
@@ -367,6 +383,8 @@ func _restore() -> void:
 			found = FOURTH_LAYOUT_PLACES.get(found, found)
 		if layout < 6:
 			found = FIFTH_LAYOUT_PLACES.get(found, found)
+		if layout < 7:
+			found = SIXTH_LAYOUT_PLACES.get(found, found)
 		if upgrades.has(found):
 			research.research(upgrades[found])
 	for stage: int in range(1, int(_saved.get("research_stages", 1))):

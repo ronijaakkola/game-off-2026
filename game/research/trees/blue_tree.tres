@@ -198,7 +198,7 @@ column = 4
 [sub_resource type="Resource" id="Resource_asteroid_surfing"]
 script = ExtResource("2_upgrade")
 title = "Asteroid surfing"
-description = "While the shield is up, rocks no longer slow the bus: it flies 10% faster among them, on half the fuel."
+description = "While the shield is up, rocks no longer slow the bus: it flies faster among them, on half the fuel."
 icon = ExtResource("31_placeholder")
 credits = 1100
 points = 14
@@ -209,7 +209,7 @@ tier = 4
 [sub_resource type="Resource" id="Resource_slingshot"]
 script = ExtResource("2_upgrade")
 title = "Slingshot"
-description = "Flying near a planet, leaving or passing it, the bus flies 40% faster, fading over 4 seconds."
+description = "Flying near a planet, leaving or passing it, the bus flies faster for a while."
 icon = ExtResource("31_placeholder")
 credits = 1100
 points = 14

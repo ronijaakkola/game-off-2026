@@ -36,6 +36,8 @@ extends Node
 ## fetch under their card; with `BossFetched` too, the bowtie is fetched, and with `BossHq`
 ## both are and, after a second, the way to the headquarters joins them and the rows fold away.
 
+## The shock "Scare" gives everyone on board.
+const SCARE := -25.0
 const COMMUTER := preload("res://game/passengers/types/commuter.tres")
 const BUSINESS := preload("res://game/passengers/types/business.tres")
 # The seats whose passenger is Business.
@@ -133,7 +135,7 @@ func _ready() -> void:
 	if "Scare" in OS.get_cmdline_user_args():
 		await get_tree().process_frame
 		await get_tree().process_frame
-		cabin.shock(Cabin.KICK_SHOCK)
+		cabin.shock(SCARE)
 	if "Nudge" in OS.get_cmdline_user_args():
 		for frame: int in 20:
 			await get_tree().process_frame

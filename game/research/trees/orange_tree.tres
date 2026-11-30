@@ -52,7 +52,7 @@ icon = ExtResource("30_bigger_portions")
 credits = 120
 points = 2
 modifiers = Array[ExtResource("3_modifier")]([SubResource("Resource_portions_1_mod")])
-column = 4
+column = 3
 
 [sub_resource type="Resource" id="Resource_entertainment_system"]
 script = ExtResource("2_upgrade")
@@ -82,7 +82,7 @@ points = 4
 requires = Array[Resource]([SubResource("Resource_portions_1")])
 modifiers = Array[ExtResource("3_modifier")]([SubResource("Resource_pneumatic_galley_mod")])
 tier = 1
-column = 3
+column = 4
 
 [sub_resource type="Resource" id="Resource_gaming_system"]
 script = ExtResource("2_upgrade")
@@ -129,7 +129,7 @@ points = 4
 requires = Array[Resource]([SubResource("Resource_portions_1")])
 modifiers = Array[ExtResource("3_modifier")]([SubResource("Resource_portions_2_mod")])
 tier = 2
-column = 4
+column = 3
 
 [sub_resource type="Resource" id="Resource_sleeping_pods"]
 script = ExtResource("2_upgrade")
@@ -149,7 +149,7 @@ description = "Allows kicking passengers out from the bus (hover over the passen
 icon = ExtResource("31_placeholder")
 credits = 550
 points = 7
-requires = Array[Resource]([SubResource("Resource_sleeping_pods")])
+requires = Array[Resource]([SubResource("Resource_sleeping_pods"), SubResource("Resource_gaming_system")])
 traits = Array[int]([20])
 tier = 3
 
@@ -163,7 +163,7 @@ points = 7
 requires = Array[Resource]([SubResource("Resource_pneumatic_galley"), SubResource("Resource_portions_2")])
 traits = Array[int]([6])
 tier = 3
-column = 3
+column = 4
 
 [sub_resource type="Resource" id="Resource_express_service"]
 script = ExtResource("2_upgrade")
