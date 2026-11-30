@@ -27,8 +27,8 @@ const LEVEL := 2
 const FIRST_DELIVERIES := 6
 const FIRST_SECONDS := 20.0
 ## Seconds from one call or tour ending to the next call: a random value between the two.
-const CALL_MIN_SECONDS := 30.0
-const CALL_MAX_SECONDS := 60.0
+const CALL_MIN_SECONDS := 15.0
+const CALL_MAX_SECONDS := 30.0
 ## Seconds before trying again when no call could be made.
 const RETRY_SECONDS := 3.0
 ## Seconds a call rings before it goes unanswered.
