@@ -283,11 +283,6 @@ layout_mode = 2
 theme_type_variation = &"RowLabel"
 text = "Share gameplay data"
 
-[node name="Description" type="Label" parent="Margin/Column/Cards/DataCard/Rows/ShareGameplayDataRow/Text" unique_id=1005308728]
-layout_mode = 2
-theme_type_variation = &"DescriptionLabel"
-text = "Anonymous. Shows how your choices compare."
-
 [node name="ShareGameplayData" type="CheckButton" parent="Margin/Column/Cards/DataCard/Rows/ShareGameplayDataRow" unique_id=1956691710]
 unique_name_in_owner = true
 layout_mode = 2
