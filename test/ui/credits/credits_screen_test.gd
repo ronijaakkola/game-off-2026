@@ -71,11 +71,13 @@ func test_playtesters_brings_every_playtester_in_and_team_sends_them_out() -> vo
 	names.sort()
 	assert_array(shown).is_equal(names)
 	assert_str(button.text).is_equal("Team")
+	assert_array(_team_alphas(runner)).is_equal([0.0, 0.0, 0.0])
 
 	await _click(runner, button)
 	await runner.simulate_frames(120)
 	assert_array(_shown_names(runner)).is_empty()
 	assert_str(button.text).is_equal("Playtesters")
+	assert_array(_team_alphas(runner)).is_equal([1.0, 1.0, 1.0])
 
 
 func test_the_playtesters_rows_are_even() -> void:
@@ -100,6 +102,14 @@ func _shown_names(runner: GdUnitSceneRunner) -> Array[String]:
 			if card is PlaytesterCard and (card as PlaytesterCard).away == 0.0:
 				names.append((card as PlaytesterCard).playtester.display_name)
 	return names
+
+
+# How clearly each of the team's cards shows.
+func _team_alphas(runner: GdUnitSceneRunner) -> Array[float]:
+	var alphas: Array[float] = []
+	for card: Control in runner.find_child("Cards").get_children():
+		alphas.append(card.modulate.a)
+	return alphas
 
 
 func _click(runner: GdUnitSceneRunner, control: Control) -> void:

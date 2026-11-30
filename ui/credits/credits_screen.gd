@@ -2,18 +2,21 @@ extends MenuScreen
 ## The credits screen: the people who made the game, each a card with their portrait
 ## ([CreatorCard]), and under them the people who tested it ([PlaytesterGrid]). The main menu
 ## opens it over itself ([MenuScreen]). The Playtesters button at the bottom scrolls the
-## team up off the top and rides up under the title, where it turns into Team, and the
-## playtesters' cards follow it up from under the bottom edge; Team reverses it. A change
+## team's cards up off the top one after another and rides up under the title, where it
+## turns into Team, and the playtesters' cards follow it up from under the bottom edge; Team
+## reverses it, the team's cards coming back down one after another. A change
 ## started midway turns everything round from where it is. Under Reduce motion the two
 ## cross-fade in place. The portraits stand in studios that render only while they show.
 
 const CHEVRON_DOWN := preload("res://ui/icons/chevron_down.svg")
 const CHEVRON_UP := preload("res://ui/icons/chevron_up.svg")
-## Seconds the team and the button take to scroll.
+## Seconds the button and each of the team's cards take to scroll.
 const SCROLL_SECONDS := 0.4
+## Seconds each of the team's cards starts after the one to its left.
+const TEAM_STAGGER := 0.07
 ## Seconds the scroll back down waits, so the playtesters' cards drop out of its way first.
 const SCROLL_BACK_WAIT := 0.18
-## How far through its scroll the team has faded out.
+## How far through its scroll one of the team's cards has faded out.
 const TEAM_GONE := 0.6
 ## Pixels between the button and the screen's bottom edge while the team shows.
 const BUTTON_MARGIN := 24.0
@@ -22,6 +25,8 @@ var _playtesters_open := false
 # How far the screen has scrolled, from 0 at the team to 1 at the playtesters.
 var _scroll := 0.0
 var _scrolling: Tween
+# How far out each of the team's cards is, from 0 in its place to 1 off the top.
+var _team_away: Array[float] = []
 
 
 func _ready() -> void:
@@ -29,6 +34,7 @@ func _ready() -> void:
 	var cards: Array[CreatorCard] = []
 	for card: CreatorCard in %Cards.get_children():
 		cards.append(card)
+		_team_away.append(0.0)
 	(%Studio as CreatorStudio).shoot(cards)
 	(%PlaytestersButton as Button).pressed.connect(_on_playtesters_button_pressed)
 	resized.connect(_lay_out)
@@ -65,9 +71,17 @@ func _on_playtesters_button_pressed() -> void:
 		. set_trans(Tween.TRANS_CUBIC)
 	)
 	var done := (%Grid as PlaytesterGrid).cascade(_scrolling, _playtesters_open, size.y)
-	_scrolling.tween_callback(_render_what_shows).set_delay(
-		maxf(done, SCROLL_BACK_WAIT + SCROLL_SECONDS)
-	)
+	for i: int in _team_away.size():
+		var start := (0.0 if _playtesters_open else SCROLL_BACK_WAIT) + i * TEAM_STAGGER
+		(
+			_scrolling
+			. tween_method(_place_team.bind(i), _team_away[i], to, SCROLL_SECONDS)
+			. set_delay(start)
+			. set_ease(Tween.EASE_IN_OUT)
+			. set_trans(Tween.TRANS_CUBIC)
+		)
+		done = maxf(done, start + SCROLL_SECONDS)
+	_scrolling.tween_callback(_render_what_shows).set_delay(done)
 
 
 # Each showing starts at the team.
@@ -81,6 +95,8 @@ func _on_shown_changed() -> void:
 		# rows have returned, which opening the screen again before then would skip.
 		settle([%Heading, %Grid])
 		_scroll_to(0.0)
+		for i: int in _team_away.size():
+			_place_team(0.0, i)
 	_render_what_shows()
 
 
@@ -101,22 +117,29 @@ func _lay_out() -> void:
 	lower.position = Vector2(0.0, header.global_position.y + header.size.y - global_position.y)
 	lower.size = Vector2(size.x, 0.0)
 	_scroll_to(_scroll)
+	for i: int in _team_away.size():
+		_place_team(_team_away[i], i)
+
+
+# Puts the team's card [param index] [param away] of the way out: 0 in its place, 1 off the
+# top, faded on the way. Under Reduce motion it only fades.
+func _place_team(away: float, index: int) -> void:
+	_team_away[index] = away
+	var still := Settings.reduce_motion
+	var team := %Cards as Control
+	var card := team.get_child(index) as Control
+	var off_top := team.global_position.y + team.size.y - global_position.y
+	card.position.y = 0.0 if still else -away * off_top
+	card.modulate.a = 1.0 - (away if still else smoothstep(0.0, TEAM_GONE, away))
 
 
 # Shows the screen [param scroll] of the way from the team (0) to the playtesters (1): the
-# team that far up and faded, the button and the heading under it that far up from the
-# bottom edge. Under Reduce motion nothing moves: the team fades, and the button fades out
-# at the bottom and in at the top.
+# button and the heading under it that far up from the bottom edge. Under Reduce motion
+# nothing moves: the button fades out at the bottom and in at the top.
 func _scroll_to(scroll: float) -> void:
 	_scroll = scroll
 	var still := Settings.reduce_motion
-	var header := %Header as Control
-	var column := %Column as VBoxContainer
 	var team := %Cards as Control
-	var rest := header.position.y + header.size.y + column.get_theme_constant(&"separation")
-	var off_top := column.global_position.y + rest + team.size.y - global_position.y
-	team.position.y = rest - (0.0 if still else scroll * off_top)
-	team.modulate.a = 1.0 - (scroll if still else smoothstep(0.0, TEAM_GONE, scroll))
 	# Unseen, the photos take no clicks and make no sounds.
 	team.mouse_behavior_recursive = (
 		Control.MOUSE_BEHAVIOR_INHERITED if scroll == 0.0 else Control.MOUSE_BEHAVIOR_DISABLED
