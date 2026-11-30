@@ -21,6 +21,9 @@ extends CanvasLayer
 ## and with the first of those frames the materials of its UI, hidden panels' too
 ## ([CanvasWarmUp]). A material the scene holds but has nothing to draw with yet, such as a
 ## line built in code later, shows on a stand-in ([MaterialWarmUp]).
+## [br]Before the first draw it decodes the scene's sound effects ([SoundWarmUp]), which the
+## web would otherwise do as each first plays. The bar doesn't count them: they are a
+## fraction of a second together.
 
 const FADE := 0.25
 const THEME := preload("res://ui/theme.tres")
@@ -132,6 +135,7 @@ func go_to(path: String, level: Level = null) -> void:
 	var error := get_tree().change_scene_to_packed(load(path))
 	if error == OK:
 		await get_tree().scene_changed
+		await _decode_sounds(get_tree().current_scene)
 		await _warm_up(get_tree().current_scene)
 		# The step after a slow frame has a long delta, which would skip most of the fade,
 		# and the last warm-up frame can be slow. Fade in after a frame that isn't.
@@ -230,6 +234,18 @@ func _load_dependencies(path: String) -> void:
 			await get_tree().process_frame
 			step_start = Time.get_ticks_msec()
 	_set_progress(LOAD_SHARE)
+
+
+## Decodes [param scene]'s sound effects under the card, drawing a frame every
+## [member step_msec] as the files' load does. Off the web nothing decodes ahead, so it takes
+## no frame.
+func _decode_sounds(scene: Node) -> void:
+	var step_start := Time.get_ticks_msec()
+	for clip: AudioStream in SoundWarmUp.find(scene):
+		Audio.warm_up(clip)
+		if Time.get_ticks_msec() - step_start >= step_msec:
+			await get_tree().process_frame
+			step_start = Time.get_ticks_msec()
 
 
 ## Draws [param scene] for the first time under the card, its 3D objects one new material at
