@@ -82,7 +82,7 @@ func _hop(open: bool) -> void:
 	field.enabled = false
 	field.spawn(bus.global_position, Capsule.Contents.PASSENGER)
 	var giver := find_child("QuestGiver") as QuestGiver
-	while not giver.get_quest():
+	while not giver.get_castaway_quest():
 		await get_tree().create_timer(ANSWER_SECONDS).timeout
 		(find_child("TransmissionPanel") as TransmissionPanel).accept()
 	var cinder := find_child("Cinder") as Planet

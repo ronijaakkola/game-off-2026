@@ -1,7 +1,9 @@
 extends GdUnitTestSuite
 ## How likely a capsule is to hold the castaway, through CapsuleField's public calls, and in
-## the game, that the castaway boards only once the player accepts their quest, and in the
-## first star system hops out, paying only the reward, where the bus comes to rest.
+## the game, that the castaway boards only once the player accepts their quest, turns up
+## while a passenger's quest is under way and runs alongside it, that the first call to
+## ring fills the star system with capsules, and in the first star system hops out, paying
+## only the reward, where the bus comes to rest.
 
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
 const PREVIEW := "res://test/previews/capsules_preview.tscn"
@@ -53,7 +55,8 @@ func test_the_castaway_boards_only_once_their_quest_is_accepted() -> void:
 
 	assert_int(cabin.get_passengers().size()).is_equal(1)
 	assert_bool(Castaway.is_castaway(cabin.get_passengers()[0])).is_true()
-	assert_object((runner.find_child("QuestGiver") as QuestGiver).get_quest()).is_not_null()
+	var giver := runner.find_child("QuestGiver") as QuestGiver
+	assert_object(giver.get_castaway_quest()).is_not_null()
 
 
 func test_a_declined_castaway_stays_adrift_and_is_found_for_the_system() -> void:
@@ -66,8 +69,50 @@ func test_a_declined_castaway_stays_adrift_and_is_found_for_the_system() -> void
 	await runner.simulate_frames(2)
 
 	assert_array(cabin.get_passengers()).is_empty()
-	assert_object((runner.find_child("QuestGiver") as QuestGiver).get_quest()).is_null()
+	var giver := runner.find_child("QuestGiver") as QuestGiver
+	assert_object(giver.get_castaway_quest()).is_null()
 	assert_bool((runner.find_child("CapsuleField") as CapsuleField).castaway_found).is_true()
+
+
+func test_the_castaway_turns_up_and_rides_alongside_a_passengers_quest() -> void:
+	var runner := scene_runner(PREVIEW)
+	await runner.simulate_frames(3)
+	var bus := runner.find_child("Bus") as FrameshiftBus
+	var cabin := runner.find_child("Cabin") as Cabin
+	var giver := runner.find_child("QuestGiver") as QuestGiver
+	var waiting := runner.find_child("WaitingPassengers") as WaitingPassengers
+	var commuter := waiting.create(bus.get_docked_planet())
+	cabin.board(commuter)
+	var errand := ErrandQuest.new()
+	errand.passenger = commuter
+	errand.planet = commuter.destination
+	errand.accept()
+	giver.take_on(errand)
+	assert_bool(giver.can_rescue()).is_true()
+
+	await _collect_castaway_capsule(runner)
+	(runner.find_child("TransmissionPanel") as TransmissionPanel).accept()
+	await PauseProofWait.for_condition(func() -> bool: return not get_tree().paused, 5000)
+	await runner.simulate_frames(2)
+
+	assert_object(giver.get_quest()).is_same(errand)
+	assert_object(giver.get_castaway_quest()).is_instanceof(HopQuest)
+	assert_array(giver.get_quests()).contains([errand, giver.get_castaway_quest()])
+	assert_bool(giver.can_rescue()).is_false()
+
+
+func test_the_first_call_to_ring_fills_the_star_system_before_it_is_answered() -> void:
+	var runner := scene_runner("res://game/solar_system/solar_system.tscn")
+	await runner.simulate_frames(3)
+	var field := runner.find_child("CapsuleField") as CapsuleField
+	var giver := runner.find_child("QuestGiver") as QuestGiver
+	field.start(field.ledger, 0)
+	var before := field.get_capsules().size()
+
+	giver.call_rang.emit()
+
+	assert_int(field.get_capsules().size()).is_greater(before)
+	assert_bool(field.call_answered).is_false()
 
 
 func test_in_the_first_star_system_the_castaway_hops_out_where_the_bus_comes_to_rest() -> void:
@@ -79,7 +124,7 @@ func test_in_the_first_star_system_the_castaway_hops_out_where_the_bus_comes_to_
 	(runner.find_child("TransmissionPanel") as TransmissionPanel).accept()
 	await PauseProofWait.for_condition(func() -> bool: return not get_tree().paused, 5000)
 	await runner.simulate_frames(2)
-	var quest := giver.get_quest() as HopQuest
+	var quest := giver.get_castaway_quest() as HopQuest
 	assert_object(quest).is_not_null()
 	if is_failure():
 		return

@@ -190,6 +190,10 @@ mesh = SubResource("PlaneMesh_heat_zone")
 [node name="FlybyZone" parent="World" unique_id=2079222 node_paths=PackedStringArray("quest_giver") instance=ExtResource("147_flyby_zone")]
 quest_giver = NodePath("../../QuestGiver")
 
+[node name="CastawayZone" parent="World" unique_id=38286431 node_paths=PackedStringArray("quest_giver") instance=ExtResource("147_flyby_zone")]
+quest_giver = NodePath("../../QuestGiver")
+castaway = true
+
 [node name="Vela" parent="World" unique_id=1865132520 instance=ExtResource("114_vela")]
 
 [node name="Lyra" parent="World" unique_id=616666113 instance=ExtResource("115_lyra")]
