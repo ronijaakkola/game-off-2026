@@ -36,12 +36,19 @@ var _seconds := 0.0
 var _deliveries := 0
 var _kicks := 0
 var _tows := 0
+# Requests served in the level by who served them ([enum RequestServing.Server]), those
+# left open as their passenger left, and the seconds the served ones were open in all.
+var _requests: Dictionary[RequestServing.Server, int] = {}
+var _requests_left_open := 0
+var _request_seconds := 0.0
 var _tutorial_told := false
 
 
 func _ready() -> void:
 	cabin.delivered.connect(func(_passenger: Passenger, _payout: int) -> void: _deliveries += 1)
 	cabin.kicked.connect(_on_kicked)
+	cabin.request_served.connect(_on_request_served)
+	cabin.request_left_open.connect(func(_passenger: Passenger) -> void: _requests_left_open += 1)
 	bus.towed.connect(func(_planet: Planet) -> void: _tows += 1)
 	research_lab.bought.connect(_on_bought)
 	star_map.changed.connect(_on_star_map_changed)
@@ -77,14 +84,21 @@ func get_minute() -> int:
 
 
 ## How the run stands, as the analytics take it: deliveries, kicks by the player and tows
-## in this level, the ratings, the upgrades owned, and whether the player has stayed in the
-## level after its promotion.
+## in this level, the requests served there by the player, the bus's amenities and the
+## stations, those left open as their passenger left and how long the served ones waited on
+## average, the ratings, the upgrades owned, and whether the player has stayed in the level
+## after its promotion.
 func get_stats() -> Dictionary[String, Variant]:
 	var ledger := research_lab.ledger
 	return {
 		"deliveries": _deliveries,
 		"kicks": _kicks,
 		"tows": _tows,
+		"requests_player": _requests.get(RequestServing.Server.PLAYER, 0),
+		"requests_amenity": _requests.get(RequestServing.Server.AMENITY, 0),
+		"requests_station": _requests.get(RequestServing.Server.STATION, 0),
+		"requests_left_open": _requests_left_open,
+		"request_wait": snappedf(_request_seconds / maxi(_count_requests(), 1), 0.1),
 		"recent_rating": snappedf(ledger.get_recent_rating(), 0.01) if ledger else 0.0,
 		"average_rating": snappedf(ledger.get_average_rating(), 0.01) if ledger else 0.0,
 		"upgrades": _count_upgrades(),
@@ -94,7 +108,15 @@ func get_stats() -> Dictionary[String, Variant]:
 
 ## The clock and the counts, for a save game.
 func to_save() -> Dictionary:
-	return {"seconds": _seconds, "deliveries": _deliveries, "kicks": _kicks, "tows": _tows}
+	return {
+		"seconds": _seconds,
+		"deliveries": _deliveries,
+		"kicks": _kicks,
+		"tows": _tows,
+		"requests": _requests.duplicate(),
+		"requests_left_open": _requests_left_open,
+		"request_seconds": _request_seconds,
+	}
 
 
 ## Puts back what [method to_save] gave.
@@ -103,6 +125,13 @@ func load_save(saved: Dictionary) -> void:
 	_deliveries = int(saved.get("deliveries", 0))
 	_kicks = int(saved.get("kicks", 0))
 	_tows = int(saved.get("tows", 0))
+	_requests.clear()
+	# JSON gives the servers back as text.
+	var requests: Dictionary = saved.get("requests", {})
+	for server: Variant in requests:
+		_requests[int(server) as RequestServing.Server] = int(requests[server])
+	_requests_left_open = int(saved.get("requests_left_open", 0))
+	_request_seconds = float(saved.get("request_seconds", 0.0))
 
 
 # A promotion makes a level done, and the bus coming into the next level's system starts it.
@@ -119,6 +148,9 @@ func _on_star_map_changed() -> void:
 	_deliveries = 0
 	_kicks = 0
 	_tows = 0
+	_requests.clear()
+	_requests_left_open = 0
+	_request_seconds = 0.0
 	Events.level_started.emit(_level, "jump")
 
 
@@ -134,6 +166,20 @@ func _complete() -> void:
 func _on_kicked(_passenger: Passenger, made_room: bool) -> void:
 	if not made_room:
 		_kicks += 1
+
+
+func _on_request_served(
+	_passenger: Passenger, server: RequestServing.Server, waited: float
+) -> void:
+	_requests[server] = _requests.get(server, 0) + 1
+	_request_seconds += waited
+
+
+func _count_requests() -> int:
+	var count := 0
+	for served: int in _requests.values():
+		count += served
+	return count
 
 
 func _on_bought(upgrade: Upgrade) -> void:
