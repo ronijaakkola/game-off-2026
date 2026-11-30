@@ -102,6 +102,10 @@ func update() -> void:
 				drop_capsule()
 		Part.SPOT:
 			if not stops.is_empty() and not stops[-1].planet:
+				# Added with the queue key held, the spot would come after home: it replaces
+				# the route instead, so the bus flies straight there.
+				if stops.size() > 1:
+					bus.plot_course(RouteStop.at_point(get_spot()))
 				_rules.freeze_bus(false)
 				_set_burn()
 				_part = Part.FLY_SPOT

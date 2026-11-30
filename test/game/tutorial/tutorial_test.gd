@@ -183,6 +183,25 @@ func test_on_the_way_home_a_capsule_on_the_spot_pays_the_rest_of_the_tutorials_c
 	)
 
 
+func test_rerouting_to_the_capsule_with_the_queue_key_still_flies_straight_there() -> void:
+	SaveGame.start_new()
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var tutorial := runner.find_child("Tutorial") as Tutorial
+	var bus := tutorial.bus
+	var way_home := WayHome.new(tutorial, TutorialRules.new(tutorial))
+	bus.fly_in(way_home.get_home(), bus.max_speed)
+	way_home.drop_capsule()
+
+	bus.plot_course(way_home.fit(RouteStop.at_point(way_home.get_spot())), true)
+	way_home.update()
+
+	var stops := bus.get_route_stops()
+	assert_int(stops.size()).is_equal(1)
+	assert_object(stops[0].planet).is_null()
+	assert_vector(stops[0].point).is_equal_approx(way_home.get_spot(), Vector3.ONE * 0.01)
+
+
 func test_on_the_way_home_the_bus_docks_where_it_started() -> void:
 	SaveGame.start_new()
 	var runner := scene_runner(SCENE)
