@@ -1,10 +1,13 @@
 class_name MixerRow
 extends HBoxContainer
 ## One sound clip in the mixer: its name, a button to play it, and its level. A track plays
-## as the music, a clip that loops plays until stopped (starting on the music's beat), and
-## any other plays once.
+## as the music, a clip that loops plays until stopped (starting on the music's beat), the
+## horn is held and let go as its key would be ([HornSound]), and any other plays once.
 
 signal changed
+
+## How long the horn is held when played, in the music's beats.
+const HORN_BEATS := 2.0
 
 ## The clip's path from the project root, and the clip.
 var path := ""
@@ -15,6 +18,8 @@ var _looping := false
 var _player: AudioStreamPlayer
 var _start: Tween
 var _was_playing := false
+var _horn: HornSound
+var _horn_hold: Tween
 
 
 func _process(_delta: float) -> void:
@@ -75,6 +80,8 @@ func stop() -> void:
 		_start.kill()
 	if _player:
 		_player.stop()
+	if _horn:
+		_horn.release()
 
 
 func _on_level_changed(level: float) -> void:
@@ -110,8 +117,23 @@ func _on_play_pressed() -> void:
 			stop()
 		else:
 			_play_loop()
+	elif clip == HornSound.HELD:
+		_play_horn()
 	else:
 		Audio.play_sfx(clip)
+
+
+# On its own the held clip would run for as long as it is, and never reach the tail.
+func _play_horn() -> void:
+	if not _horn:
+		_horn = HornSound.new()
+		add_child(_horn)
+	if _horn_hold:
+		_horn_hold.kill()
+	_horn.press()
+	_horn_hold = create_tween().set_ignore_time_scale()
+	_horn_hold.tween_interval(HORN_BEATS * 60.0 / Audio.MUSIC_BPM)
+	_horn_hold.tween_callback(_horn.release)
 
 
 # A loop starts on the music's next beat, as the ringtone does in the game.
