@@ -8,7 +8,8 @@ extends Node
 ## it says: the bus, trying the camera, the passenger waiting at home, their card in the On
 ## board panel they come into with its happiness bar, setting a course to the destination,
 ## charging the drive, the stars they rate the ride, the fare they pay, refuelling, and the
-## way home by way of a capsule of credits adrift in space ([WayHome]), with a word at home
+## way home, rerouted in flight to a capsule of credits adrift in space ([WayHome]), with a
+## word at home
 ## on chaining stops while the pump fills the tank for free. Then The Boss calls
 ## again, and once the player answers, the HUD goes and it is over; once the map has zoomed
 ## out, The Boss's first-shift call brings the HUD back ([FirstShiftCall]). Research comes

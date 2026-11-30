@@ -1,6 +1,6 @@
 # Audio master list
 
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 
 What plays, what is missing, and what each clip is. Levels are the mixer's table in `core/audio/clip_levels.gd` (1 is as recorded). The mix, each alien voice's volume of 0.4 included, is set with the Master, Music and Sound effects sliders at their default, the middle (0.5).
 
@@ -25,9 +25,9 @@ The music tracks but the menu's unused one are cut for the web, which can't loop
 |---|---|---|---|---|
 | `bgm1` | 5,236,364 | 2,094,545 | 2,127,272 | 3,141,819 to the end, then 2,094,545 to 3,141,819 |
 | `bgm2` | 6,283,636 | 2,094,545 | 2,127,272 | 4,189,091 to the end, then 2,094,545 to 4,189,091 |
-| `bgm3` | 8,378,182 | 2,094,545 | 2,127,272 | 6,283,637 to the end, then 2,094,545 to 6,283,637 |
+| `bgm3` | 14,661,818 | 2,094,545 | 2,127,272 | 6,283,637 to 8,378,182, then 2,094,545 to 6,283,637 (faded in, below) |
 
-`bgm3`'s two WAVs were first normalised to -19.5 LUFS by gain alone, about as loud as the other two (+3.3 dB plain, +1.3 dB with effects). Its version with effects is `fx_intro.ogg` and `fx_loop.ogg`, cut the same way.
+`bgm3`'s WAVs hold the part from the loop point on twice, and the track is the first time through, 8,378,182 samples. `loop.ogg`'s 4,800 samples from the loop point (0.1 s) fade, on a raised cosine, from the WAV's 4,800 from 8,378,182, which follow straight on from the track's end, into its own from 2,094,545. So the loop comes round with no jump, and is back to the intro's audio before the loops take over. The two WAVs are cut as mixed, with no gain: -17.8 LUFS plain and -14.7 with effects over the track, against -19.9 for `bgm1` and -19.4 for `bgm2`. Its version with effects is `fx_intro.ogg` and `fx_loop.ogg`, cut the same way.
 
 `bgm4` is made from a 12-bar WAV (1,570,909 samples; a bar is 4 beats): 2 bars of slower start, 6 bars of body and, from 0:21.82, 4 bars fading out. Its loop is the body, bars 3 to 8, with the fade-out laid over the loop's start so it runs straight on from the end of bar 8: bar 3 fades in under it over 1 bar, on a quarter sine, and the fade-out's third bar fades to nothing the same way, its last bar left out (it is 20 dB and more under the body). So nothing is cut between two samples that didn't follow each other. The loop point is 5 bars in (sample 654,545), past where the fade-out has gone, so the intro is the WAV's own audio to one beat past it (sample 687,272). `loop.ogg` holds the 16.36 s loop four times over, 3,141,820 samples, turned round as the others are (from sample 2,487,275): the web leaves a short gap as a clip starts again, which a held ambience would show every 16 s.
 
@@ -38,21 +38,21 @@ A track's files start together, the loops silent. Just past the loop point, wher
 | File | Plays when | Level | Status |
 |---|---|---|---|
 | `game/bus/flying.ogg` | The bus flies: fades in over 0.5 s at once, in time with the music (4 beats long: it loops all along, and while silent starts again from its top each time the music comes round to 4 beats) and fades out over 0.5 s when the flight ends or the game pauses. No seek, pitch or speed change | 0.7 | Done |
-| `game/bus/arrival.ogg` | The bus starts to park at a planet, about 1.6 s before it has docked: from there on no change of course turns it away. The flying sound fades out under it | 1.0 | Done |
+| `game/bus/arrival.ogg` | The bus starts to park at a planet, about 1.6 s before it has docked: from there on no change of course turns it away. The flying sound fades out under it | 1.05 | Done |
 | `game/bus/charge.ogg` | The Frameshift key is held to charge the drive. It starts partway in, as far as the charge still needed says, so its main part ends as the drive is charged; its tail rings on as the bus leaves. Let go, a cancel or a pause fades it out over 0.1 s. Starts at its full level (each file has a 10 ms fade-in at its top). Three versions, one sound stretched with its pitch kept, and the one nearest the charge under way plays: this one for 1.67 s by the clock (1.5 s of the game), and in `game/bus/charge_stretched/`, `charge_quick.ogg` for 1.11 s (Quick charge) and `charge_warm.ogg` for 0.56 s (a drive still warm). A drive fully warm needs no charge, so nothing plays. This clip's level is all three's | 0.76 | Done |
-| `game/asteroid_field/asteroid01.ogg`, `asteroid02.ogg` | A rock knocks the bus, as it and the camera shake: about every 0.8 s among the rocks. Each knock plays one of the two at random. Its pitch varies at random by up to 15%, and its volume with how hard the knock is, picked at random too, the lightest at 40% of the hardest | 0.34 and 0.21 | Done |
+| `game/asteroid_field/asteroid01.ogg`, `asteroid02.ogg` | A rock knocks the bus, as it and the camera shake: about every 0.8 s among the rocks. Each knock plays one of the two at random. Its pitch varies at random by up to 15%, and its volume with how hard the knock is, picked at random too, the lightest at 40% of the hardest | 0.34 and 0.22 | Done |
 | `game/bus/honk.ogg` | The Honk key goes down, after the key's click. Synthesised: one reedy note that sags as it ends, 0.42 s | 0.21 | Placeholder |
 | `game/bus/shield_up.ogg` | The shield is raised, as the Shield key is pressed (after the key's click): 2 beats long at 88 bpm | 1.0 | Done |
 | `game/bus/shield_down.ogg` | The shield drops: the Shield key is pressed again (after the key's click), or the tank runs dry. 2 beats long | 1.0 | Done |
-| `game/capsules/pickup.ogg` | The bus collects a capsule, whatever it holds: 15 sixteenths long at 88 bpm | 0.8 | Done |
+| `game/capsules/pickup.ogg` | The bus collects a capsule, whatever it holds: 2 beats long at 88 bpm | 0.8 | Done |
 | `game/bus/tow.ogg` | The tow ship flies: in time with the music as `flying.ogg` is (2 beats long). The ship is new for each tow, so it fades in over 0.5 s once the music comes round to 2 beats, up to 1.4 s after it shifts in, and fades out over 0.5 s as it shifts out again. While it tows, the bus's `flying.ogg` plays too | 0.5 | Done |
 
 ### Warping
 
 | File | Plays when | Level | Status |
 |---|---|---|---|
-| `game/solar_system/warp_in.ogg` | The bus leaves, through a warp gate or for the next star system: 11 sixteenths at 88 bpm, from 0.4 s after the bus starts to turn. Between systems it is over before the screen is black | 0.5 | Done |
-| `game/solar_system/warp_out.ogg` | The bus comes out, 13 sixteenths long. Through a gate it starts 9 sixteenths after `warp_in.ogg`, over its last 2. In the next system it starts as the black circle starts to open. A run continued from a save, or a level picked from the level screen, shows no arrival and plays nothing | 0.51 | Done |
+| `game/solar_system/warp_in.ogg` | The bus leaves, through a warp gate or for the next star system: 11 sixteenths at 88 bpm, from 0.4 s after the bus starts to turn. Between systems it is over before the screen is black | 0.64 | Done |
+| `game/solar_system/warp_out.ogg` | The bus comes out, 13 sixteenths long. Through a gate it starts 9 sixteenths after `warp_in.ogg`, over its last 2. In the next system it starts as the black circle starts to open. A run continued from a save, or a level picked from the level screen, shows no arrival and plays nothing | 0.64 | Done |
 
 ### Fuel, calls and passengers
 
@@ -67,8 +67,8 @@ The two don't stack: a new click or hover fades out the one still playing over 0
 
 | File | Plays when | Level | Status |
 |---|---|---|---|
-| `core/feedback/btn.ogg` | Anything clickable is pressed down: every button, in the menus and in the game (the bus keys, with Space on the Frameshift key, and the held fuel, serve and reset buttons included), a research tile (again as its hold completes, and for one that can't be researched), a waiting passenger's row, a stop's remove badge and the web build's title card. Also when the SFX slider is let go in Settings. The mixer's play buttons are silent | 1.06 | Done |
-| `core/feedback/hover.ogg` | The mouse moves onto any of those that can be pressed (the title card apart), or onto a creator's photo on the Credits screen. Silent for a touch, for focus moved with the keys, and for what slides under a still pointer | 1.15 | Done |
+| `core/feedback/btn.ogg` | Anything clickable is pressed down: every button, in the menus and in the game (the bus keys, with Space on the Frameshift key, and the held fuel, serve and reset buttons included), a research tile (again as its hold completes, and for one that can't be researched), a waiting passenger's row, a stop's remove badge and the web build's title card. Also when the SFX slider is let go in Settings. The mixer's play buttons are silent | 1.14 | Done |
+| `core/feedback/hover.ogg` | The mouse moves onto any of those that can be pressed (the title card apart), or onto a creator's photo on the Credits screen. Silent for a touch, for focus moved with the keys, and for what slides under a still pointer | 0.3 | Done |
 
 ### Alien voices
 

@@ -101,7 +101,8 @@ var castaway_misses := 0
 ## each. Kept with the run.
 var castaway_found := false
 ## Whether the player has answered a passenger's call this run, which lets the castaway turn
-## up. The first answer fills the star system with capsules. Kept with the run.
+## up. Until then, the first call to ring fills the star system with capsules. Kept with
+## the run.
 var call_answered := false
 
 ## Where credits and research points go. [method start] sets it too.
@@ -110,6 +111,8 @@ var ledger: Ledger
 # by it.
 var _level := 0
 var _started := false
+# Whether a call has filled the star system with capsules since the run was loaded.
+var _filled_for_call := false
 var _until_next := 0.0
 var _capsules: Array[Capsule] = []
 # The castaway out of their capsule, until the player answers them.
@@ -130,6 +133,7 @@ func _ready() -> void:
 		quest_giver.rescue_answered.connect(_on_rescue_answered)
 		quest_giver.quest_added.connect(_on_quest_added)
 		quest_giver.call_answered.connect(_on_call_answered)
+		quest_giver.call_rang.connect(_on_call_rang)
 	DebugPanel.add_button(
 		"Credits capsule", _debug_spawn.bind(Capsule.Contents.CREDITS), self, DEBUG_GROUP
 	)
@@ -343,8 +347,8 @@ func _on_hopped(passenger: Passenger) -> void:
 
 
 # Whether the castaway can turn up now: with a seat free, while they aren't on board, and
-# while their transmission could open at once, so with no call, quest or transmission in
-# the way.
+# while their transmission could open at once, so with no call, offer, transmission or
+# castaway's quest in the way.
 func _can_rescue() -> bool:
 	if not cabin.has_free_seat() or _is_castaway_aboard():
 		return false
@@ -408,14 +412,17 @@ func _has_taught_quests() -> bool:
 	return call_answered or not hints or hints.has_taught(&"quests")
 
 
-# The player answered a passenger's call: the castaway can turn up from now on, and on the
-# run's first answer the star system fills with capsules, so one is likely on the way.
+# The player answered a passenger's call: the castaway can turn up from now on.
 func _on_call_answered() -> void:
-	if call_answered:
-		return
 	call_answered = true
-	if not _started or not enabled or not bus:
+
+
+# A passenger's call rings: the run's first fills the star system with capsules, so once
+# the player answers, the castaway is likely on the way.
+func _on_call_rang() -> void:
+	if call_answered or _filled_for_call or not _started or not enabled or not bus:
 		return
+	_filled_for_call = true
 	for i: int in _for_level(max_capsules) - _capsules.size():
 		var at: Variant = _find_place()
 		if at != null:

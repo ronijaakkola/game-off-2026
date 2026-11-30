@@ -149,10 +149,10 @@ description = "The bus burns 20% less fuel."
 icon = ExtResource("30_efficient_burn")
 credits = 800
 points = 10
-requires = Array[Resource]([SubResource("Resource_speed_2"), SubResource("Resource_quick_charge")])
+requires = Array[Resource]([SubResource("Resource_fuel_tank_2"), SubResource("Resource_pit_crew")])
 modifiers = Array[ExtResource("3_modifier")]([SubResource("Resource_efficient_burn_mod")])
 tier = 3
-column = 1
+column = 4
 
 [sub_resource type="Resource" id="Resource_reserve_tank"]
 script = ExtResource("2_upgrade")
@@ -161,10 +161,10 @@ description = "Every capsule you collect also fills the tank."
 icon = ExtResource("30_reserve_tank")
 credits = 550
 points = 7
-requires = Array[Resource]([SubResource("Resource_pit_crew"), SubResource("Resource_fuel_tank_2")])
+requires = Array[Resource]([SubResource("Resource_speed_2"), SubResource("Resource_quick_charge")])
 traits = Array[int]([15])
 tier = 3
-column = 4
+column = 1
 
 [sub_resource type="Resource" id="Resource_speed_3_mod"]
 script = ExtResource("3_modifier")
@@ -190,21 +190,10 @@ description = "Flying in a star's heat zone fills the tank for free, faster the 
 icon = ExtResource("31_placeholder")
 credits = 1100
 points = 14
-requires = Array[Resource]([SubResource("Resource_reserve_tank")])
+requires = Array[Resource]([SubResource("Resource_efficient_burn")])
 traits = Array[int]([30])
 tier = 4
 column = 4
-
-[sub_resource type="Resource" id="Resource_slingshot"]
-script = ExtResource("2_upgrade")
-title = "Slingshot"
-description = "Flying near a planet, leaving or passing it, the bus flies 40% faster, fading over 4 seconds."
-icon = ExtResource("31_placeholder")
-credits = 1100
-points = 14
-requires = Array[Resource]([SubResource("Resource_heat_shielding")])
-traits = Array[int]([26])
-tier = 4
 
 [sub_resource type="Resource" id="Resource_asteroid_surfing"]
 script = ExtResource("2_upgrade")
@@ -213,8 +202,19 @@ description = "While the shield is up, rocks no longer slow the bus: it flies 10
 icon = ExtResource("31_placeholder")
 credits = 1100
 points = 14
-requires = Array[Resource]([SubResource("Resource_fuel_tank_3"), SubResource("Resource_slingshot"), SubResource("Resource_speed_3")])
+requires = Array[Resource]([SubResource("Resource_heat_shielding")])
 traits = Array[int]([32])
+tier = 4
+
+[sub_resource type="Resource" id="Resource_slingshot"]
+script = ExtResource("2_upgrade")
+title = "Slingshot"
+description = "Flying near a planet, leaving or passing it, the bus flies 40% faster, fading over 4 seconds."
+icon = ExtResource("31_placeholder")
+credits = 1100
+points = 14
+requires = Array[Resource]([SubResource("Resource_fuel_tank_3"), SubResource("Resource_asteroid_surfing"), SubResource("Resource_speed_3")])
+traits = Array[int]([26])
 tier = 5
 column = 2
 
@@ -222,4 +222,4 @@ column = 2
 script = ExtResource("1_tree")
 title = "Performance"
 icon = ExtResource("20_rocket")
-upgrades = Array[ExtResource("2_upgrade")]([ExtResource("40_speed_1"), SubResource("Resource_fuel_tank_1"), SubResource("Resource_warm_drive"), SubResource("Resource_quick_charge"), SubResource("Resource_faster_pumps"), SubResource("Resource_speed_2"), SubResource("Resource_fuel_tank_2"), SubResource("Resource_pit_crew"), SubResource("Resource_heat_shielding"), SubResource("Resource_efficient_burn"), SubResource("Resource_reserve_tank"), SubResource("Resource_slingshot"), SubResource("Resource_speed_3"), SubResource("Resource_fuel_tank_3"), SubResource("Resource_asteroid_surfing")])
+upgrades = Array[ExtResource("2_upgrade")]([ExtResource("40_speed_1"), SubResource("Resource_fuel_tank_1"), SubResource("Resource_warm_drive"), SubResource("Resource_quick_charge"), SubResource("Resource_faster_pumps"), SubResource("Resource_speed_2"), SubResource("Resource_fuel_tank_2"), SubResource("Resource_pit_crew"), SubResource("Resource_heat_shielding"), SubResource("Resource_efficient_burn"), SubResource("Resource_reserve_tank"), SubResource("Resource_asteroid_surfing"), SubResource("Resource_speed_3"), SubResource("Resource_fuel_tank_3"), SubResource("Resource_slingshot")])

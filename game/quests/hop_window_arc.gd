@@ -24,6 +24,8 @@ var _half := 0.0
 
 
 func _ready() -> void:
+	# Its own, since it changes it and more than one zone shows one.
+	material_override = material_override.duplicate()
 	_build(1.0, 0.5)
 
 

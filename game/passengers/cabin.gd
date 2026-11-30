@@ -32,6 +32,12 @@ signal kicked(passenger: Passenger, made_room: bool)
 ## [param passenger] stayed behind in space, as the bus jumped to the next star system or
 ## as they hopped out ([method leave_behind]). They pay nothing and rate nothing.
 signal left_behind(passenger: Passenger)
+## [param passenger]'s request was served after being open [param waited] seconds, last
+## fed by [param server]; one the player served in a way of their own, as a drink's slide
+## is, counts as the player's.
+signal request_served(passenger: Passenger, server: RequestServing.Server, waited: float)
+## [param passenger] left the bus with a request still open.
+signal request_left_open(passenger: Passenger)
 ## Everyone getting off at the stop [method stop_at] started has got off, one step after
 ## the last of them. Emitted even when nobody got off.
 signal unloaded
@@ -130,6 +136,9 @@ var _getting_on: Array[Passenger] = []
 var _until_step := 0.0
 var _bus_stats: BusStats
 var _serving := RequestServing.new()
+# How long each open request has been open, in seconds, and who last fed it.
+var _open_seconds: Dictionary[Passenger, float] = {}
+var _last_server: Dictionary[Passenger, RequestServing.Server] = {}
 # The comfort as those who love the heat feel it, and the comfort it was made from.
 var _warm_comfort := Comfort.new()
 var _warm_from: Comfort
@@ -145,7 +154,9 @@ func _process(delta: float) -> void:
 		passenger.tick(delta, docked, parking, get_comfort(passenger), open < get_request_limit())
 		if passenger.request and not asking:
 			open += 1
-		_serving.serve(passenger, delta, docked and not parking, amenities, hand_rate, portion)
+		var at_station := docked and not parking
+		var server := _serving.serve(passenger, delta, at_station, amenities, hand_rate, portion)
+		_follow_request(passenger, server, delta)
 	if _stopping:
 		_until_step -= delta
 		while _stopping and _until_step <= 0.0:
@@ -387,7 +398,25 @@ func _step() -> void:
 	stop_finished.emit()
 
 
+# Counts how long [param passenger]'s request stays open, and tells it served once it
+# closes, by [param server] if that fed it this frame, else by whoever fed it last.
+func _follow_request(passenger: Passenger, server: RequestServing.Server, delta: float) -> void:
+	if server != RequestServing.Server.NONE:
+		_last_server[passenger] = server
+	if passenger.request:
+		_open_seconds[passenger] = _open_seconds.get(passenger, 0.0) + delta
+	elif _open_seconds.has(passenger):
+		var by: RequestServing.Server = _last_server.get(passenger, RequestServing.Server.PLAYER)
+		request_served.emit(passenger, by, _open_seconds[passenger])
+		_open_seconds.erase(passenger)
+		_last_server.erase(passenger)
+
+
 func _forget(passenger: Passenger) -> void:
+	if _open_seconds.has(passenger) and passenger.request:
+		request_left_open.emit(passenger)
+	_open_seconds.erase(passenger)
+	_last_server.erase(passenger)
 	_serving.forget(passenger)
 	fondness.forget(passenger)
 

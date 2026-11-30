@@ -21,7 +21,7 @@ const TUTORIAL_CARDS := "res://game/tutorial/tutorial_cards.gd"
 const TUTORIAL_RIDE := "res://game/tutorial/tutorial_ride.gd"
 const MECHANIC := "res://game/research/mechanic_call.gd"
 const RESEARCH_GUIDE := "res://game/research/research_guide.gd"
-const QUEST_GIVER := "res://game/quests/quest_giver.gd"
+const QUEST_ENDING := "res://game/quests/quest_ending.gd"
 const VIP_CALLS := "res://game/quests/vip_calls.gd"
 const NOTICE := "res://game/solar_system/notice.gd"
 const NOTICES := "res://game/solar_system/notice_stack.gd"
@@ -408,15 +408,10 @@ func _add_quests() -> void:
 	one("VIP: unknown caller", "label", {text = [VIP_CALLS, "UNKNOWN_NAME"]})
 	one("VIP: waiting marker", "tooltip", {title = [VIP_CALLS, "MARKER_LINE"]})
 	hint("quests")
-	one("Quest done", "quick", {text = [QUEST_GIVER, "COMPLETED_TEXT"]}, {kind = "gain"})
-	one("Quest failed", "quick", {text = [QUEST_GIVER, "FAILED_TEXT"]}, {kind = "loss"})
-	one("Quest done notice", "notice", {text = [QUEST_GIVER, "_on_goal_completed"]})
-	one(
-		"Quest failed notice",
-		"notice",
-		{text = [QUEST_GIVER, "_on_goal_failed"]},
-		{kind = "warning"}
-	)
+	one("Quest done", "quick", {text = [QUEST_ENDING, "COMPLETED_TEXT"]}, {kind = "gain"})
+	one("Quest failed", "quick", {text = [QUEST_ENDING, "FAILED_TEXT"]}, {kind = "loss"})
+	one("Quest done notice", "notice", {text = [QUEST_ENDING, "show_done"]})
+	one("Quest failed notice", "notice", {text = [QUEST_ENDING, "show_failed"]}, {kind = "warning"})
 	for type: String in QUEST_ASKERS:
 		for lines: String in ["quest_declined_lines", "quest_failed_lines", "quest_done_lines"]:
 			all(TYPES % type, "resource/%s/" % lines, "label", {width = 150})

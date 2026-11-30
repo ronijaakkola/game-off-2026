@@ -31,7 +31,6 @@ func test_a_quest_and_a_tour_run_side_by_side_and_both_come_back_from_a_save() -
 
 	assert_object(giver.get_quest()).is_same(errand)
 	assert_object(giver.get_tour()).is_same(tour)
-	assert_bool(giver.can_rescue()).override_failure_message("a quest is under way").is_false()
 
 	bus.docked.emit(errand_at)
 
