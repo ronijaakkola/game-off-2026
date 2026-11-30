@@ -52,6 +52,8 @@ var _material := ShaderMaterial.new()
 # Made in _ready, so a shield that never enters the tree leaves nothing behind.
 var _bubble: MeshInstance3D
 var _look: Tween
+# How far the bubble has closed, or under Reduce motion faded in: 0 gone, 1 whole.
+var _shown := 0.0
 
 
 func _ready() -> void:
@@ -138,8 +140,12 @@ func raise() -> void:
 	_up = true
 	Audio.play_sfx(UP_SOUND)
 	_bubble.global_position = bus.global_position
-	_bubble.visible = true
-	_bubble.scale = Vector3(1.0, FLATTEN, 1.0)
+	if not _bubble.visible:
+		# From nothing; one still opening closes again from where it has got to.
+		_shown = 0.0
+		var full := Vector3(1.0, FLATTEN, 1.0)
+		_bubble.scale = full if Settings.reduce_motion else full * 0.9
+		_bubble.visible = true
 	_show_change(true)
 
 
@@ -153,22 +159,21 @@ func lower() -> void:
 	_show_change(false)
 
 
-# Closes the bubble along its edge, or opens it and hides it. Under Reduce motion it fades
-# whole instead.
+# Closes the bubble along its edge, or opens it and hides it, from as far closed and as
+# large as it is now. Under Reduce motion it fades whole instead.
 func _show_change(closing: bool) -> void:
 	if _look:
 		_look.kill()
-	var from := 0.0 if closing else 1.0
+	var to := 1.0 if closing else 0.0
 	var seconds := CLOSE_SECONDS if closing else OPEN_SECONDS
 	var fading := Settings.reduce_motion
 	_material.set_shader_parameter(&"sweep", CLOSE_SWEEP if closing else OPEN_SWEEP)
-	_material.set_shader_parameter(&"opacity", from if fading else 1.0)
-	_material.set_shader_parameter(&"raised", 1.0 if fading else from)
+	_material.set_shader_parameter(&"opacity", _shown if fading else 1.0)
+	_material.set_shader_parameter(&"raised", 1.0 if fading else _shown)
 	_look = create_tween().set_parallel()
-	_look.tween_method(_show.bind(&"opacity" if fading else &"raised"), from, 1.0 - from, seconds)
+	_look.tween_method(_show.bind(&"opacity" if fading else &"raised"), _shown, to, seconds)
 	if not fading:
 		var full := Vector3(1.0, FLATTEN, 1.0)
-		_bubble.scale = full * 0.9 if closing else full
 		(
 			_look
 			. tween_property(_bubble, "scale", full if closing else full * 1.1, seconds)
@@ -180,4 +185,5 @@ func _show_change(closing: bool) -> void:
 
 
 func _show(value: float, parameter: StringName) -> void:
+	_shown = value
 	_material.set_shader_parameter(parameter, value)
