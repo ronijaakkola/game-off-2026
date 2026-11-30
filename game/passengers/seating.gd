@@ -87,4 +87,4 @@ static func _kick(cabin: Cabin, kicks: Array[Passenger]) -> void:
 			await cabin.get_tree().create_timer(KICK_GAP_SECONDS).timeout
 			if not is_instance_valid(cabin):
 				return
-		cabin.kick(kicks[i], false)
+		cabin.kick(kicks[i], true)

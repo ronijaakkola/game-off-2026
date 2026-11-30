@@ -346,7 +346,7 @@ func _on_hopped(passenger: Passenger) -> void:
 # while their transmission could open at once, so with no call, quest or transmission in
 # the way.
 func _can_rescue() -> bool:
-	if not cabin.has_free_seat() or _is_castaway_aboard():
+	if cabin.get_free_seats() == 0 or _is_castaway_aboard():
 		return false
 	return not quest_giver or quest_giver.can_rescue()
 

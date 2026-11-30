@@ -25,9 +25,9 @@ signal boarded(passenger: Passenger)
 signal getting_off(passenger: Passenger)
 ## [param passenger] got off at their destination and paid [param payout] credits.
 signal delivered(passenger: Passenger, payout: int)
-## [param passenger] was kicked off the bus mid-ride ([method kick]). They pay nothing and
-## rate nothing. By the player, the rest take a [constant KICK_SHOCK]; with
-## [param made_room], a VIP or The Boss kicked them to make room ([Seating]), and nobody does.
+## [param passenger] was kicked off the bus mid-ride. They pay nothing and rate nothing. By
+## the player ([method kick]), the rest take a [constant KICK_SHOCK]; with [param made_room],
+## a VIP or The Boss kicked them to make room ([Seating]), and nobody does.
 signal kicked(passenger: Passenger, made_room: bool)
 ## [param passenger] stayed behind in space, as the bus jumped to the next star system or
 ## as they hopped out ([method leave_behind]). They pay nothing and rate nothing.
@@ -179,10 +179,6 @@ func get_passengers() -> Array[Passenger]:
 	return _passengers.duplicate()
 
 
-func has_free_seat() -> bool:
-	return Seating.count(_passengers, seats) < seats
-
-
 ## How many requests can be open at once: [constant QUIET_SEATS] fewer than the seats, and
 ## at least one. A need that comes up past that waits its turn.
 func get_request_limit() -> int:
@@ -224,19 +220,30 @@ func hold_serve(passenger: Passenger, held: bool) -> void:
 	_serving.hold(passenger, held and passenger in _passengers)
 
 
+## Whether the player may kick [param passenger] off ([method kick]): they are on board,
+## the bus has an Airlock ([constant BusTraits.Type.AIRLOCK]), and they aren't The Boss.
+func can_kick(passenger: Passenger) -> bool:
+	return (
+		passenger in _passengers
+		and _has(BusTraits.Type.AIRLOCK)
+		and not BossPassenger.is_boss(passenger)
+	)
+
+
 ## The player kicks [param passenger] off the bus: they leave their seat at once, wherever
 ## the bus is, paying and rating nothing, and everyone left takes [constant KICK_SHOCK].
-## Without [param shocks], someone boarding kicked them to make room, and nobody takes it.
-## False, and nothing happens, when they aren't on board, as when they are already getting
-## off at a stop.
-func kick(passenger: Passenger, shocks := true) -> bool:
-	if passenger not in _passengers:
+## False, and nothing happens, unless [method can_kick], as when they are already getting
+## off at a stop. With [param made_room], someone boarding takes their seat instead
+## ([Seating]): the player didn't kick them, so [method can_kick] doesn't apply and nobody
+## takes a shock; it is false only when they aren't on board.
+func kick(passenger: Passenger, made_room := false) -> bool:
+	if passenger not in _passengers or not (made_room or can_kick(passenger)):
 		return false
 	_passengers.erase(passenger)
 	_forget(passenger)
-	if shocks:
+	if not made_room:
 		shock(KICK_SHOCK)
-	kicked.emit(passenger, not shocks)
+	kicked.emit(passenger, made_room)
 	return true
 
 

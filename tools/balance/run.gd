@@ -205,8 +205,8 @@ func _apply(decision: Dictionary) -> bool:
 	if not next or next == planet:
 		return false
 	for passenger: Passenger in _cabin.get_passengers():
-		if passenger.name in decision.get("kick", []):
-			_cabin.kick(passenger)
+		if passenger.name in decision.get("kick", []) and not _cabin.kick(passenger):
+			printerr("balance run: the bus can't kick %s off (Cabin.can_kick)" % passenger.name)
 	if decision.get("refuel", false):
 		_refuel(planet)
 	for id: String in decision.get("research", []):

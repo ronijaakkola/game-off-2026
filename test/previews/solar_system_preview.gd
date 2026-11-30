@@ -124,6 +124,8 @@ func _ready() -> void:
 	if planet_name == "Kick":
 		var cabin := system.find_child("Cabin") as Cabin
 		var terra := system.find_child("Terra") as Planet
+		var kick_bus := system.find_child("Bus") as FrameshiftBus
+		kick_bus.get_stats().get_traits().add(BusTraits.Type.AIRLOCK)
 		for i: int in 3:
 			cabin.board(Passenger.new(COMMUTER, terra, 60.0, 40.0))
 		system.open_bus()

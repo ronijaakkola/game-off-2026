@@ -82,6 +82,7 @@ func test_happiness_holds_while_the_bus_parks() -> void:
 
 
 func test_a_kick_scares_everyone_left_on_board() -> void:
+	_cabin.follow(_airlock_stats())
 	var kicked := _passenger(_away)
 	var staying := _passenger(_away)
 	_cabin.board(kicked)
@@ -94,6 +95,42 @@ func test_a_kick_scares_everyone_left_on_board() -> void:
 	# The scare stays with them as the bus leaves.
 	_cabin.docked = false
 	assert_float(staying.happiness).is_equal(START + Cabin.KICK_SHOCK)
+
+
+func test_the_player_kicks_nobody_off_without_an_airlock() -> void:
+	var stats := BusStats.new()
+	_cabin.follow(stats)
+	var passenger := _passenger(_away)
+	_cabin.board(passenger)
+
+	assert_bool(_cabin.can_kick(passenger)).is_false()
+	assert_bool(_cabin.kick(passenger)).is_false()
+	assert_array(_cabin.get_passengers()).contains([passenger])
+
+	stats.get_traits().add(BusTraits.Type.AIRLOCK)
+	assert_bool(_cabin.kick(passenger)).is_true()
+
+
+func test_the_player_never_kicks_the_boss_off() -> void:
+	_cabin.follow(_airlock_stats())
+	var boss := BossPassenger.create(_away)
+	_cabin.board(boss)
+
+	assert_bool(_cabin.can_kick(boss)).is_false()
+	assert_bool(_cabin.kick(boss)).is_false()
+	assert_array(_cabin.get_passengers()).contains([boss])
+
+
+func test_making_room_needs_no_airlock_and_scares_nobody() -> void:
+	var kicked := _passenger(_away)
+	var staying := _passenger(_away)
+	_cabin.board(kicked)
+	_cabin.board(staying)
+
+	assert_bool(_cabin.kick(kicked, true)).is_true()
+
+	assert_array(_cabin.get_passengers()).not_contains([kicked])
+	assert_float(staying.happiness).is_equal(START)
 
 
 func test_following_other_stats_stops_following_the_first() -> void:
@@ -376,3 +413,10 @@ func _passenger(to: Planet, need_after := 1000.0) -> Passenger:
 
 func _seat_change(amount: float) -> StatModifier:
 	return StatModifier.new(BusStats.Type.SEATS, StatModifier.Kind.FLAT, amount)
+
+
+# Stats of a bus with an Airlock, so the player can kick.
+func _airlock_stats() -> BusStats:
+	var stats := BusStats.new()
+	stats.get_traits().add(BusTraits.Type.AIRLOCK)
+	return stats

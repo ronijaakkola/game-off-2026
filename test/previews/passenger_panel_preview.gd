@@ -67,6 +67,10 @@ func _ready() -> void:
 	cabin.seats = HAPPINESS.size()
 	cabin.set_process(false)
 	var args := OS.get_cmdline_user_args()
+	if "Kick" in args:
+		var stats := BusStats.new()
+		stats.get_traits().add(BusTraits.Type.AIRLOCK)
+		cabin.follow(stats)
 	if "Boss" in args:
 		_show_boss(cabin, args)
 		return
@@ -124,7 +128,6 @@ func _ready() -> void:
 	var panel := %PassengerPanel as PassengerPanel
 	panel.portrait_studio = %PortraitStudio as PortraitStudio
 	panel.cabin = cabin
-	panel.kicks_allowed = "Kick" in args
 	if "VipNext" in OS.get_cmdline_user_args():
 		await get_tree().create_timer(1.2).timeout
 		for passenger: Passenger in cabin.get_passengers():

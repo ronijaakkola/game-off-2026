@@ -170,8 +170,7 @@ func test_a_card_s_photo_background_takes_their_race_s_backdrop_colour() -> void
 
 func test_a_card_s_kick_button_fades_in_on_its_name_row() -> void:
 	var runner := scene_runner(SCENE)
-	(runner.scene() as PassengerPanel).kicks_allowed = true
-	var cabin := _cabin(runner)
+	var cabin := _cabin(runner, true)
 	cabin.board(_passenger(auto_free(Planet.new()), 1000.0))
 	await runner.simulate_frames(30, 30)
 	var kick := runner.find_child("KickButton") as Control
@@ -194,8 +193,7 @@ func test_a_card_s_kick_button_fades_in_on_its_name_row() -> void:
 
 func test_resting_on_the_kick_button_says_what_a_kick_costs() -> void:
 	var runner := scene_runner(SCENE)
-	(runner.scene() as PassengerPanel).kicks_allowed = true
-	_cabin(runner).board(_passenger(auto_free(Planet.new()), 1000.0))
+	_cabin(runner, true).board(_passenger(auto_free(Planet.new()), 1000.0))
 	await runner.simulate_frames(30, 30)
 	var panel := runner.find_child("Panel") as Control
 	runner.simulate_mouse_move(panel.get_global_rect().get_center())
@@ -215,8 +213,7 @@ func test_resting_on_the_kick_button_says_what_a_kick_costs() -> void:
 
 func test_clicking_the_kick_button_kicks_the_passenger_off() -> void:
 	var runner := scene_runner(SCENE)
-	(runner.scene() as PassengerPanel).kicks_allowed = true
-	var cabin := _cabin(runner)
+	var cabin := _cabin(runner, true)
 	var passenger := _passenger(auto_free(Planet.new()), 1000.0)
 	cabin.board(passenger)
 	await runner.simulate_frames(30, 30)
@@ -237,7 +234,6 @@ func test_clicking_the_kick_button_kicks_the_passenger_off() -> void:
 
 func test_with_kicks_off_a_hovered_card_offers_no_kick() -> void:
 	var runner := scene_runner(SCENE)
-	(runner.scene() as PassengerPanel).kicks_allowed = false
 	_cabin(runner).board(_passenger(auto_free(Planet.new()), 1000.0))
 	await runner.simulate_frames(30, 30)
 
@@ -253,9 +249,10 @@ func test_with_kicks_off_a_hovered_card_offers_no_kick() -> void:
 
 func test_a_card_offers_the_kick_once_the_bus_has_an_airlock() -> void:
 	var runner := scene_runner(SCENE)
-	var traits := BusTraits.new()
-	(runner.scene() as PassengerPanel).traits = traits
-	_cabin(runner).board(_passenger(auto_free(Planet.new()), 1000.0))
+	var cabin := _cabin(runner)
+	var stats := BusStats.new()
+	cabin.follow(stats)
+	cabin.board(_passenger(auto_free(Planet.new()), 1000.0))
 	await runner.simulate_frames(30, 30)
 	var panel := runner.find_child("Panel") as Control
 	runner.simulate_mouse_move(panel.get_global_rect().get_center())
@@ -265,7 +262,7 @@ func test_a_card_offers_the_kick_once_the_bus_has_an_airlock() -> void:
 	# No Airlock yet: the pointer on the card shows nothing.
 	assert_float(kick.modulate.a).is_equal(0.0)
 
-	traits.add(BusTraits.Type.AIRLOCK)
+	stats.get_traits().add(BusTraits.Type.AIRLOCK)
 	await runner.simulate_frames(20, 20)
 
 	assert_float(kick.modulate.a).is_equal(1.0)
@@ -274,7 +271,7 @@ func test_a_card_offers_the_kick_once_the_bus_has_an_airlock() -> void:
 
 func test_the_boss_s_card_offers_no_kick() -> void:
 	var runner := scene_runner(SCENE)
-	_cabin(runner).board(BossPassenger.create(auto_free(Planet.new())))
+	_cabin(runner, true).board(BossPassenger.create(auto_free(Planet.new())))
 	await runner.simulate_frames(30, 30)
 
 	var panel := runner.find_child("Panel") as Control
@@ -427,8 +424,14 @@ func _shift_of(panel: Control, card: Control) -> float:
 	return panel.global_position.x - card.global_position.x
 
 
-func _cabin(runner: GdUnitSceneRunner) -> Cabin:
+# A cabin for the panel, on a bus with an Airlock with [param airlock], so its cards offer
+# the kick.
+func _cabin(runner: GdUnitSceneRunner, airlock := false) -> Cabin:
 	var cabin := Cabin.new()
+	if airlock:
+		var stats := BusStats.new()
+		stats.get_traits().add(BusTraits.Type.AIRLOCK)
+		cabin.follow(stats)
 	runner.scene().add_child(cabin)
 	runner.set_property("cabin", cabin)
 	return cabin

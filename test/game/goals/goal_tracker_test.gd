@@ -13,6 +13,10 @@ var _away: Planet
 func before_test() -> void:
 	_cabin = auto_free(Cabin.new())
 	add_child(_cabin)
+	# The player kicks only with an Airlock.
+	var stats := BusStats.new()
+	stats.get_traits().add(BusTraits.Type.AIRLOCK)
+	_cabin.follow(stats)
 	_away = auto_free(Planet.new())
 	add_child(_away)
 	_ledger = Ledger.new()
@@ -93,7 +97,7 @@ func test_a_bump_completes_when_someone_boarding_kicks_its_passenger_off() -> vo
 	_tracker.add(goal)
 
 	# As a VIP does to make room ([Seating]).
-	_cabin.kick(castaway, false)
+	_cabin.kick(castaway, true)
 
 	assert_int(goal.state).is_equal(Goal.State.COMPLETED)
 
