@@ -189,7 +189,7 @@ func _process(_delta: float) -> void:
 				if card.is_empty():
 					_cards.close()
 				else:
-					_open_card(_way_home.get_card_target(), card)
+					_open_card(null, card)
 
 
 ## Starts it with the call: only home and the destination have lines, with the one

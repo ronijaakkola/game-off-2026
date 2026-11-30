@@ -8,7 +8,7 @@ extends RefCounted
 ## learn a course can change in flight. It flies there, collecting it, then, holding in
 ## space, the player sets the course home again and it flies on, docking where the bus
 ## started, on the side facing the destination ([method get_home]).
-## Each course has a card ([method get_card]) with a ring: home, the Frameshift key, the
+## Each course has a card ([method get_card]) with a ring: home, on through the charge, the
 ## capsule, then home. Only those can be the course, a click near the spot sets it in the
 ## spot's middle, and once set the course locks, so the one thing left is to frameshift.
 ## Held at the spot, the drive stays warm, so the course home leaves at once, with no
@@ -131,20 +131,13 @@ func update() -> void:
 ## none.
 func get_card() -> String:
 	match _part:
-		Part.COURSE:
+		Part.COURSE, Part.LEAVE:
 			return "COURSE_HOME"
-		Part.LEAVE:
-			return "LEAVE_HOME"
 		Part.SPOT:
 			return "SPOT"
 		Part.HOME:
 			return "HOME"
 	return ""
-
-
-## What the card points at, or null for [member GuideCard.target_rect].
-func get_card_target() -> Control:
-	return _tutorial.bus_bars.get_frameshift_key() if _part == Part.LEAVE else null
 
 
 ## Whether the bus has flown home and docked there.

@@ -125,17 +125,10 @@ const CARDS := {
 		text =
 		(
 			"Nobody is waiting at {destination}, so let's head back home. Right click "
-			+ "{mouse_right} {home} to set a course."
+			+ "{mouse_right} {home} to set a course, then hold {space} or the Frameshift "
+			+ "button to leave."
 		),
 		side = GuideCard.Side.LEFT,
-		got_it = false,
-		ring = true,
-	},
-	"LEAVE_HOME":
-	{
-		title = "Leave",
-		text = "Press and hold this button or {space} to charge the frameshift drive and leave.",
-		side = GuideCard.Side.ABOVE,
 		got_it = false,
 		ring = true,
 	},
@@ -145,7 +138,7 @@ const CARDS := {
 		text =
 		(
 			"A capsule! Capsules sometimes drift in space, and they can hold all kinds of "
-			+ "valuables. You can change course at any time, even in flight: right click "
+			+ "valuables. You can change course at any time, even in flight. Right click "
 			+ "{mouse_right} it to fly to it and pick it up."
 		),
 		side = GuideCard.Side.ABOVE,
