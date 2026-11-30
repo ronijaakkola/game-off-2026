@@ -49,6 +49,8 @@ var _send_soon: Timer
 var _stats_on_their_way := 0
 # Keeps the browser's callback alive: JavaScript holds no reference of its own.
 var _page_hidden: JavaScriptObject
+# The live config's props, once it has arrived.
+var _config: Dictionary[String, String] = {}
 
 
 func _ready() -> void:
@@ -85,6 +87,7 @@ func _ready() -> void:
 	Talo.settings.auto_connect_socket = true
 	Talo.socket.open_connection()
 	_identify()
+	_load_config()
 
 
 # In every build, the release build above all: it is how the team plays the released game.
@@ -242,6 +245,13 @@ func set_player_name(player_name: String) -> void:
 		Talo.current_player.set_prop(NAME_PROP, player_name)
 
 
+## What the live config, the keys and values set in the Talo dashboard, has for [param key].
+## "" while offline, before it has arrived ([signal Events.online_config_loaded]) and for a
+## key it doesn't have.
+func get_config(key: String) -> String:
+	return _config.get(key, "")
+
+
 # Says [param text] at the top of the screen, over everything, for a few seconds.
 func _show_notice(text: String) -> void:
 	var layer := CanvasLayer.new()
@@ -271,6 +281,18 @@ func _flush_as_page_hides() -> void:
 		return
 	_page_hidden = JavaScriptBridge.create_callback(func(_args: Array) -> void: flush())
 	document.addEventListener("visibilitychange", _page_hidden)
+
+
+# Asked once a visit, as the game boots, with no player needed. Talo answers from its copy
+# of the last one while the network is down, and with nothing when it has none.
+func _load_config() -> void:
+	var config := await Talo.game_config.get_live_config()
+	if config == null:
+		return
+	for prop: TaloProp in config.props:
+		if prop.value != null:
+			_config[prop.key] = str(prop.value)
+	Events.online_config_loaded.emit()
 
 
 func _on_identification_failed(_error: TaloIdentifyError) -> void:

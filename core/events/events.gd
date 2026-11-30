@@ -2,7 +2,8 @@ extends Node
 ## The signal bus: every bus event, a past-tense fact that parts of the game which
 ## don't know each other react to. Add an event only when something listens. Declare one
 ## with its ## comment right above it.
-## Analytics listen to all of these (core/online/tracking.gd). A level is its number, from 1.
+## Analytics listen to all but the last of these (core/online/tracking.gd). A level is its
+## number, from 1.
 
 # Bus events are emitted by other scripts, never here.
 @warning_ignore_start("unused_signal")
@@ -27,3 +28,6 @@ signal tutorial_finished(skipped: bool)
 ## The player made the last choice: with [param killed], The Boss went into the black
 ## hole, else the bus fled with them.
 signal ending_chosen(killed: bool)
+## The live config set in the Talo dashboard arrived: [method Online.get_config] answers
+## with it from now on.
+signal online_config_loaded

@@ -15,6 +15,7 @@ Once, by a human:
    - `gameStats`
    - `leaderboards`
    - `continuityRequests` (write): replays requests that failed while offline.
+   - `gameConfig` (read): the live config, which holds the galactic transmission.
 3. Paste the key into `access_key` in `core/online/talo_settings.cfg` and commit it. It isn't a secret: the file ships in every build as plain text, so anyone who downloads the game can read it, and committing it spares the team a setup step. Until then, `Online` is offline and a web build logs one error at boot (`Unable to create key file`, from Talo's crypto manager).
 4. **Game settings** page: set **Display name prop key** to `name`. Leaderboards then show the name a player picks with `Online.set_player_name()` instead of their random identifier.
 5. **Game settings › Data retention**: turn on **Purge dev players**. Every browser that opens a build that sends dev data makes a dev player, and this deletes the ones inactive for 60 days. Leave **Purge live players** off: it deletes real players who stop playing, with their leaderboard entries.
@@ -73,6 +74,7 @@ func _on_tutorial_finished(skipped: bool) -> void:
 | The player's name on leaderboards | `Online.set_player_name(name)`, `Online.get_player_name()` | The display name prop key (Setup, step 4). |
 | A count shown to the player straight after they add to it (the last choice) | `Online.add_stat_now(internal_name)`, then `await Online.get_stat_total(internal_name)`, which waits for the write and is -1 when it can't be read | Create the stat, **Global** on. |
 | Send now | `Online.flush()` | |
+| A value the team sets without a new build | `Online.get_config(key)`, "" until the live config arrives; `Events.online_config_loaded` says when | Add the key in the dashboard's live config. |
 
 An event goes out half a second after it is tracked, with any tracked meanwhile. Stat changes from `add_stat` queue up and go out every 15 seconds, when the window loses focus (Godot's `NOTIFICATION_APPLICATION_FOCUS_OUT`), when the browser hides the page (`visibilitychange`), and on `Online.flush()`. Event props are strings by the time they reach Talo; the dashboard breaks events down by them, and builds funnels (how many reach level 3 after level 1) and retention from them.
 
@@ -115,6 +117,22 @@ A request several fed counts for whoever fed it last, the station before the pla
 Each ending has a stat, `ending-killed` and `ending-saved` (Setup, step 6), which `EndingVotes` (`core/online/ending_votes.gd`) adds 1 to at the choice, in a request of its own. The stat's max value of 1 makes its global value the number of players who chose that ending; a player who plays again and chooses the other counts in both. The end screen reads both totals once the write is answered and shows each ending's share, from 3 votes in all (`EndScreen.MIN_VOTES`).
 
 A build that sends dev data votes too, as a dev player, so the count can be tried before launch: in a preview build opened with `?online`, the main menu's debug panel (F2) has Fast-forward to ending. Whether Talo keeps dev players' votes out of the total a live build reads is unconfirmed, so reset both stats in the dashboard as the launch build goes up.
+
+## The galactic transmission
+
+The main menu's update from the team (`ui/main_menu/galactic_transmission.gd`) is three keys in the dashboard's live config, each a plain string:
+
+| Key | Holds | Shown |
+|---|---|---|
+| `transmission_title` | The title, up to about 28 characters | On one line, cut with an ellipsis |
+| `transmission_date` | When it was posted, written as it should read: `30 Nov` | As written; empty shows no date |
+| `transmission_message` | A sentence or two, up to about 190 characters | Up to four lines, cut with an ellipsis |
+
+There is one transmission at a time: a new one overwrites the three values. To take it down, delete the title's key or the message's; with either missing or empty the menu shows nothing. No formatting is read. Posting one after the jam's deadline is within the jam's rules.
+
+`Online` asks for the live config once, as the game boots, without waiting for the player to be identified, so a new transmission shows from a player's next visit. Where Online is off, nothing shows: the editor, desktop builds, a preview build without `?online`, and a browser in developer mode, so check a new transmission in a browser that isn't in it. Offline, Talo answers with its copy of the last config it read. Unconfirmed until the first build with the scope runs: whether Talo answers before the player is identified, and whether dev and live builds read the same live config. A key without the scope logs one error in the browser's console at each boot, and nothing shows.
+
+To look at it without Talo: `uv run tools/check.py capture res://test/previews/main_menu_preview.tscn -- transmission`, with `long` for the longest one.
 
 ## Trying it out
 
