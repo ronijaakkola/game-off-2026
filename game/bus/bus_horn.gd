@@ -10,7 +10,6 @@ extends Node3D
 ## gains nothing there. A planet that answers sends a small ring of its own, and the quick
 ## text over the bus says how many came ([constant ANSWER_TEXT]).
 
-const SOUND := preload("res://game/bus/honk.ogg")
 ## What the quick text over the bus says when a honk brings someone, one or more.
 const ANSWER_TEXT := "+1 passenger"
 const ANSWER_TEXT_MANY := "+%d passengers"
@@ -47,6 +46,7 @@ const ANSWER_SECONDS := 0.9
 @export_range(0.0, 1.0, 0.05) var chance := 0.25
 
 var _rng := RandomNumberGenerator.new()
+var _sound: HornSound
 # The rings still spreading, with the seconds each has spread for and takes in all, and the
 # planet each spreads from, or null for one that spreads from the bus.
 var _rings: Array[PingRing] = []
@@ -58,6 +58,11 @@ var _since_honk := INF
 var _streak := 0
 # Seconds until each planet that heard a honk hears one again.
 var _deaf: Dictionary[Planet, float] = {}
+
+
+func _ready() -> void:
+	_sound = HornSound.new()
+	add_child(_sound)
 
 
 func _process(delta: float) -> void:
@@ -83,11 +88,11 @@ func is_fitted() -> bool:
 	return bus != null and bus.get_stats().get_traits().has(BusTraits.Type.HONK)
 
 
-## Sounds the horn, if the bus has one, and sends out a ring.
+## Sounds the horn, if the bus has one, until [method release], and sends out a ring.
 func honk() -> void:
 	if not is_fitted():
 		return
-	Audio.play_sfx(SOUND)
+	_sound.press()
 	_streak = mini(_streak + 1, STREAK_MAX) if _since_honk <= STREAK_SECONDS else 0
 	_since_honk = 0.0
 	var reach := REACH * (1.0 + STREAK_REACH * _streak)
@@ -111,6 +116,11 @@ func honk() -> void:
 	if came > 0 and quick_text:
 		var text := ANSWER_TEXT if came == 1 else ANSWER_TEXT_MANY % came
 		quick_text.show_text(text, ANSWER_ICON, BusQuickText.Kind.GAIN)
+
+
+## Lets the horn go, so its tail rings out.
+func release() -> void:
+	_sound.release()
 
 
 # Sends a ring out to [param reach] over [param seconds], from [param source], or from the

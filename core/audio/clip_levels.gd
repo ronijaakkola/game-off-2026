@@ -17,7 +17,7 @@ const LEVELS: Dictionary[String, float] = {
 	"game/bus/arrival.ogg": 1.05,
 	"game/bus/charge.ogg": 0.76,
 	"game/bus/flying.ogg": 0.7,
-	"game/bus/honk.ogg": 0.21,
+	"game/bus/honk.ogg": 0.8,
 	"game/bus/shield_down.ogg": 1.0,
 	"game/bus/shield_up.ogg": 1.0,
 	"game/bus/tow.ogg": 0.5,

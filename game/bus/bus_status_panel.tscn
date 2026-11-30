@@ -241,5 +241,6 @@ script = ExtResource("4_key")
 
 [connection signal="button_down" from="BusBar/Row/Controls/ShieldKey" to="." method="_on_shield_key_button_down"]
 [connection signal="button_down" from="BusBar/Row/Controls/HonkKey" to="." method="_on_honk_key_button_down"]
+[connection signal="button_up" from="BusBar/Row/Controls/HonkKey" to="." method="_on_honk_key_button_up"]
 [connection signal="button_down" from="BusBar/Row/Controls/FrameshiftKey" to="." method="_on_frameshift_key_button_down"]
 [connection signal="button_up" from="BusBar/Row/Controls/FrameshiftKey" to="." method="_on_frameshift_key_button_up"]
