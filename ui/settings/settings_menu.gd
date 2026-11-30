@@ -6,10 +6,12 @@ extends MenuScreen
 ## takes a Range (an HSlider), a bool one a BaseButton (a CheckButton). The name is the only
 ## link, so a new setting without its control fails as the screen loads.
 ## A menu opens it over itself ([MenuScreen]).
-## Where [member offers_campaign_reset] is on, a Campaign progress card holds a Reset
+## The last card holds Share gameplay data where the game can go online
+## ([method Online.can_go_online]), and, where [member offers_campaign_reset] is on, a Reset
 ## campaign button, held to confirm, which forgets the run and how far the player has got
 ## ([method Campaign.reset]), as well as the tutorial and the feature hints seen, so the
-## game starts as on a first visit. With nothing to reset it is off, and says so.
+## game starts as on a first visit. With nothing to reset it is off, and says so. With
+## neither row, the card isn't there.
 
 ## The campaign was reset from the screen.
 signal campaign_reset
@@ -34,7 +36,7 @@ func _ready() -> void:
 
 func _opening() -> void:
 	_read_settings()
-	_show_campaign_reset()
+	_show_data_card()
 
 
 func _first_control() -> Control:
@@ -67,9 +69,11 @@ func _read_settings() -> void:
 			(control as BaseButton).set_pressed_no_signal(Settings.get(setting))
 
 
-# Off, with a tooltip saying why, while there is nothing to reset.
-func _show_campaign_reset() -> void:
-	%CampaignCard.visible = offers_campaign_reset
+# Reset campaign is off, with a tooltip saying why, while there is nothing to reset.
+func _show_data_card() -> void:
+	%ShareGameplayDataRow.visible = Online.can_go_online()
+	%ResetRow.visible = offers_campaign_reset
+	%DataCard.visible = %ShareGameplayDataRow.visible or %ResetRow.visible
 	_set_resettable(Campaign.has_progress())
 
 

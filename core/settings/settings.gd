@@ -43,6 +43,15 @@ var show_fps := false:
 	set(value):
 		show_fps = value
 		_queue_save()
+## Whether the player shares their anonymous gameplay data, which turns [code]Online[/code] on
+## where it can go on. Off until they agree in the data consent dialog, which asks once.
+var share_gameplay_data := false:
+	set(value):
+		share_gameplay_data = value
+		# Online, an autoload after this one, reads the value itself as it starts.
+		if _loaded:
+			Online.apply_sharing()
+		_queue_save()
 
 var _loaded := false
 var _save_timer: Timer

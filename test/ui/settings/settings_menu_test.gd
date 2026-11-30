@@ -21,7 +21,7 @@ func after() -> void:
 func test_reset_campaign_is_offered_only_where_asked_and_off_with_nothing_to_reset() -> void:
 	SaveGame.write({"credits": 1})
 	var runner := scene_runner(SCENE)
-	var card := runner.find_child("CampaignCard") as Control
+	var card := runner.find_child("DataCard") as Control
 	var button := runner.find_child("ResetCampaignButton") as Button
 	runner.invoke("open", _covered(runner))
 	assert_bool(card.visible).override_failure_message("Offered by default").is_false()

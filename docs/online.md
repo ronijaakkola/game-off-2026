@@ -1,6 +1,6 @@
 # Online
 
-The game's online services run on [Talo](https://trytalo.com) (plugin 1.3.0, `addons/talo/`): analytics events, stats, play sessions and leaderboards. Game code talks to the `Online` core system (`core/online/online.gd`), which keeps the player's identity, batches what it sends, and stays offline wherever it shouldn't reach the network. Read this before wiring anything to it.
+The game's online services run on [Talo](https://trytalo.com) (plugin 1.3.0, `addons/talo/`): analytics events, stats, play sessions and leaderboards. Game code talks to the `Online` core system (`core/online/online.gd`), which keeps the player's identity, batches what it sends, and stays offline wherever it shouldn't reach the network or the player hasn't agreed to share their gameplay data. Read this before wiring anything to it.
 
 Why Talo: hosted free tier under 10,000 players with every feature, an MIT-licensed Godot plugin, and the dashboard does the analysis. Its limits: a prop value is at most 512 characters and there's no file storage, so uploaded ghost replays don't fit (issue #5 has the comparison with Firestore).
 
@@ -19,7 +19,7 @@ Once, by a human:
 4. **Game settings** page: set **Display name prop key** to `name`. Leaderboards then show the name a player picks with `Online.set_player_name()` instead of their random identifier.
 5. **Game settings › Data retention**: turn on **Purge dev players**. Every browser that opens a build that sends dev data makes a dev player, and this deletes the ones inactive for 60 days. Leave **Purge live players** off: it deletes real players who stop playing, with their leaderboard entries.
 6. **Stats** page: create `ending-killed` and `ending-saved`, the two endings' vote counts (The last choice). For each: **Global** on, default value 0, min value 0, max value 1, max change 1, **Min time between updates** 0. The max value is what keeps it to one vote a player.
-7. Check it in a preview build opened with `?online` (Trying it out): click into the game, open the console (F1) and type `online`. It answers `Online as <identifier>, name not set, session open`, and the player appears on the dashboard's **Players** page.
+7. Check it in a preview build opened with `?online` (Trying it out): click into the game, leave Share ticked and press Start, then open the console (F1) and type `online`. It answers `Online as <identifier>, name not set, session open`, and the player appears on the dashboard's **Players** page.
 
 ## When it's on
 
@@ -34,19 +34,31 @@ Once, by a human:
 | No `access_key` | Off | None |
 | Developer mode (below) | Off | None |
 
+Where the table says On, Online still sends nothing until the player agrees (Consent, below).
+
 Only release web builds send anything by themselves, so nobody's local runs or pull request previews reach Talo. A debug web build sends only when its page's address ends in `?online`, for that visit: a pull request's preview at `.../pr-preview/pr-123/?online`, or `check.py export --preview` served locally. Serving a release export locally (`check.py export`) sends as the released build does.
 
 Dev data is marked in the dashboard and kept apart from live data; dev players stay dev. Talo decides it from the build: a debug build is dev, and so is any build exported with the `talo_dev` feature ([Exporting](https://docs.trytalo.com/1.x/godot/exporting)). A build that sends dev data says "Dev data" in the build label on the main menu and the pause menu.
 
 **Until launch, every build sends dev data:** the Web preset in `export_presets.cfg` has `custom_features="talo_dev"`. For the launch build, set it to `""`, bump `application/config/version` in `project.godot`, export, and check the build label no longer says "Dev data" before uploading. A browser that played a dev build on the same site stays a dev player after launch, so the team's own browsers stay out of the players' data, and their votes on the last choice may not count for the players: cast those from a fresh browser profile.
 
-**Developer mode** turns Online off for one browser, in any build: press Ctrl+F2 anywhere in the game. A notice says which way it went, and the build label on the main menu and the pause menu reads "Developer mode, online off". It is kept in `user://online.cfg`, so it holds for that browser on that site (the itch.io page and a preview build are different sites) until Ctrl+F2 again or the site's data is cleared. Turned on, nothing more is sent at once; turned off, Online starts with the next page load. Each of the team turns it on before playing the released game, so their play stays out of the jam's data. A browser's first visit identifies before anyone can press the key, so it leaves one live player with no events: delete it on the dashboard's **Players** page.
+**Developer mode** turns Online off for one browser, in any build: press Ctrl+F2 anywhere in the game. A notice says which way it went, and the build label on the main menu and the pause menu reads "Developer mode, online off". It is kept in `user://online.cfg`, so it holds for that browser on that site (the itch.io page and a preview build are different sites) until Ctrl+F2 again or the site's data is cleared. Turned on, nothing more is sent at once; turned off, Online starts with the next page load. Each of the team turns it on before playing the released game, so their play stays out of the jam's data. Pressed before answering the data consent dialog, it keeps the dialog away too, and nothing is sent.
 
 Offline, every `Online` call is safe: it does nothing, or returns null or an empty array.
 
+## Consent
+
+Where Online can go on (`Online.can_go_online()`), the main menu asks once, after the title card's click, in the data consent dialog (`ui/main_menu/data_consent.tscn`): one checkbox, ticked as it opens, and Start. Ticked is a yes. The answer is `Settings.share_gameplay_data`, off until then, and `Online.answer_consent()` also keeps in `user://online.cfg` that it was asked, so the dialog doesn't come back until the site's data is cleared. From then on the settings screen's Share gameplay data toggle changes it; it shows only where Online can go on.
+
+- Before an answer, and after a no, nothing reaches Talo: no identify, no socket, no events.
+- Turned on, Online starts at once: it identifies and opens the socket.
+- Turned off, it stops at once: the socket closes, the session ends, and queued events, stat changes and Talo's requests waiting to be tried again are dropped.
+- The end screen asks for no votes after a no, and says "Turn on data sharing in Settings to see what other players chose."
+- `Online.is_enabled()` is `can_go_online()` and the answer together.
+
 ## What happens on its own
 
-- **Identity.** On first run `Online` makes a random identifier, keeps it in `user://online.cfg`, and identifies the player as an `anonymous` alias. If that fails (no network, or Talo is down), it tries again after 5 seconds, doubling the wait up to a minute; events tracked meanwhile wait for it (up to 50), and stat changes go out with the first batch after. Each browser is one player for as long as it keeps `user://`; incognito or blocked storage makes a new player each visit.
+- **Identity.** Once the player agrees to share, `Online` makes a random identifier, keeps it in `user://online.cfg`, and identifies the player as an `anonymous` alias. If that fails (no network, or Talo is down), it tries again after 5 seconds, doubling the wait up to a minute; events tracked meanwhile wait for it (up to 50), and stat changes go out with the first batch after. Each browser is one player for as long as it keeps `user://`; incognito or blocked storage makes a new player each visit.
 - **Sessions.** Talo counts a session while the player is identified on its socket, which `Online` opens. The dashboard shows sessions and average session length. Closing the tab ends the session.
 - **Meta props.** Every event carries the OS, `application/config/version` from `project.godot`, the window mode and the window size.
 
