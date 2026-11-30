@@ -59,7 +59,7 @@ func test_a_save_in_the_second_layout_finds_the_upgrades_that_moved_trees() -> v
 	var lab := runner.find_child("ResearchLab") as ResearchLab
 	var research := lab.get_research()
 	var moved: Array[Upgrade] = [
-		_upgrade_at(lab, "Performance", 4, 0),
+		_upgrade_at(lab, "Performance", 5, 2),
 		_upgrade_at(lab, "Planets", 5, 2),
 		_upgrade_at(lab, "Comfort", 4, 0),
 		_upgrade_at(lab, "Planets", 4, 4),
@@ -81,12 +81,36 @@ func test_a_save_in_the_third_layout_moves_slingshot_and_drops_asteroid_shieldin
 
 	var lab := runner.find_child("ResearchLab") as ResearchLab
 	var research := lab.get_research()
-	var slingshot := _upgrade_at(lab, "Performance", 4, 0)
-	var surfing := _upgrade_at(lab, "Performance", 5, 2)
+	var slingshot := _upgrade_at(lab, "Performance", 5, 2)
+	var surfing := _upgrade_at(lab, "Performance", 4, 0)
 	assert_str(slingshot.title).is_equal("Slingshot")
 	assert_bool(research.is_researched(slingshot)).is_true()
 	assert_str(surfing.title).is_equal("Asteroid surfing")
 	assert_bool(research.is_researched(surfing)).is_false()
+
+
+func test_a_save_in_the_fifth_layout_swaps_the_performance_tree_s_moved_upgrades() -> void:
+	# Efficient burn and Slingshot where the fifth layout had them.
+	SaveGame.write({"research": ["blue_tree/3/1", "blue_tree/4/0"], "research_layout": 5})
+	SaveGame.continue_saved()
+
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+
+	var lab := runner.find_child("ResearchLab") as ResearchLab
+	var research := lab.get_research()
+	var researched: Array[String] = []
+	var left: Array[String] = []
+	for place: Vector2i in [Vector2i(3, 4), Vector2i(5, 2)]:
+		var upgrade := _upgrade_at(lab, "Performance", place.x, place.y)
+		researched.append(upgrade.title)
+		assert_bool(research.is_researched(upgrade)).is_true()
+	for place: Vector2i in [Vector2i(3, 1), Vector2i(4, 0)]:
+		var upgrade := _upgrade_at(lab, "Performance", place.x, place.y)
+		left.append(upgrade.title)
+		assert_bool(research.is_researched(upgrade)).is_false()
+	assert_array(researched).is_equal(["Efficient burn", "Slingshot"])
+	assert_array(left).is_equal(["Reserve tank", "Asteroid surfing"])
 
 
 func test_a_save_in_the_fourth_layout_moves_the_comfort_tree_s_left_edge() -> void:
