@@ -110,6 +110,7 @@ var waiting: WaitingPassengers
 
 var _step := Step.DONE
 var _running := false
+var _skipped := false
 # The debug panel's Skip tutorial, null with the panel off.
 var _skip_button: Button
 # The passenger the tutorial is about, on their ride, and their card once they get off.
@@ -230,7 +231,13 @@ func fit_course(stop: RouteStop) -> RouteStop:
 ## Finishes it now, wherever it got to. Does nothing unless it is running.
 func skip() -> void:
 	if _running:
+		_skipped = true
 		_finish()
+
+
+## Whether it ended by being skipped.
+func was_skipped() -> bool:
+	return _skipped
 
 
 func _go_to(step: Step) -> void:

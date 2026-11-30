@@ -17,8 +17,9 @@ func _ready() -> void:
 	SaveGame.use_test_files("end_screen_preview")
 	Campaign.finish(Campaign.Ending.SAVED if "saved" in args else Campaign.Ending.KILLED)
 	var screen := END_SCREEN.instantiate() as EndScreen
-	if "saved" in args:
-		screen.killed_share = 0.91
+	screen.asks_online = false
+	screen.stats = EndScreen.Stats.SHARED
+	screen.killed_share = 0.91 if "saved" in args else 0.62
 	if "few" in args:
 		screen.stats = EndScreen.Stats.TOO_FEW
 	elif "unreachable" in args:

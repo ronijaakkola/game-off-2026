@@ -65,7 +65,7 @@ The player's run in the game itself, kept so it can be continued from the main m
 _Avoid_: settings, save file (ambiguous)
 
 **Online**:
-The core system for the game's online services (analytics events, stats, play sessions and leaderboards) through Talo. It is on only in web builds with an access key. Named `Online` in code.
+The core system for the game's online services (analytics events, stats, play sessions and leaderboards) through Talo. It is on only in release web builds with an access key. Named `Online` in code.
 _Avoid_: backend, network manager, Talo (the service, not our code)
 
 **Tracking**:

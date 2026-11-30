@@ -122,6 +122,8 @@ const FOURTH_LAYOUT_PLACES: Dictionary[String, String] = {
 @export var headquarters_trip: HeadquartersTrip
 ## Whether the spot beside the black hole is marked.
 @export var headquarters_search: HeadquartersSearch
+## The level's play clock and counts.
+@export var play_log: PlayLog
 
 ## Who waits at each planet. The parent sets it before [method start].
 var waiting: WaitingPassengers
@@ -324,6 +326,7 @@ func _write(at: Planet = null) -> void:
 		"moved_gates": gate_mover.to_save() if gate_mover else {},
 		"headquarters_trip": headquarters_trip.to_save() if headquarters_trip else {},
 		"headquarters_search": headquarters_search.to_save() if headquarters_search else {},
+		"play_log": play_log.to_save() if play_log else {},
 	}
 	SaveGame.write(run)
 	_saved_msec = Time.get_ticks_msec()
@@ -418,6 +421,8 @@ func _restore() -> void:
 		headquarters_trip.load_save(_saved.get("headquarters_trip", {}))
 	if headquarters_search:
 		headquarters_search.load_save(_saved.get("headquarters_search", {}))
+	if play_log:
+		play_log.load_save(_saved.get("play_log", {}))
 
 
 # How many passengers have been delivered towards each request's feature hint, by the hint.
