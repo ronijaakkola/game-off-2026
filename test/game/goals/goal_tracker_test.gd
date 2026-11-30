@@ -190,7 +190,7 @@ func test_an_on_time_milestone_skips_passengers_who_were_late() -> void:
 	await _deliver(late)
 
 	assert_bool(goal.is_met()).is_false()
-	assert_str(goal.get_text()).is_equal("Deliver 1 VIP passengers on time")
+	assert_str(goal.get_text()).is_equal("Deliver 1 VIP passenger on time")
 
 	await _deliver(_passenger(Vip.TYPE))
 

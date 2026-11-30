@@ -16,7 +16,7 @@ func test_the_preview_shows_the_designed_goals() -> void:
 	var rows := _rows(runner.find_child("GoalPanel"))
 
 	assert_int(rows.size()).is_equal(2)
-	assert_str(_text(rows[0])).is_equal("Deliver 50 passengers")
+	assert_str(_text(rows[0])).is_equal("Deliver any 50 passengers")
 	assert_str(_value(rows[0])).is_equal("12/50")
 	assert_bool(_is_ticked(rows[0])).is_false()
 	assert_str(_text(rows[1])).is_equal("Maintain 4.0 rating")

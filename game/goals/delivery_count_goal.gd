@@ -19,10 +19,20 @@ func _init(count: int, of_type: PassengerType = null, in_time := false) -> void:
 
 
 func get_text() -> String:
-	var text := "Deliver %d passengers" % target
+	var noun := "passenger" if target == 1 else "passengers"
+	# "any" so the player can tell it counts Business passengers and VIPs too, beside a goal
+	# that counts only them.
+	var text := "Deliver any %d %s" % [target, noun]
 	if type:
-		text = "Deliver %d %s passengers" % [target, type.display_name]
+		text = "Deliver %d %s %s" % [target, _in_sentence(type.display_name), noun]
 	return text + (" on time" if on_time else "")
+
+
+# A type's name as it reads mid-sentence: lower case, apart from an acronym such as VIP.
+static func _in_sentence(display_name: String) -> String:
+	if display_name == display_name.to_upper():
+		return display_name
+	return display_name.to_lower()
 
 
 func get_progress() -> float:
