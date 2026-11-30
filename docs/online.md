@@ -54,7 +54,7 @@ Where Online can go on (`Online.can_go_online()`), the main menu asks once, afte
 - Before an answer, and after a no, nothing about the player reaches Talo: no identify, no socket, no events. The one request is the live config's read (The galactic transmission), which carries only the game's access key, so every player sees the team's transmission.
 - Turned on, Online starts at once: it identifies and opens the socket.
 - Turned off, it stops at once: the socket closes, the session ends, and queued events, stat changes and Talo's requests waiting to be tried again are dropped.
-- The end screen asks for no votes after a no, and says "Turn on data sharing in Settings to see what other players chose."
+- The end screen asks for no votes after a no, and says "Share gameplay data in Settings to see what others chose".
 - `Online.is_enabled()` is `can_go_online()` and the answer together.
 
 ## What happens on its own

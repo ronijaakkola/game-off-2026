@@ -41,7 +41,7 @@ const MIN_VOTES := 3
 const STATS_HEADINGS: Dictionary[Stats, String] = {
 	Stats.TOO_FEW: "You're one of the first to get this far",
 	Stats.UNREACHABLE: "Couldn't load what other players chose",
-	Stats.NOT_SHARING: "Turn on data sharing in Settings to see what other players chose.",
+	Stats.NOT_SHARING: "Share gameplay data in Settings to see what others chose",
 }
 ## The ending's picture: the left half of its render, with the bus at Horizon's black hole.
 const PICTURES: Dictionary[Campaign.Ending, Texture2D] = {
