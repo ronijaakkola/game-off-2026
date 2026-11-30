@@ -4,7 +4,9 @@ extends Node
 ## after `--`: `progress` (Level 1 done, Level 2 in progress), `campaign`, `settings`,
 ## `controls`, `credits`, and with `campaign`, `restart` or `level1` (Level 1 picked), or
 ## with `credits`, `guest` (Henna squeezes into Sami's photo at once) or `poke` (Roni and
-## Sami are tapped until annoyed, Marko once). With `back`, the screen goes back to the
+## Sami are tapped until annoyed, Marko once), `playtesters` (the Playtesters button is
+## pressed 1.5 s in), `team` after it (and Team 1.5 s after that) or `full` (14 made-up
+## playtesters, two full rows). With `back`, the screen goes back to the
 ## menu 1.5 s in, and with `settings progress reset back` the campaign is reset first, as
 ## its hold-to-reset button does.
 ## It uses a test's own save files, so the player's stay as they are.
@@ -43,6 +45,15 @@ func _ready() -> void:
 			($MainMenu.find_child("Guest", true, false) as CreatorGuest).visit()
 		if "poke" in args:
 			_poke()
+		if "full" in args:
+			var names: Array[String] = []
+			for i: int in 14:
+				names.append("Tester %d" % (i + 1))
+			($MainMenu.find_child("Grid", true, false) as PlaytesterGrid).show_names(names)
+		for arg: String in ["playtesters", "team"]:
+			if arg in args:
+				await get_tree().create_timer(1.5).timeout
+				($MainMenu.find_child("PlaytestersButton") as Button).pressed.emit()
 	if "reset" in args:
 		await get_tree().create_timer(1.0).timeout
 		($MainMenu.find_child("ResetCampaignButton") as HoldButton).confirmed.emit()
