@@ -38,7 +38,7 @@ Only release web builds send anything by themselves, so nobody's local runs or p
 
 Dev data is marked in the dashboard and kept apart from live data; dev players stay dev. Talo decides it from the build: a debug build is dev, and so is any build exported with the `talo_dev` feature ([Exporting](https://docs.trytalo.com/1.x/godot/exporting)). A build that sends dev data says "Dev data" in the build label on the main menu and the pause menu.
 
-**Until launch, every build sends dev data:** the Web preset in `export_presets.cfg` has `custom_features="talo_dev"`. For the launch build, set it to `""`, bump `application/config/version` in `project.godot`, export, and check the build label no longer says "Dev data" before uploading. A browser that played a dev build on the same site stays a dev player after launch, so the team's own browsers stay out of the players' data, and their votes on the last choice don't count: cast those from a fresh browser profile.
+**Until launch, every build sends dev data:** the Web preset in `export_presets.cfg` has `custom_features="talo_dev"`. For the launch build, set it to `""`, bump `application/config/version` in `project.godot`, export, and check the build label no longer says "Dev data" before uploading. A browser that played a dev build on the same site stays a dev player after launch, so the team's own browsers stay out of the players' data, and their votes on the last choice may not count for the players: cast those from a fresh browser profile.
 
 **Developer mode** turns Online off for one browser, in any build: press Ctrl+F2 anywhere in the game. A notice says which way it went, and the build label on the main menu and the pause menu reads "Developer mode, online off". It is kept in `user://online.cfg`, so it holds for that browser on that site (the itch.io page and a preview build are different sites) until Ctrl+F2 again or the site's data is cleared. Turned on, nothing more is sent at once; turned off, Online starts with the next page load. Each of the team turns it on before playing the released game, so their play stays out of the jam's data. A browser's first visit identifies before anyone can press the key, so it leaves one live player with no events: delete it on the dashboard's **Players** page.
 
@@ -102,7 +102,7 @@ The run's stats: `deliveries`, `kicks` (the player's own) and `tows` in this lev
 
 Each ending has a stat, `ending-killed` and `ending-saved` (Setup, step 6), which `EndingVotes` (`core/online/ending_votes.gd`) adds 1 to at the choice, in a request of its own. The stat's max value of 1 makes its global value the number of players who chose that ending; a player who plays again and chooses the other counts in both. The end screen reads both totals once the write is answered and shows each ending's share, from 3 votes in all (`EndScreen.MIN_VOTES`).
 
-A build that sends dev data casts no vote, so the vote can only be tried in a build exported without the `talo_dev` feature. Reset both stats in the dashboard after trying it.
+A build that sends dev data votes too, as a dev player, so the count can be tried before launch: in a preview build opened with `?online`, the main menu's debug panel (F2) has Fast-forward to ending. Whether Talo keeps dev players' votes out of the total a live build reads is unconfirmed, so reset both stats in the dashboard as the launch build goes up.
 
 ## Trying it out
 
