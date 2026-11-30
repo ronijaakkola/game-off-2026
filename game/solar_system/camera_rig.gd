@@ -284,13 +284,19 @@ func move_to(point: Vector3) -> void:
 	_place_shot()
 
 
+## Puts the look-at point on [param target] at once, within the bounds, as
+## [method move_to] does.
+func cut_to(target: Node3D) -> void:
+	move_to(_on_plane(target))
+
+
 ## Glides the look-at point onto [param target] over [constant GLIDE_SECONDS], easing in
 ## and out, following it as it moves, and stops any pan. The pan keys, a drag or a zoom
 ## take over from it; edge scrolling waits until it ends. Under Reduce motion it cuts
-## there, as [method move_to] does.
+## there, as [method cut_to] does.
 func glide_to(target: Node3D) -> void:
 	if Settings.reduce_motion:
-		move_to(_on_plane(target))
+		cut_to(target)
 		return
 	_pan_velocity = Vector3.ZERO
 	_glide_target = target

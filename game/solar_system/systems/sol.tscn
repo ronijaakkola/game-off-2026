@@ -8,7 +8,7 @@
 [ext_resource type="Script" uid="uid://dajf73oqy6see" path="res://game/solar_system/planet_smoke.gd" id="6_smoke"]
 [ext_resource type="Script" uid="uid://b3wlb2uewmlfq" path="res://game/warp_gate/warp_gate.gd" id="7_gate"]
 [ext_resource type="PackedScene" uid="uid://3uyf4jdy67ft" path="res://game/stargate/stargate.tscn" id="8_stargate"]
-[ext_resource type="AudioStream" uid="uid://b2jmgmaf4lxpi" path="res://ui/audio/bgm1.ogg" id="90_music"]
+[ext_resource type="AudioStream" uid="uid://vwrw30ulr8jm" path="res://ui/audio/bgm3.tres" id="90_music"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_star"]
 radius = 2.6
@@ -164,8 +164,11 @@ music = ExtResource("90_music")
 home = NodePath("Mars")
 bounds_radius = 22.0
 max_distance = 62.0
-arrival_call = "Welcome to Sol. The sun here is dying, and Earth was abandoned long ago. The planets that are left still need a bus. Get to work."
-mechanic_call = "Last shipment, and the best I've got. The lab has the final upgrades in every tree. And kid, watch the sun: it's old and restless. When it starts throbbing, its heat swells right out to Jupiter. Look, it's starting now!"
+arrival_call = "Welcome to Sol. The sun here is dying, but for some reason the most important (and [money]rich[/money]) creatures in the galaxy still want to live here. When they call you to pick them up, make sure to answer. Also, I need [money]money[/money] for a secret project. [shake rate=20 level=5]A LOT OF MONEY.[/shake] [shout]MAKE ME MONEY![/shout]"
+arrival_answer = "Sure... boss."
+mechanic_call = "Last shipment, and the best I've got. The lab has the final upgrades in every tree. 
+
+And kid, watch the [color=#FF0000]Sun[/color]: it's [wave amp=20 freq=5]old and restless.[/wave] When it starts pulsing, its heat will reach even Jupiter. Watch out, it's starting [shake rate=20 level=5]now[/shake]!"
 deliveries = 0
 vip_deliveries = 5
 credits = 20000
@@ -209,7 +212,7 @@ start_angle = 30.0
 spin_period = 60.0
 surface_material = SubResource("ShaderMaterial_venus")
 icon_color = Color(0.91, 0.69, 0.29, 1)
-fuel_price = 0.12
+fuel_price = 0.21
 tagline = "Closer to the sun than is wise"
 lore = "Venus was never comfortable, and the swollen sun has not helped. Its cloud cities ride higher every year to stay out of the heat, and the people in them have stopped pretending they will ever come down."
 orbit_material = SubResource("StandardMaterial3D_orbit")
@@ -244,6 +247,7 @@ spin_period = 31.0
 tilt = 25.0
 surface_material = SubResource("ShaderMaterial_mars")
 icon_color = Color(0.784, 0.333, 0.227, 1)
+fuel_price = 0.21
 has_lab = true
 tagline = "The old colony, now the capital"
 lore = "Mars took in most of Earth when it emptied, and has been crowded and proud ever since. Its labs fill the old canyons, and the depot here is the one every driver in Sol reports to."
@@ -260,7 +264,7 @@ spin_period = 16.0
 tilt = 3.0
 surface_material = SubResource("ShaderMaterial_jupiter")
 icon_color = Color(0.79, 0.5, 0.36, 1)
-fuel_price = 0.08
+fuel_price = 0.21
 tagline = "A storm older than the company"
 lore = "Jupiter's stations hang in its upper clouds and scoop fuel straight out of them. The great storm still turns below, and the locals give directions by it."
 orbit_material = SubResource("StandardMaterial3D_orbit")
@@ -276,6 +280,7 @@ spin_period = 18.0
 tilt = 27.0
 surface_material = SubResource("ShaderMaterial_saturn")
 icon_color = Color(0.902, 0.812, 0.604, 1)
+fuel_price = 0.21
 has_lab = true
 tagline = "The view everyone came for"
 lore = "Saturn's ring stations were built for tourists and kept by scientists, who study the red light coming through the ice. Both still argue about who gets the window seats."
@@ -294,9 +299,9 @@ start_angle = 200.0
 spin_period = 50.0
 surface_material = SubResource("ShaderMaterial_pluto")
 icon_color = Color(1, 0.91, 0.871, 1)
-fuel_price = 0.05
+fuel_price = 0.21
 tagline = "Still a planet out here"
-lore = "Pluto is a long way out and likes it that way. Its ice is the cheapest fuel in Sol, and the one rule at its depot is never to bring up what it is or is not."
+lore = "Pluto is a long way out and likes it that way. Its ice fuels half the buses in Sol, and the one rule at its depot is never to bring up what it is or is not."
 orbit_material = SubResource("StandardMaterial3D_orbit")
 
 [node name="EarthSmoke" type="Node3D" parent="." unique_id=1998303546 node_paths=PackedStringArray("planet")]

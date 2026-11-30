@@ -10,16 +10,16 @@ const KIND := "errand"
 const REWARD_CREDITS: Array[int] = [140, 320, 640]
 const REWARD_RESEARCH: Array[int] = [2, 4, 7]
 const LINES: Array[String] = [
-	"I need to pick up a package on %s. Can we stop there before my stop?",
-	"I left my keys at a friend's on %s. Could we stop there on the way?",
+	"I need to pick up a package on %s. Can we visit there before my stop?",
+	"I left my keys at a friend's pod on %s. Could we stop there on the way?",
 	"It's my mum's birthday! Can we stop at %s so I can buy her flowers?",
-	"I promised to feed my neighbour's cat on %s. Can we stop there first?",
+	"I promised to feed my neighbour's space cat on %s. Can we stop there first?",
 	"My library book is due back on %s today. Could we stop there on the way?",
-	"The best dumplings in the system are on %s. Stop there before my stop?",
+	"The best dumplings in the system are on %s. Let's visit there before my stop?",
 ]
 ## What a Business passenger says instead.
 const BUSINESS_LINES: Array[String] = [
-	"I left the contract documents on %s! Can we stop there before my meeting?",
+	"I left my contract documents on %s! Can we stop there before my meeting?",
 	"I have to sign some papers on %s. Could we stop there on the way?",
 	"My client is waiting on %s. A quick stop there first, please?",
 	"I forgot my laptop at the office on %s. Can we swing by and stop there?",

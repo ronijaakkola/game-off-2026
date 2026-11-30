@@ -4,11 +4,13 @@ extends Node3D
 ## slowly about it as the planets do, with gaps the bus flies through freely. Flying among
 ## the rocks, the bus is slowed to [member rough_speed], braking into it rather than
 ## stopping dead, and every [member bump_seconds] a rock knocks it: everyone on board takes
-## a shock of [member bump_shock] ([method Cabin.bump], which lifts a rock lover instead) and
-## is thrown about in their seat, the bus rocks and the camera shakes. Holding still among
-## them, or towed, costs nothing. With Shock absorbers the bus flies among them at
-## [member absorbed_speed] and each shock is [member absorbed_share] as big. Put it at the
-## star's centre.
+## a shock of [member bump_shock] and gets over it slowly for [member shaken_seconds]
+## ([method Cabin.bump], which lifts a rock lover instead), and is thrown about in their
+## seat, the bus rocks and the camera shakes. Holding still among them, or towed, costs
+## nothing. With the bus's [member shield] up they don't knock it, and with Asteroid surfing
+## they don't slow it either, and it flies [constant BusShield.SURF_BOOST] percent faster
+## among them; the field tells the shield so, which burns more fuel for it.
+## Put it at the star's centre.
 ##
 ## The rocks are two MultiMeshes, big rocks and pebbles, each one draw call, built at load
 ## from [RockMesh] shapes, so there is nothing to model and nothing to update per frame but
@@ -39,6 +41,9 @@ const LIGHTEST_BUMP := 0.35
 @export var quick_text: BusQuickText
 ## Turns the belt at the planets' pace, slowing when they do. None turns it at full speed.
 @export var orbit_clock: OrbitClock
+## While it is up, no rock knocks the bus, though the rocks still slow it unless it surfs
+## them ([method BusShield.surfs_rocks]). None, and nothing shields it.
+@export var shield: BusShield
 ## Seconds per turn of the belt, at full speed. Negative turns it the other way. The gaps
 ## move with it, so the slower it turns the easier they are to hit: at 600 a gap halfway
 ## across the belt drifts about 0.18 units a second, a third of a unit while the bus crosses.
@@ -53,10 +58,9 @@ const LIGHTEST_BUMP := 0.35
 @export_range(0.1, 10.0, 0.05) var bump_seconds := 0.8
 ## How much happiness each bump takes from everyone on board.
 @export_range(-50.0, 0.0, 0.5) var bump_shock := -1.0
-## With Shock absorbers, the fastest the bus flies among the rocks, and the share of
-## [member bump_shock] each bump takes.
-@export_range(0.05, 5.0, 0.05) var absorbed_speed := 0.6
-@export_range(0.0, 1.0, 0.05) var absorbed_share := 0.5
+## Seconds of flying after a bump in which everyone it shocked climbs back slowly
+## ([member Passenger.shaken]), so the shock outlasts the rocks.
+@export_range(0.0, 300.0, 1.0) var shaken_seconds := 60.0
 ## How hard the hardest bump throws the passengers about and rocks the bus, in units a
 ## second, each second, from one side or the other. Each bump is a third of that or more.
 @export_range(0.0, 3.5, 0.1) var bump_jolt := 3.0
@@ -95,6 +99,12 @@ var _in_rocks := false
 var _until_bump := 0.0
 # Seconds of play the rocks have tumbled for, which stops while the game is paused.
 var _tumble_time := 0.0
+# The boost on the bus's top speed while it surfs the rocks, on the bus's stats while
+# _surfing.
+var _surf_boost := StatModifier.new(
+	BusStats.Type.MAX_SPEED, StatModifier.Kind.PERCENT, BusShield.SURF_BOOST
+)
+var _surfing := false
 
 
 func _ready() -> void:
@@ -154,6 +164,8 @@ func _ride(delta: float) -> void:
 		and belt.is_in_band(at, clearance)
 		and not belt.is_in_gap(at, -clearance - gap_leeway)
 	)
+	# Before the top speed is read below, so the cap holds the boost while it surfs.
+	_surf(_in_rocks and _shielded() and shield.surfs_rocks())
 	if not _in_rocks:
 		# Leaving, it lifts the cap it put on, unless something has set another since, as
 		# a HeatZone does every frame. With none, nothing else would give the speed back.
@@ -164,20 +176,49 @@ func _ride(delta: float) -> void:
 	if not was_in:
 		_cap = bus.get_stats().get_stat(BusStats.Type.MAX_SPEED).get_value()
 		_until_bump = 0.0
-		if quick_text:
+		if quick_text and not _shielded():
 			quick_text.show_text(ROUGH_RIDE, ALERT, BusQuickText.Kind.LOSS)
 		entered_rocks.emit()
-	_cap = move_toward(_cap, absorbed_speed if _absorbs() else rough_speed, brake * delta)
+	var shielded := _shielded()
+	if shielded:
+		# The shield takes the knocks, so the next one comes as soon as it drops. The rocks
+		# still slow the bus, unless it surfs them: then, should the shield drop among them,
+		# the bus brakes in from top speed.
+		shield.ward_off(BusShield.Ward.ROCKS)
+		_until_bump = 0.0
+		if shield.surfs_rocks():
+			if bus.speed_cap == _cap:
+				bus.speed_cap = INF
+			_cap = bus.get_stats().get_stat(BusStats.Type.MAX_SPEED).get_value()
+			return
+	_cap = move_toward(_cap, rough_speed, brake * delta)
 	bus.speed_cap = minf(bus.speed_cap, _cap)
+	if shielded:
+		return
 	_until_bump -= delta
 	if _until_bump <= 0.0:
 		_until_bump += bump_seconds
 		_bump()
 
 
+func _shielded() -> bool:
+	return shield != null and shield.is_up()
+
+
+# Puts the surfing boost on the bus's top speed, or with [param on] false takes it off.
+func _surf(on: bool) -> void:
+	if on == _surfing:
+		return
+	_surfing = on
+	if on:
+		bus.get_stats().add_modifier(_surf_boost)
+	else:
+		bus.get_stats().remove_modifier(_surf_boost)
+
+
 func _bump() -> void:
 	if cabin:
-		cabin.bump(bump_shock * (absorbed_share if _absorbs() else 1.0))
+		cabin.bump(bump_shock, shaken_seconds)
 	# From one side or the other, a light knock or a hard one.
 	var strength := randf_range(LIGHTEST_BUMP, 1.0)
 	var side := strength * (1.0 if randf() < 0.5 else -1.0)
@@ -189,8 +230,3 @@ func _bump() -> void:
 		var volume := remap(strength, LIGHTEST_BUMP, 1.0, light_bump_volume, 1.0)
 		Audio.play_sfx(bump_sounds.pick_random(), bump_pitch_jitter, volume)
 	bumped.emit()
-
-
-# Whether the bus has Shock absorbers.
-func _absorbs() -> bool:
-	return bus.get_stats().get_traits().has(BusTraits.Type.SHOCK_ABSORBERS)

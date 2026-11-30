@@ -65,7 +65,7 @@ The player's run in the game itself, kept so it can be continued from the main m
 _Avoid_: settings, save file (ambiguous)
 
 **Online**:
-The core system for the game's online services (analytics events, stats, play sessions and leaderboards) through Talo. It is on only in web builds with an access key. Named `Online` in code.
+The core system for the game's online services (analytics events, stats, play sessions and leaderboards) through Talo. It is on only in release web builds with an access key. Named `Online` in code.
 _Avoid_: backend, network manager, Talo (the service, not our code)
 
 **Tracking**:
@@ -101,6 +101,10 @@ _Avoid_: warm and cold (those are the frameshift drive's), cabin temperature, he
 **Heat zone**:
 The area round the star where flying raises the temperature. Its inner part, nearest the star, is the **hot zone**, where it rises much faster.
 _Avoid_: core (that is core systems'), danger zone
+
+**Pull**:
+The space round a planet, 1.5 units off its surface, where the **Slingshot** upgrade speeds the bus up while it flies, leaving, nearing or passing the planet. `Slingshot.is_in_pull()` in code.
+_Avoid_: gravity well, gravity field
 
 **Swell**:
 An unstable star's heat zone growing out and back, over and over, as Sol's does: it rests, swells, holds at its widest and shrinks back, heating faster the wider it is. `StarSystem.get_swell()` in code.
@@ -165,6 +169,9 @@ How content a passenger is, from 0 to 100, starting the ride at, and then slidin
 _Avoid_: satisfaction
 _Never_: morale, patience (what it replaced)
 
+**Shaken**:
+How a passenger is for a while after an asteroid knock: their happiness climbs back more slowly, so the knock outlasts the rocks. `Passenger.shaken` in code, the seconds of flying left.
+
 **Frustration**:
 What a ride running past the time a passenger expects, or a stop past their type's **stop tolerance** (how many stops on the way they take calmly), takes off the most the bus can lift their happiness to. It never takes them under a floor, and the bus still lifts them up to what is left. `Passenger.frustration` in code, worked out by `RideProgress`.
 
@@ -199,12 +206,20 @@ What one passenger asks of the player mid-ride, in a transmission, for a reward.
 _Avoid_: task, mission, errand (for any quest: it is the one kind)
 
 **Capsule**:
-A small capsule drifting in space, holding credits, research points, fuel or the **castaway**, which the bus collects by flying into it. Not a stop: the route never follows one. `Capsule` in code; the `CapsuleField` makes them, drifts them and hands out what they hold.
+A small capsule drifting in space, holding credits, research points or the **castaway**, which the bus collects by flying into it. Not a stop: the route never follows one. `Capsule` in code; the `CapsuleField` makes them, drifts them and hands out what they hold.
 _Avoid_: pickup, loot, crate, pod
 
 **Castaway**:
 The one passenger a capsule ever holds, always the same person, who keeps drifting off in space and turns up once in each star system. Rescued again in a run, they come back as a **returning passenger**, and never wait in a line. They go nowhere: in the first two star systems they **hop** out, in open space, then near a moon while it is hot, and in the third they want a **VIP** to **bump** them off the bus. `Castaway` in code.
 _Avoid_: survivor, stranded passenger
+
+**Gadget**:
+A reward the **castaway** leaves on the bus, one of Tim's Gadgets: it shows as their head on a spring beside the bus bars. Each star system's castaway quest pays its own, and each changes how capsules work for the rest of the run. `Gadget` in code; `TimGadgets` holds the ones given, the `GadgetRow` shows them and the `GadgetEffects` make them work.
+_Avoid_: blessing, perk
+
+**Boss warning**:
+The Boss's call when the player is in trouble: a recent rating under 2 stars, or credits under 0. Still in trouble a while later, The Boss calls again and the player is **fired**: the level is over, to restart or leave. `BossWarning` in code.
+_Avoid_: game over, strike, warning alone (a notice kind)
 
 **Transmission**:
 A call that pauses the game: someone, a passenger, the player's boss or the **mechanic**, talks from a screen in a modal, and the player answers with a button. A **message** only says something; a quest transmission asks the player to take on a quest, shows its reward, and is accepted or declined. `Transmission`, shown by the `TransmissionPanel`, in code.
@@ -272,7 +287,7 @@ The bus's frameshift from one star system to the next, once a promotion opens it
 _Avoid_: warp, hyperspace, travel (a trip between planets)
 
 **Warp gate**:
-A hexagonal ring floating beside a planet that the bus, docked there, spends half a tank of fuel to go through and come out of its twin's gate beside another planet: Hither's and Yon's in Lyra, Venus's and Pluto's in Sol. Called a **warp drive** in the game's text, and the dock panel's button reads "Warp to <planet>". `WarpGate` in code, sold by the `GateService`.
+A hexagonal ring floating beside a planet that the bus, docked there, spends half a tank of fuel to go through and come out of its twin's gate beside another planet: Hither's and Yon's in Lyra, Venus's and Pluto's in Sol. The dock panel's button reads "Warp to <planet>". `WarpGate` in code, sold by the `GateService`.
 _Avoid_: portal, wormhole
 
 **Upgrade**:
@@ -294,6 +309,10 @@ _Avoid_: interior, passenger manager
 **Kick**:
 The player throwing a passenger off the bus mid-ride from their card, for nothing in return. A small figure in their skin colour (`KickedPassenger`) tumbles out of the door. `Cabin.kick()` in code.
 _Avoid_: remove, drop off (that is getting off at their planet)
+
+**Drop-off**:
+A passenger getting off in flight near their destination, from their card, once the Express service is researched: they pay and rate as at their stop, and the bus flies on without docking. `Cabin.drop_off()`, `ExpressService` in code.
+_Avoid_: express (that is the express quest), kick (which pays nothing)
 
 **Activity**:
 The short line on a passenger's card saying what they are doing now.

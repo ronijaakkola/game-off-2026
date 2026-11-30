@@ -39,5 +39,5 @@ unique_name_in_owner = true
 layout_mode = 2
 target = NodePath("..")
 title = "Recent rating"
-sentence = "Your last 10 rides. A higher rating brings more Business passengers."
+sentence = "Your company rating based on your latest rides."
 gap = 14.0

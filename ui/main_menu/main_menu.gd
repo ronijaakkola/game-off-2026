@@ -20,7 +20,7 @@ extends Control
 const SERVE_LAB_SCENE := "res://game/passengers/serve_minigame_lab_prototype.tscn"
 const VOICE_LAB_SCENE := "res://game/transmissions/voice_lab.tscn"
 const MIXER_SCENE := "res://ui/mixer/mixer.tscn"
-const MUSIC := preload("res://ui/audio/bgm1.ogg")
+const MUSIC := preload("res://ui/audio/bgm1.tres")
 ## The background once the player has seen each ending: the bus at Horizon's black hole, as
 ## the end screen showed it, over the same two halves as the usual one. Loaded only for the
 ## ending the player saw.

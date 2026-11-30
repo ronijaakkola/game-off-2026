@@ -28,8 +28,9 @@ extends Control
 ## list, the gap above it included, so it closes without a jump; the panel moves inside it,
 ## cut off at the slot's bottom while it opens. The card never fades as it moves: its
 ## portrait blends by adding, so see-through it would flash white over its frame.
-## The pointer over the card fades its options in to its right: for now one button, which
-## kicks the passenger off the bus. They fade out once the pointer leaves both, and stay
+## The pointer over the card fades its options in to its right: for now one button
+## ([KickButton]), which kicks the passenger off the bus, or drops them off near their
+## destination ([member drop_off_at]). They fade out once the pointer leaves both, and stay
 ## away once the card shows the rating or leaves, or while it isn't [member kickable].
 
 ## The serve button for [member passenger]'s open request was pressed down, with
@@ -69,9 +70,6 @@ const TRAIL_SHRINK_RATE := 0.5
 ## Seconds the bar's colour takes to blend into the new mood's. A blend is no motion, so
 ## Reduce motion keeps it.
 const MOOD_FADE_SECONDS := 0.3
-## Seconds the options take to fade in, or out. A fade is no motion, so Reduce motion keeps
-## it.
-const OPTIONS_SECONDS := 0.18
 ## Seconds the card shows the rating before it can slide out, counted from
 ## [method show_rating]. Long enough for five stars to fill and be read, and for five to
 ## cheer and their line to be read.
@@ -93,8 +91,16 @@ const MOOD_COLORS: Dictionary[Passenger.Mood, Color] = {
 ## clear its edge. The gap still counts as the card for the pointer, so the options stay
 ## while it crosses.
 var options_gap := 6.0
-## Whether the passenger can be kicked off. Without it the card has no options.
+## Whether the passenger can be kicked off, or dropped off. Without it the card has no
+## options.
 var kickable := true
+## The planet the option drops the passenger off at (Express service), or "" while it
+## kicks them off. The panel the card is in sets it.
+var drop_off_at := "":
+	set(value):
+		drop_off_at = value
+		if is_node_ready():
+			(%KickButton as KickButton).show_drop_off(value)
 ## Whether the bus is docked, so their happiness holds, and what its comfort upgrades
 ## give. The panel the card is in sets them.
 var docked := false
@@ -141,11 +147,6 @@ var _linger_left := 0.0
 var _requests_heard := -1
 # Whether the card is on its way out, after leave().
 var _leaving := false
-# How far the options have faded in: 0 gone, 1 shown.
-var _reveal := 0.0
-# Whether the options are out, or on their way out.
-var _options_open := false
-var _options_fade: Tween
 
 
 func _ready() -> void:
@@ -159,7 +160,7 @@ func _ready() -> void:
 	photo.riding = true
 	photo.studio = portrait_studio
 	photo.passenger = passenger
-	(%Options as Control).add_theme_constant_override(&"margin_left", roundi(options_gap))
+	(%KickButton as KickButton).show_drop_off(drop_off_at)
 	_show()
 	_fit_slot()
 
@@ -175,7 +176,7 @@ func _process(delta: float) -> void:
 		if passenger:
 			var breakdown := %HappinessBreakdown as HappinessBreakdown
 			breakdown.follow(passenger, comfort, docked, %HappinessBar, MOOD_COLORS)
-	_fade_options(_wants_options())
+	(%KickButton as KickButton).reveal(_wants_options())
 	_fit_slot()
 
 
@@ -334,7 +335,6 @@ func _fit_slot() -> void:
 	clip.clip_contents = _fold < 1.0
 	clip.position = Vector2(-reach, 0.0)
 	clip.size = Vector2(slot.x + reach + CLIP_ROOM, slot.y)
-	_place_options()
 
 
 # Whether the options should be out: the pointer is over the card or them, and the
@@ -344,35 +344,6 @@ func _wants_options() -> bool:
 		return false
 	var hovered := get_viewport().gui_get_hovered_control()
 	return hovered != null and is_ancestor_of(hovered)
-
-
-# Fades the options in, or out, when [param open] changes.
-func _fade_options(open: bool) -> void:
-	if open == _options_open:
-		return
-	_options_open = open
-	if _options_fade:
-		_options_fade.kill()
-	var target := 1.0 if open else 0.0
-	_options_fade = create_tween()
-	(
-		_options_fade
-		. tween_property(self, ^"_reveal", target, OPTIONS_SECONDS * absf(target - _reveal))
-		. set_trans(Tween.TRANS_CUBIC)
-		. set_ease(Tween.EASE_OUT)
-	)
-
-
-# The options sit right of the card, past [member options_gap], centred on the panel.
-func _place_options() -> void:
-	var options := %Options as Control
-	options.visible = _reveal > 0.0
-	if not options.visible:
-		return
-	var panel := %Panel as Control
-	options.size = options.get_combined_minimum_size()
-	options.position = Vector2(size.x + _shift, GAP + (panel.size.y - options.size.y) * 0.5)
-	options.modulate.a = _reveal
 
 
 func _show() -> void:

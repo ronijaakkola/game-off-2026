@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://c4wc5owrqvxse" path="res://shared/icons/flag.svg" id="8_flag"]
 [ext_resource type="Texture2D" uid="uid://b2w4upsxpmhrb" path="res://shared/icons/dollar_sign.svg" id="9_dollar"]
 [ext_resource type="Script" uid="uid://b0qfu6wawycw7" path="res://game/transmissions/voice/voice_speaker.gd" id="10_voice"]
+[ext_resource type="Texture2D" uid="uid://b1hj3rj3bfgbw" path="res://shared/tim_head.png" id="tim_head"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quest"]
 content_margin_left = 10.0
@@ -187,6 +188,7 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="FlagIconNudge" type="MarginContainer" parent="Root/Center/Modal/Row/Call/Request/Quest/Row" unique_id=1443153333]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -280,6 +282,25 @@ theme_override_colors/font_color = Color(0.549, 0.851, 0.4, 1)
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
+
+[node name="GadgetReward" type="HBoxContainer" parent="Root/Center/Modal/Row/Call/Answer/Reward" unique_id=678936058]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TimHead" type="TextureRect" parent="Root/Center/Modal/Row/Call/Answer/Reward/GadgetReward" unique_id=627379304]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("tim_head")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GadgetLabel" type="Label" parent="Root/Center/Modal/Row/Call/Answer/Reward/GadgetReward" unique_id=225658417]
+layout_mode = 2
+theme_type_variation = &"StrongLabel"
+text = "Tim's Gadget"
 
 [node name="Buttons" type="HBoxContainer" parent="Root/Center/Modal/Row/Call/Answer" unique_id=1968298693]
 unique_name_in_owner = true

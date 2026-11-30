@@ -11,6 +11,14 @@ extends Node
 ## that has taught it already, or shows no hints ([method FeatureHints.has_taught]), holds
 ## nothing back, and nor does any system after the first: a run there, loaded or jumped
 ## to, has the need unlocked, and the hint waits for the next run to reach it in the first.
+## While the hint shows, the game paused, the asker's card still works, so the player can
+## serve them there and then: a held button serves at the cabin's [member Cabin.hand_rate],
+## and the drink's game feeds them as it always does. The hint has no Got it button: it
+## closes once they are served. It runs through the pause for that, and does nothing else
+## while paused.
+## The debug panel's Tutorials card has a button ([member debug_text]) that runs the lesson
+## again: the next time the bus flies far enough, someone asks for [member need] and the hint
+## shows, however it was taught, wherever the bus is and whatever has been delivered.
 
 ## How many times as long what is left of each held passenger's waits for their requests
 ## becomes while held: long past any ride, so their timers barely move, and they pick up
@@ -43,6 +51,8 @@ const CALL_SECONDS := 0.8
 ## The least time, in seconds, the bus must still have to fly to its next planet for the
 ## request to come, so the player has time to serve it before the station does.
 @export_range(0.0, 60.0, 0.5) var flight_left := 6.0
+## The debug panel's button that runs the lesson again.
+@export var debug_text := "Snack lesson"
 
 var _delivered := 0
 # Whoever on board it holds back, until it lets go.
@@ -55,12 +65,18 @@ var _asker: Passenger
 var _offered := false
 # How long the serve button the hint would point at has shown.
 var _shown_for := 0.0
+# The asker's card, while it works through the hint's pause.
+var _awake_card: PassengerCard
+# Whether the debug panel runs the lesson again, until the hint has shown and closed.
+var _again := false
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	hints.set_debug_target(hint, _serve_button)
 	cabin.boarded.connect(_hold)
 	cabin.delivered.connect(_on_delivered)
+	DebugPanel.add_button(debug_text, _debug_run_again, self, FeatureHints.DEBUG_GROUP)
 
 
 func _process(delta: float) -> void:
@@ -68,11 +84,21 @@ func _process(delta: float) -> void:
 		_started = true
 		for passenger: Passenger in cabin.get_passengers():
 			_hold(passenger)
-	if hints.has_taught(hint) or (_is_past_first_system() and not _offered):
+	_wake_card()
+	if get_tree().paused:
+		if _awake_card:
+			_serve_on_hint(delta)
+		elif _offered and hints.is_showing(hint):
+			# No one left to serve, so the hint never closes by itself.
+			hints.finish(hint)
+		return
+	if _again and _offered and not hints.is_taken(hint):
+		_again = false
+	if not _again and (hints.has_taught(hint) or (_is_past_first_system() and not _offered)):
 		_let_go()
 		set_process(false)
 		return
-	if _offered or _is_holding():
+	if _offered or (_is_holding() and not _again):
 		return
 	if not _asker or _asker not in cabin.get_passengers() or _asker.request != need:
 		_asker = null
@@ -81,7 +107,7 @@ func _process(delta: float) -> void:
 		return
 	var button := _serve_button()
 	_shown_for = _shown_for + delta if button else 0.0
-	if _shown_for >= CALL_SECONDS and hints.offer(hint, button):
+	if _shown_for >= CALL_SECONDS and hints.offer(hint, button, _again):
 		# Whoever boards before the hint closes is held until it does.
 		_offered = true
 
@@ -94,6 +120,16 @@ func to_save() -> Dictionary:
 ## Puts back what [method to_save] gave.
 func load_save(saved: Dictionary) -> void:
 	_delivered = int(saved.get("delivered", _delivered))
+
+
+# The debug panel's lesson: someone asks for the need on the next flight long enough, and
+# the hint shows again.
+func _debug_run_again() -> void:
+	_again = true
+	_offered = false
+	_asker = null
+	_shown_for = 0.0
+	set_process(true)
 
 
 # Whether requests wait still: the hint hasn't been taught and too few have been delivered.
@@ -146,6 +182,29 @@ func _let_go() -> void:
 		if passenger in on_board:
 			passenger.delay_requests(1.0 / HOLD_SCALE, null if holds_all else need)
 	_held.clear()
+
+
+# While the hint shows, the asker's card works through the pause, and only then.
+func _wake_card() -> void:
+	var card: PassengerCard = null
+	if _offered and hints.is_showing(hint) and _asker in cabin.get_passengers():
+		card = passenger_panel.get_card(_asker)
+	if card == _awake_card:
+		return
+	if is_instance_valid(_awake_card):
+		_awake_card.process_mode = Node.PROCESS_MODE_INHERIT
+	_awake_card = card
+	if card:
+		card.process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+# The player serves the asker on the hint, the game paused: by hand while the button is
+# held, as the cabin would. Served, the hint closes.
+func _serve_on_hint(delta: float) -> void:
+	if _asker.request == need and (_awake_card.get_serve_button() as ServeButton).is_held():
+		_asker.feed(cabin.hand_rate * delta, cabin.portion)
+	if _asker.request != need:
+		hints.finish(hint)
 
 
 # The serve button of whoever it asked for the need, once their card shows it.

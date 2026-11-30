@@ -34,34 +34,37 @@ enum Stage { WAITING, CALLED, BUILT }
 
 ## What The Boss says as they call, after the telling off when the call opened by itself.
 const CALL_TEXT := (
-	"Good, you can follow a plan. I have a [money]very important[/money] passenger waiting "
-	+ "on Earth. Go and pick them up."
+	"Tremendous, I can see all this money on my account. Before we continue, I have a "
+	+ "[money]very important[/money] passenger waiting on Earth. Go and pick them up. "
+	+ "[shout]IMMEDIATELY![/shout]"
 )
 ## The line under their name on the pick-up marker.
 const MARKER_LINE := "Waiting for a pick-up"
 ## What The Boss says at the meeting: in the dark, then once the lights are on, then about
-## the stargate. Each pair of answers means the same.
+## the stargate, and what the player answers each.
 const MEETING_OPENING := "Well, we finally meet."
 const MEETING_TEXT := (
 	"Thanks to my [money]tremendous work[/money], I have been invited to a board meeting. "
-	+ "They probably want to finally make me a board member!"
+	+ "They probably want to finally make me an official board member! I have been waiting for "
+	+ "this moment for [shake rate=20 level=5]eons[/shake]! Now, congratulate me."
 )
-const MEETING_ANSWERS: Array[String] = ["Congratulations!", "Sure, boss!"]
+const MEETING_ANSWER := "Congratulations, boss!"
 const STARGATE_TEXT := (
 	"Now that we have gathered enough funding for my little project, let me introduce you "
-	+ "to the [shout]STARGATE[/shout]! It will let us travel between stars. And "
-	+ "[shout]YOU[/shout] will be taking me to see the board, after we have run some errands "
-	+ "first."
+	+ "to...\n\nthe [color=#00FFFF][shake rate=20 level=5]STARGATE[/shake][/color]! \n\nIt "
+	+ "will let us travel between stars. And [shout]YOU[/shout] will be taking me to see the "
+	+ "board."
 )
-const STARGATE_ANSWERS: Array[String] = ["Sure, boss!", "Ok, I guess"]
+const STARGATE_ANSWER := "Do I have a choice?"
 ## What The Boss says once the star chart has closed, and the goals they give then, over
 ## their heading: what to fetch, from [member briefcase_planet] and [member bowtie_planet].
 const ERRANDS_TEXT := (
-	"As I said, I need a few things before I'm ready to receive my [money]promotion[/money]. "
-	+ "I forgot my briefcase at my side office on Brume, and my bowtie at my mansion on "
-	+ "Giant. [shout]WHY AREN'T YOU DRIVING ALREADY, RESOURCE? MY PROMOTION AWAITS![/shout]"
+	"I need a few things before I'm ready to receive my [money]promotion[/money]. I forgot "
+	+ "my [color=#895129]briefcase[/color] at my side office on Brume, and my [fade start=0 "
+	+ "length=12]bowtie[/fade] at my mansion on Giant. \n\n[shake rate=20 level=5]WHY AREN'T "
+	+ "YOU DRIVING ALREADY, RESOURCE?[/shake] [shout]MY PROMOTION AWAITS![/shout]"
 )
-const ERRANDS_ANSWER := "Right away, boss!"
+const ERRANDS_ANSWER := "Right away... boss."
 const ERRANDS_HEADER := "To get The Boss promoted"
 const BRIEFCASE := "briefcase"
 const BOWTIE := "bowtie"
@@ -301,11 +304,11 @@ func _get_meeting() -> Transmission:
 	meeting.caller_name = GoalsMetCall.CALLER
 	meeting.opening = MEETING_OPENING
 	meeting.text = MEETING_TEXT
-	_set_answers(meeting, MEETING_ANSWERS)
+	meeting.accept_text = MEETING_ANSWER
 	meeting.then = Transmission.from_boss(true)
 	meeting.then.caller_name = GoalsMetCall.CALLER
 	meeting.then.text = STARGATE_TEXT
-	_set_answers(meeting.then, STARGATE_ANSWERS)
+	meeting.then.accept_text = STARGATE_ANSWER
 	return meeting
 
 
@@ -354,12 +357,6 @@ func _set_goals() -> void:
 	goals.frozen = false
 	goals.add(FetchGoal.new(BRIEFCASE, briefcase_planet))
 	goals.add(FetchGoal.new(BOWTIE, bowtie_planet))
-
-
-func _set_answers(transmission: Transmission, answers: Array[String]) -> void:
-	transmission.decline_text = answers[0]
-	transmission.accept_text = answers[1]
-	transmission.answers_alike = true
 
 
 # The camera closes in on the place beside the planet, with the planet in view, the

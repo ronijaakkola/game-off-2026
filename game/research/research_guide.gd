@@ -4,8 +4,12 @@ extends Node
 ## opened research ([signal MechanicCall.research_opened]), which it does with the bus docked at a
 ## lab: under the resource bar's research points, as a feature hint shows, until the player presses
 ## Got it; then on the station's Research button until the research screen opens, the game paused
-## from the first card until then; then in the screen beside its "Game paused" tag until an upgrade
-## is researched, which ends it, as does the screen closing. The bus can't leave ([member
+## from the first card until then; then in the screen under [member first_upgrade]'s tile, Door
+## chime, which the lab has given the player the credits and research points for
+## ([member ResearchLab.first_gift]), its tile rung, the screen dimmed but for it, and the dim
+## taking every click but the tile's, until
+## the player has researched it, which ends it, as does the screen closing. A tile that can't be
+## researched ends it at once. The bus can't leave ([member
 ## FrameshiftBus.grounded]) until the screen opens. Away from a lab, as when the debug panel rings
 ## the call there, it ends after the research points. The cards are [TutorialCards] with its own.
 ## It shows once across every run until the player deletes their save data, as a feature hint does
@@ -16,6 +20,8 @@ extends Node
 ## on the Research button while the bus is docked at one, saying what is new, with a ring round the
 ## target and a Got it button, until the research screen opens or the player presses Got it. It
 ## shows in every run, every time.
+## The debug panel's Tutorials card has Research guide, which runs it again, seen or not: at
+## once with research open, or else with the mechanic's call that opens it.
 
 enum Step { NONE, POINTS, LAB, BUTTON, SCREEN }
 
@@ -32,6 +38,8 @@ const POINTS_DELAY := 0.75
 const SCREEN_DELAY := ResearchScreen.OPEN_SECONDS + 0.15
 ## What a reminder says is new.
 const REMIND_TEXT := "Your mechanic brought new upgrades for every tree."
+## The debug panel's button that runs it again.
+const DEBUG_TEXT := "Research guide"
 ## Each step's card, as [constant TutorialCards.CARDS] has them.
 const CARDS := {
 	"POINTS":
@@ -55,13 +63,14 @@ const CARDS := {
 	},
 	"SCREEN":
 	{
-		title = "The research lab",
+		title = "Your first upgrade",
 		text =
 		(
-			"The game is paused while the lab is open, so take your time. Research points are "
-			+ "only used for research, so don't be afraid of spending them!"
+			"Here are some credits and research points to get you started. Press and hold "
+			+ "the Door chime upgrade to research it! The game is paused while the lab is "
+			+ "open. "
 		),
-		side = GuideCard.Side.ABOVE,
+		side = GuideCard.Side.BELOW,
 		got_it = false,
 	},
 	"REMIND_LAB":
@@ -88,7 +97,6 @@ const CARDS := {
 ## Where the Research button is.
 @export var dock_panel: DockPanel
 @export var lab_badges: LabBadges
-@export var research_lab: ResearchLab
 @export var research_screen: ResearchScreen
 ## Where the research points are.
 @export var resource_bar: ResourceBar
@@ -96,6 +104,8 @@ const CARDS := {
 @export var guide: GuideCard
 ## It shows only in a run it saves.
 @export var saver: GameSaver
+## The upgrade the card in the research screen has the player research.
+@export var first_upgrade: Upgrade
 
 var _step := Step.NONE
 var _cards: TutorialCards
@@ -105,11 +115,18 @@ var _lab: Planet
 var _reminding := false
 # Whether the card on the research points holds the game paused and the music muffled.
 var _held := false
+# Whether the card in the research screen holds the pause and the music muffled, and the dim
+# under it.
+var _screen_held := false
+var _dim: HintDim
+# Whether the debug panel rang the call that opens research, to run the guide again with it.
+var _again := false
 
 
 func _ready() -> void:
 	set_process(false)
 	_cards = TutorialCards.new(guide, CARDS)
+	DebugPanel.add_button(DEBUG_TEXT, _debug_run_again, self, FeatureHints.DEBUG_GROUP)
 	mechanic.research_opened.connect(_on_research_opened)
 	mechanic.research_added.connect(_on_research_added)
 	guide.acknowledged.connect(_on_guide_acknowledged)
@@ -120,6 +137,7 @@ func _ready() -> void:
 # The pause and the muffled music are the guide's, so they go with the scene.
 func _exit_tree() -> void:
 	_let_go()
+	_let_go_of_screen()
 
 
 func _process(_delta: float) -> void:
@@ -136,10 +154,6 @@ func _process(_delta: float) -> void:
 
 ## Starts it, on the research points.
 func start() -> void:
-	# Here, not when ready: the lab makes its research once it is ready, after this node.
-	var research := research_lab.get_research()
-	if not research.researched.is_connected(_on_researched):
-		research.researched.connect(_on_researched)
 	_reminding = false
 	guide.ring = false
 	set_process(true)
@@ -235,11 +249,47 @@ func _open_button_card(delay: float) -> void:
 		_open_card(dock_panel.get_research_row())
 
 
-# Once the screen has grown in, the card beside its "Game paused" tag.
+# Once the screen has grown in, the card under the first upgrade's tile: the game held paused,
+# the music muffled, a ring round the tile, and the screen dimmed but for it, the dim taking
+# every other click so only the tile can be researched.
 func _open_screen_card() -> void:
 	await get_tree().create_timer(SCREEN_DELAY).timeout
-	if _step == Step.SCREEN:
-		_open_card(research_screen.get_paused_tag())
+	if _step != Step.SCREEN:
+		return
+	var tile := research_screen.get_button(first_upgrade) if first_upgrade else null
+	if not tile or tile.get_state() != Research.State.AVAILABLE:
+		_finish()
+		return
+	if not is_instance_valid(_dim):
+		_dim = HintDim.new()
+		# Before the card, over the screen: a click goes to whatever is last in the tree under
+		# the pointer, whatever is drawn on top, so after it the dim would take the card's.
+		guide.add_sibling(_dim)
+		guide.get_parent().move_child(_dim, guide.get_index())
+	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_dim.target = tile
+	_dim.fade_in()
+	_screen_held = true
+	PauseMenu.hold(self)
+	Audio.muffle_music(true)
+	var research := research_screen.research
+	if not research.researched.is_connected(_on_researched):
+		research.researched.connect(_on_researched)
+	guide.ring = true
+	_open_card(tile)
+
+
+# The screen's card lets go: the pause, unless something else holds it, the music and the dim.
+func _let_go_of_screen() -> void:
+	if not _screen_held:
+		return
+	_screen_held = false
+	PauseMenu.release(self)
+	Audio.muffle_music(false)
+	guide.ring = _reminding
+	if is_instance_valid(_dim):
+		_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_dim.fade_out()
 
 
 # Whether the bus is docked at a planet with a lab.
@@ -267,6 +317,7 @@ func _finish() -> void:
 	set_process(false)
 	_cards.close()
 	_let_go()
+	_let_go_of_screen()
 	bus.grounded = false
 	if _reminding:
 		_reminding = false
@@ -276,7 +327,8 @@ func _finish() -> void:
 
 
 func _on_research_opened() -> void:
-	if not saver:
+	if _again or not saver:
+		_again = false
 		start()
 	elif saver.is_saved_run() and not SaveGame.has_seen_hint(SEEN):
 		start()
@@ -305,8 +357,22 @@ func _on_guide_acknowledged() -> void:
 		_finish()
 
 
-func _on_researched(_upgrade: Upgrade) -> void:
-	if _step == Step.SCREEN:
+# The debug panel's Research guide: the guide again, seen or not, from its first card; before
+# research opens, with the mechanic's call that opens it.
+func _debug_run_again() -> void:
+	if is_running():
+		_finish()
+	var research := research_screen.research
+	if research and research.is_opened():
+		start()
+	else:
+		_again = true
+		mechanic.ring()
+
+
+# The player researched the upgrade the screen's card points at.
+func _on_researched(upgrade: Upgrade) -> void:
+	if _step == Step.SCREEN and upgrade == first_upgrade:
 		_finish()
 
 

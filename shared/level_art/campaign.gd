@@ -22,7 +22,8 @@ const GAME_SCENE := "res://game/solar_system/solar_system.tscn"
 ## The key of a started run that holds only the level it fast-forwards to
 ## ([method fast_forward]); never saved.
 const FAST_FORWARD_KEY := "fast_forward"
-## The key of a run the last choice has ended ([method finish]): nothing is in progress.
+## The key of a run the last choice has ended ([method finish]), or a firing in a level
+## with no kept start ([method forfeit]): nothing is in progress.
 const FINISHED_KEY := "finished"
 ## How the record writes each ending.
 const ENDING_KEYS: Dictionary[Ending, String] = {Ending.KILLED: "killed", Ending.SAVED: "saved"}
@@ -84,16 +85,27 @@ static func reset() -> void:
 ## run hasn't begun yet continues the run, which leads there.
 static func play(level: Level, tutorial := false) -> void:
 	if level == get_in_progress():
+		Events.level_started.emit(number(level), "continue")
 		SaveGame.continue_saved()
 	else:
+		Events.level_started.emit(number(level), "play_again" if is_done(level) else "new")
 		_start(level, tutorial)
 	SceneFlow.go_to(GAME_SCENE, level)
 
 
 ## Starts [param level] over from where it began, as [method play] starts one not in progress.
 static func restart(level: Level, tutorial := false) -> void:
+	Events.level_started.emit(number(level), "restart")
 	_start(level, tutorial)
 	SceneFlow.go_to(GAME_SCENE, level)
+
+
+## The player was fired in [param level]: the run goes back to where the level began, as
+## restarting it would put it, without starting it, so Continue never brings back the run
+## they were fired from. In Level 1, or with no kept start, nothing is left in progress.
+static func forfeit(level: Level) -> void:
+	var start := _kept_start(level)
+	SaveGame.write({FINISHED_KEY: true} if number(level) == 1 or start.is_empty() else start)
 
 
 ## The debug panel's Fast-forward: forgets everything, as [method reset] does, and starts a

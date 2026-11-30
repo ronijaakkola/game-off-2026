@@ -2,11 +2,11 @@ class_name Comfort
 extends RefCounted
 ## What the bus's comfort upgrades give everyone on board: a bonus on the happiness they
 ## settle at, whether and how long they sleep, with how fast their ride's clock runs then,
-## and whether and how long they watch shows, with how fast the clock runs while they do. A
-## bare bus gives nothing: nobody sleeps or watches. [method from_traits] reads it off the
-## bus's traits, which the upgrades give, and adds the bus's quality, which every upgrade
-## raises. It also carries what the bus's temperature takes off, [member discomfort], which
-## the [Cabin] sets.
+## and whether and how long they watch shows, with how fast the clock runs while they do,
+## and how fast it runs on board at all ([member cabin_clock]). A bare bus gives nothing:
+## nobody sleeps or watches. [method from_traits] reads it off the bus's traits, which the
+## upgrades give, and adds the bus's quality, which every upgrade raises. It also carries
+## what the bus's temperature takes off, [member discomfort], which the [Cabin] sets.
 
 ## The entertainment system: fun, and shows to watch now and then, in seconds, with the
 ## clock speed while watching.
@@ -26,6 +26,8 @@ const PILLOW_CLOCK := 0.6
 const POD_SLEEP_MIN := 15.0
 const POD_SLEEP_MAX := 25.0
 const POD_CLOCK := 0.4
+## The Time dilation cabin: the clock speed on board, whatever the passenger is doing.
+const DILATION_CLOCK := 0.8
 
 ## Added to the happiness every passenger settles at.
 var bonus := 0.0
@@ -48,6 +50,9 @@ var watch_min := 0.0
 var watch_max := 0.0
 ## How fast a passenger's ride clock runs while they watch a show.
 var watch_clock := 1.0
+## How fast every passenger's ride clock runs on board, times [member sleep_clock] while
+## asleep and [member watch_clock] while watching.
+var cabin_clock := 1.0
 
 
 ## The same comfort as felt by someone who loves the heat: [member discomfort] adds to the
@@ -63,6 +68,7 @@ func warmed() -> Comfort:
 	warm.watch_min = watch_min
 	warm.watch_max = watch_max
 	warm.watch_clock = watch_clock
+	warm.cabin_clock = cabin_clock
 	return warm
 
 
@@ -93,6 +99,8 @@ static func from_traits(traits: BusTraits, quality := 0.0) -> Comfort:
 		comfort.sleep_min = PILLOW_NAP_MIN
 		comfort.sleep_max = PILLOW_NAP_MAX
 		comfort.sleep_clock = PILLOW_CLOCK
+	if traits.has(BusTraits.Type.TIME_DILATION):
+		comfort.cabin_clock = DILATION_CLOCK
 	return comfort
 
 

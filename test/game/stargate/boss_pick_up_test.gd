@@ -91,7 +91,7 @@ func test_docked_at_earth_the_meeting_plays_to_its_end() -> void:
 		aboard.append(waiting.create(runner.find_child("Mars") as Planet))
 		cabin.board(aboard[i])
 	var kicked: Array[Passenger] = []
-	cabin.kicked.connect(func(passenger: Passenger) -> void: kicked.append(passenger))
+	cabin.kicked.connect(func(who: Passenger, _room: bool) -> void: kicked.append(who))
 	var chart := runner.find_child("StarChart") as StarChart
 	var charted := [false]
 	chart.opened.connect(func() -> void: charted[0] = true)

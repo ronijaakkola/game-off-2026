@@ -47,7 +47,10 @@ func _input(event: InputEvent) -> void:
 	if not ENABLED:
 		return
 	var key := event as InputEventKey
+	# Ctrl+F2 is Online's developer mode.
 	if key and key.pressed and not key.echo and key.physical_keycode == TOGGLE_KEY:
+		if key.ctrl_pressed:
+			return
 		var root := %Root as Control
 		root.visible = not root.visible
 		get_viewport().set_input_as_handled()

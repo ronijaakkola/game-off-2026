@@ -36,5 +36,5 @@ process_mode = 1
 layout_mode = 0
 target = NodePath("..")
 title = "Menu"
-sentence = "Esc opens it too."
+sentence = "Can also be opened by pressing Esc."
 side = 2

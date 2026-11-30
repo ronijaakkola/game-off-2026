@@ -85,13 +85,17 @@ theme_override_font_sizes/font_size = 20
 text = "Caller"
 text_overrun_behavior = 3
 
-[node name="FirstLine" type="Label" parent="Root/Center/Modal/Column/Callers/First/FirstWords" unique_id=417383209]
+[node name="FirstLine" type="RichTextLabel" parent="Root/Center/Modal/Column/Callers/First/FirstWords" unique_id=417383209]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
-theme_type_variation = &"BodyTextLabel"
-theme_override_font_sizes/font_size = 13
+mouse_filter = 2
+theme_type_variation = &"BodyRichTextLabel"
+theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
 text = "What they say"
+fit_content = true
+scroll_active = false
 autowrap_mode = 3
 
 [node name="Second" type="HBoxContainer" parent="Root/Center/Modal/Column/Callers" unique_id=419777598]
@@ -118,15 +122,19 @@ text = "Caller"
 horizontal_alignment = 2
 text_overrun_behavior = 3
 
-[node name="SecondLine" type="Label" parent="Root/Center/Modal/Column/Callers/Second/SecondWords" unique_id=1999822101]
+[node name="SecondLine" type="RichTextLabel" parent="Root/Center/Modal/Column/Callers/Second/SecondWords" unique_id=1999822101]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
-theme_type_variation = &"BodyTextLabel"
-theme_override_font_sizes/font_size = 13
+mouse_filter = 2
+theme_type_variation = &"BodyRichTextLabel"
+theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
 text = "What they say"
-horizontal_alignment = 2
+fit_content = true
+scroll_active = false
 autowrap_mode = 3
+horizontal_alignment = 2
 
 [node name="SecondScreen" parent="Root/Center/Modal/Column/Callers/Second" unique_id=1316073977 instance=ExtResource("4_screen")]
 unique_name_in_owner = true

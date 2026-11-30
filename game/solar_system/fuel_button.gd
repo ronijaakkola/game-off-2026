@@ -14,6 +14,9 @@ extends Button
 const IDLE_TEXT := "Hold to fuel"
 ## What it reads while someone else pays, with who: "Hold to fuel (Boss pays)".
 const PAID_TEXT := "Hold to fuel (%s)"
+## The cost while the fill comes to under a credit: the bill pays whole credits and carries
+## the rest over, so it takes off 0, but "$ 0" reads as free.
+const UNDER_ONE_TEXT := "<1"
 ## How opaque the fill is, so the label stays readable over a full tank. Off, it is about a
 ## third of that, so a button that can't be pressed is quieter than one that can.
 const FILL_ALPHA := 0.35
@@ -92,7 +95,8 @@ func show_fuel(fraction: float, cost: int, can_fuel: bool, reason: String, payer
 	var wanted := reason if reason else idle
 	if can_fuel:
 		wanted = "%d%%" % ceili(_fraction * 100.0) if _held else idle
-	(%CostLabel as Label).text = CreditsCounter.group_digits(_cost)
+	var cost_text := CreditsCounter.group_digits(_cost) if _cost > 0 else UNDER_ONE_TEXT
+	(%CostLabel as Label).text = cost_text
 	_fade_cost(wanted == IDLE_TEXT)
 	_place_cost()
 	if label.is_morphing() or wanted == label.text:

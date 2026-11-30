@@ -4,9 +4,12 @@ extends Node
 ## Business passengers, so their badge shows, one in each mood and some in between, three
 ## of them asking for something, their happiness heading every which way. The cabin stands
 ## still, so every frame shows the same state. `-- Kick` puts the pointer over the second
-## card, so its options slide out.
+## card, so its kick button fades in; with `KickTip` too, the pointer rests on the button
+## and its tooltip opens.
 ## `-- Scare` gives everyone a kick's scare a few frames in, so the bars drop and leave
 ## their red trail.
+## `-- Nudge` has the sixth seat, a Business passenger, ask for something 20 frames in, so
+## their photo pops, and ask again every 2 s, so it can be watched.
 ## `-- Reroute` sends the first passenger to Frost instead of Ember a few frames in, as an
 ## express quest does, so their card moves to Frost's group.
 ## `-- Frustrated` takes [constant FRUSTRATION] off what each seat can reach, so the bars'
@@ -29,6 +32,9 @@ extends Node
 ## seat, on a bus with Movies, after a stop too many and a quest failed.
 ## `-- Castaway` makes the last seat the castaway on a hop quest, going nowhere and as happy
 ## as can be, so their group shows under the planets'.
+## `-- Boss` has The Boss ride alone instead, with the two things they have the player
+## fetch under their card; with `BossFetched` too, the bowtie is fetched, and with `BossHq`
+## both are and, after a second, the way to the headquarters joins them and the rows fold away.
 
 const COMMUTER := preload("res://game/passengers/types/commuter.tres")
 const BUSINESS := preload("res://game/passengers/types/business.tres")
@@ -61,6 +67,9 @@ func _ready() -> void:
 	cabin.seats = HAPPINESS.size()
 	cabin.set_process(false)
 	var args := OS.get_cmdline_user_args()
+	if "Boss" in args:
+		_show_boss(cabin, args)
+		return
 	# Before anyone boards, so leaving the planet doesn't reset their happiness.
 	cabin.docked = "Docked" in args
 	var rng := RandomNumberGenerator.new()
@@ -87,7 +96,7 @@ func _ready() -> void:
 			passenger.request = COMMUTER.needs[seat % COMMUTER.needs.size()]
 			passenger.activity = passenger.request.request_line
 			if cabin.docked:
-				passenger.activity = Cabin.STATION_LINE % passenger.request.item
+				passenger.activity = RequestServing.STATION_LINE % passenger.request.item
 				passenger.serving = 0.6
 		elif cabin.docked:
 			# Past finding their seat, so the idle ones show a docked line.
@@ -125,6 +134,14 @@ func _ready() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		cabin.shock(Cabin.KICK_SHOCK)
+	if "Nudge" in OS.get_cmdline_user_args():
+		for frame: int in 20:
+			await get_tree().process_frame
+		var asker := cabin.get_passengers()[5]
+		asker.request = COMMUTER.needs[0]
+		asker.activity = asker.request.request_line
+		asker.requests_opened += 1
+		_keep_asking(asker)
 	if "Reroute" in OS.get_cmdline_user_args():
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -187,4 +204,52 @@ func _ready() -> void:
 		var motion := InputEventMouseMotion.new()
 		motion.position = card.get_global_rect().get_center()
 		motion.global_position = motion.position
-		get_viewport().push_input(motion)
+		# In the canvas's own pixels, so it lands at any window size.
+		get_viewport().push_input(motion, true)
+		if "KickTip" in OS.get_cmdline_user_args():
+			# The button fades in first, and takes the pointer only once it shows.
+			await get_tree().create_timer(0.4).timeout
+			var kick := card.find_child("KickButton", true, false) as Control
+			var onto := InputEventMouseMotion.new()
+			onto.position = kick.get_global_rect().get_center()
+			onto.global_position = onto.position
+			# In the canvas's own pixels, so it lands at any window size.
+			get_viewport().push_input(onto, true)
+
+
+# [param asker] asks anew every 2 s, so their photo pops each time.
+func _keep_asking(asker: Passenger) -> void:
+	while true:
+		await get_tree().create_timer(2.0).timeout
+		asker.requests_opened += 1
+
+
+# The Boss alone on board, with their goals under their card.
+func _show_boss(cabin: Cabin, args: PackedStringArray) -> void:
+	var planets: Array[Planet] = []
+	for at: Array in [["Brume", "Lyra"], ["Giant", "Vela"], ["Terminus", "Horizon"]]:
+		var system := StarSystem.new()
+		system.display_name = at[1]
+		var planet := Planet.new()
+		planet.display_name = at[0]
+		planet.icon_color = ICON_COLORS[planets.size()]
+		system.add_child(planet)
+		add_child(system)
+		planets.append(planet)
+	var goals := GoalTracker.new()
+	add_child(goals)
+	goals.add(FetchGoal.new(BossPickUp.BRIEFCASE, planets[0]))
+	goals.add(FetchGoal.new(BossPickUp.BOWTIE, planets[1]))
+	if "BossFetched" in args or "BossHq" in args:
+		goals.get_goals()[1].bus_docked(planets[1])
+	if "BossHq" in args:
+		goals.get_goals()[0].bus_docked(planets[0])
+		var trip := StarGoal.new(HeadquartersTrip.GOAL_TEXT, planets[2].star_system)
+		get_tree().create_timer(1.0).timeout.connect(goals.add.bind(trip))
+	var boss := BossPassenger.create(planets[0])
+	BossPassenger.reveal(boss)
+	cabin.board(boss)
+	var panel := %PassengerPanel as PassengerPanel
+	panel.portrait_studio = %PortraitStudio as PortraitStudio
+	panel.goals = goals
+	panel.cabin = cabin

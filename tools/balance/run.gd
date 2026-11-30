@@ -91,6 +91,8 @@ func _ready() -> void:
 	# Unless told where to, nobody is promoted, so the run stays on the first research
 	# stage after the goals.
 	_progression.promotes = _config.has("promote_to")
+	# Nobody is there to answer a firing, and the run must play on.
+	(_system.get_node(^"%BossWarning") as BossWarning).watches = false
 	# Nobody is there to press Start.
 	_jump.shows_loading_screen = false
 	_jump.finished.connect(_on_jumped)
@@ -120,7 +122,9 @@ func _ready() -> void:
 	_bus.left_quickly.connect(func() -> void: _recorder.quick_stops += 1)
 	_cabin.boarded.connect(_on_boarded)
 	_cabin.delivered.connect(_on_delivered)
-	_cabin.kicked.connect(func(_passenger: Passenger) -> void: _recorder.kicks += 1)
+	_cabin.kicked.connect(
+		func(_passenger: Passenger, _made_room: bool) -> void: _recorder.kicks += 1
+	)
 	_lab.get_research().researched.connect(_recorder.research)
 
 

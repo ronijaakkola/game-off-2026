@@ -1,7 +1,6 @@
 extends GdUnitTestSuite
-## A transmission whose two answers mean the same shows them as two primary buttons of one
-## width, and either one accepts. Answering from code, as a balance run does, accepts and
-## lets the game run again.
+## Answering a transmission from code, as a balance run does, accepts and lets the game run
+## again.
 
 const SCENE := "res://game/transmissions/transmission_panel.tscn"
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
@@ -21,33 +20,6 @@ func after() -> void:
 
 func after_test() -> void:
 	get_tree().paused = false
-
-
-func test_two_answers_alike_are_as_wide_and_either_accepts() -> void:
-	var runner := scene_runner(SCENE)
-	var panel := runner.scene() as TransmissionPanel
-	var call := Transmission.from_boss()
-	call.text = "Hello."
-	call.decline_text = "Sure boss"
-	call.accept_text = "I'm ready"
-	call.answers_alike = true
-	panel.open(call)
-	panel.skip()
-	# The buttons take clicks once they start to fade in.
-	await runner.simulate_frames(60)
-
-	var decline := runner.find_child("DeclineButton") as Button
-	var accept := runner.find_child("AcceptButton") as Button
-	assert_float(decline.size.x).is_equal_approx(accept.size.x, 1.0)
-	var answers: Array[bool] = []
-	panel.answered.connect(func(accepted: bool) -> void: answers.append(accepted))
-	runner.set_mouse_position(decline.get_global_rect().get_center())
-	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-	var answered := await PauseProofWait.for_signal(panel.answered, 3000)
-	assert_bool(answered).override_failure_message("The transmission never closed").is_true()
-	if is_failure():
-		return
-	assert_array(answers).contains_exactly([true])
 
 
 func test_accept_answers_yes_and_unpauses() -> void:
@@ -206,3 +178,18 @@ func test_a_caller_in_the_dark_says_their_opening_first_and_ends_in_the_light() 
 
 func _is_shown(eye: MeshInstance3D) -> bool:
 	return eye.visible
+
+
+# Godot's own moving effects don't heed Reduce motion, so under it the panel leaves them out
+# and keeps the words; the game's own effects hold still by themselves and stay.
+func test_reduce_motion_leaves_out_the_moving_effects() -> void:
+	var reduce_motion := Settings.reduce_motion
+	Settings.reduce_motion = true
+	var runner := scene_runner(SCENE)
+	var panel := runner.scene() as TransmissionPanel
+	var call := Transmission.from_boss()
+	call.text = "[shake rate=20 level=5]Now[/shake], [wave]resource[/wave]. [shout]Go[/shout]."
+	panel.open(call)
+	var message := panel.find_child("Message") as RichTextLabel
+	Settings.reduce_motion = reduce_motion
+	assert_str(message.text).is_equal("Now, resource. [shout]Go[/shout].")

@@ -19,6 +19,11 @@ var goal: Goal
 ## What it pays when it is done.
 var reward_credits := 0
 var reward_research := 0
+## The gadget it gives when it is done, in place of pay, or null: Major Tim's quests.
+var reward_gadget: Gadget
+## Whether the player has this star system's gadget already, so a quest that would give it
+## pays credits and research points instead. Whoever plans the quest sets it first.
+var gadget_held := false
 
 
 ## Makes it a passenger's quest as things stand, on the bus among the run's planets. False
@@ -57,6 +62,13 @@ func get_planet() -> Planet:
 	return null
 
 
+## The planet [param _bus] goes to for it, for the way the goal panel shows while the
+## pointer is on its row ([QuestWay]): [method get_planet], unless a kind sends the bus
+## somewhere it doesn't name.
+func get_way(_bus: FrameshiftBus) -> Planet:
+	return get_planet()
+
+
 ## What follows the planet's name in what it asks, such as "when hot enough", or empty.
 func get_condition() -> String:
 	return ""
@@ -68,6 +80,7 @@ func get_transmission() -> Transmission:
 	var transmission := Transmission.from_passenger(passenger)
 	transmission.reward_credits = reward_credits
 	transmission.reward_research = reward_research
+	transmission.reward_gadget = reward_gadget
 	transmission.accept_text = "Yes"
 	transmission.decline_text = "No"
 	return transmission
@@ -91,6 +104,7 @@ func to_save() -> Dictionary:
 		"kind": get_kind(),
 		"credits": reward_credits,
 		"research": reward_research,
+		"gadget": String(reward_gadget.id) if reward_gadget else "",
 		"planet": String(get_planet().name) if get_planet() else "",
 		"goal": goal.to_save() if goal else {},
 	}
@@ -101,6 +115,7 @@ func to_save() -> Dictionary:
 func load_save(saved: Dictionary) -> void:
 	reward_credits = int(saved.get("credits", 0))
 	reward_research = Ledger.count_research(saved.get("research", 0))
+	reward_gadget = Gadget.make(StringName(str(saved.get("gadget", ""))))
 	if goal:
 		goal.load_save(saved.get("goal", {}))
 

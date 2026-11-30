@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 
 const AudioScript := preload("res://core/audio/audio.gd")
-const MUSIC := preload("res://ui/audio/bgm1.ogg")
+const MUSIC := preload("res://ui/audio/bgm1.tres")
 const SFX := preload("res://core/feedback/btn.ogg")
 const OTHER_SFX := preload("res://game/bus/arrival.ogg")
 const RINGTONE := preload("res://game/solar_system/ringtone.ogg")
@@ -16,10 +16,10 @@ func before_test() -> void:
 
 func test_same_track_keeps_playing() -> void:
 	_audio.play_music(MUSIC, 0.0)
-	var first := _players_playing(MUSIC)
+	var first := _players_playing(MUSIC.intro)
 	_audio.play_music(MUSIC, 0.0)
 	await await_idle_frame()
-	assert_array(_players_playing(MUSIC)).has_size(1).contains_exactly(first)
+	assert_array(_players_playing(MUSIC.intro)).has_size(1).contains_exactly(first)
 
 
 func test_a_new_sfx_plays_even_when_many_are_playing() -> void:
@@ -31,7 +31,7 @@ func test_a_new_sfx_plays_even_when_many_are_playing() -> void:
 
 func _players_playing(stream: AudioStream) -> Array[AudioStreamPlayer]:
 	var playing: Array[AudioStreamPlayer] = []
-	for player: AudioStreamPlayer in _audio.find_children("*", "AudioStreamPlayer", false, false):
+	for player: AudioStreamPlayer in _audio.find_children("*", "AudioStreamPlayer", true, false):
 		if player.playing and player.stream == stream:
 			playing.append(player)
 	return playing
@@ -78,7 +78,7 @@ func test_a_level_set_while_a_track_plays_changes_it_at_once() -> void:
 	_audio.play_music(MUSIC, 0.0)
 	await await_idle_frame()
 	_audio.set_clip_volume(MUSIC, 0.4)
-	assert_float(_players_playing(MUSIC)[0].volume_linear).is_equal_approx(0.4, 0.001)
+	assert_float(_players_playing(MUSIC.intro)[0].volume_linear).is_equal_approx(0.4, 0.001)
 	assert_object(_audio.get_music()).is_same(MUSIC)
 
 

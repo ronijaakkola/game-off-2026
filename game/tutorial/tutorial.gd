@@ -9,7 +9,7 @@ extends Node
 ## board panel they come into with its happiness bar, setting a course to the destination,
 ## charging the drive, the stars they rate the ride, the fare they pay, refuelling, and the
 ## way home by way of a capsule of credits adrift in space ([WayHome]), with a word at home
-## on chaining stops. Then The Boss calls
+## on chaining stops while the pump fills the tank for free. Then The Boss calls
 ## again, and once the player answers, the HUD goes and it is over; once the map has zoomed
 ## out, The Boss's first-shift call brings the HUD back ([FirstShiftCall]). Research comes
 ## later, with the mechanic's first call ([MechanicCall], [ResearchGuide]).
@@ -98,16 +98,19 @@ const RIDE_STEPS: Array[Step] = [Step.ON_BOARD, Step.ROUTE, Step.CHARGE, Step.FL
 @export var capsules: CapsuleField
 ## Hidden throughout.
 @export var lab_badges: LabBadges
-## Offers to skip it while it runs.
+## Offers to skip it while it runs, until the passenger boards.
 @export var pause_menu: PauseMenu
 ## Points at what a step is about and says what to do.
 @export var guide: GuideCard
+## Fills the tank by itself once the bus is home.
+@export var fuel_pump: FuelPump
 
 ## Who waits at each planet. The parent sets it before [method start].
 var waiting: WaitingPassengers
 
 var _step := Step.DONE
 var _running := false
+var _skipped := false
 # The debug panel's Skip tutorial, null with the panel off.
 var _skip_button: Button
 # The passenger the tutorial is about, on their ride, and their card once they get off.
@@ -228,7 +231,13 @@ func fit_course(stop: RouteStop) -> RouteStop:
 ## Finishes it now, wherever it got to. Does nothing unless it is running.
 func skip() -> void:
 	if _running:
+		_skipped = true
 		_finish()
+
+
+## Whether it ended by being skipped.
+func was_skipped() -> bool:
+	return _skipped
 
 
 func _go_to(step: Step) -> void:
@@ -249,6 +258,7 @@ func _go_to(step: Step) -> void:
 		Step.BOARD:
 			_bring_in_station()
 		Step.ON_BOARD:
+			pause_menu.hides_skip_tutorial = true
 			_bring_in_on_board()
 		Step.ROUTE:
 			guide.target_rect = _screen_rect(
@@ -268,6 +278,7 @@ func _go_to(step: Step) -> void:
 		Step.HOME:
 			_way_home = WayHome.new(self, _rules)
 		Step.CHAIN:
+			_rules.fill_up()
 			_open_card(bus_bars.get_route_bar())
 		Step.LAST_CALL:
 			_call_again()
@@ -419,7 +430,7 @@ func _call_again() -> void:
 	rig.locked = true
 	await get_tree().create_timer(LAST_CALL_DELAY).timeout
 	if _step == Step.LAST_CALL:
-		intro.ring(TutorialCall.LAST_CALLER, TutorialCall.LAST_TEXT, TutorialCall.LAST_ANSWERS)
+		intro.ring(TutorialCall.LAST_CALLER, TutorialCall.LAST_TEXT, TutorialCall.LAST_ANSWER)
 
 
 # Whether the bus has stopped short of where it is headed: at rest in space, or docked at
@@ -442,6 +453,7 @@ func _finish() -> void:
 	# The camera stays locked: the zoom out holds it until the run starts.
 	_rules.lift()
 	pause_menu.offers_skip_tutorial = false
+	pause_menu.hides_skip_tutorial = false
 	resource_bar.breathe(false)
 	_rules.pause(false)
 	if _step in TRIP_STEPS:

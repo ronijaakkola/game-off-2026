@@ -20,6 +20,16 @@ extends CanvasLayer
 signal answered(accepted: bool)
 
 const FLASK_ICON := preload("res://shared/icons/flask_conical.svg")
+## How wide an answer's icon draws, in pixels.
+const ANSWER_ICON_SIZE := 16
+## The button colours an answer's icon takes from its label's.
+const ICON_COLORS: Array[StringName] = [
+	&"icon_normal_color",
+	&"icon_hover_color",
+	&"icon_pressed_color",
+	&"icon_focus_color",
+	&"icon_hover_pressed_color",
+]
 ## Seconds the scrim and the modal take to come in, and to go.
 const FADE_IN_SECONDS := 0.4
 const FADE_OUT_SECONDS := 0.2
@@ -202,7 +212,7 @@ func _on_accept_button_pressed() -> void:
 
 
 func _on_decline_button_pressed() -> void:
-	_answer(_transmission.answers_alike)
+	_answer(false)
 
 
 func _answer(accepted: bool) -> void:
@@ -315,18 +325,28 @@ func _fill(transmission: Transmission) -> void:
 	_fill_words(transmission)
 
 
+## [param text] without Godot's moving effects under Reduce motion, which they don't heed
+## on their own; the words inside them stay.
+static func held_still(text: String) -> String:
+	if not Settings.reduce_motion:
+		return text
+	var moving := RegEx.create_from_string("\\[/?(wave|shake|tornado|rainbow|pulse)( [^\\]]*)?\\]")
+	return moving.sub(text, "", true)
+
+
 # What [param transmission] says and asks, and its buttons: all but who calls.
 func _fill_words(transmission: Transmission) -> void:
 	var message := %Message as RichTextLabel
 	_lit = not (transmission.shadowed and transmission.opening)
 	_opening_letters = 0
-	message.text = transmission.text
+	message.text = held_still(transmission.text)
 	if not _lit:
-		message.text = transmission.opening
+		message.text = held_still(transmission.opening)
 		_opening_letters = message.get_parsed_text().length()
-		message.text = transmission.opening + " " + transmission.text
+		message.text = held_still(transmission.opening + " " + transmission.text)
 	(%Quest as Control).visible = transmission.is_quest()
 	(%QuestLabel as Label).text = transmission.quest
+	(%FlagIconNudge as Control).visible = transmission.quest_flag
 	(%QuestPlanetIcon as PlanetIcon).planet = transmission.quest_planet
 	var about := _planet_name(transmission.quest_planet) + " " + transmission.quest_condition
 	(%QuestPlanetLabel as Label).text = about.strip_edges()
@@ -336,11 +356,17 @@ func _fill_words(transmission: Transmission) -> void:
 	(%AcceptButton as Button).text = transmission.accept_text
 	(%DeclineButton as Button).text = transmission.decline_text
 	(%DeclineButton as Button).visible = transmission.decline_text != ""
-	# Alike, the two share the row equally in the primary button's look.
-	var decline := %DeclineButton as Button
-	var alike := transmission.answers_alike
-	decline.theme_type_variation = &"PrimaryButton" if alike else &""
-	decline.size_flags_horizontal = (Control.SIZE_EXPAND_FILL if alike else Control.SIZE_FILL)
+	# After the look, so each icon takes its button's label colour.
+	_set_icon(%AcceptButton as Button, transmission.accept_icon)
+	_set_icon(%DeclineButton as Button, transmission.decline_icon)
+
+
+# [param button] shows [param icon] before its label, in its label's colour, or none.
+func _set_icon(button: Button, icon: Texture2D) -> void:
+	button.icon = icon
+	button.add_theme_constant_override(&"icon_max_width", ANSWER_ICON_SIZE)
+	for state: StringName in ICON_COLORS:
+		button.add_theme_color_override(state, button.get_theme_color(&"font_color"))
 
 
 # After the quest's planet, "then" and the icon of each of [param stops] in order, as a
@@ -388,8 +414,10 @@ func _fill_reward(transmission: Transmission) -> void:
 	for chip: Node in chips.get_children():
 		chips.remove_child(chip)
 		chip.queue_free()
-	if transmission.reward_research > 0:
+	chips.visible = transmission.reward_research > 0
+	if chips.visible:
 		chips.add_child(_research_chip(transmission.reward_research))
+	(%GadgetReward as Control).visible = transmission.reward_gadget != null
 
 
 # A chip tinted in the research points' colour, with their flask and the points.

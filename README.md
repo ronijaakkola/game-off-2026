@@ -63,7 +63,7 @@ Save in Blender before `preview` or `export`: both read the file on disk.
 
 `tools/text_desk/text_desk.tscn` is where the game's writing is read through and edited. Open it in the editor and press F6. It runs the real game HUD with a panel on the right:
 
-- **The list** has every text the player reads, in the order a run meets them: menus, the tutorial, the first shift, hints, quests, research, promotion and the later star systems. Text with no fixed moment (what a passenger is doing, tooltips, menus) has its own sections, and `Everything else` holds any text the order doesn't name yet, so nothing is left out. The box above it filters by what a text says.
+- **The list** has every text the player reads, in the order a run meets them: menus, the tutorial, the first shift, hints, quests, research, promotion, the later star systems, The Boss on board and the ending. Each quest has every line a passenger can call with, returning castaways' included, as the call that offers it with its ask, and its goal's lines and the reactions to it follow. Text with no fixed moment (what a passenger is doing, tooltips, menus) has its own sections, and `Everything else` holds any text the order doesn't name yet, so nothing is left out. The box above it filters by what a text says.
 - **Picking a text** shows it in the game with the widget it has there: a transmission opens the real modal with its caller, a guide card and a tooltip are the game's own, a notice joins the notice stack, a stamp lands over the bus. Anything else shows as a plain label or button in the game's theme. Names the game fills in (`{home}`, `%s`) show as samples.
 - **Editing** a part changes the game as you type, and the line under the parts says how the text fits: letters, lines, and a warning in red when a transmission's modal grows or a guide card runs past the three lines it is drawn for.
 - **Effects**: for a transmission, the buttons wrap the selection in the game's `[money]` and `[shout]` or one of Godot's BBCode effects; for a guide card they put in a control's icon (`{mouse_right}`). Godot's own effects keep moving under Reduce motion, which the game's two respect.
@@ -71,7 +71,7 @@ Save in Blender before `preview` or `export`: both read the file on disk.
 
 Alt+Down and Alt+Up step through the texts, F1 hides the panel, and Side moves it to the other edge when it covers what you are looking at.
 
-The text stays where the game reads it; the desk only knows where each one is. `tools/text_desk/running_order.gd` is that list: a file and a key per text (`CARDS/BUS/title`, `node:Tooltip/sentence`), never the words. A new text shows under `Everything else` until it gets a line there, and `uv run tools/check.py test test/tools/text_desk/` fails when a line names a text that has been renamed or removed. `tools/` is left out of every export, so none of this reaches a build.
+The text stays where the game reads it; the desk only knows where each one is. `tools/text_desk/running_order.gd` and `late_order.gd` are that list: a file and a key per text (`CARDS/BUS/title`, `node:Tooltip/sentence`, `resource/idle_lines/2` for a string in a resource's list), never the words. A new text shows under `Everything else` until it gets a line there, and `uv run tools/check.py test test/tools/text_desk/` fails when a line names a text that has been renamed or removed. `tools/` is left out of every export, so none of this reaches a build.
 
 ## Pinned versions
 
@@ -80,7 +80,7 @@ The text stays where the game reads it; the desk only knows where each one is. `
 | Godot | 4.7.2 |
 | gdUnit4 | 6.2.2 (`addons/gdUnit4/`) |
 | LimboConsole | 0.8.0 (`addons/limbo_console/`) |
-| Talo | 1.2.0 (`addons/talo/`) |
+| Talo | 1.3.0 (`addons/talo/`) |
 | Phantom Camera | 0.11.0.4 (`addons/phantom_camera/`, without `examples/`) |
 | gdtoolkit | 4.5.0 (pinned in `tools/check.py`) |
 | Blender | 5.2 (checked by `tools/blender.py`), only for making models |

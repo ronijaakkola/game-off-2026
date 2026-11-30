@@ -526,7 +526,7 @@ func test_running_dry_in_space_offers_a_tow_and_sends_one_ship_once_requested() 
 	var dispatch := runner.find_child("TowDispatch") as TowDispatch
 	var bus := runner.find_child("Bus") as FrameshiftBus
 	var notices := runner.find_child("Notices") as NoticeStack
-	var is_tow := func(notice: Notice) -> bool: return notice.get_text() == "You ran out of fuel"
+	var is_tow := func(notice: Notice) -> bool: return notice.get_text() == "You ran out of fuel."
 	var waiting := runner.find_child("WaitingPassengers") as WaitingPassengers
 	var passenger := waiting.create(bus.get_docked_planet())
 	(runner.find_child("Cabin") as Cabin).board(passenger)

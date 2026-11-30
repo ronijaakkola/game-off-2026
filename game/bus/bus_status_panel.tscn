@@ -14,6 +14,8 @@
 [ext_resource type="Script" uid="uid://bj02o6o147fhb" path="res://game/bus/temperature_readout.gd" id="12_temperature_readout"]
 [ext_resource type="Texture2D" uid="uid://dk45rmsg1kyic" path="res://game/bus/icons/honk.svg" id="13_honk"]
 [ext_resource type="PackedScene" uid="uid://buwt7muuiolkm" path="res://ui/tooltip/tooltip.tscn" id="14_tooltip"]
+[ext_resource type="Script" uid="uid://npct8d0v37gw" path="res://game/bus/shield_key.gd" id="15_shield_key"]
+[ext_resource type="Texture2D" uid="uid://cp3x08fadq1ki" path="res://game/bus/icons/shield.svg" id="16_shield"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fuel"]
 bg_color = Color(0.6, 0.949, 1, 1)
@@ -153,6 +155,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="TemperatureLabel" type="Label" parent="BusBar/Row/TemperatureBox/TemperatureColumn/TemperatureRow" unique_id=363116489]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"DimLabel"
@@ -193,6 +196,24 @@ size_flags_vertical = 4
 theme_type_variation = &"KeyButton"
 script = ExtResource("7_bus_key")
 
+[node name="ShieldKey" type="Button" parent="BusBar/Row/Controls" unique_id=450239259]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(42, 44)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"KeyButton"
+script = ExtResource("15_shield_key")
+symbol = ExtResource("16_shield")
+
+[node name="ShieldTooltip" parent="BusBar/Row/Controls/ShieldKey" unique_id=216921580 node_paths=PackedStringArray("target") instance=ExtResource("14_tooltip")]
+unique_name_in_owner = true
+layout_mode = 0
+target = NodePath("..")
+title = "Shield"
+sentence = "While up, the star heats the bus far less. Flying burns more fuel."
+side = 1
+
 [node name="HonkKey" type="Button" parent="BusBar/Row/Controls" unique_id=1020392020]
 unique_name_in_owner = true
 visible = false
@@ -207,7 +228,7 @@ symbol = ExtResource("13_honk")
 layout_mode = 0
 target = NodePath("..")
 title = "Honk"
-sentence = "Near a planet, someone new may turn up to wait there."
+sentence = "Honking near a planet may increase the amount of waiting passengers."
 side = 1
 
 [node name="FrameshiftKey" type="Button" parent="BusBar/Row/Controls" unique_id=1574264474]
@@ -218,6 +239,7 @@ theme_type_variation = &"KeyButton"
 disabled = true
 script = ExtResource("4_key")
 
+[connection signal="button_down" from="BusBar/Row/Controls/ShieldKey" to="." method="_on_shield_key_button_down"]
 [connection signal="button_down" from="BusBar/Row/Controls/HonkKey" to="." method="_on_honk_key_button_down"]
 [connection signal="button_down" from="BusBar/Row/Controls/FrameshiftKey" to="." method="_on_frameshift_key_button_down"]
 [connection signal="button_up" from="BusBar/Row/Controls/FrameshiftKey" to="." method="_on_frameshift_key_button_up"]

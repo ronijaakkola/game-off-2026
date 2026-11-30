@@ -1,6 +1,6 @@
 # Online
 
-The game's online services run on [Talo](https://trytalo.com) (plugin 1.2.0, `addons/talo/`): analytics events, stats, play sessions and leaderboards. Game code talks to the `Online` core system (`core/online/online.gd`), which keeps the player's identity, batches what it sends, and stays offline wherever it shouldn't reach the network. Read this before wiring anything to it.
+The game's online services run on [Talo](https://trytalo.com) (plugin 1.3.0, `addons/talo/`): analytics events, stats, play sessions and leaderboards. Game code talks to the `Online` core system (`core/online/online.gd`), which keeps the player's identity, batches what it sends, and stays offline wherever it shouldn't reach the network. Read this before wiring anything to it.
 
 Why Talo: hosted free tier under 10,000 players with every feature, an MIT-licensed Godot plugin, and the dashboard does the analysis. Its limits: a prop value is at most 512 characters and there's no file storage, so uploaded ghost replays don't fit (issue #5 has the comparison with Firestore).
 
@@ -17,22 +17,30 @@ Once, by a human:
    - `continuityRequests` (write): replays requests that failed while offline.
 3. Paste the key into `access_key` in `core/online/talo_settings.cfg` and commit it. It isn't a secret: the file ships in every build as plain text, so anyone who downloads the game can read it, and committing it spares the team a setup step. Until then, `Online` is offline and a web build logs one error at boot (`Unable to create key file`, from Talo's crypto manager).
 4. **Game settings** page: set **Display name prop key** to `name`. Leaderboards then show the name a player picks with `Online.set_player_name()` instead of their random identifier.
-5. **Game settings › Data retention**: turn on **Purge dev players**. Every browser that opens a preview build makes a dev player, and this deletes the ones inactive for 60 days. Leave **Purge live players** off: it deletes real players who stop playing, with their leaderboard entries.
-6. Check it in a preview build (Trying it out): click into the game, open the console (F1) and type `online`. It answers `Online as <identifier>, name not set, session open`, and the player appears on the dashboard's **Players** page.
+5. **Game settings › Data retention**: turn on **Purge dev players**. Every browser that opens a build that sends dev data makes a dev player, and this deletes the ones inactive for 60 days. Leave **Purge live players** off: it deletes real players who stop playing, with their leaderboard entries.
+6. **Stats** page: create `ending-killed` and `ending-saved`, the two endings' vote counts (The last choice). For each: **Global** on, default value 0, min value 0, max value 1, max change 1, **Min time between updates** 0. The max value is what keeps it to one vote a player.
+7. Check it in a preview build opened with `?online` (Trying it out): click into the game, open the console (F1) and type `online`. It answers `Online as <identifier>, name not set, session open`, and the player appears on the dashboard's **Players** page.
 
 ## When it's on
 
 | Run | Online | Data |
 |---|---|---|
-| Preview build (web, debug template) | On | Dev |
-| itch.io build (web, release template) | On | Live |
+| Preview build (web, debug template) | Off | None |
+| Preview build opened with `?online` after its address | On | Dev |
+| Release build (web, release template) until launch, with the Web preset's `talo_dev` feature | On | Dev |
+| itch.io build at launch (web, release template, the feature removed) | On | Live |
 | Editor (F5, F6) and desktop builds | Off | None |
 | Headless: CI, `check.py`, gdUnit4, agents | Off | None |
 | No `access_key` | Off | None |
+| Developer mode (below) | Off | None |
 
-Only web builds send anything, so nobody's local runs reach Talo. The one local run that does is serving an exported web build (`check.py export --preview`, then a local web server) and opening it in a browser; that sends dev data.
+Only release web builds send anything by themselves, so nobody's local runs or pull request previews reach Talo. A debug web build sends only when its page's address ends in `?online`, for that visit: a pull request's preview at `.../pr-preview/pr-123/?online`, or `check.py export --preview` served locally. Serving a release export locally (`check.py export`) sends as the released build does.
 
-Dev data is marked in the dashboard and kept apart from live data; dev players stay dev. Talo decides it from the build's `debug` feature tag ([Exporting](https://docs.trytalo.com/1.x/godot/exporting)).
+Dev data is marked in the dashboard and kept apart from live data; dev players stay dev. Talo decides it from the build: a debug build is dev, and so is any build exported with the `talo_dev` feature ([Exporting](https://docs.trytalo.com/1.x/godot/exporting)). A build that sends dev data says "Dev data" in the build label on the main menu and the pause menu.
+
+**Until launch, every build sends dev data:** the Web preset in `export_presets.cfg` has `custom_features="talo_dev"`. For the launch build, set it to `""`, bump `application/config/version` in `project.godot`, export, and check the build label no longer says "Dev data" before uploading. A browser that played a dev build on the same site stays a dev player after launch, so the team's own browsers stay out of the players' data, and their votes on the last choice may not count for the players: cast those from a fresh browser profile.
+
+**Developer mode** turns Online off for one browser, in any build: press Ctrl+F2 anywhere in the game. A notice says which way it went, and the build label on the main menu and the pause menu reads "Developer mode, online off". It is kept in `user://online.cfg`, so it holds for that browser on that site (the itch.io page and a preview build are different sites) until Ctrl+F2 again or the site's data is cleared. Turned on, nothing more is sent at once; turned off, Online starts with the next page load. Each of the team turns it on before playing the released game, so their play stays out of the jam's data. A browser's first visit identifies before anyone can press the key, so it leaves one live player with no events: delete it on the dashboard's **Players** page.
 
 Offline, every `Online` call is safe: it does nothing, or returns null or an empty array.
 
@@ -49,17 +57,11 @@ Analytics hang off bus events, so gameplay code only emits what happened. `core/
 ```gdscript
 # core/online/tracking.gd
 func _ready() -> void:
-	Events.level_completed.connect(_on_level_completed)
-	Events.player_died.connect(_on_player_died)
+	Events.tutorial_finished.connect(_on_tutorial_finished)
 
 
-func _on_level_completed(level: int, seconds: float) -> void:
-	Online.track("level_completed", {"level": level, "seconds": snappedf(seconds, 0.1)})
-
-
-func _on_player_died(level: int) -> void:
-	Online.track("player_died", {"level": level})
-	Online.add_stat("deaths")
+func _on_tutorial_finished(skipped: bool) -> void:
+	Online.track("tutorial_finished", {"how": "skipped" if skipped else "done"})
 ```
 
 | Want | Call | Dashboard setup |
@@ -69,15 +71,42 @@ func _on_player_died(level: int) -> void:
 | A high score table | `await Online.submit_score(leaderboard, score, props)` returns the entry; `entry.position` is the rank from 0 | Create the leaderboard: internal name, sort mode, **Unique** on to keep one best entry per player. |
 | Show the table | `await Online.get_scores(leaderboard, limit)`; `entry.player_alias.display_name`, `entry.score`, `Online.is_own(entry)` | |
 | The player's name on leaderboards | `Online.set_player_name(name)`, `Online.get_player_name()` | The display name prop key (Setup, step 4). |
-| Send now, at the end of a run | `Online.flush()` | |
+| A count shown to the player straight after they add to it (the last choice) | `Online.add_stat_now(internal_name)`, then `await Online.get_stat_total(internal_name)`, which waits for the write and is -1 when it can't be read | Create the stat, **Global** on. |
+| Send now | `Online.flush()` | |
 
-Events and stat changes queue up and go out every 15 seconds, when the window loses focus (Godot's `NOTIFICATION_APPLICATION_FOCUS_OUT`), and on `Online.flush()`. Event props are strings by the time they reach Talo; the dashboard breaks events down by them, and builds funnels (how many reach level 3 after level 1) and retention from them.
+An event goes out half a second after it is tracked, with any tracked meanwhile. Stat changes from `add_stat` queue up and go out every 15 seconds, when the window loses focus (Godot's `NOTIFICATION_APPLICATION_FOCUS_OUT`), when the browser hides the page (`visibilitychange`), and on `Online.flush()`. Event props are strings by the time they reach Talo; the dashboard breaks events down by them, and builds funnels (how many reach level 3 after level 1) and retention from them.
 
 For anything else Talo does (saves, live config, feedback, player props, channels), add a method to `core/online/online.gd` that checks `Online.is_identified()` first, as the others do. Only `core/online/` may name the `Talo` autoload: `check.py lint` fails anywhere else (rule `talo-through-online`), except in tests, `tools/` and `dev_commands.gd`. The [Godot docs](https://docs.trytalo.com/1.x/godot/install) cover each one. Before changing anything live after the jam's deadline, such as live config, check the jam's rules.
 
+## What is tracked
+
+A level is its number, from 1. The game's `PlayLog` (`game/solar_system/play_log.gd`) keeps the level's play clock and counts and emits most of these; `Campaign` emits a level started from a menu.
+
+| Event | When | Props |
+|---|---|---|
+| `level_started` | A level starts from a menu, or the bus jumps into the next one | `level`, `how`: `new`, `continue`, `restart`, `play_again` (a level already done) or `jump` |
+| `level_checkpoint_reached` | Every minute of play in a level | `level`, `minute`, and the run's stats (below) |
+| `level_completed` | A promotion opens the next star system; in Level 3, the last choice | `level`, `seconds`, `minutes` (a bucket: `0-5`, `5-10`, `10-15`, `15-20`, `20-30`, `30-45`, `45-60`, `60+`), and the run's stats |
+| `upgrade_researched` | The player researches an upgrade | `upgrade` (its title), `level`, `minute`, `owned` (how many they now have) |
+| `tutorial_started` | The tutorial starts | |
+| `tutorial_finished` | The tutorial ends | `how`: `done` or `skipped` |
+| `ending_chosen` | The last choice | `ending`: `killed` or `saved` |
+
+The run's stats: `deliveries`, `kicks` (the player's own) and `tows` in this level, `recent_rating`, `average_rating`, `upgrades` owned, and `promoted`, true while the player stays in a level after its promotion.
+
+- **Where players stop** is the last checkpoint a player sent: break `level_checkpoint_reached` down by `level` and `minute`. A player who quits leaves no other trace.
+- **Play time** counts unpaused play only, over every visit to the level, and starts over as the bus first comes into the next level.
+- **Telling jam data from test data:** every event carries `application/config/version`. Bump it in `project.godot` for the release build.
+
+## The last choice
+
+Each ending has a stat, `ending-killed` and `ending-saved` (Setup, step 6), which `EndingVotes` (`core/online/ending_votes.gd`) adds 1 to at the choice, in a request of its own. The stat's max value of 1 makes its global value the number of players who chose that ending; a player who plays again and chooses the other counts in both. The end screen reads both totals once the write is answered and shows each ending's share, from 3 votes in all (`EndScreen.MIN_VOTES`).
+
+A build that sends dev data votes too, as a dev player, so the count can be tried before launch: in a preview build opened with `?online`, the main menu's debug panel (F2) has Fast-forward to ending. Whether Talo keeps dev players' votes out of the total a live build reads is unconfirmed, so reset both stats in the dashboard as the launch build goes up.
+
 ## Trying it out
 
-The dev console (F1) has commands for each part. Online is on only in web builds, so try them in a pull request's preview build, in Chrome and Safari. In an editor run they report that Online is offline.
+The dev console (F1) has commands for each part. Try them in a pull request's preview build opened with `?online` after its address, in Chrome and Safari. Without it, and in an editor run, they report that Online is offline.
 
 | Command | Does |
 |---|---|
@@ -102,5 +131,5 @@ The key ships in the build, so anyone can post any score. For a jam that's accep
 ## On the web
 
 - Requests are ordinary HTTPS calls from the page, and Talo's API accepts them from any origin ([its CORS middleware](https://github.com/TaloDev/backend/blob/develop/src/middleware/cors-middleware.ts)). No build with a key has run in a browser yet: the first preview build with one is the test, in Chrome and Safari.
-- A closed tab sends nothing, so up to 15 seconds of events and stat changes are lost. Call `Online.flush()` at the moments that matter.
+- A closing tab may drop a request the browser hasn't sent yet, so an event tracked in the last half second before it, and up to 15 seconds of `add_stat` changes, can be lost. That is why events don't wait in the queue, and why the checkpoint events exist: what a player sent last is where they stopped.
 - Desktop builds quit through Talo, which sends its event queue before quitting. That's why the main menu's Quit sends a close request instead of calling `get_tree().quit()`.

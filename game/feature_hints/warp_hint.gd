@@ -1,5 +1,5 @@
 extends Node
-## Offers the warp drive feature hint the first time the bus docks at a planet with a warp
+## Offers the warp gate feature hint the first time the bus docks at a planet with a warp
 ## gate: on the dock panel's warp row, once the panel is all the way in and the row has
 ## shown for [constant SETTLE_SECONDS], so the card opens on a panel that has stopped moving.
 
@@ -19,7 +19,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var row := dock_panel.get_teleport_row()
-	if not dock_panel.is_in() or not row.is_visible_in_tree():
+	# The row shows at a planet with no gate too, to move the gates there ([GateMover]).
+	var has_gate := dock_panel.planet != null and WarpGate.of(dock_panel.planet) != null
+	if not dock_panel.is_in() or not row.is_visible_in_tree() or not has_gate:
 		_shown_for = 0.0
 		return
 	_shown_for += delta

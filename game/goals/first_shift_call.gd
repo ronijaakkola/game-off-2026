@@ -27,13 +27,15 @@ const DEBUG_GROUP := "Calls"
 ## player answered, and [constant UNANSWERED_OPENING] when the call opened by itself, as
 ## every call of theirs here does.
 const WELCOME := (
-	"At Redshift Transit, we track your performance every millisecond. Good employees get "
-	+ "rewarded with a [money]promotion[/money]. Do not disappoint us."
+	"At [color=#FF0000]Redshift Transit[/color], we track your performance every "
+	+ "millisecond. Good employees get rewarded with a [money]promotion[/money]. Do not "
+	+ "disappoint us... or [shake rate=20 level=5]me[/shake] in particular."
 )
 const OPENING := "Welcome to your first shift, resource. "
 const UNANSWERED_OPENING := "Do not test me, resource. [shout]Answer the call.[/shout] "
-## The two answers, which mean the same.
-const ANSWERS: Array[String] = ["Sure boss", "I'll do my best"]
+## What the player answers the welcome, and a system's arrival call that names no answer of
+## its own ([member StarSystem.arrival_answer]).
+const ANSWER := "Sure, boss!"
 
 @export var hud: HudLayout
 @export var notices: NoticeStack
@@ -51,8 +53,9 @@ const ANSWERS: Array[String] = ["Sure boss", "I'll do my best"]
 var _notice: Notice
 # Seconds of play the call notice has shown unanswered.
 var _ringing_seconds := 0.0
-# What The Boss says after how they open, on the call ringing.
+# What The Boss says after how they open, on the call ringing, and the player's answer.
 var _text := ""
+var _answer := ""
 # Counts the calls asked for, so one asked for while another waits to ring replaces it.
 var _asked := 0
 
@@ -70,6 +73,11 @@ func _process(delta: float) -> void:
 	if _ringing_seconds >= ANSWER_SECONDS:
 		_notice.dismiss()
 		_open(UNANSWERED_OPENING)
+
+
+## Whether The Boss's call rings, waiting for the player to answer.
+func is_ringing() -> bool:
+	return _notice != null
 
 
 ## Starts the run's first shift: in a new run, The Boss calls with only the bus bars
@@ -103,7 +111,7 @@ func arrive(system: StarSystem) -> void:
 	await hud.reveal_bars()
 	await get_tree().create_timer(DELAY).timeout
 	if asked == _asked:
-		_ring(system.arrival_call)
+		_ring(system.arrival_call, "", system.arrival_answer)
 
 
 ## Drops a call waiting to ring or ringing, and lets the route and the camera go, as the
@@ -123,11 +131,13 @@ func _ask() -> int:
 	return _asked
 
 
-# The Boss's call rings, to say [param text] after [param opening] once answered.
-func _ring(text: String, opening := "") -> void:
+# The Boss's call rings, to say [param text] after [param opening] once answered, for the
+# player to answer [param answer], or [constant ANSWER] when it is empty.
+func _ring(text: String, opening := "", answer := "") -> void:
 	if _notice:
 		return
 	_text = text
+	_answer = answer if answer else ANSWER
 	_ringing_seconds = 0.0
 	_notice = notices.announce_transmission(_boss())
 	_notice.action_pressed.connect(_open.bind(opening))
@@ -144,9 +154,7 @@ func _open(opening: String) -> void:
 	# Left ringing, The Boss opens annoyed: the voice's annoyed stinger.
 	if opening == UNANSWERED_OPENING:
 		call.mood = Passenger.Mood.ANNOYED
-	call.decline_text = ANSWERS[0]
-	call.accept_text = ANSWERS[1]
-	call.answers_alike = true
+	call.accept_text = _answer
 	transmission_panel.open(call)
 	await transmission_panel.answered
 	_hold(false)

@@ -18,7 +18,8 @@ const NOT_PLAYER: Array[String] = [
 	"res://game/transmissions/voice",
 	"res://game/solar_system/debug_buttons.gd",
 ]
-## A scene's or a resource's properties that hold text for the player.
+## A scene's or a resource's properties that hold text for the player, a list's strings
+## included.
 const TEXT_PROPERTIES: Array[String] = [
 	"text",
 	"title",
@@ -38,6 +39,19 @@ const TEXT_PROPERTIES: Array[String] = [
 	"arrival_call",
 	"promotion_call",
 	"mechanic_call",
+	"idle_lines",
+	"sleep_lines",
+	"watch_lines",
+	"docked_lines",
+	"stop_lines",
+	"late_lines",
+	"overheat_lines",
+	"quest_declined_lines",
+	"quest_failed_lines",
+	"quest_done_lines",
+	"names",
+	"titles",
+	"tips",
 ]  # gdlint: ignore
 
 const HINTS := "res://game/feature_hints/feature_hints.gd"
@@ -141,29 +155,54 @@ func groups(path: String, prefix: String, stage: String, options := {}, label :=
 		one(label + (title if roles.has("title") else group.get_file()), stage, roles, options)
 
 
-## A call from [param who]: [param texts] one after another, with the two answers of
-## [param answers], which mean the same.
+## A call from [param who]: [param texts] one after another, with the player's
+## [param answer].
 func call_from(
 	title: String,
 	path: String,
 	who: String,
 	caller: String,
 	texts: Array[String],
-	answers: String,
+	answer: String,
 	options := {}
 ) -> void:
-	var entry := one(title, "transmission", {}, options.merged({caller = who, alike = true}))
+	var entry := one(title, "transmission", {}, options.merged({caller = who}))
 	if caller != "":
 		entry.fields.append(_field("caller", path, caller))
 	for i: int in texts.size():
 		entry.fields.append(_field("opening" if i < texts.size() - 1 else "text", path, texts[i]))
-	entry.fields.append(_field("decline", path, answers + "/0"))
-	entry.fields.append(_field("accept", path, answers + "/1"))
+	entry.fields.append(_field("accept", path, answer))
 
 
 func hint(hint: String) -> void:
 	var roles := {title = [HINTS, "HINTS/%s/title" % hint], text = [HINTS, "HINTS/%s/text" % hint]}
 	one("Hint: %s" % hint.capitalize(), "guide", roles, {hint = true})
+
+
+## An entry for each text a goal in [param path] shows: what it asks, how it stands and
+## why it failed. Not what it keeps in a save.
+func goal(path: String) -> void:
+	for key: String in keys(path, ""):
+		var saved := key.begins_with("to_save") or key.begins_with("load_save")
+		if not saved and _store.read(path, key) != "?":
+			var value := _store.read(path, key)
+			one(value.left(40), "label", {text = [path, key]}, {width = 200})
+
+
+## The research tree in [param path]: its name, then each upgrade's hover card in the order
+## the tree lists them, its cost under it. An upgrade can be the tree's own or a file of
+## its own.
+func upgrades(path: String) -> void:
+	one(
+		"Tree: %s" % _store.read(path, "resource/title"), "label", {text = [path, "resource/title"]}
+	)
+	for upgrade: Upgrade in (load(path) as ResearchTree).upgrades:
+		var file := upgrade.resource_path.get_slice("::", 0)
+		var prefix := "resource/"
+		if upgrade.resource_path.contains("::"):
+			prefix = "sub:%s/" % upgrade.resource_path.get_slice("::", 1)
+		var roles := {title = [file, prefix + "title"], text = [file, prefix + "description"]}
+		one("Upgrade: " + upgrade.title, "tooltip", roles, {upgrade = upgrade})
 
 
 func tooltip(title: String, path: String, node: String) -> void:
@@ -189,7 +228,7 @@ func planets(system: String) -> void:
 func keys(path: String, prefix: String) -> PackedStringArray:
 	var keys := PackedStringArray()
 	for key: String in _store.get_keys(path):
-		var is_text := path.get_extension() == "gd" or key.get_file() in TEXT_PROPERTIES
+		var is_text := path.get_extension() == "gd" or _get_property(key) in TEXT_PROPERTIES
 		if key.begins_with(prefix) and is_text and _store.read(path, key).strip_edges() != "":
 			keys.append(key)
 	return keys
@@ -198,11 +237,17 @@ func keys(path: String, prefix: String) -> PackedStringArray:
 func _is_player_text(path: String, key: String) -> bool:
 	var value := _store.read(path, key)
 	if path.get_extension() != "gd":
-		return key.get_file() in TEXT_PROPERTIES and value.strip_edges().length() > 1
+		return _get_property(key) in TEXT_PROPERTIES and value.strip_edges().length() > 1
 	var first := value.left(1)
 	var worded := value.contains(" ") and first == first.to_upper() and first != first.to_lower()
 	var for_team := key.contains("DEBUG") or key.begins_with("_ready") or key.contains("debug")
 	return worded and not for_team and not value.contains("res://") and not value.contains(": %s")
+
+
+# The property a scene's or a resource's [param key] is in, past a list's index.
+func _get_property(key: String) -> String:
+	var name := key.get_file()
+	return key.get_base_dir().get_file() if name.is_valid_int() else name
 
 
 func _files_in(folder: String) -> PackedStringArray:

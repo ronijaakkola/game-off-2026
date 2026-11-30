@@ -1,10 +1,10 @@
 class_name TemperatureReadout
 extends MarginContainer
-## The bus bar's temperature gauge: a thermometer, "Temperature" and the degrees over the
-## [TemperatureGauge] bar. From [constant BusStatusPanel.TEMPERATURE_HIGH] the thermometer
-## gives way to a warning triangle, the triangle and the degrees turn amber and an amber
-## [GaugeAlarm] shows round the gauge. While the bus cools down after overheating, all of it
-## is red.
+## The bus bar's temperature gauge: a thermometer, "Temperature" ("Temp" when the bus
+## status shortens it) and the degrees over the [TemperatureGauge] bar. From
+## [constant BusStatusPanel.TEMPERATURE_HIGH] the thermometer gives way to a warning
+## triangle, the triangle and the degrees turn amber and an amber [GaugeAlarm] shows round
+## the gauge. While the bus cools down after overheating, all of it is red.
 
 const THERMOMETER_ICON := preload("res://game/bus/icons/thermometer.svg")
 const WARNING_ICON := preload("res://shared/icons/triangle_alert.svg")

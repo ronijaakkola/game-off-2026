@@ -2,11 +2,10 @@ class_name BumpGoal
 extends Goal
 ## A quest: pick up a [Vip] while the bus has too few seats free for them, with
 ## [member passenger] on board, so the VIP bumps them off to make room ([Seating]), which is
-## what they want. It is done the moment they are kicked off: by a VIP, who kicks them
-## first, or by The Boss boarding, which are the only kicks while the player's own is off
-## ([member PassengerPanel.kicks_allowed]). It fails when they leave the bus any other way,
-## as when they are left behind at a jump. A VIP picked up with room to spare changes
-## nothing, and the next VIP gets another go.
+## what they want. It is done the moment someone boarding kicks them off to make room:
+## a VIP, who kicks them first, or The Boss. It fails when they leave the bus any other
+## way: kicked by the player, which is no famous bump, or left behind at a jump. A VIP
+## picked up with room to spare changes nothing, and the next VIP gets another go.
 
 var passenger: Passenger
 ## The bus's seats, so the player is told whether a VIP would fit. The quest sets it as it
@@ -28,18 +27,24 @@ func get_status() -> String:
 	if not cabin:
 		return ""
 	if is_ready():
-		return "Full enough: a VIP bumps %s" % passenger.name
-	return "%d seats free: a VIP fits" % cabin.get_free_seats()
+		return "Bus full"
+	return "%d/%d seats filled" % [cabin.seats - cabin.get_free_seats(), cabin.seats]
 
 
-## Whether a VIP picked up now would have to bump someone: fewer seats free than they take.
+## Whether the bus is full, so a VIP picked up now has to bump someone. Fewer seats free
+## than a VIP takes would do too, but the player is told to fill the bus.
 func is_ready() -> bool:
-	return cabin != null and cabin.get_free_seats() < Vip.TYPE.seats
+	return cabin != null and cabin.get_free_seats() == 0
+
+
+func _on_bumped(who: Passenger) -> void:
+	if who == passenger:
+		_complete()
 
 
 func _on_kicked(who: Passenger) -> void:
 	if who == passenger:
-		_complete()
+		_fail("You kicked %s off" % passenger.name)
 
 
 func _on_left_behind(who: Passenger) -> void:

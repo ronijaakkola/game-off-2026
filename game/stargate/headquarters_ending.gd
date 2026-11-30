@@ -20,12 +20,12 @@ const KICKED_PASSENGER := preload("res://game/passengers/kicked_passenger.tscn")
 const ASK_SECONDS := 0.4
 ## What the CEO and The Boss say, the answer under each, and the line under that.
 const CEO_TEXT := (
-	"Well? The hole is not patient, and neither is the board. Kick the snail out. Get "
-	+ "promoted to a new boss."
+	"Well? The hole is not patient, and neither is the board. Kick the [color=#FFA500][shake "
+	+ "rate=20 level=5]snail[/shake][/color] out. Get [money]promoted[/money] to a new boss."
 )
 const BOSS_TEXT := (
-	"RESOURCE! I heard every word of that. Please, hit the frameshift. NOW! We can be "
-	+ "something great together!"
+	"[shake rate=20 level=5]RESOURCE[/shake]! I heard every word of that. Please, hit the "
+	+ "frameshift. [shout]NOW[/shout]! We can be something great together!"
 )
 const KICK_ANSWER := "Kick the boss out"
 const FLEE_ANSWER := "Frameshift away"
@@ -97,11 +97,13 @@ func ask() -> void:
 	ceo.text = CEO_TEXT
 	ceo.accept_text = KICK_ANSWER
 	var boss := Transmission.from_boss(true)
+	boss.outfit = BossPassenger.DRESSED_TYPE
 	boss.caller_name = GoalsMetCall.CALLER
 	boss.text = BOSS_TEXT
 	boss.accept_text = FLEE_ANSWER
 	choice_panel.open(ceo, boss, NOTES)
 	var kicks: bool = await choice_panel.chosen
+	Events.ending_chosen.emit(kicks)
 	if saver:
 		saver.finish_campaign(Campaign.Ending.KILLED if kicks else Campaign.Ending.SAVED)
 	if kicks:

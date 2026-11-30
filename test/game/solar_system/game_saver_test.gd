@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Continuing a saved run puts its research back: the upgrades, whether the save keys them
 ## by their tree or, from before trees left their planets, by the planet their tree was
-## at, and in the trees' first layout or the one now, and the research stages that were
+## at, and in any of the trees' layouts, and the research stages that were
 ## open. A New game after the tutorial starts at Terra. The first save in another star
 ## system keeps the run as that level began, and starting the level from it starts there.
 ## Going back to an earlier star through the stargate leaves the run in the furthest level.
@@ -46,6 +46,68 @@ func test_a_save_in_the_layout_now_keys_upgrades_where_they_sit() -> void:
 	var lab := runner.find_child("ResearchLab") as ResearchLab
 	assert_str(_upgrade_at(lab, "Comfort", 0, 0).title).is_equal("Pillows")
 	assert_bool(lab.get_research().is_researched(_upgrade_at(lab, "Comfort", 0, 0))).is_true()
+
+
+func test_a_save_in_the_second_layout_finds_the_upgrades_that_moved_trees() -> void:
+	# Slingshot, Warp gate, Express service and Research grant where the second layout had them.
+	var keys := ["blue_tree/4/3", "blue_tree/5/2", "green_tree/4/4", "green_tree/5/2"]
+	SaveGame.write({"research": keys, "research_layout": 2})
+	SaveGame.continue_saved()
+
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+
+	var lab := runner.find_child("ResearchLab") as ResearchLab
+	var research := lab.get_research()
+	var moved: Array[Upgrade] = [
+		_upgrade_at(lab, "Performance", 4, 0),
+		_upgrade_at(lab, "Planets", 5, 2),
+		_upgrade_at(lab, "Comfort", 4, 0),
+		_upgrade_at(lab, "Planets", 4, 4),
+	]
+	var titles: Array[String] = []
+	for upgrade: Upgrade in moved:
+		titles.append(upgrade.title)
+		assert_bool(research.is_researched(upgrade)).is_true()
+	assert_array(titles).is_equal(["Slingshot", "Warp gate", "Express service", "Research grant"])
+
+
+func test_a_save_in_the_third_layout_moves_slingshot_and_drops_asteroid_shielding() -> void:
+	# Asteroid shielding and Slingshot where the third layout had them.
+	SaveGame.write({"research": ["blue_tree/4/1", "blue_tree/5/2"], "research_layout": 3})
+	SaveGame.continue_saved()
+
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+
+	var lab := runner.find_child("ResearchLab") as ResearchLab
+	var research := lab.get_research()
+	var slingshot := _upgrade_at(lab, "Performance", 4, 0)
+	var surfing := _upgrade_at(lab, "Performance", 5, 2)
+	assert_str(slingshot.title).is_equal("Slingshot")
+	assert_bool(research.is_researched(slingshot)).is_true()
+	assert_str(surfing.title).is_equal("Asteroid surfing")
+	assert_bool(research.is_researched(surfing)).is_false()
+
+
+func test_a_save_in_the_fourth_layout_moves_the_comfort_tree_s_left_edge() -> void:
+	# Sleeping pods, the Airlock, Karaoke and the Express service where the fourth layout
+	# had them.
+	var keys := ["orange_tree/3/0", "orange_tree/3/1", "orange_tree/4/0", "orange_tree/4/1"]
+	SaveGame.write({"research": keys, "research_layout": 4})
+	SaveGame.continue_saved()
+
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+
+	var lab := runner.find_child("ResearchLab") as ResearchLab
+	var research := lab.get_research()
+	var titles: Array[String] = []
+	for place: Vector2i in [Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0)]:
+		var upgrade := _upgrade_at(lab, "Comfort", place.x, place.y)
+		titles.append(upgrade.title)
+		assert_bool(research.is_researched(upgrade)).is_true()
+	assert_array(titles).is_equal(["Sleeping pods", "Airlock", "Express service"])
 
 
 func test_a_new_game_after_the_tutorial_starts_docked_at_terra() -> void:

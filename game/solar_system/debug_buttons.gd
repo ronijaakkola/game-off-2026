@@ -66,9 +66,10 @@ func _ready() -> void:
 	for seconds: float in WARM_CHARGE_TIMES:
 		var label := "Warm charge %s s" % String.num(seconds, 2)
 		DebugPanel.add_button(label, _debug_warm_charge_time.bind(seconds), self, QUICK_GROUP)
-	for value: int in BusTraits.Type.values():
-		var text := "Toggle %s" % String(BusTraits.Type.keys()[value]).capitalize().to_lower()
-		var action := _debug_toggle_trait.bind(value as BusTraits.Type)
+	# By name, since a trait taken out leaves its number unused.
+	for key: String in BusTraits.Type.keys():
+		var text := "Toggle %s" % key.capitalize().to_lower()
+		var action := _debug_toggle_trait.bind(BusTraits.Type[key] as BusTraits.Type)
 		DebugPanel.add_button(text, action, self, TRAITS_GROUP)
 	for mode: ServeMinigamePrototype.Mode in ServeMinigamePrototype.NAMES:
 		var pick := _debug_pick_serve_game.bind(mode)

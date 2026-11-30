@@ -39,7 +39,7 @@ extends Resource
 @export var docked_lines: Array[String] = [
 	"Enjoying station services",
 	"Calmly waiting at the station",
-	"Watching the dock crew",
+	"Watching the docking crew",
 	"Browsing the station shops",
 	"Happy to wait a moment",
 	"Relaxing until departure",

@@ -12,7 +12,7 @@ extends Node
 
 const WARNING_TEXT := "The bus is overheating. Steer away from the star."
 const OVERHEATED_TEXT := "The bus overheated. Cooling down..."
-const COOLED_TEXT := "The bus has now cooled down. You can charge your frameshift drive again."
+const COOLED_TEXT := "The bus has now cooled down. You can charge your frameshift drive."
 ## The scare everyone on board takes when the bus overheats: less than running dry, since
 ## the cooldown costs time on top.
 const OVERHEAT_SHOCK := -5.0

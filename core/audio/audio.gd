@@ -1,10 +1,12 @@
 extends Node
-## Music and sound effects. Music crossfades between two players, one track at a time.
+## Music and sound effects. Music crossfades between two decks ([MusicDeck]), one track at a
+## time.
 ## Sound effects take turns on a pool of players. It processes always, so music keeps
 ## playing while the game is paused. It owns the mixer's buses: code names a bus as an
 ## [enum Bus], never by its name. The music plays on the Muffle bus, which feeds Music:
 ## [method muffle_music] eases a low-pass filter and a duck in on it, so the Music volume
-## stays the player's setting.
+## stays the player's setting. [method set_view_muffle] sets a second muffle that the caller
+## moves itself, as the star chart does with its zoom; the deeper of the two is heard.
 
 ## The buses in core/audio/default_bus_layout.tres.
 enum Bus { MASTER, MUSIC, SFX, MUFFLE }
@@ -36,7 +38,7 @@ const WEB_POSITION_LAG := 1.0
 ## [constant WEB_POSITION_LAG] on the web, nothing elsewhere.
 var position_lag := WEB_POSITION_LAG if OS.has_feature("web") else 0.0
 
-var _music_players: Array[AudioStreamPlayer] = []
+var _decks: Array[MusicDeck] = []
 var _music_tweens: Array[Tween] = [null, null]
 var _current := 0
 var _music: AudioStream
@@ -47,12 +49,16 @@ var _next_sfx := 0
 # How muffled the music is, from 0 to 1, and the one tween that moves it.
 var _muffle := 0.0
 var _muffling: Tween
+# The muffle set_view_muffle holds, from 0 to 1.
+var _view_muffle := 0.0
 
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	for i: int in 2:
-		_music_players.append(_add_player(Bus.MUFFLE))
+		var deck := MusicDeck.new(BUS_NAMES[Bus.MUFFLE])
+		add_child(deck)
+		_decks.append(deck)
 	for i: int in SFX_PLAYERS:
 		_sfx_players.append(_add_player(Bus.SFX))
 
@@ -65,11 +71,14 @@ func play_music(stream: AudioStream, fade := 1.0) -> void:
 	_music = stream
 	_fade_out(_current, fade)
 	_current = 1 - _current
-	var player := _music_players[_current]
-	player.stream = stream
-	player.volume_linear = 0.0
-	player.play()
-	_fade(_current, get_clip_volume(stream), fade)
+	# Before any of them starts, so they start together.
+	if stream is SplitTrack:
+		warm_up(stream)
+	var deck := _decks[_current]
+	deck.position_lag = position_lag
+	deck.play(stream)
+	_set_levels(deck, stream)
+	_fade(_current, 1.0, fade)
 
 
 ## Decodes [param stream] now, so its first play doesn't stall. The web build plays a clip
@@ -80,6 +89,10 @@ func play_music(stream: AudioStream, fade := 1.0) -> void:
 func warm_up(stream: AudioStream) -> void:
 	if stream == null or not OS.has_feature("web"):
 		return
+	if stream is SplitTrack:
+		for part: AudioStream in (stream as SplitTrack).get_parts():
+			warm_up(part)
+		return
 	if not AudioServer.is_stream_registered_as_sample(stream):
 		AudioServer.register_stream_as_sample(stream)
 
@@ -89,15 +102,34 @@ func warm_up(stream: AudioStream) -> void:
 ## the beat plays at once. The music is on a grid from the start of its file, which its
 ## loop keeps ([constant MUSIC_BPM]).
 func seconds_to_beat(beats := 1.0) -> float:
-	var player := _music_players[_current]
-	if not player.playing:
+	var deck := _decks[_current]
+	if not deck.is_playing():
 		return 0.0
 	var step := 60.0 / MUSIC_BPM * beats
-	# A mix is not made every frame, so the position lags by the time since the last one.
-	var position := (
-		player.get_playback_position() + AudioServer.get_time_since_last_mix() + position_lag
-	)
-	return fposmod(-position, step)
+	return fposmod(-(deck.get_position() + position_lag), step)
+
+
+## Sets how much of the track playing is heard in its version with effects, from 0 to 1, at
+## once: the caller eases it. Only a [SplitTrack] has one, and each track starts plain.
+func set_music_fx(amount: float) -> void:
+	_decks[_current].fx = amount
+
+
+## What [method set_music_fx] holds for the track playing.
+func get_music_fx() -> float:
+	return _decks[_current].fx
+
+
+## Seconds into the track playing, as a whole ([method MusicDeck.get_time]): 0 with none.
+func get_music_time() -> float:
+	return _decks[_current].get_time() if _music else 0.0
+
+
+## Moves the track playing to [param seconds] into it, for the mixer. On the web it then
+## loops wrong until it is started again ([method MusicDeck.seek]).
+func seek_music(seconds: float) -> void:
+	if _music:
+		_decks[_current].seek(clampf(seconds, 0.0, _music.get_length() - 0.05))
 
 
 ## Fades the music out over [param fade] seconds.
@@ -116,9 +148,27 @@ func muffle_music(muffled: bool) -> void:
 	_muffling.tween_method(_set_muffle, _muffle, 1.0 if muffled else 0.0, seconds)
 
 
-## How muffled the music is, from 0 (clear) to 1 (fully muffled).
+## How muffled [method muffle_music] has made the music, from 0 (clear) to 1 (fully
+## muffled), whatever [method set_view_muffle] holds.
 func get_muffle() -> float:
 	return _muffle
+
+
+## Muffles the music by [param amount], from 0 (clear) to 1 (as fully as
+## [method muffle_music] does), at once: the caller eases it. It stands apart from
+## [method muffle_music], so a call closing doesn't clear it; the deeper of the two is heard.
+func set_view_muffle(amount: float) -> void:
+	amount = clampf(amount, 0.0, 1.0)
+	# Called every frame with the chart closed, so it leaves the mixer alone when nothing moves.
+	if amount == _view_muffle:
+		return
+	_view_muffle = amount
+	_apply_muffle()
+
+
+## What [method set_view_muffle] holds.
+func get_view_muffle() -> float:
+	return _view_muffle
 
 
 ## How loud [param stream] plays, as a multiple of how it was recorded: 1 as recorded, up to
@@ -136,10 +186,12 @@ func get_clip_volume(stream: AudioStream) -> float:
 ## are the table in [ClipLevels].
 func set_clip_volume(stream: AudioStream, level: float) -> void:
 	_levels[stream.resource_path] = clampf(level, 0.0, ClipLevels.MAX)
-	if stream == _music:
+	var split := _music as SplitTrack
+	if stream == _music or (split and stream == split.fx):
 		if _music_tweens[_current]:
 			_music_tweens[_current].kill()
-		_music_players[_current].volume_linear = get_clip_volume(stream)
+		_set_levels(_decks[_current], _music)
+		_decks[_current].gain = 1.0
 
 
 ## The track playing, or null.
@@ -169,9 +221,14 @@ func get_volume(bus: Bus) -> float:
 	return AudioServer.get_bus_volume_linear(_index(bus))
 
 
-# The cutoff moves in octaves, as the ear hears pitch, so it closes evenly.
 func _set_muffle(amount: float) -> void:
 	_muffle = amount
+	_apply_muffle()
+
+
+# The cutoff moves in octaves, as the ear hears pitch, so it closes evenly.
+func _apply_muffle() -> void:
+	var amount := maxf(_muffle, _view_muffle)
 	var bus := _index(Bus.MUFFLE)
 	var filter := AudioServer.get_bus_effect(bus, 0) as AudioEffectLowPassFilter
 	filter.cutoff_hz = exp(lerpf(log(OPEN_CUTOFF), log(MUFFLED_CUTOFF), amount))
@@ -189,16 +246,23 @@ func _add_player(bus: Bus) -> AudioStreamPlayer:
 	return player
 
 
+func _set_levels(deck: MusicDeck, track: AudioStream) -> void:
+	deck.level = get_clip_volume(track)
+	var split := track as SplitTrack
+	if split and split.fx:
+		deck.fx_level = get_clip_volume(split.fx)
+
+
 func _fade(index: int, to: float, duration: float) -> Tween:
 	# A newer fade replaces an older one on the same player, so a stale fade-out
 	# can't stop a track that has started again.
 	if _music_tweens[index]:
 		_music_tweens[index].kill()
 	var tween := create_tween()
-	tween.tween_property(_music_players[index], "volume_linear", to, duration)
+	tween.tween_property(_decks[index], "gain", to, duration)
 	_music_tweens[index] = tween
 	return tween
 
 
 func _fade_out(index: int, duration: float) -> void:
-	_fade(index, 0.0, duration).tween_callback(_music_players[index].stop)
+	_fade(index, 0.0, duration).tween_callback(_decks[index].stop)

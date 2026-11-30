@@ -2,8 +2,9 @@ class_name GateService
 extends Node
 ## Sells trips through the warp gates ([WarpGate]): while the bus is docked at a planet with
 ## a gate, the dock panel's warp button reads where it goes and what it costs, and is on
-## while the tank holds that much and the bus can go. A right click on that gate in the world,
-## as on a stop, does what the button does, and the pointer on it shows the way as the
+## while the tank holds that much and the bus can go, never while it cools down after
+## overheating. A right click on that gate in the world, as on a stop, does what the button
+## does, and the pointer on it shows the way as the
 ## button's does: where it goes over what it costs, the cost in red while the tank holds
 ## too little. Pressed, the bus warps
 ## through the gate as it jumps between star systems ([method SystemJump.warp]), coming out
@@ -11,6 +12,8 @@ extends Node
 ## of the tank as it comes out, not as it leaves, so the Pit crew doesn't top the tank up
 ## at the planet it leaves. Its course is gone; whoever is on board rides along. With Gate
 ## tuning it costs [constant TUNED_SHARE] of what the gate asks.
+## At a planet with no gate, the row is the [GateMover]'s instead: its offer to move the
+## system's pair there, which pressed starts the player picking the other end.
 
 ## The bus came out of the far gate, with whoever is on board.
 signal warped
@@ -27,6 +30,8 @@ const TUNED_SHARE := 0.5
 @export var cabin: Cabin
 ## Plays the warp.
 @export var system_jump: SystemJump
+## Offers to move the system's gates to a planet with none.
+@export var mover: GateMover
 
 # The fuel the warp under way takes as the bus comes out.
 var _cost := 0.0
@@ -46,9 +51,9 @@ func _process(_delta: float) -> void:
 		and _is_on_gate(gate, viewport.get_mouse_position())
 	)
 	if not gate:
-		dock_panel.show_teleport("", false)
+		_offer_build()
 		return
-	dock_panel.show_teleport(get_offer(gate), _can_go() and _can_pay(gate))
+	dock_panel.show_teleport(get_offer(gate), _can_warp(gate))
 
 
 # Before the solar system sees the press, so a right click on the gate never sets a course,
@@ -118,15 +123,33 @@ func _can_go() -> bool:
 	return not cabin.is_stopping()
 
 
+# Whether the bus can go through [param gate] now: it can go, isn't cooling down after
+# overheating, and the tank holds what it takes.
+func _can_warp(gate: WarpGate) -> bool:
+	return _can_go() and not bus.temperature.is_cooling() and _can_pay(gate)
+
+
 # Whether the tank holds the fuel going through [param gate] takes.
 func _can_pay(gate: WarpGate) -> bool:
 	var tank := bus.get_fuel_tank()
 	return tank.fuel >= _fuel_share(gate) * tank.capacity
 
 
+# The mover's offer at a planet with no gate, on while the bus can go and nobody picks,
+# or no row.
+func _offer_build() -> void:
+	var at := bus.get_docked_planet() if bus.is_at_planet() else null
+	var offer := mover.get_offer(at) if mover and at else ""
+	var can := not offer.is_empty() and _can_go() and mover.can_move(at)
+	dock_panel.show_teleport(offer, can and not mover.is_picking())
+
+
 func _on_teleport_pressed() -> void:
 	var gate := _gate()
-	if not gate or not _can_go() or not _can_pay(gate):
+	if not gate and mover and bus.is_at_planet() and _can_go():
+		mover.pick_from(bus.get_docked_planet())
+		return
+	if not gate or not _can_warp(gate):
 		return
 	_cost = _fuel_share(gate) * bus.get_fuel_tank().capacity
 	system_jump.warp(gate, gate.partner)

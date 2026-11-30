@@ -7,7 +7,8 @@ extends Control
 ## a studio or a passenger the frame stays empty. While the passenger rides, it shows on
 ## the portrait every frame whether they are asleep, how angry or content their mood makes
 ## them, what they are eating or drinking, the push they feel on the bus and how hard
-## they sweat.
+## they sweat. As they ask for something the photo gives a small springy pop
+## ([method nudge]).
 ## The framed photo is drawn at [constant FRAME_SIZE] and scaled to the photo's minimum
 ## size, so a scene can make it smaller. Their type's badges ([member PassengerType.badges])
 ## sit in a row from the photo's top left corner, a little past it, tilted with it, and the
@@ -44,6 +45,20 @@ const FLAT_RADIUS_SHARE := 0.25
 ## The photo's tilt, in degrees either way.
 const TILT_MIN := 0.5
 const TILT_MAX := 2.0
+## The nudge as a request opens: the photo is knocked [constant NUDGE_KICK] bigger and rings
+## back on a spring at [constant NUDGE_FREQUENCY] swings a second, dying away at
+## [constant NUDGE_DAMPING] a second, so it peaks about 8 % bigger after 0.07 s, dips 2 %
+## under once and is still within [constant NUDGE_SECONDS]. Each nudge is its own: the
+## knock and the spring's pace vary by up to [constant NUDGE_SPREAD] either way, and the
+## photo is knocked [constant NUDGE_TWIST_MIN] to [constant NUDGE_TWIST_MAX] degrees to
+## either side on the same spring, so it peaks 6 to 10 % bigger and 1 to 3 degrees round.
+const NUDGE_KICK := 0.15
+const NUDGE_FREQUENCY := 2.5
+const NUDGE_DAMPING := 7.5
+const NUDGE_SECONDS := 0.6
+const NUDGE_SPREAD := 0.15
+const NUDGE_TWIST_MIN := 2.0
+const NUDGE_TWIST_MAX := 5.0
 ## How angry each mood looks on the portrait; the others look calm.
 const MOOD_ANGER: Dictionary[Passenger.Mood, float] = {
 	Passenger.Mood.ANNOYED: 0.5,
@@ -87,6 +102,7 @@ var passenger: Passenger:
 	set(value):
 		_give_back()
 		passenger = value
+		_requests_seen = -1
 		if is_node_ready():
 			_show()
 
@@ -96,6 +112,17 @@ var _photo: AtlasTexture
 var _quest_line := ""
 # The passenger's type the photo was last made for.
 var _type: PassengerType
+# How many requests the passenger had opened when last looked at, or -1 before the first
+# look, so one already open as the photo shows doesn't nudge.
+var _requests_seen := -1
+var _nudging: Tween
+# This nudge's knock, as a share of the photo's size, its swings a second and its twist
+# in radians.
+var _nudge_kick := 0.0
+var _nudge_frequency := 0.0
+var _nudge_twist := 0.0
+# The photo's tilt at rest, in radians.
+var _tilt := 0.0
 
 
 func _ready() -> void:
@@ -105,7 +132,8 @@ func _ready() -> void:
 	else:
 		var tilt := randf_range(TILT_MIN, TILT_MAX) * (1.0 if randf() < 0.5 else -1.0)
 		var frame := %Frame as Control
-		frame.rotation = deg_to_rad(tilt)
+		_tilt = deg_to_rad(tilt)
+		frame.rotation = _tilt
 		# Scaled about its centre, which is also where it tilts.
 		frame.scale = Vector2.ONE * custom_minimum_size.x / FRAME_SIZE
 		frame.position = (custom_minimum_size - Vector2.ONE * FRAME_SIZE) * 0.5
@@ -121,6 +149,10 @@ func _process(_delta: float) -> void:
 		_show_badges()
 	if passenger and passenger.quest_line != _quest_line:
 		_show_badges()
+	if passenger:
+		if _requests_seen >= 0 and passenger.requests_opened > _requests_seen:
+			nudge()
+		_requests_seen = passenger.requests_opened
 	var portrait := get_portrait()
 	if not portrait:
 		return
@@ -131,6 +163,25 @@ func _process(_delta: float) -> void:
 	portrait.dancing = passenger.dancing > 0.0 or cheering
 	portrait.felt_acceleration = studio.felt_acceleration if riding else Vector2.ZERO
 	portrait.sweat = studio.sweat if riding else 0.0
+
+
+## The photo and its badges pop a little bigger about its centre, twisting a little, and
+## spring back, to catch the eye, never quite the same way twice. Nothing moves under Reduce motion.
+func nudge() -> void:
+	if Settings.reduce_motion:
+		return
+	if _nudging:
+		_nudging.kill()
+	_nudge_kick = NUDGE_KICK * randf_range(1.0 - NUDGE_SPREAD, 1.0 + NUDGE_SPREAD)
+	_nudge_frequency = NUDGE_FREQUENCY * randf_range(1.0 - NUDGE_SPREAD, 1.0 + NUDGE_SPREAD)
+	_nudge_twist = deg_to_rad(randf_range(NUDGE_TWIST_MIN, NUDGE_TWIST_MAX))
+	if flat:
+		_nudge_twist = 0.0
+	elif randf() < 0.5:
+		_nudge_twist = -_nudge_twist
+	_nudging = create_tween()
+	_nudging.tween_method(_set_nudge, 0.0, NUDGE_SECONDS, NUDGE_SECONDS)
+	_nudging.tween_callback(_set_nudge.bind(0.0))
 
 
 ## The photo's tile of the studio's render, or null while it has none.
@@ -223,6 +274,18 @@ func _make_badge(texture: Texture2D, title: String, sentence: String) -> PhotoBa
 # How much bigger the badges are than on a photo BADGE_PHOTO_SIZE wide.
 func _badge_growth() -> float:
 	return lerpf(1.0, custom_minimum_size.x / BADGE_PHOTO_SIZE, BADGE_GROWTH)
+
+
+# The photo [param seconds] into a nudge: a spring knocked outward and left to ring.
+func _set_nudge(seconds: float) -> void:
+	var swing := sin(TAU * _nudge_frequency * seconds) * exp(-NUDGE_DAMPING * seconds)
+	var grown := 1.0 + _nudge_kick * swing
+	var frame := %Frame as Control
+	frame.scale = Vector2.ONE * grown * (1.0 if flat else custom_minimum_size.x / FRAME_SIZE)
+	frame.rotation = _tilt + _nudge_twist * swing
+	var badges := %Badges as Control
+	badges.scale = Vector2.ONE * grown
+	badges.rotation = frame.rotation
 
 
 func _give_back() -> void:

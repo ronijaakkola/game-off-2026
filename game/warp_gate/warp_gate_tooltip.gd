@@ -4,7 +4,7 @@ extends WorldTooltip
 ## the bus is docked at reads what a click on it does ([GateService]): where it goes, and
 ## under that what it costs, in red while the tank holds too little.
 
-const TEXT := "Warp drive"
+const TEXT := "Warp gate"
 
 ## Says what a click on the gate does. Without it, every gate reads [constant TEXT].
 @export var gate_service: GateService

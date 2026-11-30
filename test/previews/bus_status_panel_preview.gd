@@ -5,7 +5,10 @@ extends Node
 ## waits at Ember with its course set. With "low", the tank is down to a tenth, and with
 ## "empty", dry. With "hot",
 ## the temperature holds past where the gauge warns; with "overheated", the bus cools down.
-## With "honk", the bus has its horn and has just honked, its ring starting out.
+## With "honk", the bus has its horn and has just honked, its ring starting out, and every
+## planet in reach answers, the lines together holding room for them. With "shield", the
+## bus has its shield and has just raised it; with "shield_down", it has it and leaves it
+## down.
 
 const SEATS := 8
 const ON_BOARD := 3
@@ -29,7 +32,14 @@ func _ready() -> void:
 	bus.frameshift_held = "ready" not in args
 	if "honk" in args:
 		bus.get_stats().get_traits().add(BusTraits.Type.HONK)
-		(system.get_node(^"BusHorn") as BusHorn).honk()
+		var horn := system.get_node(^"BusHorn") as BusHorn
+		horn.chance = 1.0
+		waiting.max_total = waiting.count_all() + 3
+		horn.honk()
+	if "shield" in args or "shield_down" in args:
+		bus.get_stats().get_traits().add(BusTraits.Type.HEAT_SHIELD)
+	if "shield" in args:
+		(system.get_node(^"BusShield") as BusShield).raise()
 	if "low" in args:
 		var tank := bus.get_fuel_tank()
 		tank.fuel = tank.capacity * 0.1

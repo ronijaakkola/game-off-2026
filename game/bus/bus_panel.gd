@@ -49,9 +49,9 @@ const TRAIT_NAMES := {
 	BusTraits.Type.PILLOWS: "Pillows",
 	BusTraits.Type.SLEEPING_PODS: "Sleeping pods",
 	BusTraits.Type.GAMING_SYSTEM: "Space Invaders",
-	BusTraits.Type.ENTERTAINMENT_SYSTEM: "In-Flight Movies",
-	BusTraits.Type.FOOD_DISPENSER: "Food Dispenser",
-	BusTraits.Type.SERVING_ROBOTS: "Waiter Droids",
+	BusTraits.Type.ENTERTAINMENT_SYSTEM: "In-flight movies",
+	BusTraits.Type.FOOD_DISPENSER: "Food dispenser",
+	BusTraits.Type.SERVING_ROBOTS: "Waiter droids",
 	BusTraits.Type.STATION_CAMERAS: "Station cameras",
 	BusTraits.Type.WAITING_LOUNGE: "Station waiting lounge",
 	BusTraits.Type.TIP_JAR: "Tip jar",
@@ -60,15 +60,21 @@ const TRAIT_NAMES := {
 	BusTraits.Type.WARM_DRIVE: "Warm drive",
 	BusTraits.Type.PIT_CREW: "Pit crew",
 	BusTraits.Type.RESERVE_TANK: "Reserve tank",
+	BusTraits.Type.SOLAR_FUEL: "Solar fuel",
 	BusTraits.Type.GATE_TUNING: "Gate tuning",
 	BusTraits.Type.DESTINATION_SIGN: "Destination sign",
 	BusTraits.Type.HAPPINESS_SURVEY: "Passenger happiness survey",
 	BusTraits.Type.BUSINESS_CLASS: "Business class",
-	BusTraits.Type.SHOCK_ABSORBERS: "Shock absorbers",
 	BusTraits.Type.COMPLAINTS_BOX: "Bottomless complaints box",
 	BusTraits.Type.REMOTE_TERMINAL: "Remote terminal",
 	BusTraits.Type.RESEARCH_GRANT: "Research grant",
 	BusTraits.Type.HONK: "Honk",
+	BusTraits.Type.EXPRESS_SERVICE: "Express service",
+	BusTraits.Type.TIME_DILATION: "Time dilation cabin",
+	BusTraits.Type.HEAT_SHIELD: "Heat shielding",
+	BusTraits.Type.ASTEROID_SURFING: "Asteroid surfing",
+	BusTraits.Type.AIRLOCK: "Airlock",
+	BusTraits.Type.GATE_MOVER: "Warp gate",
 }
 
 ## The width of each row's delta slot, wide enough for "+100%".
@@ -153,10 +159,11 @@ func _make_trait_rows() -> void:
 		rows.remove_child(label)
 		label.queue_free()
 	_trait_labels.clear()
-	for value: int in BusTraits.Type.values():
-		var type := value as BusTraits.Type
+	# By name, since a trait taken out leaves its number unused.
+	for key: String in BusTraits.Type.keys():
+		var type := BusTraits.Type[key] as BusTraits.Type
 		var label := _make_label("TraitLabel")
-		label.text = TRAIT_NAMES.get(type, String(BusTraits.Type.keys()[type]).capitalize())
+		label.text = TRAIT_NAMES.get(type, key.capitalize())
 		rows.add_child(label)
 		_trait_labels[type] = label
 

@@ -10,8 +10,8 @@ extends Node
 ## its orbit, the bus's planet, fuel and reserve, the [Ledger], the researched upgrades, whether
 ## research and which stages are open, the passengers on board and in every line, those
 ## who may come back, the goals'
-## progress, the quest under way, how far The Boss's pick-up has got and how far through
-## the star systems the player has got.
+## progress, the quest under way, Tim's Gadgets, how far The Boss's pick-up has got, the
+## player's own warp gates and how far through the star systems the player has got.
 ## The course, the charge and what passengers were doing start afresh. A run the debug panel
 ## fast-forwards is neither: its [FastForward] builds it.
 ## Putting a run back comes in two steps, so the scene builds a continued run as it builds
@@ -28,8 +28,8 @@ const PLANET_TREES: Dictionary[String, String] = {
 	"Giant": "orange_tree",
 }
 ## Which layout of the research trees a save keys its upgrades by. A save from before the
-## trees were laid out again keys them by the first layout, saved as no number.
-const RESEARCH_LAYOUT := 2
+## trees were first laid out again keys them by the first layout, saved as no number.
+const RESEARCH_LAYOUT := 5
 ## Where each upgrade the first layout kept somewhere else sits now, or "" for one that is
 ## gone, by its key then.
 const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
@@ -61,6 +61,31 @@ const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
 	"orange_tree/4/2": "orange_tree/4/0",
 	"orange_tree/5/1": "orange_tree/5/2",
 }
+## Where each upgrade the second layout kept somewhere else sits now, by its key then:
+## the Warp gate moved to the green tree's last row, Slingshot took its place, Research
+## grant took the Express service's, and the Express service moved to the orange tree.
+const SECOND_LAYOUT_PLACES: Dictionary[String, String] = {
+	"blue_tree/4/3": "blue_tree/5/2",
+	"blue_tree/5/2": "green_tree/5/2",
+	"green_tree/4/4": "orange_tree/4/1",
+	"green_tree/5/2": "green_tree/4/4",
+}
+## Where each upgrade the third layout kept somewhere else sits now, or "" for one that is
+## gone, by its key then: Asteroid shielding is gone, its rocks now Heat shielding's, and
+## Slingshot moved under Heat shielding.
+const THIRD_LAYOUT_PLACES: Dictionary[String, String] = {
+	"blue_tree/4/1": "",
+	"blue_tree/5/2": "blue_tree/4/0",
+}
+## Where each upgrade the fourth layout kept somewhere else sits now, or "" for one that is
+## gone, by its key then: Karaoke is gone, Sleeping pods rose a row, and the Airlock and
+## the Express service under it moved to the comfort tree's left edge.
+const FOURTH_LAYOUT_PLACES: Dictionary[String, String] = {
+	"orange_tree/3/0": "orange_tree/2/0",
+	"orange_tree/3/1": "orange_tree/3/0",
+	"orange_tree/4/0": "",
+	"orange_tree/4/1": "orange_tree/4/0",
+}
 
 ## The bus whose planet, fuel and stats are kept.
 @export var bus: FrameshiftBus
@@ -84,15 +109,21 @@ const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
 @export var star_map: StarMap
 ## How close the next capsule is to holding the castaway.
 @export var capsules: CapsuleField
+## Which of Tim's Gadgets the player has.
+@export var gadgets: TimGadgets
 ## Takes a run the debug panel fast-forwards to a later level ([method Campaign.fast_forward])
 ## there, in place of a new run or a continued one.
 @export var fast_forward: FastForward
 ## How far The Boss's pick-up has got.
 @export var boss_pick_up: BossPickUp
+## The player's own pair of warp gates, and how long until the next move.
+@export var gate_mover: GateMover
 ## How far the trip to the company headquarters has got.
 @export var headquarters_trip: HeadquartersTrip
 ## Whether the spot beside the black hole is marked.
 @export var headquarters_search: HeadquartersSearch
+## The level's play clock and counts.
+@export var play_log: PlayLog
 
 ## Who waits at each planet. The parent sets it before [method start].
 var waiting: WaitingPassengers
@@ -214,7 +245,7 @@ func start() -> void:
 	_saved = {}
 	bus.docked.connect(_on_changed.unbind(1))
 	cabin.stop_finished.connect(_on_changed)
-	cabin.kicked.connect(_on_changed.unbind(1))
+	cabin.kicked.connect(_on_changed.unbind(2))
 	cabin.left_behind.connect(_on_changed.unbind(1))
 	if quest_giver:
 		quest_giver.changed.connect(_on_changed)
@@ -222,11 +253,16 @@ func start() -> void:
 		star_map.changed.connect(_on_changed)
 	if boss_pick_up:
 		boss_pick_up.changed.connect(_on_changed)
+	if gate_mover:
+		gate_mover.changed.connect(_on_changed)
 	if headquarters_trip:
 		headquarters_trip.changed.connect(_on_changed)
 	if headquarters_search:
 		headquarters_search.changed.connect(_on_changed)
+	if gadgets:
+		gadgets.changed.connect(_on_changed)
 	research_lab.get_research().researched.connect(_on_changed.unbind(1))
+	research_lab.get_research().cleared.connect(_on_changed)
 	research_lab.get_research().stage_opened.connect(_on_changed.unbind(1))
 	research_lab.get_research().opened.connect(_on_changed)
 	_ledger.credits_earned.connect(_on_changed.unbind(1))
@@ -262,7 +298,7 @@ func _write(at: Planet = null) -> void:
 		orbits[planet.name] = planet.orbit_time
 		var seen := waiting.get_seen(planet)
 		lines[planet.name] = {
-			"seen": seen.map(func(p: Passenger) -> Dictionary: return p.to_save()),
+			"seen": seen.map(PassengerSave.to_save),
 			"unseen": waiting.count_at(planet) - seen.size(),
 			"found_abandoned": planet.found_abandoned,
 		}
@@ -272,13 +308,12 @@ func _write(at: Planet = null) -> void:
 	for key: String in upgrades:
 		if research.is_researched(upgrades[key]):
 			researched.append(key)
-	var on_board := cabin.get_passengers().map(func(p: Passenger) -> Dictionary: return p.to_save())
+	var on_board := cabin.get_passengers().map(PassengerSave.to_save)
 	var progress := goals.get_goals().map(func(g: Goal) -> Dictionary: return g.to_save())
 	var run := {
 		"planets": orbits,
 		"bus_planet": String((at if at else bus.get_docked_planet()).name),
 		"fuel": bus.get_fuel_tank().fuel,
-		"reserve_used": bus.get_fuel_tank().reserve_used,
 		"ledger": _ledger.to_save(),
 		"research": researched,
 		"research_layout": RESEARCH_LAYOUT,
@@ -291,6 +326,8 @@ func _write(at: Planet = null) -> void:
 		"castaway_met": waiting.castaway_met,
 		"castaway_misses": capsules.castaway_misses if capsules else 0,
 		"castaway_found": capsules.castaway_found if capsules else false,
+		"call_answered": capsules.call_answered if capsules else false,
+		"gadgets": gadgets.to_save() if gadgets else [],
 		"returning": waiting.get_returning().to_save(),
 		"goals": progress,
 		"quests": quest_giver.to_save(cabin.get_passengers()) if quest_giver else [],
@@ -298,8 +335,10 @@ func _write(at: Planet = null) -> void:
 		"mechanic": mechanic.to_save() if mechanic else {},
 		"request_hints": _save_request_hints(),
 		"boss_pick_up": boss_pick_up.to_save() if boss_pick_up else {},
+		"moved_gates": gate_mover.to_save() if gate_mover else {},
 		"headquarters_trip": headquarters_trip.to_save() if headquarters_trip else {},
 		"headquarters_search": headquarters_search.to_save() if headquarters_search else {},
+		"play_log": play_log.to_save() if play_log else {},
 	}
 	SaveGame.write(run)
 	_saved_msec = Time.get_ticks_msec()
@@ -318,11 +357,17 @@ func _write(at: Planet = null) -> void:
 func _restore() -> void:
 	var upgrades := _get_upgrades_by_key()
 	var research := research_lab.get_research()
-	var first_layout := int(_saved.get("research_layout", 1)) < RESEARCH_LAYOUT
+	var layout := int(_saved.get("research_layout", 1))
 	for key: Variant in _saved.get("research", []):
 		var found := _upgrade_key(str(key))
-		if first_layout:
+		if layout < 2:
 			found = FIRST_LAYOUT_PLACES.get(found, found)
+		if layout < 3:
+			found = SECOND_LAYOUT_PLACES.get(found, found)
+		if layout < 4:
+			found = THIRD_LAYOUT_PLACES.get(found, found)
+		if layout < 5:
+			found = FOURTH_LAYOUT_PLACES.get(found, found)
 		if upgrades.has(found):
 			research.research(upgrades[found])
 	for stage: int in range(1, int(_saved.get("research_stages", 1))):
@@ -334,7 +379,6 @@ func _restore() -> void:
 		research.open()
 	var tank := bus.get_fuel_tank()
 	tank.fuel = clampf(float(_saved.get("fuel", tank.capacity)), 0.0, tank.capacity)
-	tank.reserve_used = bool(_saved.get("reserve_used", false))
 	var by_name := _get_planets_by_name()
 	var types := _get_types_by_path()
 	waiting.first_business_dealt = bool(_saved.get("first_business", false))
@@ -342,19 +386,22 @@ func _restore() -> void:
 	if capsules:
 		capsules.castaway_misses = int(_saved.get("castaway_misses", 0))
 		capsules.castaway_found = bool(_saved.get("castaway_found", false))
+		capsules.call_answered = bool(_saved.get("call_answered", false))
+	if gadgets:
+		gadgets.load_save(_saved.get("gadgets", []))
 	waiting.get_returning().load_save(_saved.get("returning", []), types)
 	var lines: Dictionary = _saved.get("lines", {})
 	for planet: Planet in _planets:
 		var line: Dictionary = lines.get(String(planet.name), {})
 		var seen: Array[Passenger] = []
 		for saved: Variant in line.get("seen", []):
-			var passenger := Passenger.from_save(saved as Dictionary, types, by_name)
+			var passenger := PassengerSave.from_save(saved as Dictionary, types, by_name)
 			if passenger:
 				seen.append(passenger)
 		waiting.restore(planet, seen, int(line.get("unseen", 0)))
 		planet.found_abandoned = bool(line.get("found_abandoned", false))
 	for saved: Variant in _saved.get("cabin", []):
-		var passenger := Passenger.from_save(saved as Dictionary, types, by_name)
+		var passenger := PassengerSave.from_save(saved as Dictionary, types, by_name)
 		if passenger:
 			if Castaway.is_castaway(passenger):
 				Castaway.dress(passenger, passenger.returning)
@@ -380,10 +427,14 @@ func _restore() -> void:
 		quest_giver.load_save(quests, cabin.get_passengers(), by_name)
 	if boss_pick_up:
 		boss_pick_up.load_save(_saved.get("boss_pick_up", {}))
+	if gate_mover:
+		gate_mover.load_save(_saved.get("moved_gates", {}), by_name)
 	if headquarters_trip:
 		headquarters_trip.load_save(_saved.get("headquarters_trip", {}))
 	if headquarters_search:
 		headquarters_search.load_save(_saved.get("headquarters_search", {}))
+	if play_log:
+		play_log.load_save(_saved.get("play_log", {}))
 
 
 # How many passengers have been delivered towards each request's feature hint, by the hint.

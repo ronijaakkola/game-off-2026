@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://car8sin28otwx"]
+
+[ext_resource type="Script" uid="uid://dsfc2sy1bhi8h" path="res://game/stargate/chart_close_button.gd" id="1_button"]
+[ext_resource type="Theme" uid="uid://67yr7b2dkwjh" path="res://ui/theme.tres" id="2_theme"]
+[ext_resource type="Material" uid="uid://cti4ji4gh5xnp" path="res://ui/glass.tres" id="3_glass"]
+[ext_resource type="Texture2D" uid="uid://3jp7s1n8j7ge" path="res://shared/icons/x.svg" id="4_x"]
+[ext_resource type="PackedScene" uid="uid://buwt7muuiolkm" path="res://ui/tooltip/tooltip.tscn" id="5_tooltip"]
+
+[node name="ChartCloseButton" type="MarginContainer" unique_id=761985422]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+script = ExtResource("1_button")
+
+[node name="Card" type="PanelContainer" parent="." unique_id=1399716805]
+material = ExtResource("3_glass")
+layout_mode = 2
+theme_type_variation = &"IconCardPanel"
+
+[node name="Button" type="Button" parent="Card" unique_id=1857918952]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+focus_mode = 0
+theme_override_constants/icon_max_width = 16
+icon = ExtResource("4_x")
+icon_alignment = 1
+
+[node name="Tooltip" parent="Card/Button" unique_id=287093854 node_paths=PackedStringArray("target") instance=ExtResource("5_tooltip")]
+layout_mode = 0
+target = NodePath("..")
+title = "Close star chart"
+sentence = "Returns to the current system."
+side = 1

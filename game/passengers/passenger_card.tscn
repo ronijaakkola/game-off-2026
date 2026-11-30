@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://dxxvanlqc245l" path="res://game/passengers/happiness_breakdown.gd" id="11_cause"]
 [ext_resource type="Script" uid="uid://b0qfu6wawycw7" path="res://game/transmissions/voice/voice_speaker.gd" id="12_speaker"]
 [ext_resource type="Script" uid="uid://48makks4osa8" path="res://game/passengers/rating_row.gd" id="13_rating_row"]
+[ext_resource type="Script" uid="uid://cy68li58g65ds" path="res://game/passengers/kick_button.gd" id="14_kick_button"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_trail_track"]
 
@@ -37,23 +38,6 @@ anchors_preset = 0
 mouse_filter = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_card")
-
-[node name="Options" type="MarginContainer" parent="." unique_id=1549296714]
-unique_name_in_owner = true
-visible = false
-layout_mode = 0
-
-[node name="OptionButtons" type="VBoxContainer" parent="Options" unique_id=2002934006]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="KickButton" type="Button" parent="Options/OptionButtons" unique_id=1577807745]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SmallButton"
-theme_override_constants/icon_max_width = 14
-text = "Kick"
-icon = ExtResource("6_kick")
 
 [node name="Clip" type="Control" parent="." unique_id=767545413]
 unique_name_in_owner = true
@@ -92,6 +76,18 @@ theme_type_variation = &"SmallLabel"
 text = "Name"
 clip_text = true
 text_overrun_behavior = 3
+
+[node name="KickButton" type="Button" parent="Clip/Panel/Layout/Rows/Header" unique_id=1577807745]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"KickButton"
+icon = ExtResource("6_kick")
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("14_kick_button")
 
 [node name="Activity" type="HBoxContainer" parent="Clip/Panel/Layout/Rows" unique_id=1257753859]
 custom_minimum_size = Vector2(0, 18)
@@ -199,8 +195,8 @@ script = ExtResource("5_stars")
 unique_name_in_owner = true
 script = ExtResource("12_speaker")
 
-[connection signal="pressed" from="Options/OptionButtons/KickButton" to="." method="_on_kick_button_pressed"]
+[connection signal="pressed" from="Clip/Panel/Layout/Rows/Header/KickButton" to="." method="_on_kick_button_pressed"]
 [connection signal="fed" from="Clip/Panel/Layout/Rows/Activity/ServeButton" to="." method="_on_serve_button_fed"]
 [connection signal="hold_changed" from="Clip/Panel/Layout/Rows/Activity/ServeButton" to="." method="_on_serve_button_hold_changed"]
-[connection signal="filled" from="Clip/Panel/Layout/Rows/Middle" to="." method="_on_middle_filled"]
 [connection signal="cheered" from="Clip/Panel/Layout/Rows/Middle" to="." method="_on_middle_cheered"]
+[connection signal="filled" from="Clip/Panel/Layout/Rows/Middle" to="." method="_on_middle_filled"]

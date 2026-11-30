@@ -45,8 +45,7 @@ enum Type {
 	WARM_DRIVE = 13,
 	## Docked at a planet that sells fuel, the pump fills the tank by itself ([FuelPump]).
 	PIT_CREW = 14,
-	## Running dry in flight opens a reserve, once each time the tank is filled up
-	## ([FuelTank]).
+	## Collecting a capsule also fills the tank ([CapsuleField]).
 	RESERVE_TANK = 15,
 	## Warping through a gate costs half the fuel ([GateService]).
 	GATE_TUNING = 16,
@@ -56,8 +55,8 @@ enum Type {
 	HAPPINESS_SURVEY = 18,
 	## Business passengers put up with more stops ([Cabin]).
 	BUSINESS_CLASS = 19,
-	## Asteroid knocks shock less, and the rocks slow the bus less ([AsteroidField]).
-	SHOCK_ABSORBERS = 20,
+	## The player can kick passengers off the bus from their cards ([PassengerPanel]).
+	AIRLOCK = 20,
 	## Rides rated under 3 stars don't count toward the rating ([Ledger]).
 	COMPLAINTS_BOX = 21,
 	## Docked at any planet, the player can research there, lab or not ([ResearchLab]).
@@ -66,6 +65,22 @@ enum Type {
 	RESEARCH_GRANT = 23,
 	## The bus has a horn, and the bus bar its Honk key ([BusHorn]).
 	HONK = 24,
+	## Docked, the player can move the star system's pair of warp gates ([GateMover]).
+	GATE_MOVER = 25,
+	## Flying near a planet, the bus flies faster for a while ([Slingshot]).
+	SLINGSHOT = 26,
+	## The bus has a shield, and the bus bar its Shield key ([BusShield]).
+	HEAT_SHIELD = 27,
+	## Flying in a star's heat zone fills the tank ([SolarFuel]).
+	SOLAR_FUEL = 30,
+	## Flying near a passenger's destination, the player can drop them off there
+	## ([ExpressService]).
+	EXPRESS_SERVICE = 31,
+	## With the shield up, the rocks don't slow the bus and it burns less among them
+	## ([BusShield]).
+	ASTEROID_SURFING = 32,
+	## Every passenger's ride clock runs slower on board, whatever they are doing ([Comfort]).
+	TIME_DILATION = 33,
 }
 
 # How many times each trait the bus has was added and not yet taken out.

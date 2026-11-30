@@ -251,7 +251,7 @@ func _status_text() -> String:
 	if _complete_left > 0.0:
 		return "Route complete"
 	if bus.temperature.is_cooling():
-		return "Overheated: cooling down"
+		return "Overheated, cooling down"
 	if is_ready(bus):
 		return "Hold Frameshift to leave"
 	match bus.state:

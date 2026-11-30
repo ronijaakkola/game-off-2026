@@ -4,9 +4,10 @@ extends Control
 ## the player's driving is worth a nod, then goes after 1.5 s. Any system given it calls
 ## [method show_text]. It keeps its size on screen at any zoom, follows the bus while it
 ## shows, and hides while a planet's or the bus's panel is open, dropping any text then.
-## One shows at a time: a new text takes the place of the one showing. A stamp
+## One shows at a time: a new text takes the place of the one showing, unless
+## [method add_line] puts it under the one showing, so the two read together. A stamp
 ## ([method stamp]) is a quicker one at a new angle each time, and several at once land one
-## after another. It says [constant RESERVE_TEXT] itself when the bus's Reserve tank opens.
+## after another.
 
 ## What the text says about the driving, which picks its colour.
 enum Kind { REMARK = 0, GAIN = 1, LOSS = 2 }
@@ -42,9 +43,10 @@ const STAMP_HOLD_SECONDS := 0.45
 const STAMP_GAP := 0.3
 ## The gap between the stamp's lowest point and the top of the bus on screen, in pixels.
 const BUS_GAP := 6.0
+## The gap between one line and the next, outlines included, in pixels.
+const LINE_GAP := 1.0
 const FONT := preload("res://ui/fonts/baloo_2.ttf")
 const WEIGHT_TAG := 2003265652
-const RESERVE_TEXT := "Reserve tank!"
 const FUEL_ICON := preload("res://shared/icons/fuel.svg")
 const DEBUG_GROUP := "Quick text"
 const DEBUG_TEXTS: Dictionary[Kind, String] = {
@@ -71,10 +73,9 @@ var stamp_scale := 1.0:
 		queue_redraw()
 
 var _font := FontVariation.new()
-var _text := ""
-var _icon: Texture2D
-var _color := Color.WHITE
-var _text_width := 0.0
+# What shows, top to bottom.
+var _lines: Array[Line] = []
+var _hold := HOLD_SECONDS
 var _tilt := TILT_DEGREES
 var _play: Tween
 # When the last stamp starts, in ticks, so the next waits its turn.
@@ -87,10 +88,6 @@ func _ready() -> void:
 	_font.variation_opentype = {WEIGHT_TAG: 800}
 	hide()
 	set_process(false)
-	if bus:
-		bus.get_fuel_tank().reserve_opened.connect(
-			show_text.bind(RESERVE_TEXT, FUEL_ICON, Kind.REMARK)
-		)
 	DebugPanel.add_button("Remark", _debug_show.bind(Kind.REMARK), self, DEBUG_GROUP)
 	DebugPanel.add_button("Gain", _debug_show.bind(Kind.GAIN), self, DEBUG_GROUP)
 	DebugPanel.add_button("Loss", _debug_show.bind(Kind.LOSS), self, DEBUG_GROUP)
@@ -118,7 +115,28 @@ func _process(_delta: float) -> void:
 ## the bus, in place of any text showing. Dropped while a panel is open.
 func show_text(text: String, icon: Texture2D, kind := Kind.REMARK) -> void:
 	_tilt = TILT_DEGREES
-	_play_text(text, icon, kind, HOLD_SECONDS)
+	var lines: Array[Line] = [_make_line(text, icon, kind)]
+	_play_text(lines, HOLD_SECONDS)
+
+
+## Shows [param text] as [method show_text] does, but under the text showing rather than in
+## its place, and the two land again together, as one. With none showing, it shows alone.
+func add_line(text: String, icon: Texture2D, kind := Kind.REMARK) -> void:
+	if not is_processing() or _lines.is_empty():
+		show_text(text, icon, kind)
+		return
+	var lines := _lines.duplicate()
+	lines.append(_make_line(text, icon, kind))
+	_play_text(lines, _hold)
+
+
+## The texts showing, top to bottom: none once they have gone.
+func get_texts() -> PackedStringArray:
+	var texts := PackedStringArray()
+	if is_processing():
+		for line: Line in _lines:
+			texts.append(line.text)
+	return texts
 
 
 ## Shows [param text] as [method show_text] does, but quicker and tilted a little
@@ -141,16 +159,20 @@ func _land_stamp(text: String, icon: Texture2D, kind: Kind) -> void:
 	while absf(tilt - _tilt) < STAMP_TILT_CHANGE:
 		tilt = TILT_DEGREES + randf_range(-STAMP_TILT_SPREAD, STAMP_TILT_SPREAD)
 	_tilt = tilt
-	_play_text(text, icon, kind, STAMP_HOLD_SECONDS)
+	var lines: Array[Line] = [_make_line(text, icon, kind)]
+	_play_text(lines, STAMP_HOLD_SECONDS)
 
 
-func _play_text(text: String, icon: Texture2D, kind: Kind, hold: float) -> void:
+func _make_line(text: String, icon: Texture2D, kind: Kind) -> Line:
+	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	return Line.new(text, icon, COLORS[kind], width)
+
+
+func _play_text(lines: Array[Line], hold: float) -> void:
 	if not camera or not bus or _is_panel_open():
 		return
-	_text = text
-	_icon = icon
-	_color = COLORS[kind]
-	_text_width = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	_lines = lines
+	_hold = hold
 	if _play:
 		_play.kill()
 	show()
@@ -180,26 +202,34 @@ func _play_text(text: String, icon: Texture2D, kind: Kind, hold: float) -> void:
 
 
 func _draw() -> void:
-	if not _icon:
+	if _lines.is_empty():
 		return
 	draw_set_transform(Vector2.ZERO, deg_to_rad(_tilt), Vector2.ONE * stamp_scale)
-	_draw_stamp(SHADOW_OFFSET, SHADOW_COLOR, SHADOW_COLOR)
-	_draw_stamp(Vector2.ZERO, _color, OUTLINE_COLOR)
+	var step := ICON_SIZE + OUTLINE_PIXELS * 2.0 + LINE_GAP
+	# The lines start at one edge, so their icons stand in a column.
+	var left := -(ICON_SIZE + GAP + _get_widest()) * 0.5
+	for i: int in _lines.size():
+		var line := _lines[i]
+		var at := Vector2(left, (i - (_lines.size() - 1) * 0.5) * step)
+		_draw_stamp(line, at + SHADOW_OFFSET, SHADOW_COLOR, SHADOW_COLOR)
+		_draw_stamp(line, at, line.color, OUTLINE_COLOR)
 
 
-# The icon and the text centred on the origin, moved by offset, in fill with an outline.
-func _draw_stamp(offset: Vector2, fill: Color, outline: Color) -> void:
-	var left := offset.x - (ICON_SIZE + GAP + _text_width) * 0.5
-	var icon_rect := Rect2(Vector2(left, offset.y - ICON_SIZE * 0.5), Vector2.ONE * ICON_SIZE)
-	var baseline := Vector2(left + ICON_SIZE + GAP, offset.y + FONT_SIZE * CAP_HEIGHT * 0.5)
+# [param line]'s icon and text, starting at [param at] and centred on it up and down, in
+# fill with an outline.
+func _draw_stamp(line: Line, at: Vector2, fill: Color, outline: Color) -> void:
+	var icon_rect := Rect2(Vector2(at.x, at.y - ICON_SIZE * 0.5), Vector2.ONE * ICON_SIZE)
+	var baseline := Vector2(at.x + ICON_SIZE + GAP, at.y + FONT_SIZE * CAP_HEIGHT * 0.5)
 	# A texture has no outline, so it is drawn in the outline's colour all round.
 	for i: int in 16:
 		var ring := Vector2.from_angle(TAU * i / 16.0) * OUTLINE_PIXELS
-		draw_texture_rect(_icon, Rect2(icon_rect.position + ring, icon_rect.size), false, outline)
+		draw_texture_rect(
+			line.icon, Rect2(icon_rect.position + ring, icon_rect.size), false, outline
+		)
 	draw_string_outline(
 		_font,
 		baseline,
-		_text,
+		line.text,
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
 		FONT_SIZE,
@@ -210,15 +240,26 @@ func _draw_stamp(offset: Vector2, fill: Color, outline: Color) -> void:
 	# as 2 px, beside the heavy text.
 	for i: int in 8:
 		var thicken := Vector2.from_angle(TAU * i / 8.0) * 0.3
-		draw_texture_rect(_icon, Rect2(icon_rect.position + thicken, icon_rect.size), false, fill)
-	draw_string(_font, baseline, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, fill)
+		draw_texture_rect(
+			line.icon, Rect2(icon_rect.position + thicken, icon_rect.size), false, fill
+		)
+	draw_string(_font, baseline, line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, fill)
 
 
-# Half the stamp's untilted size at full scale, outline and shadow included.
+# Half the stamp's untilted size at full scale, every line, outline and shadow included.
 func _get_half_size() -> Vector2:
-	var width := ICON_SIZE + GAP + _text_width + OUTLINE_PIXELS * 2.0
-	var height := ICON_SIZE + OUTLINE_PIXELS * 2.0
+	var width := ICON_SIZE + GAP + _get_widest() + OUTLINE_PIXELS * 2.0
+	var count := maxi(_lines.size(), 1)
+	var height := (ICON_SIZE + OUTLINE_PIXELS * 2.0) * count + LINE_GAP * (count - 1)
 	return (Vector2(width, height) + SHADOW_OFFSET) * 0.5
+
+
+# The widest line's text, in pixels.
+func _get_widest() -> float:
+	var widest := 0.0
+	for line: Line in _lines:
+		widest = maxf(widest, line.width)
+	return widest
 
 
 func _is_panel_open() -> bool:
@@ -239,3 +280,19 @@ func _debug_show(kind: Kind) -> void:
 func _debug_stamp() -> void:
 	for i: int in 3:
 		stamp(DEBUG_TEXTS[Kind.GAIN], DEBUG_ICONS[Kind.GAIN], Kind.GAIN)
+
+
+# One line of the stamp: an icon and its text, in a kind's colour.
+class Line:
+	var text: String
+	var icon: Texture2D
+	var color: Color
+	var width: float
+
+	func _init(
+		line_text: String, line_icon: Texture2D, line_color: Color, line_width: float
+	) -> void:
+		text = line_text
+		icon = line_icon
+		color = line_color
+		width = line_width

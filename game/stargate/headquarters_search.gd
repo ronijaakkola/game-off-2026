@@ -25,8 +25,10 @@ enum Stage { WAITING, SEARCHING, FOUND }
 ## Seconds from the bus docking until The Boss's transmission opens.
 const ARRIVE_SECONDS := 2.0
 const BOSS_TEXT := (
-	"Hmm, this place was darker than I remembered. Anyhow, the HQ used to be somewhere "
-	+ "around there. I will mark it on the map. Find. It."
+	"Hmm, this place was [wave amp=20 freq=5]darker[/wave] than I remembered. Anyhow, the "
+	+ "headquarters used to be somewhere around there. I will mark it on the map. \n\nKeep "
+	+ "moving. [shake rate=20 level=5]Keep moving[/shake]. I can already see my "
+	+ "[money]FUTURE[/money]!"
 )
 const BOSS_ANSWER := "On it, boss"
 const GOAL_TEXT := "Find the HQ"
@@ -36,24 +38,29 @@ const SPOT_DISTANCE := 4.0
 const SPOT_RADIUS := 0.9
 ## Seconds of play the CEO's call notice shows, unanswered, before it opens by itself.
 const ANSWER_SECONDS := 10.0
-## What the CEO says, part by part, and the answers to each. The first two mean the same.
+## What the CEO says, part by part, and the player's answer to each.
 const CEO_OPENING := (
-	"We have been expecting you. No, not you, you useless orange snail, but you, our newest "
-	+ "employee. We have seen your statistics and performance, and they have been excellent. "
-	+ "We have an offer for you that you cannot refuse."
+	"We have been expecting you. No, not [shake rate=20 level=5]you[/shake], you [shake "
+	+ "rate=20 level=5]useless [color=#FFA500]orange snail[/color][/shake], but [fade start=0 "
+	+ "length=12]you[/fade], our newest employee. We have seen your statistics and "
+	+ "performance, and they have been excellent. We have an offer for you that you [wave "
+	+ "amp=20 freq=5]cannot refuse.[/wave]"
 )
-const CEO_OPENING_ANSWERS: Array[String] = ["Sure, real boss?", "Let me hear it"]
+const CEO_OPENING_ANSWER := "Sure... the real boss?"
 const CEO_OFFER := (
-	"We want to promote you to be the new boss of this area. You would take all "
-	+ "responsibilities from this snail immediately. Do you accept?"
+	"We want to [money]promote[/money] you to be the [money]new boss[/money] of this area of "
+	+ "space. You would take all responsibilities from this [color=#FFA500][shake rate=20 "
+	+ "level=5]snail[/shake][/color] immediately. \n\nDo you accept?"
 )
-const CEO_OFFER_ANSWER := "But.. what happens to the boss?"
+const CEO_OFFER_ANSWER := "But... what happens to the boss?"
 const CEO_PRICE := (
-	"That is why we are here. When employees are not needed anymore, they will be disposed "
-	+ "to this black hole you can see from the window of your bus. Kick the snail out, and "
-	+ "the promotion is yours."
+	"That is why we are [shake rate=20 level=5][fade start=0 length=12]here[/fade][/shake]. "
+	+ "When employees are not needed anymore, they will be disposed to this black hole you can "
+	+ "see from the window of your bus. This is done to protect the intellectual property of "
+	+ "this company.\n\nKick the [color=#FFA500][shake rate=20 level=5]snail[/shake][/color] "
+	+ "out, and the [money]promotion[/money] is yours."
 )
-const CEO_PRICE_ANSWER := "I need a moment to think"
+const CEO_PRICE_ANSWER := "I need a moment to think..."
 
 @export var trip: HeadquartersTrip
 @export var bus: FrameshiftBus
@@ -122,6 +129,7 @@ func _meet() -> void:
 	hud.cover()
 	await get_tree().create_timer(ARRIVE_SECONDS, false).timeout
 	var call := Transmission.from_boss(true)
+	call.outfit = BossPassenger.DRESSED_TYPE
 	call.caller_name = GoalsMetCall.CALLER
 	call.text = BOSS_TEXT
 	call.accept_text = BOSS_ANSWER
@@ -173,9 +181,7 @@ func _open_ceo() -> void:
 func _get_ceo_call() -> Transmission:
 	var opening := Transmission.from_ceo()
 	opening.text = CEO_OPENING
-	opening.decline_text = CEO_OPENING_ANSWERS[0]
-	opening.accept_text = CEO_OPENING_ANSWERS[1]
-	opening.answers_alike = true
+	opening.accept_text = CEO_OPENING_ANSWER
 	var offer := Transmission.from_ceo()
 	offer.text = CEO_OFFER
 	offer.accept_text = CEO_OFFER_ANSWER

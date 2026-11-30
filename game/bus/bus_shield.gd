@@ -1,0 +1,164 @@
+class_name BusShield
+extends Node3D
+## The bus's shield, which the Heat shielding upgrade fits
+## ([constant BusTraits.Type.HEAT_SHIELD]). Raised ([method raise]), a pale bubble closes
+## round the bus and stays until it is lowered ([method lower]) or the tank runs dry: while
+## it is up only [constant HEAT_LEFT] of the star's heat reaches the bus ([HeatZone]), and
+## rocks no longer knock it, though they still slow it ([AsteroidField]); with Asteroid
+## surfing ([method surfs_rocks]) they don't, and it flies among them [constant SURF_BOOST]
+## percent faster. While it is up, flying burns
+## [constant UP_BURN] times the fuel, and more while it wards something off
+## ([method ward_off]): [constant HEAT_BURN] times the heat, [constant ROCKS_BURN] times the
+## rocks, or [constant SURF_BURN] times with Asteroid surfing, the larger when it wards off
+## both. At rest the bus burns nothing, so it costs nothing docked.
+
+## What the shield keeps off the bus.
+enum Ward { HEAT, ROCKS }
+
+## The share of the star's heat that still reaches the bus while the shield is up.
+const HEAT_LEFT := 0.25
+## The fuel burnt flying, as a multiple of the usual, while the shield is up, while it
+## keeps the heat off, and while it keeps the rocks off, without Asteroid surfing and with it.
+const UP_BURN := 1.5
+const HEAT_BURN := 3.0
+const ROCKS_BURN := 4.0
+const SURF_BURN := 2.0
+## How much faster the bus may fly among the rocks while it surfs them, in percent of its top
+## speed ([AsteroidField]).
+const SURF_BOOST := 10.0
+## How far the bubble reaches from the bus's middle, and how flat it is on the orbit plane.
+const RADIUS := 0.75
+const FLATTEN := 0.6
+## Seconds the bubble takes to close round the bus, and to open as the shield drops.
+const GROW_SECONDS := 0.2
+const FADE_SECONDS := 0.35
+const SHADER := preload("res://game/bus/bus_shield.gdshader")
+## Played as it is raised, and as it drops.
+const UP_SOUND := preload("res://game/bus/shield_up.ogg")
+const DOWN_SOUND := preload("res://game/bus/shield_down.ogg")
+
+## The bus it is on, whose tank it burns.
+@export var bus: FrameshiftBus
+
+var _up := false
+# The last process frame each Ward said the shield kept it off, -1 for never.
+var _warded_frames: Dictionary[Ward, int] = {Ward.HEAT: -1, Ward.ROCKS: -1}
+# The bubble's material, held from the start so its shader compiles under the loading card.
+var _material := ShaderMaterial.new()
+# Made in _ready, so a shield that never enters the tree leaves nothing behind.
+var _bubble: MeshInstance3D
+var _look: Tween
+
+
+func _ready() -> void:
+	_material.shader = SHADER
+	_bubble = MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = RADIUS
+	sphere.height = RADIUS * 2.0
+	sphere.radial_segments = 32
+	sphere.rings = 16
+	_bubble.mesh = sphere
+	_bubble.material_override = _material
+	_bubble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_bubble.top_level = true
+	_bubble.visible = false
+	add_child(_bubble)
+
+
+func _process(_delta: float) -> void:
+	if _up:
+		var tank := bus.get_fuel_tank()
+		tank.burn_scale = get_burn_scale()
+		if tank.is_empty():
+			lower()
+	if _bubble.visible and bus:
+		_bubble.global_position = bus.global_position
+
+
+## Whether the bus has a shield: Heat shielding is researched.
+func is_fitted() -> bool:
+	return bus != null and bus.get_stats().get_traits().has(BusTraits.Type.HEAT_SHIELD)
+
+
+## Whether the shield is up now, keeping out the star's heat.
+func is_up() -> bool:
+	return _up
+
+
+## Says the shield keeps [param ward] off the bus this frame, so flying burns more fuel.
+## Whatever it wards off says so every frame it does.
+func ward_off(ward: Ward) -> void:
+	_warded_frames[ward] = Engine.get_process_frames()
+
+
+## Whether it is up and kept [param ward] off the bus this frame or the last, whichever of
+## the two processes first.
+func is_warding(ward: Ward) -> bool:
+	return _up and _warded_frames[ward] >= Engine.get_process_frames() - 1
+
+
+## The fuel burnt flying now, as a multiple of the usual: 1 with the shield down.
+func get_burn_scale() -> float:
+	if not _up:
+		return 1.0
+	var scale := HEAT_BURN if is_warding(Ward.HEAT) else UP_BURN
+	if is_warding(Ward.ROCKS):
+		scale = maxf(scale, SURF_BURN if surfs_rocks() else ROCKS_BURN)
+	return scale
+
+
+## Whether, while it is up, the rocks don't slow the bus either and it burns less among
+## them: Asteroid surfing is researched.
+func surfs_rocks() -> bool:
+	return bus != null and bus.get_stats().get_traits().has(BusTraits.Type.ASTEROID_SURFING)
+
+
+## Whether it can be raised now: fitted, down, and with fuel in the tank to burn.
+func is_ready() -> bool:
+	return is_fitted() and not _up and not bus.get_fuel_tank().is_empty()
+
+
+## Raises the shield if it is down, lowers it if it is up.
+func toggle() -> void:
+	if _up:
+		lower()
+	else:
+		raise()
+
+
+## Raises the shield, if it is ready.
+func raise() -> void:
+	if not is_ready():
+		return
+	_up = true
+	Audio.play_sfx(UP_SOUND)
+	_bubble.global_position = bus.global_position
+	_bubble.visible = true
+	if _look:
+		_look.kill()
+	_look = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	var full := Vector3(1.0, FLATTEN, 1.0)
+	_bubble.scale = full if Settings.reduce_motion else full * 0.6
+	_look.tween_property(_bubble, "scale", full, GROW_SECONDS)
+	_look.tween_method(_show_opacity, 0.0, 1.0, GROW_SECONDS)
+
+
+## Lowers the shield, if it is up.
+func lower() -> void:
+	if not _up:
+		return
+	_up = false
+	bus.get_fuel_tank().burn_scale = 1.0
+	Audio.play_sfx(DOWN_SOUND)
+	if _look:
+		_look.kill()
+	_look = create_tween().set_parallel().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
+	if not Settings.reduce_motion:
+		_look.tween_property(_bubble, "scale", _bubble.scale * 1.25, FADE_SECONDS)
+	_look.tween_method(_show_opacity, 1.0, 0.0, FADE_SECONDS)
+	_look.chain().tween_callback(_bubble.hide)
+
+
+func _show_opacity(value: float) -> void:
+	_material.set_shader_parameter(&"opacity", value)

@@ -38,23 +38,25 @@ signal research_added
 
 ## Seconds of play the call notice shows, unanswered, before the transmission opens by itself.
 const ANSWER_SECONDS := 10.0
-## What the mechanic says as research opens, and the two answers, which mean the same.
+## What the mechanic says as research opens.
 const RESEARCH_TEXT := (
 	"Hey! I'm Rusty, the company mechanic. The boss didn't tell you about upgrading your "
 	+ "bus? Keep this between us, but the boss just wants to save company money. Open the "
 	+ "research lab here, and let's get your bus in shape!"
 )
-const RESEARCH_ANSWERS: Array[String] = ["Thanks Rusty!", "Let's do it!"]
 ## What the mechanic says as each stage after the first opens, from the second.
 const STAGE_TEXTS: Array[String] = [
 	(
 		"Good news, kid! A new shipment of parts just came in. Find a research lab, and it "
-		+ "will have a lot of new toys for you!"
+		+ "will have a lot of new toys for your bus!"
 	),
-	"Last shipment, and the best I've got. The lab has the final upgrades in every tree.",
+	(
+		"Last shipment, and it is the best I've got. The lab has the final upgrades in every "
+		+ "tree. You will not want to miss these!"
+	),
 ]
-## The two answers to a call that opens a stage, which mean the same.
-const ANSWERS: Array[String] = ["Thanks, Rusty!", "Will do!"]
+## What the player answers each of the mechanic's calls.
+const ANSWER := "Thanks, Rusty!"
 const DEBUG_TEXT := "Mechanic calls"
 const DEBUG_UNLOCK_TEXT := "Unlock research"
 const DEBUG_UNLOCK_ALL_TEXT := "Unlock all"
@@ -79,7 +81,7 @@ const DEBUG_UNLOCK_ALL_TEXT := "Unlock all"
 @export var dock_panel: DockPanel
 @export var resource_bar: ResourceBar
 ## How many passengers the run has delivered before the first call opens research.
-@export var research_deliveries := 10
+@export var research_deliveries := 7
 ## How many passengers the player has delivered in a system after the first before the
 ## call that opens its stage. Counted from the rides rated since the bus came into the
 ## system, as a system's goals may ask for no deliveries; the save keeps the count.
@@ -113,6 +115,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	research_lab.shipment_deliveries = get_shipment_deliveries()
+	research_lab.next_level_stage = get_next_level_stage()
 	if _notice:
 		# Only while the player can see it: not while the notices are hidden behind a panel.
 		if _notice.is_visible_in_tree():
@@ -141,6 +145,22 @@ func start() -> void:
 	dock_panel.research_hidden = not open
 	resource_bar.research_hidden = not open
 	_start_swell()
+
+
+## How many more passengers the player delivers in the system the bus works in before the
+## call that opens its stage: 0 once it is due, and -1 where no stage here waits on a call.
+func get_shipment_deliveries() -> int:
+	if not _started or not enabled or not _opens_stage():
+		return -1
+	return maxi(stage_deliveries - _delivered_here(), 0)
+
+
+## The stage the next level brings, once a promotion has opened it and the bus has yet to jump
+## there, counting from 0; -1 otherwise.
+func get_next_level_stage() -> int:
+	if star_map.is_joined() or not star_map.get_jump_target():
+		return -1
+	return _system_index() + 1
 
 
 ## Whether the mechanic's call rings or talks.
@@ -223,7 +243,6 @@ func _open() -> void:
 	_talking = true
 	var stage := _opens_stage()
 	var call := Transmission.from_mechanic()
-	var answers := ANSWERS
 	var system := star_map.get_current()
 	if stage and _research().get_open_stages() == _system_index() and system.mechanic_call:
 		call.text = system.mechanic_call
@@ -231,10 +250,7 @@ func _open() -> void:
 		call.text = STAGE_TEXTS[mini(_research().get_open_stages() - 1, STAGE_TEXTS.size() - 1)]
 	else:
 		call.text = RESEARCH_TEXT
-		answers = RESEARCH_ANSWERS
-	call.decline_text = answers[0]
-	call.accept_text = answers[1]
-	call.answers_alike = true
+	call.accept_text = ANSWER
 	transmission_panel.open(call)
 	await transmission_panel.answered
 	_talking = false

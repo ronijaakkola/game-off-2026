@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## The bus's horn in the solar system: the Honk key shows once the bus has a horn, and a
-## honk near a planet the bus isn't waiting at can bring someone new to its line, once.
+## honk near a planet, the one the bus is docked at too, can bring someone new to its line,
+## once, which the quick text over the bus says.
 
 const SCENE := "res://game/solar_system/solar_system.tscn"
 ## The most frames the bus gets to fly from Ember to within a honk of Terra.
@@ -56,12 +57,13 @@ func test_the_key_honks_and_a_planet_nearby_answers_once() -> void:
 	assert_int(waiting.count_at(terra)).is_equal(1)
 
 
-func test_a_honk_brings_nobody_where_the_bus_waits_or_without_a_horn() -> void:
+func test_a_honk_brings_someone_where_the_bus_waits_but_not_without_a_horn() -> void:
 	var runner := scene_runner(SCENE)
 	await runner.simulate_frames(2)
 	var bus := runner.find_child("Bus") as FrameshiftBus
 	var waiting := runner.find_child("WaitingPassengers") as WaitingPassengers
 	var horn := runner.find_child("BusHorn") as BusHorn
+	var quick := runner.find_child("BusQuickText") as BusQuickText
 	horn.chance = 1.0
 	var total := waiting.count_all()
 
@@ -69,13 +71,27 @@ func test_a_honk_brings_nobody_where_the_bus_waits_or_without_a_horn() -> void:
 	horn.honk()
 
 	assert_int(waiting.count_all()).is_equal(total)
+	assert_bool(quick.visible).is_false()
 
 	_fit_horn(runner)
 	var home := bus.get_docked_planet()
 	_empty(waiting, home)
 	horn.honk()
 
-	assert_int(waiting.count_at(home)).is_equal(0)
+	assert_int(waiting.count_at(home)).is_equal(1)
+	assert_bool(quick.visible).is_true()
+
+
+func test_a_honk_that_brings_nobody_says_nothing() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var horn := _fit_horn(runner)
+	var quick := runner.find_child("BusQuickText") as BusQuickText
+	horn.chance = 0.0
+
+	horn.honk()
+
+	assert_bool(quick.visible).is_false()
 
 
 # Gives the bus its horn, and makes every planet that hears a honk answer.

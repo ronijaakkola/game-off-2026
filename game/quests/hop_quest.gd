@@ -4,13 +4,16 @@ extends RescueQuest
 ## are going nowhere, and want to hop out at a nice spot in open space ([HopGoal]). The spot
 ## is across the star from where they were found, just inside the outermost orbit
 ## ([method find_spot]). Asking it makes them a passenger with no destination, no fare and
-## no time they expect, so the reward is all they pay, and such a passenger is as happy as
-## can be all ride and asks for nothing ([Passenger]); accepting boards them ([QuestGiver]).
+## no time they expect, so the reward, this star system's gadget ([Gadget]) or pay once the
+## player has it ([method pick_reward]), is all they pay,
+## and such a passenger is as happy as can be all ride and asks for nothing ([Passenger]);
+## accepting boards them ([QuestGiver]).
 ## Once the bus has come to rest at the spot they hop out of it ([CapsuleField]), rating
 ## nothing.
 
 const HOP_KIND := "hop"
-## What it pays in each star system, in the order they open: credits and research points.
+## What it pays in each star system, in the order they open, once the player has that
+## system's gadget: credits and research points.
 const HOP_REWARD_CREDITS: Array[int] = [140, 320, 640]
 const HOP_REWARD_RESEARCH: Array[int] = [2, 4, 7]
 ## How far inside the outermost orbit the spot is, in units: clear of that orbit's planet
@@ -48,8 +51,7 @@ func plan(
 	who.fare = 0.0
 	who.ride = RideProgress.new(FOREVER, FOREVER, who.type.stop_tolerance)
 	spot = find_spot(system, bus.global_position)
-	reward_credits = get_reward(HOP_REWARD_CREDITS)
-	reward_research = get_reward(HOP_REWARD_RESEARCH)
+	pick_reward()
 	var lines := HOP_RETURNING_LINES if who.returning else HOP_LINES
 	_line = lines[rng.randi_range(0, lines.size() - 1)]
 	return true
@@ -98,6 +100,15 @@ static func find_spot(system: StarSystem, found: Vector3) -> Vector3:
 	var across := RouteStop.flat(star - found)
 	across = across.normalized() if across.length() > 0.01 else Vector3.RIGHT
 	return star + across * maxf(outer - INSET, 0.0)
+
+
+## Makes the reward this star system's gadget, or, when the player has it or the system has
+## none, credits and research points.
+func pick_reward() -> void:
+	reward_gadget = null if gadget_held else Gadget.for_level(level)
+	if not reward_gadget:
+		reward_credits = get_reward(HOP_REWARD_CREDITS)
+		reward_research = get_reward(HOP_REWARD_RESEARCH)
 
 
 func _say() -> String:
