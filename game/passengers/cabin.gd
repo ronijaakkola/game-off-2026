@@ -25,21 +25,25 @@ signal boarded(passenger: Passenger)
 signal getting_off(passenger: Passenger)
 ## [param passenger] got off at their destination and paid [param payout] credits.
 signal delivered(passenger: Passenger, payout: int)
-## [param passenger] was kicked off the bus mid-ride. They pay nothing and rate nothing. By
-## the player ([method kick]), the rest take a [constant KICK_SHOCK]; with [param made_room],
-## a VIP or The Boss kicked them to make room ([Seating]), and nobody does.
+## [param passenger] was kicked off the bus mid-ride. They pay nothing and rate nothing, and
+## nobody else minds. By the player ([method kick]), or with [param made_room], a VIP or The
+## Boss kicked them to make room ([Seating]), not the player.
 signal kicked(passenger: Passenger, made_room: bool)
 ## [param passenger] stayed behind in space, as the bus jumped to the next star system or
 ## as they hopped out ([method leave_behind]). They pay nothing and rate nothing.
 signal left_behind(passenger: Passenger)
+## [param passenger]'s request was served after being open [param waited] seconds, last
+## fed by [param server]; one the player served in a way of their own, as a drink's slide
+## is, counts as the player's.
+signal request_served(passenger: Passenger, server: RequestServing.Server, waited: float)
+## [param passenger] left the bus with a request still open.
+signal request_left_open(passenger: Passenger)
 ## Everyone getting off at the stop [method stop_at] started has got off, one step after
 ## the last of them. Emitted even when nobody got off.
 signal unloaded
 ## The stop is over: everyone going there got off, and everyone picked up got on.
 signal stop_finished
 
-## The scare everyone left on board takes when the player kicks someone off.
-const KICK_SHOCK := -25.0
 ## How many fewer requests can be open at once than the bus has seats.
 const QUIET_SEATS := 2
 ## The happiness everyone on board gains when the bus leaves a planet on a quick stop.
@@ -75,7 +79,7 @@ const SERVING_ROBOTS := preload("res://game/passengers/amenities/serving_robots.
 @export_range(0.0, 1.0, 0.05) var tip := 0.1
 ## The research points a 5-star ride earns on top of the type's, once the bus has the
 ## Passenger happiness survey.
-@export_range(0, 10) var survey_points := 1
+@export_range(0, 10) var survey_points := 2
 ## How many times as long someone picked up waits for their first requests, once the bus
 ## has Free station coffee.
 @export_range(1.0, 3.0, 0.05) var coffee_delay := 1.5
@@ -130,6 +134,9 @@ var _getting_on: Array[Passenger] = []
 var _until_step := 0.0
 var _bus_stats: BusStats
 var _serving := RequestServing.new()
+# How long each open request has been open, in seconds, and who last fed it.
+var _open_seconds: Dictionary[Passenger, float] = {}
+var _last_server: Dictionary[Passenger, RequestServing.Server] = {}
 # The comfort as those who love the heat feel it, and the comfort it was made from.
 var _warm_comfort := Comfort.new()
 var _warm_from: Comfort
@@ -145,7 +152,9 @@ func _process(delta: float) -> void:
 		passenger.tick(delta, docked, parking, get_comfort(passenger), open < get_request_limit())
 		if passenger.request and not asking:
 			open += 1
-		_serving.serve(passenger, delta, docked and not parking, amenities, hand_rate, portion)
+		var at_station := docked and not parking
+		var server := _serving.serve(passenger, delta, at_station, amenities, hand_rate, portion)
+		_follow_request(passenger, server, delta)
 	if _stopping:
 		_until_step -= delta
 		while _stopping and _until_step <= 0.0:
@@ -231,18 +240,16 @@ func can_kick(passenger: Passenger) -> bool:
 
 
 ## The player kicks [param passenger] off the bus: they leave their seat at once, wherever
-## the bus is, paying and rating nothing, and everyone left takes [constant KICK_SHOCK].
-## False, and nothing happens, unless [method can_kick], as when they are already getting
-## off at a stop. With [param made_room], someone boarding takes their seat instead
-## ([Seating]): the player didn't kick them, so [method can_kick] doesn't apply and nobody
-## takes a shock; it is false only when they aren't on board.
+## the bus is, paying and rating nothing, and nobody else minds. False, and nothing happens,
+## unless [method can_kick], as when they are already getting off at a stop. With
+## [param made_room], someone boarding takes their seat instead ([Seating]): the player
+## didn't kick them, so [method can_kick] doesn't apply, and it is false only when they
+## aren't on board.
 func kick(passenger: Passenger, made_room := false) -> bool:
 	if passenger not in _passengers or not (made_room or can_kick(passenger)):
 		return false
 	_passengers.erase(passenger)
 	_forget(passenger)
-	if not made_room:
-		shock(KICK_SHOCK)
 	kicked.emit(passenger, made_room)
 	return true
 
@@ -350,7 +357,8 @@ func _leave(passenger: Passenger) -> int:
 	_passengers.erase(passenger)
 	_forget(passenger)
 	passenger.arrive()
-	return passenger.get_payout(tip if _has(BusTraits.Type.TIP_JAR) else 0.0)
+	var tipped := tip if _has(BusTraits.Type.TIP_JAR) else 0.0
+	return passenger.get_payout(tipped, _has(BusTraits.Type.LOYALTY_PROGRAM))
 
 
 ## The player picks up [param passenger]: they get on after everyone getting off and
@@ -394,7 +402,25 @@ func _step() -> void:
 	stop_finished.emit()
 
 
+# Counts how long [param passenger]'s request stays open, and tells it served once it
+# closes, by [param server] if that fed it this frame, else by whoever fed it last.
+func _follow_request(passenger: Passenger, server: RequestServing.Server, delta: float) -> void:
+	if server != RequestServing.Server.NONE:
+		_last_server[passenger] = server
+	if passenger.request:
+		_open_seconds[passenger] = _open_seconds.get(passenger, 0.0) + delta
+	elif _open_seconds.has(passenger):
+		var by: RequestServing.Server = _last_server.get(passenger, RequestServing.Server.PLAYER)
+		request_served.emit(passenger, by, _open_seconds[passenger])
+		_open_seconds.erase(passenger)
+		_last_server.erase(passenger)
+
+
 func _forget(passenger: Passenger) -> void:
+	if _open_seconds.has(passenger) and passenger.request:
+		request_left_open.emit(passenger)
+	_open_seconds.erase(passenger)
+	_last_server.erase(passenger)
 	_serving.forget(passenger)
 	fondness.forget(passenger)
 

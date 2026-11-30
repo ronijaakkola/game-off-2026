@@ -27,7 +27,10 @@ const FLAG := preload("res://shared/icons/flag.svg")
 ## A returning passenger's badge, and what its tooltip says.
 const RETURNING := preload("res://shared/icons/undo_2.svg")
 const RETURNING_TITLE := "Returning passenger"
-const RETURNING_TEXT := "They loved their last ride and came back. They pay 10% more."
+const RETURNING_TEXT := (
+	"They loved their last ride and came back. They pay 10% more, or 50% with the Loyalty "
+	+ "program."
+)
 ## A badge's size, the gap between its rim and its icon, and how far the badges reach past
 ## the photo's top left corner, in pixels, on a photo [constant BADGE_PHOTO_SIZE] wide.
 ## On a bigger photo they all grow, [constant BADGE_GROWTH] as fast as the photo.

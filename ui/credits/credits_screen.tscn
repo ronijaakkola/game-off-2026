@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://c1ob2wrywiacn" path="res://ui/icons/arrow_left.svg" id="3_back"]
 [ext_resource type="PackedScene" uid="uid://bpsihuf3fuyn8" path="res://ui/credits/creator_card.tscn" id="4_card"]
 [ext_resource type="PackedScene" uid="uid://ds6jncdwe0hp1" path="res://ui/credits/creator_studio.tscn" id="5_studio"]
+[ext_resource type="Texture2D" uid="uid://bds0lq68pafl8" path="res://ui/icons/chevron_down.svg" id="6_down"]
+[ext_resource type="Script" uid="uid://c7c5ohnx7urk5" path="res://ui/credits/playtester_grid.gd" id="7_grid"]
 
 [node name="CreditsScreen" type="Control" unique_id=595488104]
 layout_mode = 3
@@ -34,6 +36,7 @@ theme_override_constants/margin_right = 48
 theme_override_constants/margin_bottom = 48
 
 [node name="Column" type="VBoxContainer" parent="Margin" unique_id=1329461900]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -42,6 +45,7 @@ theme_override_constants/separation = 56
 
 [node name="Header" type="HBoxContainer" parent="Margin/Column" unique_id=1120713239]
 unique_name_in_owner = true
+z_index = 1
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
@@ -90,3 +94,48 @@ roles = "Audio, SFX & game design"
 tilt = -1.0
 guest_name = "Henna Mäkelä"
 guest_roles = "Voice acting"
+
+[node name="Lower" type="VBoxContainer" parent="." unique_id=960223432]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="LiftSlot" type="Control" parent="Lower" unique_id=1477093831]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Lift" type="VBoxContainer" parent="Lower/LiftSlot" unique_id=280097631]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="PlaytestersButton" type="Button" parent="Lower/LiftSlot/Lift" unique_id=1088160866]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"QuietLargeButton"
+text = "Playtesters"
+icon = ExtResource("6_down")
+icon_alignment = 2
+
+[node name="Heading" type="Label" parent="Lower/LiftSlot/Lift" unique_id=1524909087]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_shadow_color = Color(0.043, 0.035, 0.125, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+text = "Thank you, playtesters!"
+horizontal_alignment = 1
+
+[node name="Grid" type="VBoxContainer" parent="Lower" unique_id=1050923462]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+script = ExtResource("7_grid")

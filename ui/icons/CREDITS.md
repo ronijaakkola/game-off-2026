@@ -6,14 +6,17 @@ The menus' icons are from [Lucide](https://lucide.dev) (`lucide-static` 1.52.0),
 |---|---|---|
 | `arrow_left.svg` | `arrow-left` | ISC (`LICENSE.txt`) |
 | `arrow_right.svg` | `arrow-right` | ISC (`LICENSE.txt`) |
+| `chart_no_axes_column.svg` | `chart-no-axes-column` | ISC (`LICENSE.txt`) |
 | `check.svg` | `check` | ISC (`LICENSE.txt`) |
 | `circle_play.svg` | `circle-play` | ISC (`LICENSE.txt`) |
 | `folder_plus.svg` | `folder-plus` | ISC (`LICENSE.txt`) |
+| `git_compare_arrows.svg` | `git-compare-arrows` | ISC (`LICENSE.txt`) |
 | `house.svg` | `house` | ISC (`LICENSE.txt`) |
 | `keyboard.svg` | `keyboard` | ISC (`LICENSE.txt`) |
 | `layout_grid.svg` | `layout-grid` | ISC (`LICENSE.txt`) |
 | `play.svg` | `play` | ISC (`LICENSE.txt`) |
 | `rotate_ccw.svg` | `rotate-ccw` | ISC (`LICENSE.txt`) |
+| `satellite_dish.svg` | `satellite-dish` | ISC (`LICENSE.txt`) |
 | `settings.svg` | `settings` | ISC (`LICENSE.txt`) |
 | `skip_forward.svg` | `skip-forward` | ISC (`LICENSE.txt`) |
 | `sliders_horizontal.svg` | `sliders-horizontal` | ISC (`LICENSE.txt`) |

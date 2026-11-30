@@ -25,13 +25,17 @@ const ROCKS_BURN := 4.0
 const SURF_BURN := 2.0
 ## How much faster the bus may fly among the rocks while it surfs them, in percent of its top
 ## speed ([AsteroidField]).
-const SURF_BOOST := 10.0
+const SURF_BOOST := 20.0
 ## How far the bubble reaches from the bus's middle, and how flat it is on the orbit plane.
-const RADIUS := 0.75
-const FLATTEN := 0.6
+const RADIUS := 0.65
+const FLATTEN := 0.85
 ## Seconds the bubble takes to close round the bus, and to open as the shield drops.
-const GROW_SECONDS := 0.2
-const FADE_SECONDS := 0.35
+const CLOSE_SECONDS := 0.4
+const OPEN_SECONDS := 0.5
+## How far the closing edge follows the bubble's height (the shader's `sweep`): it climbs
+## the bubble as it closes, and opens as holes all over it.
+const CLOSE_SWEEP := 0.7
+const OPEN_SWEEP := 0.0
 const SHADER := preload("res://game/bus/bus_shield.gdshader")
 ## Played as it is raised, and as it drops.
 const UP_SOUND := preload("res://game/bus/shield_up.ogg")
@@ -48,6 +52,8 @@ var _material := ShaderMaterial.new()
 # Made in _ready, so a shield that never enters the tree leaves nothing behind.
 var _bubble: MeshInstance3D
 var _look: Tween
+# How far the bubble has closed, or under Reduce motion faded in: 0 gone, 1 whole.
+var _shown := 0.0
 
 
 func _ready() -> void:
@@ -134,14 +140,13 @@ func raise() -> void:
 	_up = true
 	Audio.play_sfx(UP_SOUND)
 	_bubble.global_position = bus.global_position
-	_bubble.visible = true
-	if _look:
-		_look.kill()
-	_look = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	var full := Vector3(1.0, FLATTEN, 1.0)
-	_bubble.scale = full if Settings.reduce_motion else full * 0.6
-	_look.tween_property(_bubble, "scale", full, GROW_SECONDS)
-	_look.tween_method(_show_opacity, 0.0, 1.0, GROW_SECONDS)
+	if not _bubble.visible:
+		# From nothing; one still opening closes again from where it has got to.
+		_shown = 0.0
+		var full := Vector3(1.0, FLATTEN, 1.0)
+		_bubble.scale = full if Settings.reduce_motion else full * 0.9
+		_bubble.visible = true
+	_show_change(true)
 
 
 ## Lowers the shield, if it is up.
@@ -151,14 +156,34 @@ func lower() -> void:
 	_up = false
 	bus.get_fuel_tank().burn_scale = 1.0
 	Audio.play_sfx(DOWN_SOUND)
+	_show_change(false)
+
+
+# Closes the bubble along its edge, or opens it and hides it, from as far closed and as
+# large as it is now. Under Reduce motion it fades whole instead.
+func _show_change(closing: bool) -> void:
 	if _look:
 		_look.kill()
-	_look = create_tween().set_parallel().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
-	if not Settings.reduce_motion:
-		_look.tween_property(_bubble, "scale", _bubble.scale * 1.25, FADE_SECONDS)
-	_look.tween_method(_show_opacity, 1.0, 0.0, FADE_SECONDS)
-	_look.chain().tween_callback(_bubble.hide)
+	var to := 1.0 if closing else 0.0
+	var seconds := CLOSE_SECONDS if closing else OPEN_SECONDS
+	var fading := Settings.reduce_motion
+	_material.set_shader_parameter(&"sweep", CLOSE_SWEEP if closing else OPEN_SWEEP)
+	_material.set_shader_parameter(&"opacity", _shown if fading else 1.0)
+	_material.set_shader_parameter(&"raised", 1.0 if fading else _shown)
+	_look = create_tween().set_parallel()
+	_look.tween_method(_show.bind(&"opacity" if fading else &"raised"), _shown, to, seconds)
+	if not fading:
+		var full := Vector3(1.0, FLATTEN, 1.0)
+		(
+			_look
+			. tween_property(_bubble, "scale", full if closing else full * 1.1, seconds)
+			. set_ease(Tween.EASE_OUT)
+			. set_trans(Tween.TRANS_CUBIC)
+		)
+	if not closing:
+		_look.chain().tween_callback(_bubble.hide)
 
 
-func _show_opacity(value: float) -> void:
-	_material.set_shader_parameter(&"opacity", value)
+func _show(value: float, parameter: StringName) -> void:
+	_shown = value
+	_material.set_shader_parameter(parameter, value)

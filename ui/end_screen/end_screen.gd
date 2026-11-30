@@ -22,6 +22,8 @@ enum Stats {
 	TOO_FEW = 2,
 	## They couldn't be fetched: offline, or the stats service is down.
 	UNREACHABLE = 3,
+	## The player doesn't share their gameplay data, so the game doesn't ask.
+	NOT_SHARING = 4,
 }
 
 const MAIN_MENU_SCENE := "res://ui/main_menu/main_menu.tscn"
@@ -32,10 +34,14 @@ const FILL_DELAY := 0.18
 const PICTURE_SECONDS := 1.2
 const MAIN_MENU_ICON := preload("res://ui/icons/house.svg")
 const CHOICES_HEADING := "What other players chose"
+## The fewest players who must have made the last choice, this one among them, for the
+## shares to show.
+const MIN_VOTES := 3
 ## The choices' heading, where the stats leave the plates without numbers.
 const STATS_HEADINGS: Dictionary[Stats, String] = {
 	Stats.TOO_FEW: "You're one of the first to get this far",
 	Stats.UNREACHABLE: "Couldn't load what other players chose",
+	Stats.NOT_SHARING: "Share gameplay data in Settings to see what others chose",
 }
 ## The ending's picture: the left half of its render, with the bus at Horizon's black hole.
 const PICTURES: Dictionary[Campaign.Ending, Texture2D] = {
@@ -61,12 +67,13 @@ const EPILOGUES: Dictionary[Campaign.Ending, String] = {
 	),
 }
 
-## Where the stats stand as the screen opens; [method show_stats] changes it later. A
-## stand-in until the stats are wired.
-@export var stats := Stats.SHARED
-## The share of players who killed The Boss, from 0 to 1, while [member stats] is SHARED. A
-## stand-in until the stats are wired.
-@export var killed_share := 0.62
+## Whether the screen asks how many players made each choice ([EndingVotes]) as it opens.
+## A preview turns it off to show numbers of its own.
+@export var asks_online := true
+## Where the stats stand as the screen opens; [method show_stats] changes it later.
+@export var stats := Stats.WAITING
+## The share of players who killed The Boss, from 0 to 1, while [member stats] is SHARED.
+@export var killed_share := 0.0
 
 # The ending shown: the one the record keeps, or with none, as a scene run on its own has,
 # The Boss killed.
@@ -88,6 +95,10 @@ func _ready() -> void:
 	for i: int in labels.size():
 		# A line left empty still takes its room, so the choices stay where they are.
 		labels[i].text = lines[i] if i < lines.size() else ""
+	# Where the game could go online but the player said no, it says how to see the numbers.
+	var declined := Online.can_go_online() and not Settings.share_gameplay_data
+	if asks_online and declined:
+		stats = Stats.NOT_SHARING
 	_show_choices()
 	var studio := %Studio as CreatorStudio
 	studio.shoot([%Roni, %Marko, %Sami] as Array[CreatorCard])
@@ -97,6 +108,8 @@ func _ready() -> void:
 			row.modulate.a = 0.0
 	(%ContinueButton as Control).hide()
 	_open()
+	if asks_online and not declined:
+		_ask_votes()
 
 
 # Once the scene change has lifted its own black, the picture comes out of this screen's,
@@ -124,12 +137,27 @@ func show_stats(state: Stats, share := 0.0) -> void:
 			plate.fill(0.0)
 
 
+# Asks how many players made each choice, the player's own counted at the choice, and shows
+# their shares. The answer may come after the screen has gone.
+func _ask_votes() -> void:
+	var votes := await EndingVotes.count()
+	if not is_inside_tree():
+		return
+	var total := votes.x + votes.y
+	if votes.x < 0:
+		show_stats(Stats.UNREACHABLE)
+	elif total < MIN_VOTES:
+		show_stats(Stats.TOO_FEW)
+	else:
+		show_stats(Stats.SHARED, float(votes.x) / total)
+
+
 # Both plates show whatever the stats, so the light plate under them never moves.
 func _show_choices() -> void:
 	(%ChoicesHeading as Label).text = STATS_HEADINGS.get(stats, CHOICES_HEADING)
 	var kill := %Kill as ChoicePlate
 	var save := %Save as ChoicePlate
-	var dash := stats != Stats.TOO_FEW
+	var dash := stats not in [Stats.TOO_FEW, Stats.NOT_SHARING]
 	kill.show_choice("killed The Boss", _ending == Campaign.Ending.KILLED, dash)
 	save.show_choice("saved The Boss", _ending == Campaign.Ending.SAVED, dash)
 	if stats == Stats.SHARED:

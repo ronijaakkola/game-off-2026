@@ -7,8 +7,10 @@ extends Control
 ## the background to its other half as they open. On the web the [TitleCard] comes first,
 ## over the background's right half, because browsers start audio only after a click in the
 ## game; once the player starts, its logo fades, the background pans to the bus, and the
-## menu's logo and plates stagger in as the pan settles. Once the player has seen an ending,
-## the background is that ending's render ([method Campaign.get_ending]).
+## menu's logo and plates stagger in as the pan settles. Where the game can go online and the
+## player hasn't said whether to share their gameplay data, the [DataConsent] dialog asks
+## first, over the same picture, and the pan waits for its Start. Once the player has seen
+## an ending, the background is that ending's render ([method Campaign.get_ending]).
 ## The debug panel's Delete save resets the campaign and forgets the tutorial, so the game
 ## starts as on a first visit, its Reset settings puts every setting back to its default,
 ## its Voice lab opens the scene for trying the alien voices, and its Mixer opens the scene
@@ -75,8 +77,21 @@ func _start_music() -> void:
 
 func _on_title_card_started() -> void:
 	_start_music()
-	(%Background as MenuBackground).pan_to(false)
 	var gone := (%TitleCard as TitleCard).leave()
+	if Online.needs_consent():
+		(%DataConsent as DataConsent).open()
+	else:
+		_come_in(gone)
+
+
+func _on_data_consent_answered() -> void:
+	_come_in(DataConsent.CARD_OUT_SECONDS)
+
+
+# The background pans to the bus and the menu's rows come in, [param gone] seconds after
+# what covered them starts to fade.
+func _come_in(gone: float) -> void:
+	(%Background as MenuBackground).pan_to(false)
 	# As the campaign and credits screens' rows do, the rows wait for the pan to all but settle.
 	var delay := gone if Settings.reduce_motion else MenuBackground.PAN_SECONDS * 0.8
 	var rows := _rows()
@@ -115,12 +130,14 @@ func _first_button() -> Button:
 	return %ContinueButton if %ContinueButton.visible else %PlayButton
 
 
-# The logo and each plate shown, top to bottom, which stagger out as a screen opens.
+# The logo and each plate shown, top to bottom, then the galactic transmission, which
+# stagger out as a screen opens.
 func _rows() -> Array[Control]:
 	var rows: Array[Control] = [%LogoMargin]
 	for plate: Control in %Items.get_children():
 		if plate.visible:
 			rows.append(plate)
+	rows.append(%GalacticTransmission)
 	return rows
 
 

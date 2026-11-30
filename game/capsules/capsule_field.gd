@@ -10,8 +10,9 @@ extends Node3D
 ## [Castaway] by [method get_castaway_chance], which climbs with every capsule that held
 ## someone else ([member castaway_misses]) until it is certain, else credits or research
 ## points, as likely one as another. Research points need research open
-## ([method _get_rewards]). With the Reserve tank, any capsule collected also fills the tank,
-## unless it is full or dry ([method _fill_tank]). The castaway turns up once in a star
+## ([method _get_rewards]). Any capsule collected also adds [member fuel_gain] of a full tank,
+## and with the Reserve tank fills it, unless it is full or dry ([method _fill_tank]). The
+## castaway turns up once in a star
 ## system ([member castaway_found]), not before the player has answered a passenger's call
 ## ([member call_answered]) or been taught quests (the quests feature hint,
 ## [member hints]), and only when they can board and call at once
@@ -49,6 +50,7 @@ const DOLLAR_ICON := preload("res://shared/icons/dollar_sign.svg")
 const RESEARCH_ICON := preload("res://shared/icons/flask_conical.svg")
 const FUEL_ICON := preload("res://shared/icons/fuel.svg")
 const FULL_TANK_TEXT := "Full tank!"
+const FUEL_GAIN_TEXT := "+%d%% fuel"
 const RESCUED_TEXT := "Someone was inside!"
 const RESCUED_ICON := preload("res://shared/icons/user.svg")
 const HOPPED_TEXT := "%s jumped out!"
@@ -62,6 +64,8 @@ const BUMPED_TEXT := "VIP kicked %s out!"
 ## Seconds between one capsule appearing and the next, a random value between the two.
 @export_range(1.0, 600.0, 1.0) var min_interval := 20.0
 @export_range(1.0, 600.0, 1.0) var max_interval := 30.0
+## How much of a full tank every capsule collected adds, on top of what it holds.
+@export_range(0.0, 1.0, 0.01) var fuel_gain := 0.15
 ## Seconds a capsule drifts before it is gone uncollected.
 @export_range(5.0, 600.0, 1.0) var lifetime := 90.0
 ## Units a second a capsule drifts: a fraction of the slowest planet.
@@ -101,7 +105,8 @@ var castaway_misses := 0
 ## each. Kept with the run.
 var castaway_found := false
 ## Whether the player has answered a passenger's call this run, which lets the castaway turn
-## up. The first answer fills the star system with capsules. Kept with the run.
+## up. Until then, the first call to ring fills the star system with capsules. Kept with
+## the run.
 var call_answered := false
 
 ## Where credits and research points go. [method start] sets it too.
@@ -110,6 +115,8 @@ var ledger: Ledger
 # by it.
 var _level := 0
 var _started := false
+# Whether a call has filled the star system with capsules since the run was loaded.
+var _filled_for_call := false
 var _until_next := 0.0
 var _capsules: Array[Capsule] = []
 # The castaway out of their capsule, until the player answers them.
@@ -130,6 +137,7 @@ func _ready() -> void:
 		quest_giver.rescue_answered.connect(_on_rescue_answered)
 		quest_giver.quest_added.connect(_on_quest_added)
 		quest_giver.call_answered.connect(_on_call_answered)
+		quest_giver.call_rang.connect(_on_call_rang)
 	DebugPanel.add_button(
 		"Credits capsule", _debug_spawn.bind(Capsule.Contents.CREDITS), self, DEBUG_GROUP
 	)
@@ -242,8 +250,7 @@ func _is_touching(capsule: Capsule) -> bool:
 	return at.distance_to(capsule.get_flat_position()) < FrameshiftBus.RADIUS + Capsule.RADIUS
 
 
-# Collects [param capsule]: what it holds goes to the player, and with the Reserve tank,
-# fuel into the tank too.
+# Collects [param capsule]: what it holds goes to the player, and fuel into the tank too.
 func _collect(capsule: Capsule) -> void:
 	var at := capsule.get_flat_position()
 	var contents := _open(capsule)
@@ -273,17 +280,23 @@ func _pay(contents: Capsule.Contents, capsule: Capsule) -> void:
 		_pay_credits(capsule)
 
 
-# With the Reserve tank, a capsule fills the tank on top of what it holds: not a full one,
-# where it would show nothing, nor a dry one, which still needs its tow.
+# A capsule adds [member fuel_gain] of a full tank on top of what it holds, and with the
+# Reserve tank fills it: not a full one, where it would show nothing, nor a dry one, which
+# still needs its tow.
 func _fill_tank() -> void:
-	if not bus.get_stats().get_traits().has(BusTraits.Type.RESERVE_TANK):
-		return
 	var tank := bus.get_fuel_tank()
 	if tank.is_empty() or tank.get_fraction() >= 1.0:
 		return
-	tank.fill()
-	if quick_text:
-		quick_text.add_line(FULL_TANK_TEXT, FUEL_ICON, BusQuickText.Kind.GAIN)
+	if bus.get_stats().get_traits().has(BusTraits.Type.RESERVE_TANK):
+		tank.fill()
+	else:
+		tank.refuel(tank.capacity * fuel_gain)
+	if not quick_text:
+		return
+	var text := FUEL_GAIN_TEXT % roundi(fuel_gain * 100.0)
+	if tank.get_fraction() >= 1.0:
+		text = FULL_TANK_TEXT
+	quick_text.add_line(text, FUEL_ICON, BusQuickText.Kind.GAIN)
 
 
 # The castaway, [param passenger], was in [param capsule]: they come out of it as a figure
@@ -343,8 +356,8 @@ func _on_hopped(passenger: Passenger) -> void:
 
 
 # Whether the castaway can turn up now: with a seat free, while they aren't on board, and
-# while their transmission could open at once, so with no call, quest or transmission in
-# the way.
+# while their transmission could open at once, so with no call, offer, transmission or
+# castaway's quest in the way.
 func _can_rescue() -> bool:
 	if cabin.get_free_seats() == 0 or _is_castaway_aboard():
 		return false
@@ -408,14 +421,17 @@ func _has_taught_quests() -> bool:
 	return call_answered or not hints or hints.has_taught(&"quests")
 
 
-# The player answered a passenger's call: the castaway can turn up from now on, and on the
-# run's first answer the star system fills with capsules, so one is likely on the way.
+# The player answered a passenger's call: the castaway can turn up from now on.
 func _on_call_answered() -> void:
-	if call_answered:
-		return
 	call_answered = true
-	if not _started or not enabled or not bus:
+
+
+# A passenger's call rings: the run's first fills the star system with capsules, so once
+# the player answers, the castaway is likely on the way.
+func _on_call_rang() -> void:
+	if call_answered or _filled_for_call or not _started or not enabled or not bus:
 		return
+	_filled_for_call = true
 	for i: int in _for_level(max_capsules) - _capsules.size():
 		var at: Variant = _find_place()
 		if at != null:

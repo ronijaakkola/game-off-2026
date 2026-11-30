@@ -54,6 +54,10 @@ extends Node
 ## bus is docked, and 1.5 s later starts a stop there, two of them so happy they rate it
 ## five stars and one three, so "Five stars!" stamps over the bus twice and their stars
 ## cheer on their cards (about frames 150 to 330).
+## `-- Shield` opens the bus and raises its shield 1.5 s in; `drop` lowers it 1 s later,
+## and `fly` sends the bus off first, so the shield shows round its thrusters' exhaust.
+## The frame each lands on moves with how long the scene took to load, so capture past
+## them (`--frames 260`) and look back through the frames.
 
 const COMMUTER := preload("res://game/passengers/types/commuter.tres")
 const TIMER := preload("res://game/bus/icons/timer.svg")
@@ -132,7 +136,10 @@ func _ready() -> void:
 		await get_tree().create_timer(1.0).timeout
 		cabin.kick(cabin.get_passengers()[1])
 		return
-	if planet_name in ["Research", "Quick", "Full", "Call", "Flyby", "PickUp", "FiveStars"]:
+	if (
+		planet_name
+		in ["Research", "Quick", "Full", "Call", "Flyby", "PickUp", "FiveStars", "Shield"]
+	):
 		if planet_name == "FiveStars":
 			await _rate_five_stars(system)
 		elif planet_name == "PickUp":
@@ -145,6 +152,8 @@ func _ready() -> void:
 			_take_on_a_flyby(system, name_given[1] if name_given.size() > 1 else "Terra")
 		elif planet_name == "Quick":
 			await _show_quick_text(system, name_given)
+		elif planet_name == "Shield":
+			await _raise_the_shield(system, name_given)
 		else:
 			await _board_on_a_full_bus(system)
 		return
@@ -169,6 +178,21 @@ func _ready() -> void:
 	for i: int in waiting.max_per_planet:
 		waiting.add(planet)
 	system.open_planet(planet)
+
+
+func _raise_the_shield(system: SolarSystem, args: PackedStringArray) -> void:
+	var bus := system.find_child("Bus") as FrameshiftBus
+	bus.get_stats().get_traits().add(BusTraits.Type.HEAT_SHIELD)
+	system.open_bus()
+	if "fly" in args:
+		bus.plot_course(RouteStop.at_point(bus.global_position + Vector3(16.0, 0.0, 8.0)))
+		bus.frameshift_held = true
+	var shield := system.find_child("BusShield") as BusShield
+	await get_tree().create_timer(1.5).timeout
+	shield.raise()
+	if "drop" in args:
+		await get_tree().create_timer(1.0).timeout
+		shield.lower()
 
 
 func _open_research(system: SolarSystem, args: PackedStringArray) -> void:

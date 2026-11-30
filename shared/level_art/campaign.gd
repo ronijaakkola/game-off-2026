@@ -85,14 +85,17 @@ static func reset() -> void:
 ## run hasn't begun yet continues the run, which leads there.
 static func play(level: Level, tutorial := false) -> void:
 	if level == get_in_progress():
+		Events.level_started.emit(number(level), "continue")
 		SaveGame.continue_saved()
 	else:
+		Events.level_started.emit(number(level), "play_again" if is_done(level) else "new")
 		_start(level, tutorial)
 	SceneFlow.go_to(GAME_SCENE, level)
 
 
 ## Starts [param level] over from where it began, as [method play] starts one not in progress.
 static func restart(level: Level, tutorial := false) -> void:
+	Events.level_started.emit(number(level), "restart")
 	_start(level, tutorial)
 	SceneFlow.go_to(GAME_SCENE, level)
 

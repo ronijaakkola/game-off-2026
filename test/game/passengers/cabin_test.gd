@@ -81,7 +81,7 @@ func test_happiness_holds_while_the_bus_parks() -> void:
 	assert_float(passenger.happiness).is_equal(30.0)
 
 
-func test_a_kick_scares_everyone_left_on_board() -> void:
+func test_a_kick_costs_nobody_left_on_board() -> void:
 	_cabin.follow(_airlock_stats())
 	var kicked := _passenger(_away)
 	var staying := _passenger(_away)
@@ -90,11 +90,8 @@ func test_a_kick_scares_everyone_left_on_board() -> void:
 
 	assert_bool(_cabin.kick(kicked)).is_true()
 
-	assert_float(staying.happiness).is_equal(START + Cabin.KICK_SHOCK)
+	assert_float(staying.happiness).is_equal(START)
 	assert_float(kicked.happiness).is_equal(START)
-	# The scare stays with them as the bus leaves.
-	_cabin.docked = false
-	assert_float(staying.happiness).is_equal(START + Cabin.KICK_SHOCK)
 
 
 func test_the_player_kicks_nobody_off_without_an_airlock() -> void:
@@ -121,7 +118,7 @@ func test_the_player_never_kicks_the_boss_off() -> void:
 	assert_array(_cabin.get_passengers()).contains([boss])
 
 
-func test_making_room_needs_no_airlock_and_scares_nobody() -> void:
+func test_making_room_needs_no_airlock() -> void:
 	var kicked := _passenger(_away)
 	var staying := _passenger(_away)
 	_cabin.board(kicked)
@@ -130,7 +127,7 @@ func test_making_room_needs_no_airlock_and_scares_nobody() -> void:
 	assert_bool(_cabin.kick(kicked, true)).is_true()
 
 	assert_array(_cabin.get_passengers()).not_contains([kicked])
-	assert_float(staying.happiness).is_equal(START)
+	assert_array(_cabin.get_passengers()).contains([staying])
 
 
 func test_following_other_stats_stops_following_the_first() -> void:
@@ -365,6 +362,47 @@ func test_a_hold_ends_with_the_request_it_served() -> void:
 	passenger.request = passenger.type.needs[0]
 	_run(1.0)
 	assert_float(passenger.serving).is_equal(0.0)
+
+
+func test_a_served_request_tells_who_served_it_and_how_long_it_waited() -> void:
+	var served: Array[Array] = []
+	_cabin.request_served.connect(
+		func(_p: Passenger, server: RequestServing.Server, waited: float) -> void:
+			served.append([server, waited])
+	)
+	var passenger := _passenger(_away, 0.1)
+	_cabin.board(passenger)
+	_cabin.docked = false
+	_cabin._process(0.2)
+	_cabin._process(2.0)
+	_cabin.hold_serve(passenger, true)
+	_run(Cabin.HAND_SECONDS + 0.1)
+
+	assert_array(served).has_size(1)
+	assert_int(served[0][0]).is_equal(RequestServing.Server.PLAYER)
+	assert_float(served[0][1]).is_greater(2.0)
+
+	passenger.request = passenger.type.needs[0]
+	_cabin.docked = true
+	_run(RequestServing.STATION_SECONDS + 0.1)
+	assert_array(served).has_size(2)
+	assert_int(served[1][0]).is_equal(RequestServing.Server.STATION)
+
+
+func test_a_passenger_kicked_with_a_request_open_left_it_open() -> void:
+	_cabin.follow(_airlock_stats())
+	var left: Array[Passenger] = []
+	_cabin.request_left_open.connect(func(p: Passenger) -> void: left.append(p))
+	var passenger := _passenger(_away, 0.1)
+	_cabin.board(passenger)
+	_cabin.docked = false
+	_cabin._process(0.2)
+	_cabin._process(1.0)
+	assert_object(passenger.request).is_not_null()
+
+	_cabin.kick(passenger)
+
+	assert_array(left).contains_exactly([passenger])
 
 
 func test_amenities_follow_the_bus_s_traits() -> void:

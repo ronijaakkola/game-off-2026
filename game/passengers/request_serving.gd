@@ -7,6 +7,9 @@ extends RefCounted
 ## amenity to have room shows it. A hold ends with the request it served, so the next one
 ## never starts filling by itself.
 
+## Who serves a request: the player's hand, an amenity on the bus, or the station.
+enum Server { NONE = 0, PLAYER = 1, AMENITY = 2, STATION = 3 }
+
 ## Seconds the station takes to serve a request while the bus is docked, and the card's
 ## line meanwhile, with [code]%s[/code] for the need's [member Need.item].
 const STATION_SECONDS := 1.2
@@ -36,7 +39,8 @@ func forget(passenger: Passenger) -> void:
 ## Feeds [param passenger]'s open request for [param delta] seconds: from the station while
 ## [param at_station], else from one of [param amenities], and by [param hand_rate] of a
 ## request a second while the player holds it. Served food lasts [param portion] times the
-## need's time.
+## need's time. Returns who fed it: the station before the player's hand, and that before
+## an amenity, where more than one did.
 func serve(
 	passenger: Passenger,
 	delta: float,
@@ -44,7 +48,7 @@ func serve(
 	amenities: Array[Amenity],
 	hand_rate: float,
 	portion: float,
-) -> void:
+) -> Server:
 	var request := passenger.request
 	var amenity: Amenity = _served_by.get(passenger)
 	if not request or amenity not in amenities:
@@ -52,7 +56,7 @@ func serve(
 		amenity = null
 	if not request:
 		_hands.erase(passenger)
-		return
+		return Server.NONE
 	var waiting_for: Amenity = null
 	if at_station:
 		_served_by.erase(passenger)
@@ -76,12 +80,16 @@ func serve(
 		passenger.show_request(waiting_for.waiting_line)
 	else:
 		passenger.show_request("")
+	var server := Server.STATION if at_station else Server.AMENITY if amenity else Server.NONE
 	if _hands.has(passenger):
 		rate += hand_rate
+		if not at_station:
+			server = Server.PLAYER
 	if rate > 0.0:
 		passenger.feed(rate * delta, portion)
 	if not passenger.request:
 		forget(passenger)
+	return server
 
 
 # How many requests [param amenity] serves now.

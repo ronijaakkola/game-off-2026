@@ -9,6 +9,9 @@ extends Control
 ## the studio is full it waits for the next free slot. Without a studio or a caller the
 ## square stays empty.
 
+## How round the photo's corners are, in pixels.
+@export var corner_radius := 8
+
 ## Where the portrait is rendered. Set it before the photo enters the tree.
 var studio: PortraitStudio
 
@@ -17,6 +20,10 @@ var _known := true
 
 
 func _ready() -> void:
+	for panel: Panel in [%Mask, %Border]:
+		var style := panel.get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat
+		style.set_corner_radius_all(corner_radius)
+		panel.add_theme_stylebox_override(&"panel", style)
 	_show()
 
 

@@ -48,8 +48,8 @@ func test_a_save_in_the_layout_now_keys_upgrades_where_they_sit() -> void:
 
 
 func test_a_save_in_the_second_layout_finds_the_upgrades_that_moved_trees() -> void:
-	# Slingshot, Warp gate, Express service and Research grant where the second layout had them.
-	var keys := ["blue_tree/4/3", "blue_tree/5/2", "green_tree/4/4", "green_tree/5/2"]
+	# Slingshot, Warp gate and Express service where the second layout had them.
+	var keys := ["blue_tree/4/3", "blue_tree/5/2", "green_tree/4/4"]
 	SaveGame.write({"research": keys, "research_layout": 2})
 	SaveGame.continue_saved()
 
@@ -59,16 +59,15 @@ func test_a_save_in_the_second_layout_finds_the_upgrades_that_moved_trees() -> v
 	var lab := runner.find_child("ResearchLab") as ResearchLab
 	var research := lab.get_research()
 	var moved: Array[Upgrade] = [
-		_upgrade_at(lab, "Performance", 4, 0),
+		_upgrade_at(lab, "Performance", 5, 2),
 		_upgrade_at(lab, "Planets", 5, 2),
 		_upgrade_at(lab, "Comfort", 4, 0),
-		_upgrade_at(lab, "Planets", 4, 4),
 	]
 	var titles: Array[String] = []
 	for upgrade: Upgrade in moved:
 		titles.append(upgrade.title)
 		assert_bool(research.is_researched(upgrade)).is_true()
-	assert_array(titles).is_equal(["Slingshot", "Warp gate", "Express service", "Research grant"])
+	assert_array(titles).is_equal(["Slingshot", "Warp gate", "Express service"])
 
 
 func test_a_save_in_the_third_layout_moves_slingshot_and_drops_asteroid_shielding() -> void:
@@ -81,12 +80,64 @@ func test_a_save_in_the_third_layout_moves_slingshot_and_drops_asteroid_shieldin
 
 	var lab := runner.find_child("ResearchLab") as ResearchLab
 	var research := lab.get_research()
-	var slingshot := _upgrade_at(lab, "Performance", 4, 0)
-	var surfing := _upgrade_at(lab, "Performance", 5, 2)
+	var slingshot := _upgrade_at(lab, "Performance", 5, 2)
+	var surfing := _upgrade_at(lab, "Performance", 4, 0)
 	assert_str(slingshot.title).is_equal("Slingshot")
 	assert_bool(research.is_researched(slingshot)).is_true()
 	assert_str(surfing.title).is_equal("Asteroid surfing")
 	assert_bool(research.is_researched(surfing)).is_false()
+
+
+func test_a_save_in_the_fifth_layout_swaps_the_performance_tree_s_moved_upgrades() -> void:
+	# Efficient burn and Slingshot where the fifth layout had them.
+	SaveGame.write({"research": ["blue_tree/3/1", "blue_tree/4/0"], "research_layout": 5})
+	SaveGame.continue_saved()
+
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+
+	var lab := runner.find_child("ResearchLab") as ResearchLab
+	var research := lab.get_research()
+	var researched: Array[String] = []
+	var left: Array[String] = []
+	for place: Vector2i in [Vector2i(3, 4), Vector2i(5, 2)]:
+		var upgrade := _upgrade_at(lab, "Performance", place.x, place.y)
+		researched.append(upgrade.title)
+		assert_bool(research.is_researched(upgrade)).is_true()
+	for place: Vector2i in [Vector2i(3, 1), Vector2i(4, 0)]:
+		var upgrade := _upgrade_at(lab, "Performance", place.x, place.y)
+		left.append(upgrade.title)
+		assert_bool(research.is_researched(upgrade)).is_false()
+	assert_array(researched).is_equal(["Efficient burn", "Slingshot"])
+	assert_array(left).is_equal(["Reserve tank", "Asteroid surfing"])
+
+
+func test_a_save_in_the_sixth_layout_finds_the_upgrades_that_moved() -> void:
+	# Honk, the Remote terminal and the Pneumatic galley where the sixth layout had them.
+	var keys := ["green_tree/2/0", "green_tree/4/2", "orange_tree/1/3"]
+	SaveGame.write({"research": keys, "research_layout": 6})
+	SaveGame.continue_saved()
+
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+
+	var lab := runner.find_child("ResearchLab") as ResearchLab
+	var research := lab.get_research()
+	var researched: Array[String] = []
+	var left: Array[String] = []
+	var moved: Array[Upgrade] = [
+		_upgrade_at(lab, "Planets", 3, 0),
+		_upgrade_at(lab, "Planets", 4, 4),
+		_upgrade_at(lab, "Comfort", 1, 4),
+	]
+	for upgrade: Upgrade in moved:
+		researched.append(upgrade.title)
+		assert_bool(research.is_researched(upgrade)).is_true()
+	for upgrade: Upgrade in [_upgrade_at(lab, "Planets", 2, 0), _upgrade_at(lab, "Planets", 4, 2)]:
+		left.append(upgrade.title)
+		assert_bool(research.is_researched(upgrade)).is_false()
+	assert_array(researched).is_equal(["Honk", "Remote terminal", "Pneumatic galley"])
+	assert_array(left).is_equal(["Passenger happiness survey", "Loyalty program"])
 
 
 func test_a_save_in_the_fourth_layout_moves_the_comfort_tree_s_left_edge() -> void:

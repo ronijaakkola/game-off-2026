@@ -1,0 +1,85 @@
+[gd_scene format=3 uid="uid://dajpi3bsk4mm0"]
+
+[ext_resource type="Script" uid="uid://ucb1qb3vmnpy" path="res://ui/main_menu/galactic_transmission.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://67yr7b2dkwjh" path="res://ui/theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://b7u1d0i8615hw" path="res://ui/icons/satellite_dish.svg" id="3_dish"]
+
+[node name="GalacticTransmission" type="VBoxContainer" unique_id=937098803]
+custom_minimum_size = Vector2(300, 0)
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Lines" type="VBoxContainer" parent="." unique_id=851288061]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Header" type="HBoxContainer" parent="Lines" unique_id=948168368]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Lines/Header" unique_id=2081109389]
+modulate = Color(0.957, 0.945, 1, 0.651)
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_dish")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Lines/Header" unique_id=2077755197]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DimLabel"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_shadow_color = Color(0.0902, 0.0745, 0.2078, 0.9)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 1
+theme_override_constants/shadow_outline_size = 4
+text = "Galactic transmission"
+
+[node name="Date" type="Label" parent="Lines/Header" unique_id=482903412]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_shadow_color = Color(0.0902, 0.0745, 0.2078, 0.9)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 1
+theme_override_constants/shadow_outline_size = 4
+
+[node name="Hairline" type="ColorRect" parent="Lines" unique_id=743353625]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0.2)
+
+[node name="Title" type="Label" parent="Lines" unique_id=878596261]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GuideTitleLabel"
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_shadow_color = Color(0.0902, 0.0745, 0.2078, 0.9)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 1
+theme_override_constants/shadow_outline_size = 4
+text_overrun_behavior = 3
+
+[node name="Message" type="Label" parent="Lines" unique_id=702018779]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DescriptionLabel"
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.957, 0.945, 1, 0.85)
+theme_override_colors/font_shadow_color = Color(0.0902, 0.0745, 0.2078, 0.9)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 1
+theme_override_constants/shadow_outline_size = 4
+autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 4

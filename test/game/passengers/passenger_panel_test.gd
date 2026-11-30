@@ -208,7 +208,7 @@ func test_resting_on_the_kick_button_says_what_a_kick_costs() -> void:
 	var tooltip := kick.find_children("*", "Tooltip", false, false)[0] as Tooltip
 	assert_bool(tooltip.visible).is_true()
 	assert_str(tooltip.title).is_equal("Kick off the bus")
-	assert_str(tooltip.sentence).contains("loses happiness")
+	assert_str(tooltip.sentence).contains("pay nothing")
 
 
 func test_clicking_the_kick_button_kicks_the_passenger_off() -> void:

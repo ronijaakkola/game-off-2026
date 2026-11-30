@@ -65,7 +65,7 @@ The player's run in the game itself, kept so it can be continued from the main m
 _Avoid_: settings, save file (ambiguous)
 
 **Online**:
-The core system for the game's online services (analytics events, stats, play sessions and leaderboards) through Talo. It is on only in web builds with an access key. Named `Online` in code.
+The core system for the game's online services (analytics events, stats, play sessions and leaderboards) through Talo. It is on only in release web builds with an access key. Named `Online` in code.
 _Avoid_: backend, network manager, Talo (the service, not our code)
 
 **Tracking**:
@@ -224,6 +224,10 @@ _Avoid_: game over, strike, warning alone (a notice kind)
 **Transmission**:
 A call that pauses the game: someone, a passenger, the player's boss or the **mechanic**, talks from a screen in a modal, and the player answers with a button. A **message** only says something; a quest transmission asks the player to take on a quest, shows its reward, and is accepted or declined. `Transmission`, shown by the `TransmissionPanel`, in code.
 _Avoid_: dialog, popup, call screen
+
+**Galactic transmission**:
+The team's one short update to the players, shown in the main menu's bottom right corner: a title, when it was posted and a sentence or two, written in Talo's live config. Not a **transmission**: nobody calls, and the game isn't running. `GalacticTransmission` in code.
+_Avoid_: news, announcement, message of the day
 
 **Research point**:
 What delivering a passenger earns, one per delivery whatever their race or rating, spent on upgrades in any research tree. One kind: points aren't kept apart by race. `Ledger.earn_research()` in code.
