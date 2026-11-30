@@ -4,8 +4,9 @@ extends GdUnitTestSuite
 ## camera's card after it waits for the player to both pan and zoom the camera. Through the
 ## call, the menu button still opens the pause menu. Skipping the tutorial puts back every
 ## rule it changed and fills the tank, and the next new run starts without it. On the way
-## home a capsule of credits waits still on the spot, and the fare and it, less filling up at
-## the Moon, make the credits a run starts with, as it does after a skip or without it.
+## home a capsule of credits appears on the spot and waits still there, and the fare and
+## it, less filling up at the Moon, make the credits a run starts with, as it does after a
+## skip or without it.
 
 const SCENE := "res://game/solar_system/solar_system.tscn"
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
@@ -153,7 +154,9 @@ func test_on_the_way_home_a_capsule_on_the_spot_pays_the_rest_of_the_tutorials_c
 	var ledger := (runner.scene() as SolarSystem).get_ledger()
 	var before := ledger.credits
 
-	var way_home := WayHome.new(tutorial, TutorialRules.new(tutorial))
+	var rules := TutorialRules.new(tutorial)
+	var way_home := WayHome.new(tutorial, rules)
+	way_home.drop_capsule()
 	await runner.simulate_frames(30)
 	assert_int(capsules.get_capsules().size()).is_equal(1)
 	var capsule := capsules.get_capsules()[0]
@@ -161,6 +164,7 @@ func test_on_the_way_home_a_capsule_on_the_spot_pays_the_rest_of_the_tutorials_c
 		way_home.get_spot(), Vector3.ONE * 0.01
 	)
 	var bus := tutorial.bus
+	rules.freeze_bus(false)
 	bus.fly_in(RouteStop.at_point(way_home.get_spot()), bus.max_speed)
 	await assert_func(self, "_is_holding", [bus]).wait_until(20000).is_true()
 	await runner.simulate_frames(2)
@@ -200,7 +204,7 @@ func test_skipping_takes_away_the_capsule_on_the_way_home() -> void:
 	var runner := scene_runner(SCENE)
 	await runner.simulate_frames(2)
 	var tutorial := runner.find_child("Tutorial") as Tutorial
-	WayHome.new(tutorial, TutorialRules.new(tutorial))
+	WayHome.new(tutorial, TutorialRules.new(tutorial)).drop_capsule()
 
 	tutorial.skip()
 
