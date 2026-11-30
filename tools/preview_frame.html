@@ -53,6 +53,12 @@
 </main>
 <script>
 	const game = document.getElementById("game");
+	// The game reads its own page's address, so what follows this page's "?" goes on to
+	// it: ?online turns Online on in a preview build (docs/online.md).
+	if (location.search) {
+		game.src = "game/index.html" + location.search;
+		document.querySelector("nav a").href = game.src;
+	}
 	document.getElementById("fullscreen").addEventListener("click", async () => {
 		await game.requestFullscreen();
 		// Keys go to the game, not to this button.
