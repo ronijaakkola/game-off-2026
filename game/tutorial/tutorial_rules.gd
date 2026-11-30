@@ -10,7 +10,8 @@ extends RefCounted
 ## what it does in the game, a trip between home and the destination burns half the tank
 ## ([method set_trip_burn]) and the way home whatever share [WayHome] asks for
 ## ([method set_burn]), and the passenger pays [constant FARE] ([method hold_fare]). Home
-## again, the pump fills the tank by itself, for free ([method fill_up]). Once it is over,
+## again, the pump fills the tank by itself, for free ([method fill_up]). The way home can
+## hold the bus still in flight ([method freeze_bus]). Once it is over, the bus moves,
 ## the pump is back to normal, no capsule it put out is left adrift, and the lab badges and
 ## the Research button stay hidden until the mechanic opens research ([MechanicCall]).
 
@@ -72,6 +73,7 @@ func lift() -> void:
 	t.bus.get_fuel_tank().fill()
 	t.capsules.clear()
 	t.fuel_pump.free_fill = false
+	freeze_bus(false)
 
 
 ## Has the pump fill the tank by itself, fast and for free, so the gauge rises to the full
@@ -93,6 +95,12 @@ func set_trip_burn(goal: Planet) -> void:
 ## course set there leaves at once; off, it stays warm as long as it does in the game.
 func hold_warm(on: bool) -> void:
 	_tutorial.bus.warm_time = INF if on else _warm_time
+
+
+## Holds the bus still where it is, its sound with it, while [param on]; the rest of the
+## game runs, so the guide card, the camera and a right click on the map still work.
+func freeze_bus(on: bool) -> void:
+	_tutorial.bus.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
 
 
 ## Burns fuel so that [param distance] takes [param share] of the tank.

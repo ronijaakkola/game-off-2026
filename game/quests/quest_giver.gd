@@ -6,26 +6,29 @@ extends Node
 ## ask for whatever [QuestPicks] says suits them. Of those who can call, a returning
 ## passenger is likelier to be the one. One call or quest at a time: nobody calls while a
 ## quest is under way, and the wait until the next call starts only once it has ended. A
-## VIP's tour ([VipCalls]) is tracked apart from that one, so a passenger's quest and a tour
-## can be under way at once.
+## VIP's tour ([VipCalls]) and the castaway's quest are each tracked apart from that one, so
+## a passenger's quest, a tour and the castaway's can be under way at once.
 ## A passenger picked up from a capsule adrift has the transmission of their quest
 ## ([method QuestPicks.for_castaway]), a [HopQuest], [WindowHopQuest] or [BumpQuest], open
 ## by itself, with no notice, [constant RESCUE_SECONDS] after ([method rescue]). They board
-## only when the player accepts; declined, they stay adrift, at no cost.
+## only when the player accepts; declined, they stay adrift, at no cost. Their call leaves
+## the wait for the next passenger's as it is.
 ## Accepting makes the quest's change, tracks its goal in [member quests] and flags the
 ## passenger. A completed quest pays its reward and lifts the passenger by
 ## [member done_happiness] for the rest of their ride; a failed one costs the passenger
 ## [constant FAIL_SHOCK] if they still ride, so nothing more when a kick failed it.
-## Declining costs them [constant DECLINE_SHOCK], in the transmission or with the call
-## notice's decline button, and so does a call left unanswered until the bus reaches a
-## planet. A call ends unanswered, at no cost, when its caller leaves the
-## bus.
+## [QuestEnding] shows how it ended. Declining costs them [constant DECLINE_SHOCK], in the
+## transmission or with the call notice's decline button, and so does a call left
+## unanswered until the bus reaches a planet. A call ends unanswered, at no cost, when its
+## caller leaves the bus.
 ## A finished quest stays among [method get_quests] for [constant SHOWN_SECONDS], so its
 ## row shows how it ended. Quests that end as the bus jumps to the next star system, leaving
 ## whoever is on board behind ([method leave_all_behind]), end quietly and show no more.
 
 ## A quest was taken on, or the one under way ended.
 signal changed
+## A passenger's call started ringing.
+signal call_rang
 ## [param quest] was taken on.
 signal quest_added(quest: Quest)
 ## The player answered a passenger's call, and their quest's transmission opened.
@@ -69,13 +72,6 @@ const FAIL_SHOCK := -15.0
 const RETURNING_WEIGHT := 3.0
 ## Seconds a finished quest stays among the quests.
 const SHOWN_SECONDS := 8.0
-## Seconds the notice of how a quest ended shows.
-const NOTICE_SECONDS := 4.0
-## What the quick text over the bus says when a quest ends.
-const COMPLETED_TEXT := "Quest completed!"
-const COMPLETED_ICON := preload("res://shared/icons/circle_check.svg")
-const FAILED_TEXT := "Quest failed!"
-const FAILED_ICON := preload("res://shared/icons/circle_x.svg")
 
 ## Whether anyone calls. A quest under way carries on either way. Another call can also
 ## hold calls off while it rings ([method hold]).
@@ -125,11 +121,12 @@ var _flight_seconds := 0.0
 # The call ringing, and who calls.
 var _call: Notice
 var _caller: Passenger
-# The quest on offer in the transmission panel, the one under way, and a VIP's tour under
-# way.
+# The quest on offer in the transmission panel, the one under way, a VIP's tour under way,
+# and the castaway's.
 var _offer: Quest
 var _quest: Quest
 var _tour: VipTourQuest
+var _castaway: RescueQuest
 # Who was picked up from a capsule and has yet to call, and the seconds until they do.
 var _rescued: Passenger
 var _rescue_wait := 0.0
@@ -164,11 +161,11 @@ func _process(delta: float) -> void:
 	if _offer:
 		_watch_offer()
 		return
-	if _quest or not _is_on():
+	if not _is_on():
 		return
 	if _rescued:
 		_call_rescued(delta)
-	else:
+	elif not _quest:
 		_wait_for_call(delta)
 
 
@@ -213,10 +210,11 @@ func is_calling() -> bool:
 	return _call != null or _rescued != null
 
 
-## Whether a passenger picked up from a capsule now could call at once: with calls on and
-## no call, offer, quest or transmission in the way. A VIP's tour isn't in the way.
+## Whether a passenger picked up from a capsule now could call at once: with calls on, no
+## call, offer or transmission in the way, and no castaway's quest under way. Another
+## quest under way isn't in the way.
 func can_rescue() -> bool:
-	return is_line_free() and _quest == null
+	return is_line_free() and _castaway == null
 
 
 ## Whether nobody is on the line: calls are on, and no call, offer or transmission is in
@@ -248,11 +246,16 @@ func get_tour() -> VipTourQuest:
 	return _tour
 
 
+## The castaway's quest under way, or null.
+func get_castaway_quest() -> RescueQuest:
+	return _castaway
+
+
 ## The quests under way, if any, after those just finished, oldest first.
 func get_quests() -> Array[Quest]:
 	var shown: Array[Quest] = []
 	shown.assign(_shown.keys())
-	for quest: Quest in [_quest, _tour]:
+	for quest: Quest in [_quest, _tour, _castaway]:
 		if quest:
 			shown.append(quest)
 	return shown
@@ -275,37 +278,30 @@ func rescue(passenger: Passenger) -> void:
 	_rescue_wait = RESCUE_SECONDS
 
 
-## The quests under way, for a save game, each with its passenger as their place among
-## [param on_board]. Empty with none.
+## The quests under way, for a save game ([method QuestKinds.save_all]). Empty with none.
 func to_save(on_board: Array[Passenger]) -> Array[Dictionary]:
-	var saved: Array[Dictionary] = []
-	for quest: Quest in [_quest, _tour]:
-		if quest and quest.passenger in on_board:
-			var one := quest.to_save()
-			one["passenger"] = on_board.find(quest.passenger)
-			saved.append(one)
-	return saved
+	var under_way: Array[Quest] = []
+	for quest: Quest in [_quest, _tour, _castaway]:
+		if quest:
+			under_way.append(quest)
+	return QuestKinds.save_all(under_way, on_board)
 
 
-## Puts back the quests [method to_save] gave, each about the passenger at its place among
-## [param on_board], with its planet found by name in [param planets].
+## Puts back the quests [method to_save] gave ([method QuestKinds.restore_all]).
 func load_save(
 	saved: Array, on_board: Array[Passenger], planets: Dictionary[String, Planet]
 ) -> void:
-	for one: Dictionary in saved:
-		var index := int(one.get("passenger", -1))
-		if index < 0 or index >= on_board.size():
-			continue
-		var quest := QuestKinds.make(str(one.get("kind", "")))
-		if quest and quest.restore(one, on_board[index], planets):
-			take_on(quest)
+	for quest: Quest in QuestKinds.restore_all(saved, on_board, planets):
+		take_on(quest)
 
 
-## Makes [param quest], whose goal is built, a quest under way, a VIP's tour apart from the
-## rest: tracks its goal and flags its passenger.
+## Makes [param quest], whose goal is built, a quest under way, a VIP's tour and the
+## castaway's apart from the rest: tracks its goal and flags its passenger.
 func take_on(quest: Quest) -> void:
 	if quest is VipTourQuest:
 		_tour = quest
+	elif quest is RescueQuest:
+		_castaway = quest
 	else:
 		_quest = quest
 	quest.passenger.quest_line = quest.goal.get_text()
@@ -330,7 +326,8 @@ func _pick_caller() -> Passenger:
 	var weights := PackedFloat32Array()
 	for passenger: Passenger in cabin.get_passengers():
 		var touring := _tour and passenger == _tour.passenger
-		var riding_along := BossPassenger.is_boss(passenger)
+		var adrift := _castaway and passenger == _castaway.passenger
+		var riding_along := BossPassenger.is_boss(passenger) or adrift
 		if passenger.asleep or touring or riding_along or _is_arriving(passenger):
 			continue
 		if _plan(passenger):
@@ -400,6 +397,7 @@ func _ring() -> void:
 	_call = notices.announce_transmission(Transmission.from_passenger(_caller), true, true)
 	_call.action_pressed.connect(_on_call_answered)
 	_call.declined.connect(_on_call_declined)
+	call_rang.emit()
 
 
 # The passenger picked up from a capsule calls once their wait is over, outside a stop.
@@ -449,20 +447,23 @@ func _watch_offer() -> void:
 		return
 	if transmission_panel.answered.is_connected(_on_answered):
 		transmission_panel.answered.disconnect(_on_answered)
-	if _offer is RescueQuest:
+	var rescue := _offer is RescueQuest
+	if rescue:
 		rescue_answered.emit(_offer.passenger, false)
 	_offer = null
-	_rest()
+	_caller = null
+	if not rescue:
+		_rest()
 
 
 func _on_answered(accepted: bool) -> void:
 	var quest := _offer
 	_offer = null
 	if quest is RescueQuest:
+		_caller = null
 		accepted = accepted and cabin.board(quest.passenger)
 		rescue_answered.emit(quest.passenger, accepted)
 		if not accepted:
-			_rest()
 			return
 	if not quest or quest.passenger not in cabin.get_passengers():
 		_rest()
@@ -480,20 +481,14 @@ func _on_goal_completed(goal: Goal) -> void:
 	var quest := _under_way(goal)
 	if not quest:
 		return
-	if _ledger:
-		if quest.reward_credits > 0:
-			_ledger.earn(quest.reward_credits)
-		if quest.reward_research > 0:
-			_ledger.earn_research(quest.reward_research)
+	QuestEnding.pay(quest, _ledger)
 	# A quest done at a stop, as its passenger gets off, goes in with the fares once all
 	# are off; one done anywhere else, as a hop in open space, has no stop to take it in.
 	if research_lab and not cabin.is_stopping():
 		research_lab.commit()
 	if quest.passenger in cabin.get_passengers():
 		quest.passenger.admire(done_happiness, true)
-	notices.push("Quest done: %s" % goal.get_text(), Notice.Kind.INFO, false, NOTICE_SECONDS)
-	if quick_text:
-		quick_text.show_text(COMPLETED_TEXT, COMPLETED_ICON, BusQuickText.Kind.GAIN)
+	QuestEnding.show_done(goal, notices, quick_text)
 	_finish(quest)
 
 
@@ -504,17 +499,13 @@ func _on_goal_failed(goal: Goal) -> void:
 	if quest.passenger in cabin.get_passengers():
 		quest.passenger.shock(FAIL_SHOCK, HappinessCause.Type.QUEST_FAILED)
 	if not _quiet:
-		notices.push(
-			"Quest failed: %s" % goal.get_text(), Notice.Kind.WARNING, false, NOTICE_SECONDS
-		)
-		if quick_text:
-			quick_text.show_text(FAILED_TEXT, FAILED_ICON, BusQuickText.Kind.LOSS)
+		QuestEnding.show_failed(goal, notices, quick_text)
 	_finish(quest)
 
 
 # The quest under way whose goal is [param goal], or null.
 func _under_way(goal: Goal) -> Quest:
-	for quest: Quest in [_quest, _tour]:
+	for quest: Quest in [_quest, _tour, _castaway]:
 		if quest and quest.goal == goal:
 			return quest
 	return null
@@ -527,12 +518,15 @@ func _unshow(quest: Quest) -> void:
 	quest_removed.emit(quest)
 
 
-# A tour ending leaves the wait for the next passenger's call as it is.
+# A tour or the castaway's quest ending leaves the wait for the next passenger's call as
+# it is.
 func _finish(quest: Quest) -> void:
 	quest.passenger.quest_line = ""
 	_shown[quest] = SHOWN_SECONDS
 	if quest == _tour:
 		_tour = null
+	elif quest == _castaway:
+		_castaway = null
 	else:
 		_quest = null
 		_rest()

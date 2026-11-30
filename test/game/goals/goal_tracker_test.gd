@@ -2,7 +2,10 @@ extends GdUnitTestSuite
 ## The goals the tracker follows, told what happens in a real Cabin and Ledger: deliveries
 ## count toward a milestone, a quest completes on its passenger's delivery and fails on
 ## their kick, a standing rating goal follows the ledger, an on-time milestone skips the
-## late, and an earning goal counts credits that come in, whatever is spent.
+## late, an earning goal counts credits that come in, whatever is spent, and a milestone's
+## text names its type in lower case.
+
+const BUSINESS := preload("res://game/passengers/types/business.tres")
 
 var _tracker: GoalTracker
 var _cabin: Cabin
@@ -190,11 +193,20 @@ func test_an_on_time_milestone_skips_passengers_who_were_late() -> void:
 	await _deliver(late)
 
 	assert_bool(goal.is_met()).is_false()
-	assert_str(goal.get_text()).is_equal("Deliver 1 VIP passengers on time")
+	assert_str(goal.get_text()).is_equal("Deliver 1 VIP passenger on time")
 
 	await _deliver(_passenger(Vip.TYPE))
 
 	assert_bool(goal.is_met()).is_true()
+
+
+func test_a_milestone_names_its_type_in_lower_case_and_says_any_without_one() -> void:
+	var everyone := DeliveryCountGoal.new(15)
+	everyone.any = true
+	var business := DeliveryCountGoal.new(10, BUSINESS)
+
+	assert_str(everyone.get_text()).is_equal("Deliver any 15 passengers")
+	assert_str(business.get_text()).is_equal("Deliver 10 business passengers")
 
 
 func test_an_earning_goal_counts_credits_earned_and_ignores_spending() -> void:

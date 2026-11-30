@@ -32,6 +32,9 @@ const FILL_DELAY := 0.18
 const PICTURE_SECONDS := 1.2
 const MAIN_MENU_ICON := preload("res://ui/icons/house.svg")
 const CHOICES_HEADING := "What other players chose"
+## The fewest players who must have made the last choice, this one among them, for the
+## shares to show.
+const MIN_VOTES := 3
 ## The choices' heading, where the stats leave the plates without numbers.
 const STATS_HEADINGS: Dictionary[Stats, String] = {
 	Stats.TOO_FEW: "You're one of the first to get this far",
@@ -61,12 +64,13 @@ const EPILOGUES: Dictionary[Campaign.Ending, String] = {
 	),
 }
 
-## Where the stats stand as the screen opens; [method show_stats] changes it later. A
-## stand-in until the stats are wired.
-@export var stats := Stats.SHARED
-## The share of players who killed The Boss, from 0 to 1, while [member stats] is SHARED. A
-## stand-in until the stats are wired.
-@export var killed_share := 0.62
+## Whether the screen asks how many players made each choice ([EndingVotes]) as it opens.
+## A preview turns it off to show numbers of its own.
+@export var asks_online := true
+## Where the stats stand as the screen opens; [method show_stats] changes it later.
+@export var stats := Stats.WAITING
+## The share of players who killed The Boss, from 0 to 1, while [member stats] is SHARED.
+@export var killed_share := 0.0
 
 # The ending shown: the one the record keeps, or with none, as a scene run on its own has,
 # The Boss killed.
@@ -97,6 +101,8 @@ func _ready() -> void:
 			row.modulate.a = 0.0
 	(%ContinueButton as Control).hide()
 	_open()
+	if asks_online:
+		_ask_votes()
 
 
 # Once the scene change has lifted its own black, the picture comes out of this screen's,
@@ -122,6 +128,21 @@ func show_stats(state: Stats, share := 0.0) -> void:
 	if _step == Step.ENDING:
 		for plate: ChoicePlate in [%Kill, %Save]:
 			plate.fill(0.0)
+
+
+# Asks how many players made each choice, the player's own counted at the choice, and shows
+# their shares. The answer may come after the screen has gone.
+func _ask_votes() -> void:
+	var votes := await EndingVotes.count()
+	if not is_inside_tree():
+		return
+	var total := votes.x + votes.y
+	if votes.x < 0:
+		show_stats(Stats.UNREACHABLE)
+	elif total < MIN_VOTES:
+		show_stats(Stats.TOO_FEW)
+	else:
+		show_stats(Stats.SHARED, float(votes.x) / total)
 
 
 # Both plates show whatever the stats, so the light plate under them never moves.
