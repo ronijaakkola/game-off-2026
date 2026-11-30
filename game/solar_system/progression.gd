@@ -247,7 +247,10 @@ func _add_goals() -> void:
 		deliveries = star_map.get_furthest().deliveries
 		rating = star_map.get_furthest().rating
 	if deliveries > 0:
-		goals.add(DeliveryCountGoal.new(deliveries))
+		var everyone := DeliveryCountGoal.new(deliveries)
+		# Business passengers and VIPs turn up only past the first system.
+		everyone.any = star_map.is_joined() or star_map.get_furthest() != star_map.get_systems()[0]
+		goals.add(everyone)
 	if not star_map.is_joined() and star_map.get_furthest().business_deliveries > 0:
 		var business := star_map.get_furthest().business_deliveries
 		goals.add(DeliveryCountGoal.new(business, waiting.business))

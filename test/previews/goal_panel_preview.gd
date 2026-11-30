@@ -52,6 +52,7 @@ func _ready() -> void:
 func _show_lyra(tracker: GoalTracker) -> void:
 	var business := ($SolarSystem/WaitingPassengers as WaitingPassengers).business
 	var deliveries := DeliveryCountGoal.new(15)
+	deliveries.any = true
 	var business_deliveries := DeliveryCountGoal.new(10, business)
 	tracker.add(deliveries)
 	tracker.add(business_deliveries)

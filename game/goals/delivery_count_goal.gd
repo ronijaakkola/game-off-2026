@@ -10,6 +10,9 @@ var delivered := 0
 var type: PassengerType
 ## Whether only those delivered on time count.
 var on_time := false
+## Whether the text says "any", for a goal without [member type] where other kinds of passenger
+## turn up, so the player can tell it counts them too.
+var any := false
 
 
 func _init(count: int, of_type: PassengerType = null, in_time := false) -> void:
@@ -20,9 +23,7 @@ func _init(count: int, of_type: PassengerType = null, in_time := false) -> void:
 
 func get_text() -> String:
 	var noun := "passenger" if target == 1 else "passengers"
-	# "any" so the player can tell it counts Business passengers and VIPs too, beside a goal
-	# that counts only them.
-	var text := "Deliver any %d %s" % [target, noun]
+	var text := "Deliver %s%d %s" % ["any " if any else "", target, noun]
 	if type:
 		text = "Deliver %d %s %s" % [target, _in_sentence(type.display_name), noun]
 	return text + (" on time" if on_time else "")

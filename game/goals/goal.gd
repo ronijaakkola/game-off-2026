@@ -25,7 +25,7 @@ var state := State.ACTIVE
 var failure := ""
 
 
-## What the player is asked to do, such as "Deliver any 50 passengers".
+## What the player is asked to do, such as "Deliver 50 passengers".
 func get_text() -> String:
 	return ""
 
