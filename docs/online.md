@@ -28,8 +28,7 @@ Once, by a human:
 |---|---|---|
 | Preview build (web, debug template) | Off | None |
 | Preview build opened with `?online` after its address | On | Dev |
-| Release build (web, release template) until launch, with the Web preset's `talo_dev` feature | On | Dev |
-| itch.io build at launch (web, release template, the feature removed) | On | Live |
+| itch.io build (web, release template) | On | Live |
 | Editor (F5, F6) and desktop builds | Off | None |
 | Headless: CI, `check.py`, gdUnit4, agents | Off | None |
 | No `access_key` | Off | None |
@@ -37,11 +36,11 @@ Once, by a human:
 
 Where the table says On, Online still sends nothing until the player agrees (Consent, below).
 
-Only release web builds send anything by themselves, so nobody's local runs or pull request previews reach Talo. A debug web build sends only when its page's address ends in `?online`, for that visit: a pull request's preview at `.../pr-preview/pr-123/?online`, or `check.py export --preview` served locally. Serving a release export locally (`check.py export`) sends as the released build does.
+Only release web builds send anything by themselves, so nobody's local runs or pull request previews reach Talo. A debug web build sends only when its page's address ends in `?online`, for that visit: a pull request's preview at `.../pr-preview/pr-123/?online`, or `check.py export --preview` served locally. Serving a release export locally (`check.py export`) sends as the released build does, live data included: turn developer mode on there first (below).
 
 Dev data is marked in the dashboard and kept apart from live data; dev players stay dev. Talo decides it from the build: a debug build is dev, and so is any build exported with the `talo_dev` feature ([Exporting](https://docs.trytalo.com/1.x/godot/exporting)). A build that sends dev data says "Dev data" in the build label on the main menu and the pause menu.
 
-**Until launch, every build sends dev data:** the Web preset in `export_presets.cfg` has `custom_features="talo_dev"`. For the launch build, set it to `""` in a PR of its own, release the merged commit (`docs/dev-flow.md`, Releasing), and check the build label on itch.io no longer says "Dev data". A browser that played a dev build on the same site stays a dev player after launch, so the team's own browsers stay out of the players' data, and their votes on the last choice may not count for the players: cast those from a fresh browser profile.
+**The itch.io build sends live data:** the Web preset in `export_presets.cfg` has no `talo_dev` feature, and its build label doesn't say "Dev data". To send dev data from release builds again, set its `custom_features` to `"talo_dev"`. A browser that played a dev build on the same site stays a dev player after launch, so the team's own browsers stay out of the players' data, and their votes on the last choice may not count for the players: cast those from a fresh browser profile.
 
 **Developer mode** turns Online off for one browser, in any build: press Ctrl+F2 anywhere in the game. A notice says which way it went, and the build label on the main menu and the pause menu reads "Developer mode, online off". It is kept in `user://online.cfg`, so it holds for that browser on that site (the itch.io page and a preview build are different sites) until Ctrl+F2 again or the site's data is cleared. Turned on, nothing more is sent at once; turned off, Online starts with the next page load. Each of the team turns it on before playing the released game, so their play stays out of the jam's data. Pressed before answering the data consent dialog, it keeps the dialog away too, and nothing is sent.
 
@@ -128,7 +127,7 @@ A request several fed counts for whoever fed it last, the station before the pla
 
 Each ending has a stat, `ending-killed` and `ending-saved` (Setup, step 6), which `EndingVotes` (`core/online/ending_votes.gd`) adds 1 to at the choice, in a request of its own. The stat's max value of 1 makes its global value the number of players who chose that ending; a player who plays again and chooses the other counts in both. The end screen reads both totals once the write is answered and shows each ending's share, from 3 votes in all (`EndScreen.MIN_VOTES`).
 
-A build that sends dev data votes too, as a dev player, so the count can be tried before launch: in a preview build opened with `?online`, the main menu's debug panel (F2) has Fast-forward to ending. Whether Talo keeps dev players' votes out of the total a live build reads is unconfirmed, so reset both stats in the dashboard as the launch build goes up.
+A build that sends dev data votes too, as a dev player, so the count can be tried: in a preview build opened with `?online`, the main menu's debug panel (F2) has Fast-forward to ending. Whether Talo keeps dev players' votes out of the total a live build reads is unconfirmed, so reset both stats in the dashboard after trying it.
 
 ## The galactic transmission
 
