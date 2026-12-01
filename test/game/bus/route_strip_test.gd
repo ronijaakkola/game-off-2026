@@ -1,6 +1,8 @@
 extends GdUnitTestSuite
 ## The route bar's line of stops.
 
+const Pointer := preload("res://test/support/pointer.gd")
+
 var _window_size: Vector2i
 
 
@@ -70,8 +72,7 @@ func test_the_x_on_a_stop_ahead_asks_to_remove_it() -> void:
 	await runner.simulate_frames(1)
 	assert_bool(badge.visible).is_true()
 
-	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-	await runner.await_input_processed()
+	await Pointer.click(runner, badge)
 
 	assert_array(removed).contains_exactly([stops[1]])
 

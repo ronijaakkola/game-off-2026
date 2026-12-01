@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## The credits screen's people: each a portrait of their own, dressed for what they did, and
 ## the playtesters under them.
 
+const Pointer := preload("res://test/support/pointer.gd")
 const PREVIEW := "res://test/previews/creator_portraits_preview.tscn"
 const SCREEN := "res://ui/credits/credits_screen.tscn"
 
@@ -113,9 +114,7 @@ func _team_alphas(runner: GdUnitSceneRunner) -> Array[float]:
 
 
 func _click(runner: GdUnitSceneRunner, control: Control) -> void:
-	runner.set_mouse_position(control.get_global_rect().get_center())
-	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-	await runner.await_input_processed()
+	await Pointer.click(runner, control)
 
 
 func _distinct(heads: Array[PackedScene]) -> int:

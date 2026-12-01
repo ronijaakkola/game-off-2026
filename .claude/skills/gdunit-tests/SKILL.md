@@ -61,15 +61,17 @@ func test_open_pauses() -> void:
 - `runner.scene()` is the root node. `runner.find_child("Name")` finds a node. `runner.get_property("name")`, `runner.set_property("name", value)` and `runner.invoke("method", args...)` reach into the root script.
 - `await runner.simulate_frames(10)` advances frames.
 
-**Mouse input** works headless. Point at a Control's centre and click:
+**Mouse input** works headless. Click a Control with `test/support/pointer.gd`, which points at its centre and fails the test when the pointer there is on another control, as it is over a hidden one, which keeps its last rect:
 
 ```gdscript
+const Pointer := preload("res://test/support/pointer.gd")
+
 var button := runner.find_child("PlayButton") as Button
 await runner.simulate_frames(1)
-runner.set_mouse_position(button.get_global_rect().get_center())
-runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-await runner.await_input_processed()
+await Pointer.click(runner, button)
 ```
+
+`Pointer.press()` holds the button down instead, for a hold-to-act key; let go with `runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)`. `check.py lint` fails on the runner's own `simulate_mouse_button_press()` in a test (`pointer-click`).
 
 - Wait one frame before reading a rect: Containers place their children a frame after entering the tree, so the button still sits at (0, 0) before that.
 - Headless, the window is 64×64, and the `canvas_items` stretch scales every simulated click to match, so clicks miss. A suite that clicks sets the window to the base size in `before()` and restores it in `after()`. `test/ui/main_menu/main_menu_test.gd` shows both.
@@ -100,7 +102,7 @@ A signal emitted **during** the call you make (a click, an `invoke`) has already
 
 ```gdscript
 monitor_signals(runner.scene())
-runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+await Pointer.click(runner, button)
 await assert_signal(runner.scene()).is_emitted("clicked", [1])
 ```
 

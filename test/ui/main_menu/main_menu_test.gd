@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 
+const Pointer := preload("res://test/support/pointer.gd")
 const MENU := "res://ui/main_menu/main_menu.tscn"
 const GAME := "res://game/solar_system/solar_system.tscn"
 const MUSIC := preload("res://ui/audio/bgm1.tres")
@@ -240,9 +241,7 @@ func test_the_menu_leaves_the_endings_song_playing() -> void:
 func _click(runner: GdUnitSceneRunner, control: Control) -> void:
 	# Containers place their children a frame after entering the tree.
 	await runner.simulate_frames(1)
-	runner.set_mouse_position(control.get_global_rect().get_center())
-	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-	await runner.await_input_processed()
+	await Pointer.click(runner, control)
 
 
 # How far the menus' background has panned to its right half, from 0 to 1.

@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 ## A card on a button that is held down shows the hold on it, but while the player holds
 ## the button, and no longer once it has closed.
 
+const Pointer := preload("res://test/support/pointer.gd")
 const SCENE := "res://ui/guide_card/guide_card.tscn"
 
 var _window_size: Vector2i
@@ -37,8 +38,7 @@ func test_got_it_shows_only_when_asked_and_acknowledges() -> void:
 	await runner.simulate_frames(2)
 	assert_bool(got_it.is_visible_in_tree()).is_true()
 	monitor_signals(card)
-	runner.set_mouse_position(got_it.get_global_rect().get_center())
-	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	await Pointer.click(runner, got_it)
 	await assert_signal(card).is_emitted("acknowledged")
 
 

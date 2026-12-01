@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 ## honk near a planet, the one the bus is docked at too, can bring someone new to its line,
 ## once, which the quick text over the bus says.
 
+const Pointer := preload("res://test/support/pointer.gd")
 const SCENE := "res://game/solar_system/solar_system.tscn"
 ## The most frames the bus gets to fly from Ember to within a honk of Terra.
 const FLIGHT_FRAMES := 3000
@@ -43,9 +44,7 @@ func test_the_key_honks_and_a_planet_nearby_answers_once() -> void:
 	_empty(waiting, terra)
 
 	var key := runner.find_child("HonkKey") as BusKey
-	runner.set_mouse_position(key.get_global_rect().get_center())
-	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
-	await runner.await_input_processed()
+	await Pointer.press(runner, key)
 	runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
 	await runner.await_input_processed()
 
