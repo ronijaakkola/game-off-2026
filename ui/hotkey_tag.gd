@@ -34,7 +34,11 @@ const FLASH_SECONDS := 0.3
 ## How far the tag's middle sits from the target's corner, in pixels.
 @export var target_offset := Vector2.ZERO
 
+# The border is a filled box in the border's colour with the fill drawn a pixel inside it,
+# as a bus key's lit edge is: a StyleBox's own 1 px border breaks up into uneven pixels
+# when the tag lands between pixels or the window scales it.
 var _box := StyleBoxFlat.new()
+var _fill := StyleBoxFlat.new()
 var _font := FontVariation.new()
 var _text := ""
 # How lit the tag is by a press, from 1 as it lands down to 0.
@@ -47,11 +51,8 @@ var _flash: Tween
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	_box.set_border_width_all(1)
 	_box.set_corner_radius_all(RADIUS)
-	# A thinner soft edge than a StyleBox's own: on a tag this small the default one
-	# spreads the border into a haze.
-	_box.anti_aliasing_size = 0.5
+	_fill.set_corner_radius_all(RADIUS - 1)
 	_font.base_font = FONT
 	_font.variation_opentype = {
 		TextServerManager.get_primary_interface().name_to_tag("wght"): FONT_WEIGHT
@@ -80,9 +81,10 @@ func flash() -> void:
 
 
 func _draw() -> void:
-	_box.bg_color = COLOR.lerp(Color.WHITE, FLASH_LIGHTEN * _lit)
-	_box.border_color = Color(BORDER_COLOR, lerpf(BORDER_COLOR.a, FLASH_BORDER, _lit))
+	_fill.bg_color = COLOR.lerp(Color.WHITE, FLASH_LIGHTEN * _lit)
+	_box.bg_color = COLOR.lerp(Color.WHITE, lerpf(BORDER_COLOR.a, FLASH_BORDER, _lit))
 	_box.draw(get_canvas_item(), Rect2(Vector2.ZERO, size))
+	_fill.draw(get_canvas_item(), Rect2(Vector2.ONE, size - Vector2.ONE * 2.0))
 	var middle := (_font.get_ascent(FONT_SIZE) - _font.get_descent(FONT_SIZE)) * 0.5
 	var at := Vector2(PAD, size.y * 0.5 + middle)
 	draw_string(_font, at, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT_COLOR)
