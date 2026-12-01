@@ -19,8 +19,9 @@ uniform float rim_power : hint_range(0.5, 8.0) = 2.5;
 uniform float back_wall : hint_range(0.0, 1.0) = 0.45;
 uniform float cloud_scale = 2.6;
 uniform float cloud_speed = 0.12;
-// How much the clouds drift, from 0 (still, as under Reduce motion) to 1.
-uniform float motion : hint_range(0.0, 1.0) = 1.0;
+// Seconds the clouds have drifted for. The shield moves it on, and not the shader's own
+// TIME, so that they hold where they are under Reduce motion.
+uniform float drift_time = 0.0;
 uniform float edge_scale = 5.0;
 // How wide the glowing edge is, as a share of the way from gone to whole.
 uniform float edge_width : hint_range(0.01, 0.5) = 0.12;
@@ -64,7 +65,7 @@ void fragment() {
 	float shown = smoothstep(0.0, 0.03, closed);
 	float edge = shown * (1.0 - smoothstep(0.0, edge_width, closed));
 
-	float drift = TIME * cloud_speed * motion;
+	float drift = drift_time * cloud_speed;
 	float clouds = noise(out_way * cloud_scale + vec3(drift, -drift * 0.6, drift * 0.4));
 	clouds = clouds * 0.6 + noise(out_way * cloud_scale * 2.3 - vec3(drift)) * 0.4;
 

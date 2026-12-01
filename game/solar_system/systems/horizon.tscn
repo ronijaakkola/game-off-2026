@@ -30,8 +30,6 @@ shader_parameter/inner_radius = 0.24
 shader_parameter/brightness = null
 shader_parameter/streaks = null
 shader_parameter/winding = null
-shader_parameter/turn_speed = null
-shader_parameter/motion = null
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lens"]
 shader = ExtResource("6_lens_shader")

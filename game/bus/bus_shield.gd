@@ -65,6 +65,8 @@ var _bubble: MeshInstance3D
 var _look: Tween
 # How far the bubble has closed, or under Reduce motion faded in: 0 gone, 1 whole.
 var _shown := 0.0
+# Seconds the bubble's clouds have drifted for: the time it has shown outside Reduce motion.
+var _drift_time := 0.0
 
 
 func _ready() -> void:
@@ -83,7 +85,7 @@ func _ready() -> void:
 	add_child(_bubble)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _up:
 		var tank := bus.get_fuel_tank()
 		tank.burn_scale = get_burn_scale()
@@ -91,7 +93,9 @@ func _process(_delta: float) -> void:
 			lower()
 	if _bubble.visible and bus:
 		_bubble.global_position = bus.global_position
-		ShaderValues.show(_material, &"motion", 0.0 if Settings.reduce_motion else 1.0)
+		if not Settings.reduce_motion:
+			_drift_time += delta
+			_material.set_shader_parameter(&"drift_time", _drift_time)
 
 
 ## Whether the bus has a shield: Heat shielding is researched.
