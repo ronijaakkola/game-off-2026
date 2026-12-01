@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://b44yubtso85h1" path="res://game/research/upgrade.gd" id="2_upgrade"]
 [ext_resource type="Script" uid="uid://c771vit4e4v6a" path="res://game/bus/stat_modifier.gd" id="3_modifier"]
 [ext_resource type="Texture2D" uid="uid://d0wkrmsprhvk0" path="res://game/research/icons/rocket.svg" id="20_rocket"]
+[ext_resource type="Texture2D" uid="uid://1evdd3xc2jbs" path="res://game/research/icons/rendered/asteroid_surfing_36.png" id="30_asteroid_surfing"]
 [ext_resource type="Texture2D" uid="uid://cagf2taana70b" path="res://game/research/icons/rendered/efficient_burn_36.png" id="30_efficient_burn"]
 [ext_resource type="Texture2D" uid="uid://m438oejdnap5" path="res://game/research/icons/rendered/faster_pumps_36.png" id="30_faster_pumps"]
 [ext_resource type="Texture2D" uid="uid://byyowxcoinwok" path="res://game/research/icons/rendered/fuel_tank_36.png" id="30_fuel_tank"]
@@ -11,9 +12,10 @@
 [ext_resource type="Texture2D" uid="uid://2uveskney62y" path="res://game/research/icons/rendered/pit_crew_36.png" id="30_pit_crew"]
 [ext_resource type="Texture2D" uid="uid://d02x2jum5y3ko" path="res://game/research/icons/rendered/quick_charge_36.png" id="30_quick_charge"]
 [ext_resource type="Texture2D" uid="uid://dcahldgrv2qb0" path="res://game/research/icons/rendered/reserve_tank_36.png" id="30_reserve_tank"]
+[ext_resource type="Texture2D" uid="uid://drtplgklg6otf" path="res://game/research/icons/rendered/slingshot_36.png" id="30_slingshot"]
+[ext_resource type="Texture2D" uid="uid://dymfup065fvb4" path="res://game/research/icons/rendered/solar_fuel_36.png" id="30_solar_fuel"]
 [ext_resource type="Texture2D" uid="uid://biwwigvpyxyfw" path="res://game/research/icons/rendered/speed_36.png" id="30_speed"]
 [ext_resource type="Texture2D" uid="uid://cpcgqfpmhy2v8" path="res://game/research/icons/rendered/warmer_drive_36.png" id="30_warmer_drive"]
-[ext_resource type="Texture2D" uid="uid://cspxodsva0min" path="res://game/research/icons/rendered/placeholder_36.png" id="31_placeholder"]
 [ext_resource type="Resource" uid="uid://3q7ed1toc527" path="res://game/research/trees/speed_1.tres" id="40_speed_1"]
 
 [sub_resource type="Resource" id="Resource_fuel_tank_1_mod"]
@@ -166,6 +168,17 @@ traits = Array[int]([15])
 tier = 3
 column = 1
 
+[sub_resource type="Resource" id="Resource_asteroid_surfing"]
+script = ExtResource("2_upgrade")
+title = "Asteroid surfing"
+description = "While the shield is up, rocks no longer slow the bus: it flies faster among them, on half the fuel."
+icon = ExtResource("30_asteroid_surfing")
+credits = 1100
+points = 18
+requires = Array[Resource]([SubResource("Resource_heat_shielding")])
+traits = Array[int]([32])
+tier = 4
+
 [sub_resource type="Resource" id="Resource_speed_3_mod"]
 script = ExtResource("3_modifier")
 kind = 1
@@ -187,7 +200,7 @@ column = 2
 script = ExtResource("2_upgrade")
 title = "Solar fuel"
 description = "Flying in a star's heat zone fills the tank for free, faster the nearer the star."
-icon = ExtResource("31_placeholder")
+icon = ExtResource("30_solar_fuel")
 credits = 1100
 points = 18
 requires = Array[Resource]([SubResource("Resource_efficient_burn")])
@@ -195,22 +208,11 @@ traits = Array[int]([30])
 tier = 4
 column = 4
 
-[sub_resource type="Resource" id="Resource_asteroid_surfing"]
-script = ExtResource("2_upgrade")
-title = "Asteroid surfing"
-description = "While the shield is up, rocks no longer slow the bus: it flies faster among them, on half the fuel."
-icon = ExtResource("31_placeholder")
-credits = 1100
-points = 18
-requires = Array[Resource]([SubResource("Resource_heat_shielding")])
-traits = Array[int]([32])
-tier = 4
-
 [sub_resource type="Resource" id="Resource_slingshot"]
 script = ExtResource("2_upgrade")
 title = "Slingshot"
 description = "Flying near a planet, leaving or passing it, the bus flies faster for a while."
-icon = ExtResource("31_placeholder")
+icon = ExtResource("30_slingshot")
 credits = 1100
 points = 18
 requires = Array[Resource]([SubResource("Resource_fuel_tank_3"), SubResource("Resource_asteroid_surfing"), SubResource("Resource_speed_3")])
