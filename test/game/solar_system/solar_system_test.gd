@@ -181,6 +181,16 @@ func test_waiting_markers_show_only_while_the_bus_has_the_trait() -> void:
 	assert_bool(markers.is_shown(terra)).is_false()
 
 
+# Paused before its first frame, as under a research screen that opens at once, nothing
+# places them: they showed stacked at the screen's top left corner.
+func test_waiting_markers_are_hidden_until_they_are_placed() -> void:
+	var runner := scene_runner(SCENE)
+	var markers := runner.find_child("WaitingMarkers") as WaitingMarkers
+	var terra := runner.find_child("Terra") as Planet
+
+	assert_bool(markers.is_shown(terra)).is_false()
+
+
 func test_a_right_click_on_the_bus_bar_sets_no_course() -> void:
 	var runner := scene_runner(SCENE)
 	await runner.simulate_frames(2)
