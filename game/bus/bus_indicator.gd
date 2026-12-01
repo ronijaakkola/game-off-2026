@@ -8,8 +8,8 @@ extends Control
 ## and keeps its size at any zoom. Out of fuel or cooling down after overheating, it turns
 ## the loss's red and shows why. It hides while a side panel is open, on the zoomed map
 ## and through a jump.
-## While it shows, a right click on its disc glides the camera over the bus and sets no
-## course; every other click, the wheel and a drag go through it to the map.
+## While it shows, a left or right click on its disc glides the camera over the bus and
+## sets no course; every other click, the wheel and a drag go through it to the map.
 
 ## The disc's radius and how far its point reaches from its centre, in pixels.
 const RADIUS := 14.0
@@ -45,7 +45,7 @@ const HEAT_ICON := preload("res://game/bus/icons/thermometer.svg")
 @export var map_zoom: MapZoom
 ## Through a jump the bus leaves the screen on purpose, so it hides.
 @export var system_jump: SystemJump
-## What a right click on it glides over the bus. Locked, it stays put.
+## What a click on it glides over the bus. Locked, it stays put.
 @export var rig: CameraRig
 
 ## How big the badge draws, about its centre. The fade in animates it.
@@ -91,7 +91,7 @@ func _has_point(point: Vector2) -> bool:
 
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
-	if not click or click.button_index != MOUSE_BUTTON_RIGHT:
+	if not click or click.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		return
 	accept_event()
 	if click.pressed and rig and not rig.locked:
