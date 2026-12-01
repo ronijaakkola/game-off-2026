@@ -1,9 +1,8 @@
 extends Node
 ## The main menu on the web the first time, for watching the data consent dialog come in
 ## and go: the title card, then on a click the dialog, which only a web build that can go
-## online opens, and on Start the menu. With `-- click` it starts at once, for `uv run
-## tools/check.py capture res://test/previews/data_consent_preview.tscn -- click`, and with
-## `-- unticked` as well the box is unticked.
+## online opens, and on an answer the menu. With `-- click` it starts at once, for `uv run
+## tools/check.py capture res://test/previews/data_consent_preview.tscn -- click`.
 
 
 func _ready() -> void:
@@ -23,8 +22,6 @@ func _ready() -> void:
 		func() -> void:
 			title.leave()
 			dialog.open()
-			if "unticked" in OS.get_cmdline_user_args():
-				(dialog.find_child("ShareButton") as Button).button_pressed = false
 	)
 	title.open()
 	if "click" in OS.get_cmdline_user_args():
