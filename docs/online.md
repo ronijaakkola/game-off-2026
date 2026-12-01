@@ -41,7 +41,7 @@ Only release web builds send anything by themselves, so nobody's local runs or p
 
 Dev data is marked in the dashboard and kept apart from live data; dev players stay dev. Talo decides it from the build: a debug build is dev, and so is any build exported with the `talo_dev` feature ([Exporting](https://docs.trytalo.com/1.x/godot/exporting)). A build that sends dev data says "Dev data" in the build label on the main menu and the pause menu.
 
-**Until launch, every build sends dev data:** the Web preset in `export_presets.cfg` has `custom_features="talo_dev"`. For the launch build, set it to `""`, bump `application/config/version` in `project.godot`, export, and check the build label no longer says "Dev data" before uploading. A browser that played a dev build on the same site stays a dev player after launch, so the team's own browsers stay out of the players' data, and their votes on the last choice may not count for the players: cast those from a fresh browser profile.
+**Until launch, every build sends dev data:** the Web preset in `export_presets.cfg` has `custom_features="talo_dev"`. For the launch build, set it to `""` in a PR of its own, release the merged commit (`docs/dev-flow.md`, Releasing), and check the build label on itch.io no longer says "Dev data". A browser that played a dev build on the same site stays a dev player after launch, so the team's own browsers stay out of the players' data, and their votes on the last choice may not count for the players: cast those from a fresh browser profile.
 
 **Developer mode** turns Online off for one browser, in any build: press Ctrl+F2 anywhere in the game. A notice says which way it went, and the build label on the main menu and the pause menu reads "Developer mode, online off". It is kept in `user://online.cfg`, so it holds for that browser on that site (the itch.io page and a preview build are different sites) until Ctrl+F2 again or the site's data is cleared. Turned on, nothing more is sent at once; turned off, Online starts with the next page load. Each of the team turns it on before playing the released game, so their play stays out of the jam's data. Pressed before answering the data consent dialog, it keeps the dialog away too, and nothing is sent.
 
@@ -61,7 +61,7 @@ Where Online can go on (`Online.can_go_online()`), the main menu asks once, afte
 
 - **Identity.** Once the player agrees to share, `Online` makes a random identifier, keeps it in `user://online.cfg`, and identifies the player as an `anonymous` alias. If that fails (no network, or Talo is down), it tries again after 5 seconds, doubling the wait up to a minute; events tracked meanwhile wait for it (up to 50), and stat changes go out with the first batch after. Each browser is one player for as long as it keeps `user://`; incognito or blocked storage makes a new player each visit.
 - **Sessions.** Talo counts a session while the player is identified on its socket, which `Online` opens. The dashboard shows sessions and average session length. Closing the tab ends the session.
-- **Meta props.** Every event carries the OS, `application/config/version` from `project.godot`, the window mode and the window size.
+- **Meta props.** Every event carries the OS, the build's version (a release's tag, such as `1.0.0-rc.1`; `application/config/version` from `project.godot` for any other build), the window mode and the window size.
 
 ## Wiring things up
 
@@ -122,7 +122,7 @@ A request several fed counts for whoever fed it last, the station before the pla
 
 - **Where players stop** is the last checkpoint a player sent: break `level_checkpoint_reached` down by `level` and `minute`. A player who quits leaves no other trace.
 - **Play time** counts unpaused play only, over every visit to the level, and starts over as the bus first comes into the next level.
-- **Telling jam data from test data:** every event carries `application/config/version`. Bump it in `project.godot` for the release build.
+- **Telling jam data from test data:** every event carries the build's version, which a release gets from its tag.
 
 ## The last choice
 
