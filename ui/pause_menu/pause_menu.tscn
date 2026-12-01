@@ -79,7 +79,7 @@ layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = 38
+theme_override_constants/separation = 34
 
 [node name="TitleMargin" type="MarginContainer" parent="Root/Content/Column" unique_id=1746851395]
 unique_name_in_owner = true
@@ -90,7 +90,7 @@ theme_override_constants/margin_left = 3
 [node name="TitleStack" type="VBoxContainer" parent="Root/Content/Column/TitleMargin" unique_id=613897938]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = -18
+theme_override_constants/separation = -14
 
 [node name="Title" type="Label" parent="Root/Content/Column/TitleMargin/TitleStack" unique_id=2035184016]
 layout_mode = 2
