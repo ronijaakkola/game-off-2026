@@ -79,7 +79,13 @@ theme_type_variation = &"TooltipSentenceRichTextLabel"
 text = "What to do with the thing the notch points at."
 fit_content = true
 scroll_active = false
-autowrap_mode = 3
+
+[node name="Tasks" type="VBoxContainer" parent="Pad/Rows" unique_id=1732250226]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
 
 [node name="Footer" type="MarginContainer" parent="Pad/Rows" unique_id=1090556071]
 unique_name_in_owner = true

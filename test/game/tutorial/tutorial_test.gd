@@ -104,13 +104,16 @@ func test_after_boarding_a_card_on_the_passenger_goes_on_to_the_course() -> void
 	# The camera card waits until the player has moved the camera.
 	await _wait_for_card(guide, "Hold {mouse_left} and drag")
 	await runner.simulate_frames(30)
-	assert_bool(guide.text.begins_with("Hold {mouse_left} and drag")).is_true()
+	assert_bool(_shows_card(guide, "Hold {mouse_left} and drag")).is_true()
 	runner.simulate_action_press(&"camera_pan_right")
 	await runner.simulate_frames(30, 16)
 	runner.simulate_action_release(&"camera_pan_right")
-	# Panning alone isn't enough: the card waits for a zoom too.
+	# Panning alone isn't enough: it ticks its task, and the card waits for a zoom too.
 	await runner.simulate_frames(60, 16)
-	assert_bool(guide.text.begins_with("Hold {mouse_left} and drag")).is_true()
+	assert_bool(_shows_card(guide, "Hold {mouse_left} and drag")).is_true()
+	var tasks := guide.find_child("Tasks", true, false) as Control
+	assert_bool((tasks.get_child(0) as GuideTask).done).is_true()
+	assert_bool((tasks.get_child(1) as GuideTask).done).is_false()
 	(runner.find_child("CameraRig") as CameraRig).zoom_to(30.0)
 	await runner.simulate_frames(30, 16)
 
@@ -342,7 +345,8 @@ func _wait_for_card(guide: GuideCard, text: String) -> void:
 
 
 func _shows_card(guide: GuideCard, text: String) -> bool:
-	return guide.is_visible_in_tree() and guide.text.begins_with(text)
+	var shown := guide.text if guide.tasks.is_empty() else guide.tasks[0]
+	return guide.is_visible_in_tree() and shown.begins_with(text)
 
 
 func _has_row(dock: DockPanel, waiting: WaitingPassengers, home: Planet) -> bool:

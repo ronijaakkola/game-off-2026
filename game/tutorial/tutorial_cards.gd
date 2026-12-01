@@ -6,7 +6,8 @@ extends RefCounted
 ## is on ([enum Tutorial.Step]): its title, what it says, the side of its target it sits
 ## on, whether it has a Got it button, which only a card that just tells the player
 ## something has, and whether its target is rung ([member GuideCard.ring]); one with a kind
-## is that kind of card, not a tutorial step. The [ResearchGuide] opens its own cards
+## is that kind of card, not a tutorial step, and one with tasks lists them to tick off in
+## place of its text ([member GuideCard.tasks]). The [ResearchGuide] opens its own cards
 ## through it the same way. {home} and {destination} stand for the planets' names, {stars}
 ## for the rating the passenger gave, {queue_key} for the key that adds a stop
 ## ([method QueueKey.get_icons]), and a control's name in braces for its icon
@@ -28,11 +29,12 @@ const CARDS := {
 	"LOOK":
 	{
 		title = "Look around",
-		text =
-		(
-			"Hold {mouse_left} and drag, or use {wasd}, to move around.\nUse the mouse wheel "
-			+ "{mouse_wheel} to zoom. Try both."
-		),
+		text = "",
+		tasks =
+		[
+			"Hold {mouse_left} and drag, or use {wasd}, to move around.",
+			"Use the mouse wheel {mouse_wheel} to zoom.",
+		],
 		side = GuideCard.Side.RIGHT,
 		got_it = false,
 		ring = false,
@@ -197,6 +199,7 @@ func open(step: String, target: Control, names: Dictionary) -> void:
 	_guide.target = target
 	_guide.title = card.title
 	_guide.text = (card.text as String).format(names)
+	_guide.tasks = PackedStringArray(card.get("tasks", []))
 	_guide.side = card.side
 	_guide.got_it = card.got_it
 	_guide.kind = card.get("kind", GuideCard.Kind.TUTORIAL_STEP)

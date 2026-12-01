@@ -56,9 +56,9 @@ enum Step {
 ## Seconds after the passenger's card has left the On board panel, for its group to fold
 ## away, before the resource bar comes in.
 const LEFT_BEAT := 0.3
-## Seconds after the player has tried the camera before its card goes: a beat to see it
-## move.
-const LOOK_BEAT := 0.8
+## Seconds after the player has tried the camera before its card goes: time to see it
+## move and both tasks ticked.
+const LOOK_BEAT := 2.3
 ## Seconds after the tank is full before The Boss calls again.
 const LAST_CALL_DELAY := 1.0
 ## The race of the tutorial's passenger.
@@ -368,7 +368,7 @@ func _open_look() -> void:
 	rig.locked = false
 	await _open_card(null)
 	if _step == Step.LOOK:
-		_camera = CameraWatch.new(rig)
+		_camera = CameraWatch.new(rig, guide)
 
 
 # A beat after the player tried the camera, so they see it move, its card goes.
