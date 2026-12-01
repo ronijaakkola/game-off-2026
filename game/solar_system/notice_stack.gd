@@ -7,8 +7,8 @@ extends VBoxContainer
 ## tutorial's steps do, comes in where it rests and never drops as the old one's gap
 ## closes. While the stack is hidden, a new notice waits to come in until it shows, and the
 ## countdowns of those showing stop. [method offer_tow] and [method announce_transmission]
-## are the notices with an action of their own, and [method tell_bus_full] one that shows
-## once however often its cause comes up.
+## are the notices with an action of their own, and [method tell] one that shows once
+## however often its cause comes up, as [method tell_bus_full] does.
 
 const NOTICE := preload("res://game/solar_system/notice.tscn")
 ## What a call's notice says under its caller's name.
@@ -20,8 +20,9 @@ const BUS_FULL_SECONDS := 2.5
 ## Renders the callers' photos on the call notices.
 @export var portrait_studio: PortraitStudio
 
-# The bus full notice while it shows, so another try prolongs it rather than adding one.
-var _bus_full: Notice
+# The notices [method tell] shows, by their text, so another try prolongs one rather than
+# adding a second.
+var _told: Dictionary[String, Notice] = {}
 
 
 func _ready() -> void:
@@ -104,11 +105,20 @@ func say(caller: Transmission, text: String, seconds: float) -> Notice:
 ## The player tried to pick someone up with every seat taken: an info notice that closes by
 ## itself. While one shows, another try starts its time over rather than adding a second.
 func tell_bus_full() -> Notice:
-	if is_instance_valid(_bus_full) and not _bus_full.is_leaving():
-		_bus_full.prolong()
-		return _bus_full
-	_bus_full = push(BUS_FULL, Notice.Kind.INFO, false, BUS_FULL_SECONDS)
-	return _bus_full
+	return tell(BUS_FULL, Notice.Kind.INFO, BUS_FULL_SECONDS)
+
+
+## A notice saying [param text], of [param kind], that closes by itself after
+## [param seconds]. While one saying the same shows, its time starts over rather than a
+## second coming in.
+func tell(text: String, kind: Notice.Kind, seconds: float) -> Notice:
+	var told: Notice = _told.get(text)
+	if is_instance_valid(told) and not told.is_leaving():
+		told.prolong()
+		return told
+	told = push(text, kind, false, seconds)
+	_told[text] = told
+	return told
 
 
 func _on_visibility_changed() -> void:
