@@ -18,9 +18,10 @@ const CALLER := "Your Boss"
 ## and after [constant UNANSWERED_TEXT] when the call opened by itself. [constant OFFER]
 ## sends the bus to the next system, and [constant JOIN_OFFER], in the last one, joins them.
 const OFFER := (
-	"Most of you don't get this far, but maybe I have a use for you after all. There's more "
-	+ "[money]money[/money] to be made in another system, and I want you there immediately. "
-	+ "Say a word, and I get your bus transferred there."
+	"Most of you don't get this far, but maybe I have a use for you after all. You are "
+	+ "[money]PROMOTED![/money] There's more [money]money[/money] to be made in another "
+	+ "system, and I want you there immediately. Say a word, and I get your bus transferred "
+	+ "there."
 )
 const JOIN_OFFER := (
 	"You've worked every system I have. From now on they're all your route, and so is all "
@@ -107,4 +108,5 @@ func _open(opening: String) -> void:
 func _boss() -> Transmission:
 	var call := Transmission.from_boss()
 	call.caller_name = CALLER
+	call.promotion = true
 	return call

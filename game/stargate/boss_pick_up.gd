@@ -34,7 +34,8 @@ enum Stage { WAITING, CALLED, BUILT }
 
 ## What The Boss says as they call, after the telling off when the call opened by itself.
 const CALL_TEXT := (
-	"Tremendous, I can see all this money on my account. Before we continue, I have a "
+	"Tremendous, I can see all this money on my account. You are now "
+	+ "[money]PROMOTED[/money] to my assistant! Before we continue, I have a "
 	+ "[money]very important[/money] passenger waiting on Earth. Go and pick them up. "
 	+ "[shout]IMMEDIATELY![/shout]"
 )
