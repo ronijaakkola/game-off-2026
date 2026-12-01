@@ -3,9 +3,9 @@ extends RefCounted
 ## straight way to the next planet crosses the hot zone, now or as the planet moves, a
 ## waypoint goes beyond the heat zone's edge: hugging the hot zone's edge for long
 ## overheats in the outer zone. After an overheat, the same course again once the cooldown
-## is over, charged at once. Where an asteroid field lies across the way, the course
-## threads the gap that makes it shortest, where the gap will be by the time the bus gets
-## there.
+## is over, charged at once. Where asteroid fields lie across the way, the course threads
+## a gap in each, the one that makes it shortest, where the gap will be by the time the bus
+## gets there, unless the policy has it ram the fields in that system.
 
 ## How far outside the hot zone's edge a leg must pass.
 const HOT_ZONE_MARGIN := 0.5
@@ -17,6 +17,10 @@ const GAP_MARGIN := 0.8
 const GAP_LEAD := 1.5
 ## How far apart the points tested along a leg for rocks are.
 const ROCK_STEP := 0.25
+
+## Star systems, by name, whose asteroid fields the player flies straight through, as if they
+## weren't there: the policy's "ram_asteroids".
+var ram_asteroids: Array = []
 
 var _bus: FrameshiftBus
 var _star_map: StarMap
@@ -144,25 +148,69 @@ static func _crosses(a: Vector3, b: Vector3, clear: float) -> bool:
 	)
 
 
-# With an asteroid field between the bus and [param planet], waypoints either end of the
-# gap that makes the way shortest, with neither leg to and from it among the rocks. None
-# when no gap does.
+# With asteroid fields between the bus and [param planet], waypoints either end of a gap in
+# each, field after field, the gap that makes the way shortest, with no leg to a gap among
+# rocks. A field with no such gap is flown through. Nothing in a star system named in
+# [member ram_asteroids].
 func _through_gap(planet: Planet) -> void:
-	var fields := _star_map.get_current().find_children("*", "AsteroidField", true, false)
-	if fields.is_empty() or _bus.get_route_stops().size() != 1:
+	var system := _star_map.get_current()
+	if system.display_name in ram_asteroids or _bus.get_route_stops().size() != 1:
 		return
-	var field := fields[0] as AsteroidField
-	var from := _bus.global_position
+	var fields: Array[AsteroidField] = []
+	fields.assign(system.find_children("*", "AsteroidField", true, false))
 	var to := planet.get_body_global_position()
-	if not _hits_rocks(field, from, to):
+	var way: Array[Vector3] = [_bus.global_position]
+	# How far the bus has flown by the start of the leg, so later gaps are timed too.
+	var flown := 0.0
+	while not fields.is_empty():
+		var field := _first_in_way(fields, way[-1], to)
+		if not field:
+			break
+		fields.erase(field)
+		var leg := _best_gap(field, fields, way[-1], to, flown)
+		if leg.is_empty():
+			continue
+		for point: Vector3 in leg:
+			flown += way[-1].distance_to(point)
+			way.append(point)
+	if way.size() == 1:
 		return
+	way.append_array(_round_star(way[-1], to))
+	var stop := _bus.get_route_stops()[0]
+	_bus.plot_course(RouteStop.at_point(way[1]))
+	for point: Vector3 in way.slice(2):
+		_bus.plot_course(RouteStop.at_point(point), true)
+	_bus.plot_course(stop, true)
+
+
+# Of [param fields], the one whose rocks the straight leg from [param from] to [param to]
+# reaches first, or null when it crosses none.
+static func _first_in_way(
+	fields: Array[AsteroidField], from: Vector3, to: Vector3
+) -> AsteroidField:
+	var steps := maxi(ceili(from.distance_to(to) / ROCK_STEP), 1)
+	for i: int in steps + 1:
+		var at := from.lerp(to, float(i) / steps)
+		for field: AsteroidField in fields:
+			if _in_rocks(field, at):
+				return field
+	return null
+
+
+# The way from [param from] through the gap in [param field] that makes the way to
+# [param to] shortest, round the star where it must, to just past the gap's far end. Empty
+# when no gap's legs keep out of the rocks of it and of [param others].
+func _best_gap(
+	field: AsteroidField, others: Array[AsteroidField], from: Vector3, to: Vector3, flown: float
+) -> Array[Vector3]:
 	var best := INF
 	var way: Array[Vector3] = []
 	for i: int in field.belt.gap_angles.size():
-		var ends := _gap_ends(field, i, from)
+		var ends := _gap_ends(field, i, from, flown)
 		if _hits_rocks(field, from, ends[0]) or _hits_rocks(field, ends[1], to):
 			continue
-		# Round the star to the gap, or from it, where the straight leg would cross it.
+		if others.any(func(other: AsteroidField) -> bool: return _hits_rocks(other, from, ends[0])):
+			continue
 		var points: Array[Vector3] = [from]
 		points.append_array(_round_star(from, ends[0]))
 		points.append_array(ends)
@@ -173,14 +221,8 @@ func _through_gap(planet: Planet) -> void:
 			length += points[j].distance_to(points[j + 1])
 		if length < best:
 			best = length
-			way = points.slice(1, -1)
-	if way.is_empty():
-		return
-	var stop := _bus.get_route_stops()[0]
-	_bus.plot_course(RouteStop.at_point(way[0]))
-	for point: Vector3 in way.slice(1):
-		_bus.plot_course(RouteStop.at_point(point), true)
-	_bus.plot_course(stop, true)
+			way.assign(points.slice(1, points.find(ends[1]) + 1))
+	return way
 
 
 # The waypoint round the star between [param a] and [param b], or none when the straight
@@ -197,8 +239,9 @@ func _round_star(a: Vector3, b: Vector3) -> Array[Vector3]:
 
 
 # The points just outside the band either end of the gap at [param index], where the gap
-# will be once the bus gets there from [param from]: the near end first.
-func _gap_ends(field: AsteroidField, index: int, from: Vector3) -> Array[Vector3]:
+# will be once the bus gets there from [param from], [param flown] units into the course:
+# the near end first.
+func _gap_ends(field: AsteroidField, index: int, from: Vector3, flown := 0.0) -> Array[Vector3]:
 	var belt := field.belt
 	var centre := field.global_position
 	var outside := RouteStop.flat(from - centre).length() > belt.outer_radius
@@ -213,7 +256,7 @@ func _gap_ends(field: AsteroidField, index: int, from: Vector3) -> Array[Vector3
 		var point := centre + direction * radius
 		# Twice, since where the gap will be moves how far it is.
 		for i: int in 2:
-			var seconds := from.distance_to(point) / _bus.max_speed + GAP_LEAD
+			var seconds := (flown + from.distance_to(point)) / _bus.max_speed + GAP_LEAD
 			point = centre + direction.rotated(Vector3.UP, turn * seconds) * radius
 		ends.append(point)
 	return ends
@@ -223,7 +266,12 @@ func _gap_ends(field: AsteroidField, index: int, from: Vector3) -> Array[Vector3
 static func _hits_rocks(field: AsteroidField, a: Vector3, b: Vector3) -> bool:
 	var steps := maxi(ceili(a.distance_to(b) / ROCK_STEP), 1)
 	for i: int in steps + 1:
-		var at := field.to_local(a.lerp(b, float(i) / steps))
-		if field.belt.is_in_band(at, -field.clearance) and not field.belt.is_in_gap(at):
+		if _in_rocks(field, a.lerp(b, float(i) / steps)):
 			return true
 	return false
+
+
+# Whether [param point] is among the field's rocks, short of its gaps.
+static func _in_rocks(field: AsteroidField, point: Vector3) -> bool:
+	var at := field.to_local(point)
+	return field.belt.is_in_band(at, -field.clearance) and not field.belt.is_in_gap(at)

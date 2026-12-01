@@ -9,7 +9,8 @@
       player's (tools/balance/player.gd at docks, tools/balance/calls.gd for quest calls:
       "quests" is "accept", "decline", "ignore" or "off", and tools/balance/gear.gd for the
       shield, the horn, Express drop-offs and capsules: "shield", "honk", "express" and
-      "capsule_max_detour"), the overrides are exported
+      "capsule_max_detour", and tools/balance/detour.gd for "ram_asteroids", the star
+      systems whose asteroid fields it flies straight through), the overrides are exported
       numbers set without touching a file and where the run starts
       (tools/balance/overrides.gd: by default where a new run starts once the tutorial is
       over, or "after_tutorial": false for Ember with nothing researched), and "project" is

@@ -24,6 +24,10 @@ var overheats := 0
 ## When each tow and overheat came, in seconds.
 var tow_times: Array[float] = []
 var overheat_times: Array[float] = []
+## When each rock knocked the bus, and each stretch it spent among rocks: [enter, leave].
+var bump_times: Array[float] = []
+var rock_stretches: Array[Array] = []
+var rock_seconds := 0.0
 ## Times the bus left a planet on a quick stop.
 var quick_stops := 0
 var kicks := 0
@@ -124,6 +128,22 @@ func check_goals(goals: GoalTracker) -> void:
 		systems[-1]["goals_at"] = snappedf(_time, 0.1)
 
 
+## A rock knocked the bus.
+func bump() -> void:
+	bump_times.append(snappedf(_time, 0.1))
+
+
+## Every frame: whether the bus is among an asteroid field's rocks.
+func rocks(delta: float, in_rocks: bool) -> void:
+	var inside: bool = not rock_stretches.is_empty() and rock_stretches[-1][1] < 0.0
+	if in_rocks and not inside:
+		rock_stretches.append([snappedf(_time, 0.1), -1.0])
+	elif inside:
+		rock_stretches[-1][1] = -1.0 if in_rocks else snappedf(_time, 0.1)
+	if in_rocks:
+		rock_seconds += delta
+
+
 ## The bus ran out of fuel and is towed: everyone on board has a tow in their ride.
 func tow() -> void:
 	tows += 1
@@ -209,6 +229,9 @@ func report(ledger: Ledger) -> Dictionary:
 		"tows": tows,
 		"overheats": overheats,
 		"tow_times": tow_times,
+		"bump_times": bump_times,
+		"rock_stretches": rock_stretches,
+		"rock_seconds": snappedf(rock_seconds, 0.1),
 		"overheat_times": overheat_times,
 		"quick_stops": quick_stops,
 		"departures": lines,
