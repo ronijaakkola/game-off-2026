@@ -11,6 +11,7 @@ extends Node
 ## the screen round the feature hint's target, as a feature hint in play does.
 ## `-- next` closes the bottom card 1 s in and opens it again on the next step, with new
 ## text, so its dots move on (about 1.4 to 2 s in, `--frames 130`).
+## `-- tasks` makes the top card the tutorial's camera card, its first task ticked.
 
 const CARD := preload("res://ui/guide_card/guide_card.tscn")
 
@@ -29,6 +30,11 @@ func _ready() -> void:
 		top.target_rect = Rect2(screen.x - 60.0, 300.0, 24.0, 24.0)
 	else:
 		top.target = hud.get_node(^"PassengerPanel") as Control
+	if "tasks" in OS.get_cmdline_user_args():
+		top.title = TutorialCards.CARDS["LOOK"].title
+		top.tasks = PackedStringArray(TutorialCards.CARDS["LOOK"].tasks)
+		top.step_count = 1
+		top.set_task_done(0)
 	top.open()
 	var bottom := _add(hud, GuideCard.Kind.TUTORIAL_STEP, GuideCard.Side.ABOVE)
 	bottom.title = "Leave for the Moon"
