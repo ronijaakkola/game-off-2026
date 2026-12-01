@@ -2,11 +2,11 @@ extends Node
 ## The solar system with a transmission open: the boss's message by default, from the dark
 ## or with `revealed` in the light, with `dressed` in their briefcase and bowtie; with
 ## `quest` a passenger's quest with a reward and Yes and No; with `tim` Major Tim's hop,
-## which pays one of Tim's Gadgets; with `vip` a VIP's call with
-## their tour; or with `goals_met` The Boss's call once every goal is met (`unanswered` for
-## the call left ringing); or with `fired` The Boss firing the player; or with `mechanic`
-## the mechanic's first call; or with `ceo` the CEO's call from the dark. `skip` shows it
-## all at once, as a click on the modal does.
+## which pays one of Tim's Gadgets; with `vip` a VIP's call with their tour (`henna` for
+## Dame Henna's); or with `goals_met` The Boss's call once every goal is met (`unanswered`
+## for the call left ringing); or with `fired` The Boss firing the player; or with
+## `mechanic` the mechanic's first call; or with `ceo` the CEO's call from the dark. `skip`
+## shows it all at once, as a click on the modal does.
 
 
 func _ready() -> void:
@@ -35,6 +35,8 @@ func _ready() -> void:
 	elif "vip" in args:
 		var vips := $SolarSystem.find_child("VipCalls") as VipCalls
 		vips.seed_dice(3)
+		if "henna" in args:
+			vips._custom = vips.custom_vips[0]
 		var offer := vips._plan()
 		offer.pick_up_seconds = 70.0
 		transmission = offer.get_transmission()

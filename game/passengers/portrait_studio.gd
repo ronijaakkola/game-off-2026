@@ -143,8 +143,9 @@ func _add(look: AlienLook, type: PassengerType) -> AtlasTexture:
 	return photo
 
 
-## A portrait, not yet in the tree, with [param look]'s head, eyes and skin, dressed as
-## [param type] (a bow tie for a type that wears one); none for a caller of no type. Every
+## A portrait, not yet in the tree, with [param look]'s head, eyes, skin and any glasses
+## and outfit, dressed as [param type] (a bow tie for a type that wears one); none for a
+## caller of no type. Every
 ## portrait of someone the player meets is made here, so whatever a look or type puts on
 ## the portrait shows on the photos and the transmission screen alike.
 static func new_portrait(look: AlienLook, type: PassengerType) -> AlienPortrait:
@@ -152,6 +153,12 @@ static func new_portrait(look: AlienLook, type: PassengerType) -> AlienPortrait:
 	portrait.head_model = look.head
 	portrait.eye_style = look.eye_style
 	portrait.skin_color = look.skin_color
+	if look.outfit_color.a > 0.0:
+		portrait.outfit_color = look.outfit_color
+	if look.glasses_color.a > 0.0:
+		var sides := look.glasses_sides
+		var glasses := PortraitWear.add_glasses.bind(portrait, look.glasses_color, sides)
+		portrait.ready.connect(glasses, CONNECT_ONE_SHOT)
 	portrait.props.dress(type)
 	return portrait
 

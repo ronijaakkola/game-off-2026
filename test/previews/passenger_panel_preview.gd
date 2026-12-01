@@ -28,6 +28,7 @@ extends Node
 ## gold group sits on top with their stops under their card; with `VipLate` too, their
 ## tour's time is gone, and with `VipNext` they make their next stop a second in. With
 ## `PointStop` too, the pointer rests on their last stop's icon, so its name's tooltip opens.
+## With `Henna` too, the VIP is Dame Henna.
 ## `-- Breakdown` opens the panel the pointer on a happiness bar opens, for the third
 ## seat, on a bus with Movies, after a stop too many and a quest failed.
 ## `-- Castaway` makes the last seat the castaway on a hop quest, going nowhere and as happy
@@ -112,6 +113,9 @@ func _ready() -> void:
 			passenger.tour = Tour.new([planets[3], planets[1], planets[4]], 1)
 			passenger.tick(Passenger.BOARDING_SECONDS, cabin.docked)
 			Vip.dress(passenger)
+			if "Henna" in args:
+				var henna := load("res://game/quests/custom_vips/dame_henna.tres") as CustomVip
+				henna.dress(passenger, rng)
 			if "VipLate" in args:
 				passenger.ride.clock = 200.0
 		if seat == HAPPINESS.size() - 1 and "Castaway" in args:

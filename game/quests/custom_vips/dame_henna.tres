@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CustomVip" format=3 uid="uid://dpgy7ex0o3lat"]
+
+[ext_resource type="Script" uid="uid://ck0q4g1vgjmox" path="res://game/passengers/custom_vip.gd" id="1_custom"]
+
+[resource]
+script = ExtResource("1_custom")
+title = "Dame"
+name = "Henna"
+text = "Hello! I'm on {pick_up}. Take me to {stops}. In that order, or I'll know."
+race = 1
+head = 1
+eyes = 1
+glasses_color = Color(0.62, 0.28, 0.3, 1)
+glasses_sides = 6
+outfit_color = Color(0.11764706, 0.34117648, 0.2509804, 1)

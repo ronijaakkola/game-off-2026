@@ -240,9 +240,7 @@ func _plan() -> VipTourQuest:
 	var quest := VipTourQuest.new()
 	quest.level = _level
 	if _custom:
-		var rolled := vip.name.split(" ", true, 1)
-		var title := _custom.title if _custom.title else rolled[0]
-		vip.name = "%s %s" % [title, _custom.name if _custom.name else rolled[1]]
+		_custom.dress(vip, _rng)
 		quest.custom_text = _custom.text
 	return quest if quest.plan(vip, bus, _planets, _waiting, _rng) else null
 
