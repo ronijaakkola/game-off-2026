@@ -13,7 +13,7 @@ extends Control
 ## it moves: its portrait blends by adding, so see-through it would flash white.
 ## The pointer over the row, or a click on it, shows where they are going (the dock panel
 ## decides which), and the row whose trip shows is [member highlighted]: a step lighter,
-## with a border in their race's skin colour.
+## with a white border.
 ## A row that is [member beckoning] calls for its button to be pressed, as the tutorial
 ## does: the whole row shows the highlight's border and the button turns primary. The
 ## border glows and the button swells by [member beckon_glow], which the dock panel pulses;
@@ -71,7 +71,7 @@ var along := 0:
 ## Where the portrait is rendered. Set it before [member passenger].
 var portrait_studio: PortraitStudio
 
-## Whether the row's trip is the one shown: a border in their race's skin colour.
+## Whether the row's trip is the one shown: a white border.
 var highlighted := false:
 	set(value):
 		if value == highlighted:
@@ -202,7 +202,7 @@ func _show() -> void:
 	(%DestinationLabel as Label).text = _destination_name()
 
 
-# The border in their race's skin colour while highlighted or beckoning; beckoning, it
+# The white border while highlighted or beckoning; beckoning, it
 # glows by beckon_glow.
 func _show_highlight() -> void:
 	var panel := %Panel as Control
@@ -213,7 +213,7 @@ func _show_highlight() -> void:
 	if not style:
 		return
 	style.set_border_width_all(HIGHLIGHT_BORDER)
-	style.border_color = Race.SKIN_COLORS[passenger.race]
+	style.border_color = Color.WHITE
 	var lighten := HIGHLIGHT_LIGHTEN
 	if beckoning:
 		style.border_color.a = lerpf(BECKON_BORDER_LOW, 1.0, beckon_glow)

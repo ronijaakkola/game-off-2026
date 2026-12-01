@@ -27,8 +27,8 @@ extends MarginContainer
 ## right click on it glides the camera onto that planet ([method CameraRig.glide_to]).
 
 ## The pointer came onto the header of the group going to [param planet], or left it, with
-## null. [param color] is the race colour of the group's top passenger.
-signal destination_previewed(planet: Planet, color: Color)
+## null.
+signal destination_previewed(planet: Planet)
 ## The player tried to kick The Boss off, who stays on.
 signal boss_kick_refused
 
@@ -151,16 +151,7 @@ func _preview() -> void:
 			pointed = group.planet
 	if pointed != _previewed:
 		_previewed = pointed
-		destination_previewed.emit(pointed, _get_lead_color(pointed))
-
-
-# The race colour of the top passenger going to [param planet]: the first among the cards,
-# which run in the order the group shows them, or white with nobody.
-func _get_lead_color(planet: Planet) -> Color:
-	for passenger: Passenger in _cards:
-		if is_same(_get_key(passenger), planet):
-			return Race.SKIN_COLORS[passenger.race]
-	return Color.WHITE
+		destination_previewed.emit(pointed)
 
 
 func _show_all() -> void:

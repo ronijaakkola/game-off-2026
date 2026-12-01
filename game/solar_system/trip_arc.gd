@@ -6,8 +6,8 @@ extends MeshInstance3D
 ## look like a straight line, so the more it points along the view, the more the arc also
 ## bows sideways on the orbit plane, to the side its rise already bends it toward on
 ## screen. That side is picked when the trip shows and kept, so the arc never flips over
-## while the planets orbit. It is a line of rounded dashes in the passenger's race colour,
-## with a thin dark outline so it reads over the star and the orbits, as wide on
+## while the planets orbit. It is a line of rounded white dashes with a thin dark outline,
+## so it reads over the star and the orbits, as wide on
 ## screen at any zoom. It leaves from the origin's edge on screen and ends at a ring round
 ## the destination, so it never crosses either planet. Shown, it grows out from the origin,
 ## and as it arrives the ring closes in. The dashes then flow toward the destination, and
@@ -15,7 +15,7 @@ extends MeshInstance3D
 ## still. It follows both planets as they orbit, and the camera after it has moved each
 ## frame. It draws in global space. While the pointer is on a group in the On board panel
 ## or on a quest's row in the goal panel ([method show_destination]), it shows the way from
-## the [member bus] to that planet in the race colour of whoever is going or asked, in
+## the [member bus] to that planet, in white or for a VIP's quest in their gold, in
 ## place of any trip asked for, following the bus as it flies, and goes back to that trip
 ## once the pointer leaves. A quest that sends the bus to a spot in open space, as a hop
 ## does, has the way end at a ring round that spot ([method show_destination_spot]).
@@ -111,7 +111,7 @@ func _ready() -> void:
 ## hides the arc when [param passenger] is null.
 func show_passenger(passenger: Passenger) -> void:
 	if passenger and passenger.origin and passenger.destination:
-		show_trip(passenger.origin, passenger.destination, Race.SKIN_COLORS[passenger.race])
+		show_trip(passenger.origin, passenger.destination)
 	else:
 		hide_trip()
 
@@ -130,7 +130,7 @@ func show_trip(from: Planet, to: Planet, color := Color.WHITE) -> void:
 ## arc when either is null.
 func show_gate(from: Planet, to: Planet) -> void:
 	if from and to:
-		show_trip(from, to, Color.WHITE)
+		show_trip(from, to)
 	else:
 		hide_trip()
 

@@ -8,7 +8,8 @@ const TYPE: PassengerType = preload("res://game/passengers/types/vip.tres")
 const SKIN := Color(1.0, 0.76, 0.16)
 ## What stands behind their portrait, whatever their race.
 const BACKDROP := Color(0.42, 0.2, 0.52)
-## The gold of their group and their stops on the On board panel.
+## The gold of their group and their stops on the On board panel, and of the trip arc
+## for their quest.
 const GOLD := Color(1.0, 0.796, 0.239)
 
 
