@@ -1998,7 +1998,8 @@ def run_export(preview: bool):
         result = run_godot(["--headless", "--path", ".", mode, preset, f"{folder}/index.html"])
     finally:
         label.unlink(missing_ok=True)
-        project.write_bytes(settings)
+        if version:
+            project.write_bytes(settings)
     if "No export template found" in result.stdout:
         raise CheckFailed(
             f"the Godot {GODOT_VERSION} Web export templates aren't installed. In the editor: "

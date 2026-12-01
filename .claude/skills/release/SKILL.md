@@ -1,6 +1,6 @@
 ---
 name: release
-description: Release a commit of main to itch.io by tagging it with a version. Only when the human types /release or asks in the conversation for a release or a release candidate.
+description: Release a commit of main to itch.io by tagging it with a version. Runs only when the human types /release.
 disable-model-invocation: true
 ---
 
@@ -59,8 +59,10 @@ Leave `--prerelease` out for a full release. The notes are the changelog: GitHub
 ## 6. Watch it go out
 
 ```
-gh run list --workflow deploy-web.yml --branch <version> --limit 1 --json databaseId,url
+gh run list --workflow deploy-web.yml --branch <version> --limit 1 --json databaseId,headBranch,url
 gh run watch <id> --exit-status
 ```
+
+`headBranch` must be the version: a run for anything else is not this release.
 
 When it passes, tell the human the version is on itch.io and that the build label on the main menu should read it. When it fails, the last build is still on itch.io: report the failing step, and after the fix is merged release the next number.
