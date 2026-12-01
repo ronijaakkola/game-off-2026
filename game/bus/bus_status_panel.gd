@@ -3,8 +3,8 @@ extends VBoxContainer
 ## The bus's status on the bottom edge of the screen, in two bars. The route bar on top
 ## ([RouteBar]) shows what the bus is doing and the route ahead. The bus bar under it shows
 ## its fuel, its temperature, the Shield key once the bus has a shield ([member shield]),
-## the Honk key once it has a horn ([member horn]) and the Frameshift key ([FrameshiftKey]),
-## which Space works too. With a course set and the bus waiting, holding the Frameshift key
+## the Honk key once it has a horn ([member horn]) and the Frameshift key ([FrameshiftKey]).
+## E, R and Space work them too. With a course set and the bus waiting, holding the Frameshift key
 ## charges the drive and the key fills as it does; let go, the charge drains. Docked with
 ## the drive warm, the fill shows the warmth left, and holding fills it from there. The key
 ## pops up by itself as the bus leaves. While the bus flies under its own power the key is
@@ -195,27 +195,37 @@ func _show_temperature() -> void:
 	readout.cooling = temperature.is_cooling()
 
 
-# The frameshift action (Space) works the key as a click does, whatever has focus, so it
-# needn't be clicked first. _input, not _unhandled_input: a focused button would take Space
-# as its own press. Not while text is typed, as in the dev console, or while the bar hides.
+# Each bus key's action (Space, E, R) works its key as a click does, whatever has focus, so
+# it needn't be clicked first. _input, not _unhandled_input: a focused button would take
+# Space as its own press. Not while text is typed, as in the dev console, or while the key
+# hides.
 func _input(event: InputEvent) -> void:
-	if not event.is_action(&"frameshift") or event.is_echo():
+	var key := _key_for(event)
+	if not key or event.is_echo():
 		return
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus is LineEdit or focus is TextEdit:
 		return
-	var key := %FrameshiftKey as FrameshiftKey
-	if not key.is_visible_in_tree():
-		return
 	if event.is_pressed():
-		if key.disabled:
-			_hint_no_route()
+		if not key.is_visible_in_tree():
 			return
-		Feedback.click_sound()
-		_on_frameshift_key_button_down()
+		if key.disabled:
+			if key == %FrameshiftKey:
+				_hint_no_route()
+			return
+		key.press_hotkey()
 	else:
-		_on_frameshift_key_button_up()
+		# Even once the key has hidden, so a cap held down never stays down.
+		key.release_hotkey()
 	get_viewport().set_input_as_handled()
+
+
+# The bus key whose action the event is, or null.
+func _key_for(event: InputEvent) -> BusKey:
+	for key: BusKey in [%ShieldKey, %HonkKey, %FrameshiftKey]:
+		if event.is_action(key.action):
+			return key
+	return null
 
 
 # A disabled button still hears the click, though it never presses.

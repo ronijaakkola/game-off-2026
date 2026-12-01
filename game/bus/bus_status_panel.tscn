@@ -205,6 +205,7 @@ size_flags_vertical = 4
 theme_type_variation = &"KeyButton"
 script = ExtResource("15_shield_key")
 symbol = ExtResource("16_shield")
+action = &"shield"
 
 [node name="ShieldTooltip" parent="BusBar/Row/Controls/ShieldKey" unique_id=216921580 node_paths=PackedStringArray("target") instance=ExtResource("14_tooltip")]
 unique_name_in_owner = true
@@ -223,6 +224,7 @@ size_flags_vertical = 4
 theme_type_variation = &"KeyButton"
 script = ExtResource("7_bus_key")
 symbol = ExtResource("13_honk")
+action = &"honk"
 
 [node name="Tooltip" parent="BusBar/Row/Controls/HonkKey" unique_id=1216278118 node_paths=PackedStringArray("target") instance=ExtResource("14_tooltip")]
 layout_mode = 0
@@ -238,6 +240,7 @@ size_flags_vertical = 4
 theme_type_variation = &"KeyButton"
 disabled = true
 script = ExtResource("4_key")
+action = &"frameshift"
 
 [connection signal="button_down" from="BusBar/Row/Controls/ShieldKey" to="." method="_on_shield_key_button_down"]
 [connection signal="button_down" from="BusBar/Row/Controls/HonkKey" to="." method="_on_honk_key_button_down"]

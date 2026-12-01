@@ -9,7 +9,8 @@ extends Button
 ## Low fuel fills in the bus status's low colour, at the same share of a tank. The parent
 ## pumps while [method is_held] and sets what shows with [method show_fuel].
 ## The button's own text stays empty: a child label draws it, over the fill. The fill has
-## the button's shape, so a full tank fills it exactly.
+## the button's shape, so a full tank fills it exactly. The refuel action's key (F) holds it
+## as the pointer does while it shows, and [member hotkey_tag] names the key.
 
 const IDLE_TEXT := "Hold to fuel"
 ## What it reads while someone else pays, with who: "Hold to fuel (Boss pays)".
@@ -32,7 +33,15 @@ const COST_GAP := 3.0
 const COST_OUT_SECONDS := 0.12
 const COST_IN_SECONDS := 0.24
 
-var _held := false
+## The tag that names the refuel key, which the button dims while off and flashes on a
+## press, or none. It stands outside the button, past what clips the button's panel.
+@export var hotkey_tag: HotkeyTag
+
+var _held := false:
+	set(value):
+		_held = value
+		if not _held:
+			_show_pressed(false)
 var _fraction := 1.0
 var _cost := 0
 # The fill's colour, and the button's corners, which it follows.
@@ -91,6 +100,8 @@ func show_fuel(fraction: float, cost: int, can_fuel: bool, reason: String, payer
 	queue_redraw()
 	var label := %Label as MorphLabel
 	label.modulate.a = LABEL_ALPHA_OFF if disabled else 1.0
+	if hotkey_tag:
+		hotkey_tag.modulate.a = label.modulate.a
 	var idle := PAID_TEXT % payer if payer else IDLE_TEXT
 	var wanted := reason if reason else idle
 	if can_fuel:
@@ -106,6 +117,28 @@ func show_fuel(fraction: float, cost: int, can_fuel: bool, reason: String, payer
 		label.text = wanted
 	else:
 		label.morph_to(wanted)
+
+
+# The refuel action (F) holds the button as the pointer does, whatever has focus, while it
+# shows and is on. Not while text is typed, as in the dev console.
+func _input(event: InputEvent) -> void:
+	if not event.is_action(&"refuel") or event.is_echo():
+		return
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus is LineEdit or focus is TextEdit:
+		return
+	if event.is_pressed():
+		if disabled or not is_visible_in_tree():
+			return
+		button_down.emit()
+		_show_pressed(true)
+		if hotkey_tag:
+			hotkey_tag.flash()
+	elif _held:
+		button_up.emit()
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 # The arrow keys pan the camera, and would move the focus on too, which lets go of the
@@ -163,6 +196,15 @@ func _place_cost() -> void:
 	var cost := %Cost as Control
 	cost.size = size
 	cost.modulate.a = _cost_shown * (LABEL_ALPHA_OFF if disabled else 1.0)
+
+
+# Held by its key the button isn't pressed, so it wears its pressed look by hand.
+func _show_pressed(pressed_look: bool) -> void:
+	for style: StringName in [&"normal", &"hover"]:
+		if pressed_look:
+			add_theme_stylebox_override(style, get_theme_stylebox(&"pressed"))
+		else:
+			remove_theme_stylebox_override(style)
 
 
 func _on_button_down() -> void:
