@@ -138,7 +138,7 @@ column = 3
 [sub_resource type="Resource" id="Resource_business_horn"]
 script = ExtResource("2_upgrade")
 title = "Golden horn"
-description = "A classier horn. Every honk brings someone new to each planet that hears it. 50% of the time it will be a Business passenger."
+description = "A classier horn. Every honk brings someone new to each planet that hears it. 50% of the time it will be a business passenger."
 icon = ExtResource("30_business_horn")
 credits = 1100
 points = 18
