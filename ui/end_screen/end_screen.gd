@@ -57,7 +57,8 @@ const EPILOGUES: Dictionary[Campaign.Ending, String] = {
 	Campaign.Ending.KILLED:
 	(
 		"With The Boss gone, the board promoted the only other\n"
-		+ "person in the room. The buses run on your word now."
+		+ "person in the room. The buses run on your word now.\n"
+		+ "But you wonder when the board will call for you, too."
 	),
 	Campaign.Ending.SAVED:
 	(
