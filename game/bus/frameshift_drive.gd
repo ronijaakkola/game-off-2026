@@ -46,8 +46,10 @@ func follow(stat: Stat) -> void:
 	stat.changed.connect(_on_charge_stat_changed)
 
 
-## Empties the charge.
+## Empties the charge. A warm charge goes back to being the warmth, as when let go.
 func clear() -> void:
+	if _warm_charge and is_warm():
+		_warmth = get_progress()
 	_charged = 0.0
 	_warm_charge = false
 
@@ -104,7 +106,7 @@ func get_time_left() -> float:
 ## [param warm] (the Warm drive, unless towed in or in from a stargate).
 func begin_stop(warm: bool) -> void:
 	_warm_left = quick_time if warm else 0.0
-	_warmth = 1.0 if warm else 0.0
+	_warmth = 1.0 if is_warm() else 0.0
 
 
 ## The bus left, or its stop is no quick one: cold, and no quick stop ahead.

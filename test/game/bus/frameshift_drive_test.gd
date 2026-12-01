@@ -78,6 +78,30 @@ func test_letting_go_while_warm_drains_the_charge_as_the_warmth_runs_out() -> vo
 	assert_float(_drive.get_time_left()).is_equal(CHARGE)
 
 
+func test_a_warm_charge_cleared_while_warm_keeps_what_it_charged_as_warmth() -> void:
+	_drive.begin_stop(true)
+	_drive.wait(QUICK * 0.5)
+	_drive.held = true
+	_drive.start()
+	_advance(CHARGE * 0.25)
+
+	_drive.clear()
+
+	assert_bool(_drive.is_warm()).is_true()
+	assert_float(_drive.get_warmth()).is_equal_approx(0.75, 0.001)
+	assert_float(_drive.get_time_left()).is_equal_approx(CHARGE * 0.25, 0.001)
+
+
+func test_with_no_warm_time_the_drive_holds_no_charge() -> void:
+	_drive.quick_time = 0.0
+
+	_drive.begin_stop(true)
+
+	assert_bool(_drive.is_warm()).is_false()
+	assert_float(_drive.get_warmth()).is_equal(0.0)
+	assert_float(_drive.get_time_left()).is_equal(CHARGE)
+
+
 func test_a_warm_charge_held_past_the_warm_time_is_still_a_quick_stop() -> void:
 	_drive.begin_stop(true)
 	_drive.wait(QUICK - STEP)
