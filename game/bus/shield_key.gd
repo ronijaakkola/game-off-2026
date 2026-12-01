@@ -42,4 +42,4 @@ func _draw() -> void:
 
 
 func _is_down() -> bool:
-	return is_pressed() or up
+	return super() or up
