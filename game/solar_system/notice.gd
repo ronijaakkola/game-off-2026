@@ -192,11 +192,19 @@ func show_caller(
 
 
 ## Has the caller [method show_caller] showed say the line as it comes in, typing out in
-## their voice while their photo bobs ([NoticeTalk]), as a lighter transmission. Its
+## their voice while their photo bobs ([NoticeTalk]), as a lighter transmission, with no
+## icon before it. The line is BBCode, with the tags a transmission's text has. Its
 ## countdown to closing by itself starts once they have said it all. Call it after
 ## [method show_caller] and before it enters the tree.
 func talk(caller: Transmission) -> void:
-	(%Label as Label).theme_type_variation = &"BodyTextLabel"
+	(%IconNudge as Control).hide()
+	var label := %Label as Label
+	label.hide()
+	var speech := %Speech as RichTextLabel
+	speech.install_effect(MoneyEffect.new())
+	speech.install_effect(ShoutEffect.new())
+	speech.text = TransmissionPanel.held_still(label.text)
+	speech.show()
 	_talker = caller
 	_talk = NoticeTalk.new()
 	add_child(_talk)
@@ -215,8 +223,10 @@ func _dismiss_on_trigger(..._args: Array) -> void:
 	dismiss()
 
 
-## The text it shows.
+## The text it shows, without the tags of a line said.
 func get_text() -> String:
+	if _talk:
+		return (%Speech as RichTextLabel).get_parsed_text()
 	return (%Label as Label).text
 
 
@@ -271,7 +281,7 @@ func enter() -> void:
 	_motion.tween_property(card, ^"scale", Vector2.ONE, ENTER_SECONDS)
 	if _talk:
 		var done := _start_life if _seconds > 0.0 else func() -> void: pass
-		_talk.start(%Label as Label, %CallerPhoto as CallerPhoto, _talker, done)
+		_talk.start(%Speech as RichTextLabel, %CallerPhoto as CallerPhoto, _talker, done)
 	elif _seconds > 0.0:
 		_start_life()
 	if _kind == Kind.CALL:

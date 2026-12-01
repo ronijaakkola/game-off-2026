@@ -10,7 +10,7 @@ const DELAY := 0.3
 
 var _voice := VoiceSpeaker.new()
 var _typing: Tween
-var _label: Label
+var _label: RichTextLabel
 var _photo: CallerPhoto
 
 
@@ -20,7 +20,7 @@ func _ready() -> void:
 
 ## Types [param label]'s text out in [param caller]'s voice, bobbing [param photo] while they
 ## talk, then calls [param done].
-func start(label: Label, photo: CallerPhoto, caller: Transmission, done: Callable) -> void:
+func start(label: RichTextLabel, photo: CallerPhoto, caller: Transmission, done: Callable) -> void:
 	_label = label
 	_photo = photo
 	label.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
@@ -32,7 +32,7 @@ func start(label: Label, photo: CallerPhoto, caller: Transmission, done: Callabl
 	_voice.begin(caller.race, caller.caller_name)
 	_typing = create_tween()
 	_typing.tween_interval(DELAY)
-	var text := label.text
+	var text := label.get_parsed_text()
 	for i: int in text.length():
 		var wait := TalkPace.wait_after(text[i])
 		_typing.tween_callback(_say.bind(i + 1, wait < TransmissionPanel.QUIET_SECONDS))
@@ -68,7 +68,7 @@ func stop() -> void:
 func _say(letters: int, talking: bool) -> void:
 	_label.visible_characters = letters
 	_photo.talking = talking
-	_voice.letter(_label.text, letters - 1)
+	_voice.letter(_label.get_parsed_text(), letters - 1)
 
 
 func _finish(done: Callable) -> void:
