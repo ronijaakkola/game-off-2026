@@ -172,57 +172,6 @@ func test_a_flight_leaves_a_trail_that_fades_after_it_arrives() -> void:
 	assert_bool(trail.is_empty()).is_true()
 
 
-func test_leaving_within_the_quick_stop_time_is_a_quick_stop_without_the_warm_drive() -> void:
-	var quick := [0]
-	_bus.left_quickly.connect(func() -> void: quick[0] += 1)
-	_bus.plot_course(RouteStop.at_planet(_near))
-	_bus.plot_course(RouteStop.at_planet(_far), true)
-	assert_bool(_step_until_docked()).is_true()
-	assert_object(_bus.get_docked_planet()).is_same(_near)
-	assert_float(_bus.get_warmth()).is_equal(0.0)
-	assert_bool(_bus.drive.is_quick_stop()).is_true()
-	# Leaving let go of the key, so it waits for the player.
-	_step_for(1.0)
-	assert_int(_bus.state).is_equal(FrameshiftBus.State.DOCKED)
-
-	_bus.frameshift_held = true
-
-	# A cold charge, done inside the quick stop's time.
-	_step_for(_bus.charge_time - 0.5)
-	assert_int(_bus.state).is_equal(FrameshiftBus.State.CHARGING)
-	_step_for(1.0)
-	assert_int(_bus.state).is_equal(FrameshiftBus.State.FLYING)
-	assert_int(quick[0]).is_equal(1)
-	# At the end of the route, a charge that ends past it is no quick stop.
-	assert_bool(_step_until_docked()).is_true()
-	_bus.plot_course(RouteStop.at_planet(_near))
-	_step_for(_bus.quick_time - _bus.charge_time + 0.5)
-	_bus.frameshift_held = true
-	assert_bool(_step_until(FrameshiftBus.State.FLYING)).is_true()
-	assert_int(quick[0]).is_equal(1)
-
-
-func test_with_the_warm_drive_a_charge_from_warm_takes_a_moment_and_is_a_quick_stop() -> void:
-	var quick := [0]
-	_bus.left_quickly.connect(func() -> void: quick[0] += 1)
-	_bus.get_stats().get_traits().add(BusTraits.Type.WARM_DRIVE)
-	_bus.plot_course(RouteStop.at_planet(_near))
-	_bus.plot_course(RouteStop.at_planet(_far), true)
-	assert_bool(_step_until_docked()).is_true()
-	assert_float(_bus.get_warmth()).is_greater(0.9)
-	# Warm for as long as the quick stop lasts: held with a moment of it left, it still is one.
-	_step_for(_bus.quick_time - 0.2)
-	assert_float(_bus.get_warmth()).is_greater(0.0)
-
-	_bus.frameshift_held = true
-
-	_step_for(STEP)
-	assert_int(_bus.state).is_equal(FrameshiftBus.State.CHARGING)
-	_step_for(_bus.warm_charge_time + STEP)
-	assert_int(_bus.state).is_equal(FrameshiftBus.State.FLYING)
-	assert_int(quick[0]).is_equal(1)
-
-
 func test_a_charge_builds_while_boarding_and_leaves_once_boarding_is_over() -> void:
 	_bus.boarding = true
 	_bus.plot_course(RouteStop.at_planet(_near))
@@ -237,26 +186,6 @@ func test_a_charge_builds_while_boarding_and_leaves_once_boarding_is_over() -> v
 
 	_step_for(STEP)
 	assert_int(_bus.state).is_equal(FrameshiftBus.State.FLYING)
-
-
-func test_the_quick_stop_holds_while_unloading_then_runs_out() -> void:
-	_bus.get_stats().get_traits().add(BusTraits.Type.WARM_DRIVE)
-	_bus.docked.connect(func(_planet: Planet) -> void: _bus.unloading = true)
-	_bus.plot_course(RouteStop.at_planet(_near))
-	_bus.plot_course(RouteStop.at_planet(_far), true)
-	assert_bool(_step_until_docked()).is_true()
-	_step_for(_bus.quick_time + 1.0)
-	assert_float(_bus.get_warmth()).is_equal(1.0)
-	assert_bool(_bus.drive.is_quick_stop()).is_true()
-
-	_bus.unloading = false
-	_step_for(_bus.quick_time + STEP)
-	_bus.frameshift_held = true
-	_step_for(STEP)
-
-	assert_float(_bus.get_warmth()).is_equal(0.0)
-	assert_bool(_bus.drive.is_quick_stop()).is_false()
-	assert_int(_bus.state).is_equal(FrameshiftBus.State.CHARGING)
 
 
 func test_removing_a_planet_takes_the_points_before_it_along() -> void:

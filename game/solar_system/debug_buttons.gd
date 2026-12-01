@@ -30,8 +30,6 @@ const PICK_UP_TYPE := preload("res://game/passengers/types/commuter.tres")
 const PICK_UP_LINE := "Waiting for a pick-up"
 ## The quick stop windows the Quick stop card offers, in seconds.
 const QUICK_TIMES: Array[float] = [5.0, 6.0, 7.0, 8.0, 10.0]
-## The warm charges it offers, in seconds of holding.
-const WARM_CHARGE_TIMES: Array[float] = [0.25, 0.5, 1.0]
 ## The test quest's made-up caller's passenger type, for its badge.
 const TEST_TYPE := preload("res://game/passengers/types/business.tres")
 
@@ -65,9 +63,6 @@ func _ready() -> void:
 	for seconds: float in QUICK_TIMES:
 		var label := "Quick stop %s s" % String.num(seconds, 2)
 		DebugPanel.add_button(label, _debug_quick_time.bind(seconds), self, QUICK_GROUP)
-	for seconds: float in WARM_CHARGE_TIMES:
-		var label := "Warm charge %s s" % String.num(seconds, 2)
-		DebugPanel.add_button(label, _debug_warm_charge_time.bind(seconds), self, QUICK_GROUP)
 	# By name, since a trait taken out leaves its number unused.
 	for key: String in BusTraits.Type.keys():
 		var text := "Toggle %s" % key.capitalize().to_lower()
@@ -98,12 +93,6 @@ func _ready() -> void:
 func _debug_quick_time(seconds: float) -> void:
 	bus.quick_time = seconds
 	notices.push("Quick stop %s s" % String.num(seconds, 2), Notice.Kind.INFO, false, 2.0)
-
-
-# How long a charge started warm takes, said in a notice.
-func _debug_warm_charge_time(seconds: float) -> void:
-	bus.warm_charge_time = seconds
-	notices.push("Warm charge %s s" % String.num(seconds, 2), Notice.Kind.INFO, false, 2.0)
 
 
 # Empty fuel: in space the tow is offered; at a planet the bus must refuel.
