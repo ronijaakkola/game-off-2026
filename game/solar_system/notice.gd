@@ -90,6 +90,9 @@ var _motion: Tween
 var _gap: Tween
 # Counts down to dismissing it, when it closes by itself.
 var _life: Tween
+# Has the caller say the line, for one that talks ([method talk]).
+var _talk: NoticeTalk
+var _talker: Transmission
 # A call's phone rattling, on a loop.
 var _ring: Tween
 # A call's ringtone, and its fade as the call leaves.
@@ -188,6 +191,17 @@ func show_caller(
 	(%DeclineButton as Button).visible = declinable
 
 
+## Has the caller [method show_caller] showed say the line as it comes in, typing out in
+## their voice while their photo bobs ([NoticeTalk]), as a lighter transmission. Its
+## countdown to closing by itself starts once they have said it all. Call it after
+## [method show_caller] and before it enters the tree.
+func talk(caller: Transmission) -> void:
+	(%Label as Label).theme_type_variation = &"BodyTextLabel"
+	_talker = caller
+	_talk = NoticeTalk.new()
+	add_child(_talk)
+
+
 ## Dismisses it the first time [param trigger] fires, such as a tutorial once the player
 ## does what it says or a warning once its cause is gone. Returns the notice, so it chains
 ## onto [method NoticeStack.push]. The connection goes with the notice when it is freed.
@@ -233,6 +247,8 @@ func hold(held: bool) -> void:
 		_ringtone.stop()
 		if not held:
 			_ring_on_beat()
+	if _talk:
+		_talk.hold(held)
 	for tween: Tween in [_life, _ring]:
 		if not tween or not tween.is_valid():
 			continue
@@ -253,7 +269,10 @@ func enter() -> void:
 	_motion.tween_property(card, ^"modulate:a", 1.0, ENTER_SECONDS)
 	_motion.tween_property(card, ^"position:y", 0.0, ENTER_SECONDS)
 	_motion.tween_property(card, ^"scale", Vector2.ONE, ENTER_SECONDS)
-	if _seconds > 0.0:
+	if _talk:
+		var done := _start_life if _seconds > 0.0 else func() -> void: pass
+		_talk.start(%Label as Label, %CallerPhoto as CallerPhoto, _talker, done)
+	elif _seconds > 0.0:
 		_start_life()
 	if _kind == Kind.CALL:
 		_start_ringtone()
@@ -293,6 +312,8 @@ func dismiss() -> void:
 	_postponed = false
 	if _life:
 		_life.kill()
+	if _talk:
+		_talk.stop()
 	(%Card as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stop_ringtone()
 	dismissed.emit()
