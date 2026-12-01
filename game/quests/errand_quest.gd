@@ -17,7 +17,7 @@ const LINES: Array[String] = [
 	"My library book is due back on %s today. Could we stop there on the way?",
 	"The best dumplings in the system are on %s. Let's visit there before my stop?",
 ]
-## What a Business passenger says instead.
+## What a business passenger says instead.
 const BUSINESS_LINES: Array[String] = [
 	"I left my contract documents on %s! Can we stop there before my meeting?",
 	"I have to sign some papers on %s. Could we stop there on the way?",

@@ -8,7 +8,7 @@ extends Node
 ## and its tooltip opens.
 ## `-- Scare` gives everyone a kick's scare a few frames in, so the bars drop and leave
 ## their red trail.
-## `-- Nudge` has the sixth seat, a Business passenger, ask for something 20 frames in, so
+## `-- Nudge` has the sixth seat, a business passenger, ask for something 20 frames in, so
 ## their photo pops, and ask again every 2 s, so it can be watched.
 ## `-- Reroute` sends the first passenger to Frost instead of Ember a few frames in, as an
 ## express quest does, so their card moves to Frost's group.
