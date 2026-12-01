@@ -113,7 +113,7 @@ func test_a_save_in_the_fifth_layout_swaps_the_performance_tree_s_moved_upgrades
 
 
 func test_a_save_in_the_sixth_layout_finds_the_upgrades_that_moved() -> void:
-	# Honk, the Remote terminal and the Pneumatic galley where the sixth layout had them.
+	# Honk, the Remote terminal and the Snack cart where the sixth layout had them.
 	var keys := ["green_tree/2/0", "green_tree/4/2", "orange_tree/1/3"]
 	SaveGame.write({"research": keys, "research_layout": 6})
 	SaveGame.continue_saved()
@@ -136,7 +136,7 @@ func test_a_save_in_the_sixth_layout_finds_the_upgrades_that_moved() -> void:
 	for upgrade: Upgrade in [_upgrade_at(lab, "Planets", 2, 0), _upgrade_at(lab, "Planets", 4, 2)]:
 		left.append(upgrade.title)
 		assert_bool(research.is_researched(upgrade)).is_false()
-	assert_array(researched).is_equal(["Honk", "Remote terminal", "Pneumatic galley"])
+	assert_array(researched).is_equal(["Honk", "Remote terminal", "Snack cart"])
 	assert_array(left).is_equal(["Passenger happiness survey", "Loyalty program"])
 
 

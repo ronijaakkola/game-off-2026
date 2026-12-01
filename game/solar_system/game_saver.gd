@@ -97,8 +97,8 @@ const FIFTH_LAYOUT_PLACES: Dictionary[String, String] = {
 }
 ## Where each upgrade the sixth layout kept somewhere else sits now, or "" for one that is
 ## gone, by its key then: Honk and the Passenger happiness survey swapped places, the Remote
-## terminal moved to the right, Bigger portions I and II a column left and the Pneumatic
-## galley and the Food Dispenser one right; the Bottomless complaints box and the Research
+## terminal moved to the right, Bigger portions I and II a column left and the Snack
+## cart and the Food Dispenser one right; the Bottomless complaints box and the Research
 ## grant are gone, the Business horn in the box's place.
 const SIXTH_LAYOUT_PLACES: Dictionary[String, String] = {
 	"green_tree/2/0": "green_tree/3/0",
