@@ -44,6 +44,7 @@ func _ready() -> void:
 	elif "goals_met" in args:
 		transmission = Transmission.from_boss()
 		transmission.caller_name = GoalsMetCall.CALLER
+		transmission.promotion = true
 		var unanswered := "unanswered" in args
 		var opening := GoalsMetCall.UNANSWERED_TEXT if unanswered else GoalsMetCall.TEXT
 		transmission.text = opening + GoalsMetCall.OFFER
