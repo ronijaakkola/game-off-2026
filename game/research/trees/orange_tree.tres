@@ -89,7 +89,7 @@ column = 4
 
 [sub_resource type="Resource" id="Resource_gaming_system"]
 script = ExtResource("2_upgrade")
-title = "Space Invaders"
+title = "Arcade cabinet"
 description = "Arcade games on board. Passengers are happier still, and the ride flies by for longer while they play."
 icon = ExtResource("30_space_invaders")
 credits = 260

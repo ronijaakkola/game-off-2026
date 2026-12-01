@@ -122,7 +122,7 @@ Nothing in the specs asks for these, so none is a bug. No event below has a soun
 
 ### Passenger life
 
-- **Amenities.** The Food dispenser, Waiter droids, In-flight movies, Space Invaders, Pillows and Sleeping pods, a passenger dozing off. The Door chime is named for a sound the player buys, and only adds the waiting markers.
+- **Amenities.** The Food dispenser, Waiter droids, In-flight movies, Arcade cabinet, Pillows and Sleeping pods, a passenger dozing off. The Door chime is named for a sound the player buys, and only adds the waiting markers.
 - **Drive upgrades.** Quick charge and the Warm drive (a faster charge), Faster pumps and Pit crew (a faster, bigger pump).
 
 ### Music and ambience

@@ -48,7 +48,7 @@ const TRAIT_NAMES := {
 	BusTraits.Type.WAITING_MARKERS: "Waiting markers",
 	BusTraits.Type.PILLOWS: "Pillows",
 	BusTraits.Type.SLEEPING_PODS: "Sleeping pods",
-	BusTraits.Type.GAMING_SYSTEM: "Space Invaders",
+	BusTraits.Type.GAMING_SYSTEM: "Arcade cabinet",
 	BusTraits.Type.ENTERTAINMENT_SYSTEM: "In-flight movies",
 	BusTraits.Type.FOOD_DISPENSER: "Food dispenser",
 	BusTraits.Type.SERVING_ROBOTS: "Waiter droids",
