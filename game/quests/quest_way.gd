@@ -1,7 +1,7 @@
 extends Node
 ## Points out where the quest whose row the pointer is on in the goal panel
-## ([member QuestGiver.pointed]) sends the bus, in the race colour of the passenger who
-## asked, for the trip arc to show the way there from the bus, as a group's header in the
+## ([member QuestGiver.pointed]) sends the bus, in white or for a VIP's quest in their
+## gold, for the trip arc to show the way there from the bus, as a group's header in the
 ## On board panel does: the planet [method Quest.get_way] gives, which for a warp is the
 ## nearest gate's, or with none, a hop's hop location in open space ([HopGoal]). A quest
 ## that sends the bus nowhere it can point to, as a sauna does, or one already done or
@@ -9,7 +9,7 @@ extends Node
 ## once they board, or a warp's as another gate comes nearer.
 
 ## The pointer came onto the row of a quest under way that sends the bus to
-## [param planet], or left it, with null. [param color] is the race colour of who asked.
+## [param planet], or left it, with null. [param color] is white, or a VIP's gold when one asked.
 signal destination_previewed(planet: Planet, color: Color)
 ## The pointer came onto the row of a quest under way that sends the bus to [param spot], a
 ## place in open space in global space. Leaving it sends destination_previewed with null.
@@ -39,9 +39,7 @@ func _process(_delta: float) -> void:
 	_previewed = planet
 	_previewed_spot = spot
 	_in_space = hop != null
-	var color := Color.WHITE
-	if quest and quest.passenger:
-		color = Race.SKIN_COLORS[quest.passenger.race]
+	var color := Vip.GOLD if quest and Vip.is_vip(quest.passenger) else Color.WHITE
 	if hop:
 		spot_previewed.emit(spot, color)
 	else:
