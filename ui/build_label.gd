@@ -13,6 +13,6 @@ func _ready() -> void:
 	if visible:
 		text = FileAccess.get_file_as_string(BUILD_LABEL).strip_edges()
 		if Online.is_enabled() and Online.is_dev_data():
-			text += " · Dev data"
+			text += " (Dev data)"
 		if Online.is_developer_mode():
-			text += " · Developer mode, online off"
+			text += " (Developer mode, online off)"
