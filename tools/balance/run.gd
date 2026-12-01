@@ -124,6 +124,9 @@ func _ready() -> void:
 	_bus.ran_out_of_fuel.connect(_on_ran_out_of_fuel)
 	_bus.temperature.overheated.connect(_on_overheated)
 	_detour = Detour.new(_bus, _star_map)
+	_detour.ram_asteroids = _player.policy.get("ram_asteroids", [])
+	for field: Node in _system.find_children("*", "AsteroidField", true, false):
+		(field as AsteroidField).bumped.connect(_recorder.bump)
 	_stop_dice.seed = seed_value + 32452843
 	var call_dice := RandomNumberGenerator.new()
 	call_dice.seed = seed_value + 15485863
@@ -147,6 +150,7 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	_recorder.tick(delta, _bus, _cabin, _ledger)
+	_recorder.rocks(delta, _in_rocks())
 	if _time >= float(_config.get("minutes", 15.0)) * 60.0:
 		_finish(true)
 		return
@@ -180,6 +184,10 @@ func _at_dock(delta: float) -> void:
 		return
 	# One hand: it serves before it picks anyone up.
 	if _cabin.is_stopping() or _hand:
+		return
+	# Flying in after a jump, the bus is at its planet before it has docked, with its route
+	# locked: a course plotted then is refused, and the bus would never leave.
+	if _bus.route_locked:
 		return
 	_think_left -= delta
 	if _think_left > 0.0:
@@ -377,6 +385,12 @@ func _planet(planet_name: String) -> Planet:
 		if planet.display_name.to_lower() == planet_name.to_lower():
 			return planet
 	return null
+
+
+func _in_rocks() -> bool:
+	return _star_map.get_current().find_children("*", "AsteroidField", true, false).any(
+		func(field: Node) -> bool: return (field as AsteroidField).is_bus_in_rocks()
+	)
 
 
 func _finish(done: bool) -> void:
