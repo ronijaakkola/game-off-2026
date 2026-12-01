@@ -129,7 +129,7 @@ func _show_last_save() -> void:
 			text = "Autosaved %s" % _ago(seconds)
 	var label := %LastSaveLabel as Label
 	label.text = text
-	label.visible = not text.is_empty()
+	(%LastSave as Control).visible = not text.is_empty()
 
 
 # [param seconds] as "just now", "1 minute ago", "5 minutes ago", "2 hours ago".

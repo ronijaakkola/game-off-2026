@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://pri7ypbh8mxk" path="res://ui/campaign/restart_dialog.tscn" id="14_dialog"]
 [ext_resource type="PackedScene" uid="uid://buwt7muuiolkm" path="res://ui/tooltip/tooltip.tscn" id="15_tooltip"]
 [ext_resource type="FontFile" uid="uid://dvkne24ql3ctu" path="res://ui/fonts/baloo_2.ttf" id="17_baloo"]
+[ext_resource type="Texture2D" uid="uid://b1tvcfwsx7iko" path="res://ui/icons/save.svg" id="18_save"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_backdrop"]
 shader = ExtResource("4_glass")
@@ -78,7 +79,7 @@ layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = 26
+theme_override_constants/separation = 38
 
 [node name="TitleMargin" type="MarginContainer" parent="Root/Content/Column" unique_id=1746851395]
 unique_name_in_owner = true
@@ -89,16 +90,32 @@ theme_override_constants/margin_left = 3
 [node name="TitleStack" type="VBoxContainer" parent="Root/Content/Column/TitleMargin" unique_id=613897938]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = -6
+theme_override_constants/separation = -18
 
 [node name="Title" type="Label" parent="Root/Content/Column/TitleMargin/TitleStack" unique_id=2035184016]
 layout_mode = 2
 theme_type_variation = &"SlantTitleLabel"
 text = "Paused"
 
-[node name="LastSaveLabel" type="Label" parent="Root/Content/Column/TitleMargin/TitleStack" unique_id=660221957]
+[node name="LastSave" type="HBoxContainer" parent="Root/Content/Column/TitleMargin/TitleStack" unique_id=1642441467]
 unique_name_in_owner = true
 visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="SaveIcon" type="TextureRect" parent="Root/Content/Column/TitleMargin/TitleStack/LastSave" unique_id=1210282833]
+modulate = Color(0.957, 0.945, 1, 0.651)
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("18_save")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LastSaveLabel" type="Label" parent="Root/Content/Column/TitleMargin/TitleStack/LastSave" unique_id=660221957]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 theme_override_fonts/font = SubResource("FontVariation_last_save")

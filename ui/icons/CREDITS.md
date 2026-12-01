@@ -16,6 +16,7 @@ The menus' icons are from [Lucide](https://lucide.dev) (`lucide-static` 1.52.0),
 | `layout_grid.svg` | `layout-grid` | ISC (`LICENSE.txt`) |
 | `play.svg` | `play` | ISC (`LICENSE.txt`) |
 | `rotate_ccw.svg` | `rotate-ccw` | ISC (`LICENSE.txt`) |
+| `save.svg` | `save` | ISC (`LICENSE.txt`) |
 | `satellite_dish.svg` | `satellite-dish` | ISC (`LICENSE.txt`) |
 | `settings.svg` | `settings` | ISC (`LICENSE.txt`) |
 | `skip_forward.svg` | `skip-forward` | ISC (`LICENSE.txt`) |
