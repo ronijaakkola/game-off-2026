@@ -94,6 +94,7 @@ func play() -> void:
 		await get_tree().process_frame
 	await get_tree().create_timer(DELAY).timeout
 	if asked == _asked:
+		RunClock.start(self)
 		_ring(WELCOME, OPENING)
 
 

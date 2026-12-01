@@ -14,6 +14,7 @@ const NOT_PLAYER: Array[String] = [
 	"res://core/dev_console/",
 	"res://core/debug_panel/",
 	"res://core/fps_counter/",
+	"res://core/run_clock/",
 	"res://core/online/",
 	"res://game/transmissions/voice",
 	"res://game/solar_system/debug_buttons.gd",
