@@ -37,7 +37,7 @@ column = 3
 [sub_resource type="Resource" id="Resource_warm_drive"]
 script = ExtResource("2_upgrade")
 title = "Warm drive"
-description = "The frameshift drive stays warm for a quick stop, so leaving the planet takes half a second at most."
+description = "The frameshift drive stays warm for a few seconds after each stop, and it needs less charge to leave. Leave while it is warm for a quick stop, which passengers love."
 icon = ExtResource("30_warmer_drive")
 credits = 220
 points = 5

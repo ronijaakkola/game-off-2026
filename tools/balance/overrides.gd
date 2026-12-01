@@ -3,7 +3,7 @@ extends RefCounted
 ## config's "overrides":
 ## "waiting.max_per_planet", "commuter.slack", "business.fare_multiplier",
 ## "snack.min_interval", "drink.max_interval", "cabin.seats", "tank.burn_per_unit", and
-## the drive's "bus.charge_time", "bus.quick_time" and "bus.warm_charge_time", and
+## the drive's "bus.charge_time" and "bus.quick_time", and
 ## "temperature.comfortable_temperature", "quests.done_happiness" and
 ## "cabin.quality_per_upgrade", "capsules.enabled" and "capsules.passenger_chance",
 ## and a star system's by its name, as "lyra.fare_multiplier":

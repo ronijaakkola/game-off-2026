@@ -62,8 +62,7 @@ func _start() -> void:
 	var left := drive.get_time_left() / Engine.time_scale
 	if sounds.is_empty() or left < MIN_LEFT:
 		return
-	var whole := drive.warm_charge_time if drive.is_warm_charge() else drive.charge_time
-	var nearest := _nearest(whole / Engine.time_scale)
+	var nearest := _nearest(drive.charge_time / Engine.time_scale)
 	_current = 1 - _current
 	# A fade-out still under way on it would turn the new sound down and stop it.
 	if _fades[_current]:

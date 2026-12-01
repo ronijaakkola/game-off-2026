@@ -27,7 +27,7 @@ A point in space on the route before a planet, which the bus flies through on it
 _Avoid_: checkpoint (where the run is saved)
 
 **Docked**:
-The bus waiting beside a planet, moving with it. Leaving a planet takes a **charge** of the frameshift drive first, which the player gives by holding the Frameshift key. Leaving soon after docking is a **quick stop**. With the **Warm drive** upgrade the drive is **warm** meanwhile, and a charge from warm starts from the warmth left and takes a moment, until it goes **cold**.
+The bus waiting beside a planet, moving with it. Leaving a planet takes a **charge** of the frameshift drive first, which the player gives by holding the Frameshift key. With the **Warm drive** upgrade the drive is **warm** for a moment after docking, holding a charge that drains as it cools, until it goes **cold**; a charge from warm starts from what it holds, and leaving while warm is a **quick stop**.
 _Avoid_: landed, parked
 
 **Signal bus**:

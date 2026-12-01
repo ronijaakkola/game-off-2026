@@ -4,11 +4,11 @@ extends Node3D
 ## doesn't move it from a planet: the player charges the [FrameshiftDrive] by holding the
 ## Frameshift key for [member charge_time], the bus turning toward its next stop meanwhile,
 ## then it flies there. It passes through points in space and docks at every planet on its
-## route, and holds still at a point in space that ends the route. Leaving a planet within
-## [member quick_time] of the passengers getting off being off, unless towed in, is a quick
-## stop. With the Warm drive the drive is warm meanwhile, cooling over that time, and a
-## charge started warm takes [member warm_charge_time]. A new course in flight starts
-## at once, with no charge, as does one in space up to [member warm_time] after stopping.
+## route, and holds still at a point in space that ends the route. With the Warm drive,
+## the drive is warm for [member quick_time] after the passengers getting off are off,
+## unless towed in, holding a charge that drains as it cools: a charge starts from there,
+## and leaving on it is a quick stop. A new course in flight starts at once, with no
+## charge, as does one in space up to [member warm_time] after stopping.
 ## Flying to a planet, it slows down as it nears it, then parks: it glides the last stretch
 ## and swings side-on, with its door toward the planet. It has docked once it is parked.
 ## Flying burns fuel from its [FuelTank] by distance. Run dry, it coasts to a stop unless
@@ -27,7 +27,7 @@ signal ran_out_of_fuel
 ## A tow from [method tow_to] docked at [param planet] and the tank is full again. Emitted
 ## before [signal docked].
 signal towed(planet: Planet)
-## The bus left a planet within [member quick_time] of its stop: a quick stop.
+## The bus left a planet on a warm drive, with the Warm drive: a quick stop.
 signal left_quickly
 
 enum State { DOCKED, CHARGING, FLYING, HOLDING, PARKING }
@@ -64,16 +64,12 @@ const DOOR := Vector3(-0.19, 0.03, 0.095)
 		_stats.get_stat(BusStats.Type.CHARGE_TIME).base = value
 ## Seconds the drive stays warm after the bus stops in space: a course set later waits for a charge.
 @export_range(0.0, 30.0, 0.1) var warm_time := 1.0
-## Seconds after those getting off are off within which leaving a planet is a quick stop.
+## Seconds after those getting off are off for which the drive stays warm, with the Warm
+## drive: leaving a planet within them is a quick stop.
 @export_range(0.0, 30.0, 0.1) var quick_time := 5.5:
 	set(value):
 		quick_time = value
 		_drive.quick_time = value
-## Seconds of holding a charge started warm would take from empty, with the Warm drive.
-@export_range(0.0, 3.0, 0.05) var warm_charge_time := 0.5:
-	set(value):
-		warm_charge_time = value
-		_drive.warm_charge_time = value
 ## Top speed before upgrades: the base of the MAX_SPEED stat ([method get_stats]). Planets
 ## orbit at under 0.5, so the bus can catch one.
 @export_range(0.1, 20.0, 0.05) var max_speed := 1.2:
@@ -144,7 +140,7 @@ var grounded := false:
 var felt_push := FeltPush.new()
 
 var _route: Array[RouteStop] = []
-var _drive := FrameshiftDrive.new(charge_time, quick_time, warm_charge_time)
+var _drive := FrameshiftDrive.new(charge_time, quick_time)
 var _stats := BusStats.new()
 var _towing := false
 # Whether the flight under way burns no fuel and the stop at its end is no quick one, as
@@ -521,11 +517,12 @@ func _arrive(stop: RouteStop) -> void:
 		Audio.play_sfx(dock_sound)
 
 
-# Parked side-on: the bus has docked. It waits there, course or not, for the drive. Towed
-# in or in from a stargate, it is no quick stop.
+# Parked side-on: the bus has docked. It waits there, course or not, for the drive. With
+# the Warm drive the drive is warm, unless towed in or in from a stargate.
 func _finish_docking() -> void:
 	state = State.DOCKED
-	_drive.begin_stop(not _towing and not _free, _stats.get_traits().has(BusTraits.Type.WARM_DRIVE))
+	var warm := _stats.get_traits().has(BusTraits.Type.WARM_DRIVE)
+	_drive.begin_stop(warm and not _towing and not _free)
 	_free = false
 	if _towing:
 		_towing = false

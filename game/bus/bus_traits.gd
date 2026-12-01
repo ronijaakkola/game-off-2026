@@ -40,8 +40,8 @@ enum Type {
 	## Those in a line lean harder toward a destination someone in it already has
 	## ([WaitingPassengers]).
 	TIMETABLES = 12,
-	## Docked, the drive is warm for as long as a quick stop lasts, and a charge started warm
-	## takes a moment ([FrameshiftDrive]).
+	## Docked, the drive stays warm for a while, holding a charge that drains as it cools,
+	## and leaving on it is a quick stop ([FrameshiftDrive]).
 	WARM_DRIVE = 13,
 	## Docked at a planet that sells fuel, the pump fills the tank by itself ([FuelPump]).
 	PIT_CREW = 14,
