@@ -25,7 +25,8 @@ extends PanelContainer
 ## Under Reduce motion it only fades, and the dots change at once.
 ## With [member ring], a [GuideRing] goes round the target while the card is open. A ring
 ## round a control follows its corners; one round [member target_rect], a planet or the
-## bus, is a circle.
+## bus, is a circle. With a [member hold_target], a [HoldCue] shows on it that it is held
+## down, but while the player holds it.
 
 ## The player pressed Got it.
 signal acknowledged
@@ -100,6 +101,9 @@ const DOT_TO_COME := Color(1, 1, 1, 0.141)
 ## A control to point at. While set, the card follows it; otherwise it points at
 ## [member target_rect].
 @export var target: Control
+## A button on or in the target that the player holds down, or null. While the card is open
+## a second pointer shows the hold on it, but while they hold it. Set before [method open].
+@export var hold_target: BaseButton
 ## Which tutorial step this is, from 0, and how many there are.
 @export var step := 0:
 	set(value):
@@ -144,6 +148,9 @@ var _motion: Tween
 var _dots_at := -1.0
 var _dots: Tween
 var _ring: GuideRing
+var _hold: HoldCue
+# The button the hold shows on while the card is open: hold_target as it opened.
+var _held_button: BaseButton
 
 
 func _ready() -> void:
@@ -152,6 +159,8 @@ func _ready() -> void:
 	set_process(false)
 	_ring = GuideRing.new()
 	add_child(_ring)
+	_hold = HoldCue.new()
+	add_child(_hold)
 
 	(%StepDots as Control).draw.connect(_draw_step_dots)
 	(%GotItButton as Button).pressed.connect(_on_got_it_pressed)
@@ -200,6 +209,11 @@ func open() -> void:
 	set_process(true)
 	if ring:
 		_ring.show_ring()
+	if hold_target:
+		_held_button = hold_target
+		_held_button.button_down.connect(_hold.stop)
+		_held_button.button_up.connect(_hold.play)
+		_hold.play()
 	_animate(1.0, 1.0, Tooltip.OPEN_SECONDS)
 	if not Settings.reduce_motion:
 		_motion.tween_method(_set_slide, _slide, 0.0, Tooltip.OPEN_SECONDS)
@@ -217,8 +231,18 @@ func close() -> void:
 		return
 	_open = false
 	_ring.hide_ring()
+	_stop_hold()
 	_animate(0.0, Tooltip.CLOSED_SCALE, Tooltip.CLOSE_SECONDS)
 	_motion.chain().tween_callback(_on_closed)
+
+
+# The hold stops showing, and the button no longer starts it.
+func _stop_hold() -> void:
+	_hold.stop()
+	if is_instance_valid(_held_button):
+		_held_button.button_down.disconnect(_hold.stop)
+		_held_button.button_up.disconnect(_hold.play)
+	_held_button = null
 
 
 # Only once: a press while it closes is too late.
@@ -324,6 +348,8 @@ func _place() -> void:
 	var rect := target.get_global_rect() if target else target_rect
 	_ring.target_rect = rect
 	_ring.circle = target == null
+	if is_instance_valid(_held_button):
+		_hold.target_rect = _held_button.get_global_rect()
 	var screen := get_viewport_rect().size
 	_facing = side
 	var opposite: GuideCard.Side = OPPOSITE[side]

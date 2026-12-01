@@ -6,7 +6,8 @@ extends Node3D
 ## the planet as it orbits, on the side away from the star, and turns slowly. It builds its
 ## meshes in code, so the scene saves only its exports. A gate the player moves
 ## ([GateMover]) grows in where it goes ([method appear]) as a copy of it shrinks away where
-## it stood ([method vanish]); a [member ghost] marks where one could go.
+## it stood ([method vanish]); a [member ghost] marks where one could go, fading in as it
+## comes and out as it is let go ([method leave]).
 
 ## The group every gate is in, so a planet's gate can be found from it.
 const GROUP := &"warp_gates"
@@ -31,6 +32,9 @@ const PICK_SLACK := 0.1
 const GHOST_OPACITY := 0.45
 const GHOST_DIP := 0.4
 const GHOST_BREATH_SECONDS := 1.6
+## Seconds a ghost takes to fade in as the pick starts, and out as it ends.
+const GHOST_IN_SECONDS := 0.25
+const GHOST_OUT_SECONDS := 0.15
 ## Seconds it takes to grow in, overshooting a little, or to shrink away.
 const APPEAR_SECONDS := 0.6
 const VANISH_SECONDS := 0.35
@@ -55,6 +59,9 @@ var _materials: Array[StandardMaterial3D] = []
 var _opacities: Array[float] = []
 var _time := 0.0
 var _growing: Tween
+# How much of its opacity a ghost shows, from 0 to 1, and the tween fading it.
+var _ghost_shown := 1.0
+var _ghost_fade: Tween
 
 
 ## The gate beside [param at], or null when it has none.
@@ -90,6 +97,8 @@ func _ready() -> void:
 	if not ghost:
 		add_to_group(GROUP)
 	_build()
+	if ghost:
+		_fade_ghost(0.0, 1.0, GHOST_IN_SECONDS)
 
 
 func _process(delta: float) -> void:
@@ -195,13 +204,29 @@ func _flat(color: Color) -> StandardMaterial3D:
 	return material
 
 
+## Takes a ghost away: it fades out and frees itself.
+func leave() -> void:
+	_fade_ghost(_ghost_shown, 0.0, GHOST_OUT_SECONDS)
+	_ghost_fade.tween_callback(queue_free)
+
+
+func _fade_ghost(from: float, to: float, seconds: float) -> void:
+	if _ghost_fade:
+		_ghost_fade.kill()
+	_ghost_shown = from
+	_breathe()
+	_ghost_fade = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_ghost_fade.tween_property(self, ^"_ghost_shown", to, seconds)
+
+
 # A ghost's opacity breathes, and holds at its brightest under Reduce motion.
 func _breathe() -> void:
 	var dip := 0.0
 	if not Settings.reduce_motion:
 		dip = GHOST_DIP * (0.5 - 0.5 * cos(TAU * _time / GHOST_BREATH_SECONDS))
 	for i: int in _materials.size():
-		_materials[i].albedo_color.a = _opacities[i] * GHOST_OPACITY * (1.0 - dip)
+		var opacity := _opacities[i] * GHOST_OPACITY * (1.0 - dip)
+		_materials[i].albedo_color.a = opacity * _ghost_shown
 
 
 # A soft round glow that always faces the camera, adding light to what is behind it.

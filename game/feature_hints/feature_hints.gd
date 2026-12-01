@@ -22,7 +22,8 @@ extends Node
 ## itself, offering the hint again however it was seen.
 ## [constant HINTS] has each hint's title, what it says, and the side of its target it
 ## sits on. One with [code]awaits_action[/code] has no Got it button: its owner closes it
-## once the player has done what it says ([method finish]).
+## once the player has done what it says ([method finish]). One with [code]hold[/code]
+## shows that its target, a button, is held down ([member GuideCard.hold_target]).
 
 ## Seconds from one hint starting to close to the next one opening: once it has gone, and
 ## a beat, as the tutorial's cards.
@@ -54,6 +55,7 @@ const HINTS := {
 		),
 		side = GuideCard.Side.RIGHT,
 		awaits_action = true,
+		hold = true,
 	},
 	&"drinks":
 	{
@@ -290,6 +292,7 @@ func _show(hint: StringName, target: Control) -> void:
 	var card: Dictionary = HINTS[hint]
 	_showing = hint
 	guide.target = target
+	guide.hold_target = target as BaseButton if card.get("hold", false) else null
 	guide.title = card.title
 	guide.text = card.text
 	guide.side = card.side

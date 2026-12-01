@@ -10,6 +10,7 @@ extends VBoxContainer
 ## why it failed takes the name's place. While a quest with a status is under way
 ## ([method Goal.get_status]), such as a hop location with a window ([WindowHopGoal]) or a
 ## bump ([BumpGoal]), the status takes the name's place, in aqua while it can be done.
+## As a quest on show is done, its tick lands ([TickPop]).
 
 const DONE_COLOR := Color(0.549, 0.851, 0.4)
 const FAILED_COLOR := Color(0.949, 0.302, 0.4)
@@ -41,8 +42,15 @@ var quest: Quest:
 		quest = value
 		if quest and quest.goal:
 			quest.goal.changed.connect(refresh)
+		_shown = false
 		if is_node_ready():
 			_fill()
+
+# Whether the quest has been shown, and whether it was done then: only a quest done while
+# it shows lands its tick.
+var _shown := false
+var _done := false
+var _tick: Tween
 
 
 func _ready() -> void:
@@ -72,6 +80,16 @@ func refresh() -> void:
 	elif goal.is_met():
 		icon.texture = CIRCLE_CHECK
 		icon.self_modulate = DONE_COLOR
+	var done := goal.is_met() and not failed
+	if done != _done or not _shown:
+		if _tick:
+			_tick.kill()
+		icon.scale = Vector2.ONE
+		icon.modulate.a = 1.0
+		if done and _shown:
+			_tick = TickPop.play(icon)
+	_shown = true
+	_done = done
 	(%Ask as Control).modulate.a = FAILED_OPACITY if failed else 1.0
 	var who := quest.passenger.name if quest.passenger else ""
 	var status := goal.get_status() if goal.is_active() else ""

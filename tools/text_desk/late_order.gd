@@ -10,6 +10,7 @@ const GOALS_MET := "res://game/goals/goals_met_call.gd"
 const PROGRESSION := "res://game/solar_system/progression.gd"
 const BOSS_PICK_UP_QUEST := "res://game/stargate/boss_pick_up_quest.gd"
 const BOSS_PICK_UP := "res://game/stargate/boss_pick_up.gd"
+const BOSS_REMARKS := "res://game/stargate/boss_remarks.gd"
 const HQ_TRIP := "res://game/stargate/headquarters_trip.gd"
 const HQ_SEARCH := "res://game/stargate/headquarters_search.gd"
 const HQ_ENDING := "res://game/stargate/headquarters_ending.gd"
@@ -233,6 +234,22 @@ func _add_ending() -> void:
 	one("Errands header", "label", {text = [BOSS_PICK_UP, "ERRANDS_HEADER"]})
 	goal("res://game/goals/fetch_goal.gd")
 	groups(BOSS_PICK_UP, "CARDS/", "guide", {got_it = true})
+	for key: String in [
+		"BRIEFCASE_LINE",
+		"BOWTIE_LINE",
+		"LYRA_LINE",
+		"VELA_LINE",
+		"SOL_LINE",
+		"STOP_LINE",
+		"TOW_LINE",
+		"HONK_LINE",
+		"WARP_LINE",
+		"HOT_LINE",
+		"IDLE_LINE",
+		"KICK_LINE",
+		"NEAR_HQ_LINE",
+	]:
+		one("The Boss from their seat: " + key, "notice", {text = [BOSS_REMARKS, key]})
 	all("res://game/stargate/stargate_row.tscn", "node:", "label", {button = true})
 	one(
 		"The Boss: ready for the HQ",

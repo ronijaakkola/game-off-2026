@@ -286,15 +286,16 @@ func _go_to(step: Step) -> void:
 
 
 # Opens this step's guide card, or [param card] when given, on [param target], or on
-# [member GuideCard.target_rect] when it is null. It returns once the card opens.
-func _open_card(target: Control, card := "") -> void:
+# [member GuideCard.target_rect] when it is null, showing that [param hold] is held down
+# when given. It returns once the card opens.
+func _open_card(target: Control, card := "", hold: BaseButton = null) -> void:
 	var names := {
 		"home": home.display_name,
 		"destination": _goal.display_name,
 		"stars": _ride.describe_rating(),
 		"queue_key": QueueKey.get_icons(),
 	}
-	await _cards.open(card if card else Step.keys()[_step], target, names)
+	await _cards.open(card if card else Step.keys()[_step], target, names, hold)
 
 
 # Got it: the card is read.
@@ -356,7 +357,7 @@ func _bring_in_money() -> void:
 
 # The card on the fuel button opens, and only then can the player fuel.
 func _open_refuel() -> void:
-	await _open_card(dock_panel.get_fuel_row())
+	await _open_card(dock_panel.get_fuel_row(), "", dock_panel.get_fuel_button() as BaseButton)
 	if _step == Step.REFUEL:
 		dock_panel.fuel_locked = false
 

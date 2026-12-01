@@ -3,7 +3,8 @@ extends Node
 ## a closable tutorial at the bottom, then info, warning, the
 ## out of fuel tow offer and the calls on top: The Boss, the mechanic unknown and then known,
 ## and a passenger with a decline button, and Lady Hillington's line at a stop of her tour
-## on top of all. `-- dismiss` closes the info notice 1 s in, so
+## and one of The Boss's lines from their seat on top of all. `-- dismiss`
+## closes the info notice 1 s in, so
 ## the ones above it glide down (about 1.5 s in, `--frames 90`).
 
 
@@ -29,6 +30,9 @@ func _ready() -> void:
 	var hillington := load("res://game/quests/custom_vips/lady_hillington.tres") as CustomVip
 	hillington.dress(vip, rng)
 	notices.say(Transmission.from_passenger(vip), hillington.stop_lines[1], 0.0)
+	var boss_on_board := BossPassenger.create(null)
+	BossPassenger.reveal(boss_on_board)
+	notices.say(Transmission.from_passenger(boss_on_board), BossRemarks.TOW_LINE, 0.0)
 	if "dismiss" in OS.get_cmdline_user_args():
 		await get_tree().create_timer(1.0).timeout
 		info.dismiss()

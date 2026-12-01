@@ -2,7 +2,8 @@ class_name TilePaint
 extends RefCounted
 ## Draws a research tile's parts on a canvas item: its flat rounded square, its border and
 ## its step chip.
-## [UpgradeButton] picks which and in what colours for its state.
+## [UpgradeButton] picks which and in what colours for its state, from each race's
+## [constant SHADES].
 
 ## The tile's corner radius, in pixels.
 const RADIUS := 12.0
@@ -13,6 +14,24 @@ const CHIP_LETTER := 5.0
 ## The chip's numeral size, and its capitals' height as a share of it.
 const CHIP_FONT_SIZE := 11
 const CAP_HEIGHT := 0.7
+## Each race's tile shades: the line from a researched tile, and the deep shade of its icon.
+const SHADES: Dictionary[Race.Type, Dictionary] = {
+	Race.Type.BLUE:
+	{
+		&"line": Color("a9c6ff"),
+		&"ink": Color("2e3d8c"),
+	},
+	Race.Type.ORANGE:
+	{
+		&"line": Color("ffc29a"),
+		&"ink": Color("7a2e10"),
+	},
+	Race.Type.GREEN:
+	{
+		&"line": Color("cff7b8"),
+		&"ink": Color("296138"),
+	},
+}
 
 
 ## A rounded square in [param color], with smoothed edges.
