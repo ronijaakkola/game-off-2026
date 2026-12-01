@@ -4,16 +4,16 @@ extends Control
 ## anonymous gameplay data. Their live portrait, in the dark as on their first calls, is a
 ## photo print pinned to the card's corner. The main menu opens it right after the title
 ## card's click, over the same picture, and the menu comes in once it closes. A scrim dims
-## the picture and keeps the menu under it out of reach. One row's checkbox opens ticked,
-## and Start keeps focus: Space or a click on the row flips the box, and Start keeps the
-## answer ([method Online.answer_consent]) and closes the dialog. Esc and a click outside
-## the card do nothing.
+## the picture and keeps the menu under it out of reach. Two buttons answer: the light
+## "Share & start", which has focus, and a quiet "Start without sharing" under it. Either
+## keeps the answer ([method Online.answer_consent]) and closes the dialog. Esc and a click
+## outside the card do nothing.
 ## It comes in as the title card's logo fades: the scrim dims the picture, the card grows
 ## in from nearly full size, and the photo print lands on its corner a beat later, settling
-## into its tilt. Start fades the card and the scrim as the menu's pan starts. Under Reduce
+## into its tilt. An answer fades the card and the scrim as the menu's pan starts. Under Reduce
 ## motion they only fade.
 
-## The player pressed Start, with the box ticked or not.
+## The player answered, sharing or not.
 signal answered
 
 ## Seconds the scrim takes to dim the picture, and to clear it once answered.
@@ -37,7 +37,7 @@ const CARD_END_SCALE := 0.98
 var _motion: Tween
 # The print's tilt as the scene sets it, where it lands.
 var _print_rotation := 0.0
-# Open and not yet answered: a second press of Start while it fades out does nothing.
+# Open and not yet answered: a second press while it fades out does nothing.
 var _asking := false
 
 
@@ -45,10 +45,8 @@ func _ready() -> void:
 	_print_rotation = (%Print as Control).rotation
 
 
-## Brings the dialog in, the box ticked and Start focused.
+## Brings the dialog in, "Share & start" focused.
 func open() -> void:
-	(%ShareButton as Button).set_pressed_no_signal(true)
-	_show_box(true)
 	# Lent only while the dialog shows, so the studio renders nothing the rest of the time.
 	var photo := %BossPhoto as CallerPhoto
 	photo.studio = %Studio as PortraitStudio
@@ -56,19 +54,13 @@ func open() -> void:
 	show()
 	_asking = true
 	_come_in()
-	FocusRing.grab(%StartButton as Control)
+	FocusRing.grab(%ShareButton as Control)
 
 
 func _input(event: InputEvent) -> void:
 	if not _asking:
 		return
-	var key := event as InputEventKey
-	if key and key.pressed and not key.echo and key.keycode == KEY_SPACE:
-		var share := %ShareButton as Button
-		share.button_pressed = not share.button_pressed
-		Feedback.click_sound()
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"ui_cancel"):
+	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 
 
@@ -133,22 +125,22 @@ func _restart_motion() -> void:
 	_motion = create_tween().set_parallel()
 
 
-func _show_box(ticked: bool) -> void:
-	(%Tick as Control).visible = ticked
-
-
-func _on_share_button_toggled(ticked: bool) -> void:
-	_show_box(ticked)
-
-
-func _on_start_button_pressed() -> void:
+func _answer(share: bool) -> void:
 	if not _asking:
 		return
 	_asking = false
-	Online.answer_consent((%ShareButton as Button).button_pressed)
-	(%StartButton as Button).release_focus()
+	Online.answer_consent(share)
+	get_viewport().gui_release_focus()
 	_go()
 	answered.emit()
+
+
+func _on_share_button_pressed() -> void:
+	_answer(true)
+
+
+func _on_skip_button_pressed() -> void:
+	_answer(false)
 
 
 func _close() -> void:
