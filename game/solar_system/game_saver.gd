@@ -63,6 +63,8 @@ const PLANET_TREES: Dictionary[String, String] = {
 @export var headquarters_trip: HeadquartersTrip
 ## Whether the spot beside the black hole is marked.
 @export var headquarters_search: HeadquartersSearch
+## Which of their once-only lines The Boss has said on board.
+@export var boss_remarks: BossRemarks
 ## The level's play clock and counts.
 @export var play_log: PlayLog
 
@@ -189,6 +191,8 @@ func start() -> void:
 		headquarters_trip.changed.connect(_on_changed)
 	if headquarters_search:
 		headquarters_search.changed.connect(_on_changed)
+	if boss_remarks:
+		boss_remarks.changed.connect(_on_changed)
 	if gadgets:
 		gadgets.changed.connect(_on_changed)
 	research_lab.get_research().researched.connect(_on_changed.unbind(1))
@@ -267,6 +271,7 @@ func _write(at: Planet = null) -> void:
 		"moved_gates": gate_mover.to_save() if gate_mover else {},
 		"headquarters_trip": headquarters_trip.to_save() if headquarters_trip else {},
 		"headquarters_search": headquarters_search.to_save() if headquarters_search else {},
+		"boss_remarks": boss_remarks.to_save() if boss_remarks else {},
 		"play_log": play_log.to_save() if play_log else {},
 	}
 	SaveGame.write(run)
@@ -355,6 +360,8 @@ func _restore() -> void:
 		headquarters_trip.load_save(_saved.get("headquarters_trip", {}))
 	if headquarters_search:
 		headquarters_search.load_save(_saved.get("headquarters_search", {}))
+	if boss_remarks:
+		boss_remarks.load_save(_saved.get("boss_remarks", {}))
 	if play_log:
 		play_log.load_save(_saved.get("play_log", {}))
 

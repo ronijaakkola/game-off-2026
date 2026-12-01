@@ -115,6 +115,11 @@ func load_save(saved: Dictionary) -> void:
 		_search()
 
 
+## Whether the spot is marked and still to find.
+func is_searching() -> bool:
+	return _stage == Stage.SEARCHING
+
+
 ## Where the spot to find is, in global space: left of the black hole on screen.
 func get_spot() -> Vector3:
 	var left := -Vector3(rig.global_basis.x.x, 0.0, rig.global_basis.x.z).normalized()

@@ -465,6 +465,12 @@ func _on_middle_cheered() -> void:
 	cheered.emit()
 
 
+## The passenger won't be kicked off: the kick button shakes and goes
+## ([method KickButton.refuse]).
+func refuse_kick() -> void:
+	(%KickButton as KickButton).refuse()
+
+
 func _on_kick_button_pressed() -> void:
 	(%KickButton as Button).disabled = true
 	kick_pressed.emit()
