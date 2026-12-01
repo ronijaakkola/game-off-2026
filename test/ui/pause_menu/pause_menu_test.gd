@@ -221,6 +221,7 @@ func test_restart_level_asks_first_and_cancel_keeps_playing_paused() -> void:
 	assert_str((dialog.find_child("Title") as Label).text).is_equal("Restart Level 1?")
 
 	(dialog.find_child("CancelButton") as Button).pressed.emit()
-	assert_bool(dialog.visible).is_false()
+	# It fades out first.
+	assert_bool(await PauseProofWait.for_signal(dialog.hidden, 2000)).is_true()
 	assert_bool(runner.scene().visible).is_true()
 	assert_bool(get_tree().paused).is_true()

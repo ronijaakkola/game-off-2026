@@ -8,7 +8,10 @@ extends Control
 ## cross another tile, from the side of the one it requires, half way up, to the nearest
 ## rounded corner of the other: lit in the tree's colour
 ## once that one is researched, a little brighter while it can be researched, and faint otherwise
-## or into a stage that isn't open. The parent places the rows, so every column's stages line up,
+## or into a stage that isn't open. As the player researches an upgrade, the lines from it
+## light up over [constant LIGHT_SECONDS] and the tiles it opens ease to their new look
+## ([method UpgradeButton.show_state]), both once its tile has popped. The parent places
+## the rows, so every column's stages line up,
 ## sizes the card to the rows, and
 ## tells it each upgrade's state, which each tile's tooltip says ([UpgradeTooltip]). It passes on a
 ## tile held long enough; the parent researches it.
@@ -34,6 +37,8 @@ const CORNER_TUCK := 2.0
 const LIT_ALPHA := 0.8
 const FAINT_LINE := Color(1, 1, 1, 0.08)
 const OPEN_LINE := Color(1, 1, 1, 0.14)
+## Seconds the lines from an upgrade take to light up once it is researched.
+const LIGHT_SECONDS := 0.2
 const FLASK := preload("res://shared/icons/flask_conical.svg")
 
 ## The full width of the card.
@@ -49,6 +54,10 @@ var _credits := -1
 var _points := -1
 var _count: Label
 var _card := StyleBoxFlat.new()
+# The upgrade whose lines are lighting up, how far they have, from 0 to 1, and the tween.
+var _lighting: Upgrade
+var _lit := 1.0
+var _light: Tween
 
 
 func _init() -> void:
@@ -87,6 +96,7 @@ func build(shown: ResearchTree, row_tops: Array[float]) -> void:
 ## [param points] the player has. Only what changed is redrawn, so the parent can call it
 ## every frame.
 func show_state(research: Research, credits: int, points: int) -> void:
+	var just_researched := _find_just_researched(research)
 	_research = research
 	var paid_with_changed := credits != _credits or points != _points
 	_credits = credits
@@ -97,7 +107,7 @@ func show_state(research: Research, credits: int, points: int) -> void:
 		var upgrade := button.upgrade
 		var state := research.get_state(upgrade, credits, points)
 		var before := button.get_state()
-		button.show_state(state, points < upgrade.points)
+		button.show_state(state, points < upgrade.points, just_researched != null)
 		if before != state or paid_with_changed:
 			UpgradeTooltip.show(button.get_info_tooltip(), upgrade, state, credits, points)
 		changed = changed or before != state
@@ -106,8 +116,43 @@ func show_state(research: Research, credits: int, points: int) -> void:
 	var text := "%d/%d" % [done, _buttons.size()]
 	if _count.text != text:
 		_count.text = text
+	if just_researched:
+		_light_up(just_researched)
 	if changed:
 		queue_redraw()
+
+
+# The one upgrade researched since the states were last shown, or null: none, or several at
+# once, as a debug button does, or the first time they show.
+func _find_just_researched(research: Research) -> Upgrade:
+	if _research == null:
+		return null
+	var found: Upgrade = null
+	for button: UpgradeButton in _buttons:
+		var researched := research.is_researched(button.upgrade)
+		if researched and button.get_state() != Research.State.RESEARCHED:
+			if found:
+				return null
+			found = button.upgrade
+	return found
+
+
+# Lights the lines from [param upgrade] once its tile has popped.
+func _light_up(upgrade: Upgrade) -> void:
+	if _light:
+		_light.kill()
+	_lighting = upgrade
+	_set_lit(0.0)
+	_light = create_tween()
+	_light.tween_interval(UpgradeButton.OPEN_DELAY)
+	_light.tween_method(_set_lit, 0.0, 1.0, LIGHT_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(
+		Tween.EASE_OUT
+	)
+
+
+func _set_lit(value: float) -> void:
+	_lit = value
+	queue_redraw()
 
 
 ## Fades in the tiles from [param first_row] down after [param delay] seconds, each row
@@ -145,7 +190,9 @@ func _draw_link(from: UpgradeButton, to: UpgradeButton) -> void:
 		draw_line(start, end, FAINT_LINE, LINE_WIDTH, true)
 		return
 	if _is_lit(from.upgrade):
-		draw_line(start, end, Color(from.get_line_color(), LIT_ALPHA), LIT_WIDTH, true)
+		var lit := _lit if from.upgrade == _lighting else 1.0
+		var color := OPEN_LINE.lerp(Color(from.get_line_color(), LIT_ALPHA), lit)
+		draw_line(start, end, color, lerpf(LINE_WIDTH, LIT_WIDTH, lit), true)
 		return
 	var state := from.get_state()
 	var open := state == Research.State.AVAILABLE or state == Research.State.UNAFFORDABLE

@@ -47,29 +47,15 @@ const PULSE_UP_SECONDS := 0.07
 const PULSE_DOWN_SECONDS := 0.13
 ## Seconds to fade in as its tree or its stage opens.
 const REVEAL_SECONDS := 0.3
+## Opened by an upgrade researched as the player watches, it keeps its locked look for
+## this long, as that tile pops, then eases to its new one over this long.
+const OPEN_DELAY := 0.2
+const OPEN_SECONDS := 0.2
 ## The hold fill: the fuel's cyan, faint, as the other hold buttons' fills.
 const HOLD_COLOR := Color(0.6, 0.949, 1.0, 0.35)
 ## What the player lacks, on the badge and on the card.
 const LACKING_COLOR := Color("f24d66")
 
-## Each race's tile shades: the line from a researched tile, and the deep shade of its icon.
-const SHADES: Dictionary[Race.Type, Dictionary] = {
-	Race.Type.BLUE:
-	{
-		&"line": Color("a9c6ff"),
-		&"ink": Color("2e3d8c"),
-	},
-	Race.Type.ORANGE:
-	{
-		&"line": Color("ffc29a"),
-		&"ink": Color("7a2e10"),
-	},
-	Race.Type.GREEN:
-	{
-		&"line": Color("cff7b8"),
-		&"ink": Color("296138"),
-	},
-}
 ## An available tile's fill: dark, tinted this far toward the race's colour.
 const AVAILABLE_COLOR := Color("281f47")
 const AVAILABLE_TINT := 0.24
@@ -111,6 +97,11 @@ var _flash := 0.0
 var _badge_scale := 1.0
 var _nudge: Tween
 var _reveal: Tween
+# How much of its locked look still lies over the look it opens to, from 1 to 0, and the
+# icon's colour then.
+var _locked_over := 0.0
+var _locked_ink := TEXT_COLOR
+var _open: Tween
 var _ink := TEXT_COLOR
 var _icon := TextureRect.new()
 # The step its chip shows, "" for none, and the numeral's colour.
@@ -157,10 +148,22 @@ func _ready() -> void:
 
 
 ## Shows [param state]; [param lacks_points] says whether, unaffordable, the player lacks
-## research points rather than only credits.
-func show_state(state: Research.State, lacks_points := false) -> void:
+## research points rather than only credits. With [param eased], a locked tile that opens
+## eases to its new look, after [constant OPEN_DELAY].
+func show_state(state: Research.State, lacks_points := false, eased := false) -> void:
 	if state == _state and lacks_points == _lacks_points:
 		return
+	var open := state == Research.State.AVAILABLE or state == Research.State.UNAFFORDABLE
+	var opening := eased and _state == Research.State.LOCKED and open
+	if _open:
+		_open.kill()
+	_locked_over = 1.0 if opening else 0.0
+	_locked_ink = _icon.modulate
+	if opening:
+		_open = create_tween()
+		_open.tween_interval(OPEN_DELAY)
+		var ease_open := _open.tween_method(_set_locked_over, 1.0, 0.0, OPEN_SECONDS)
+		ease_open.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_state = state
 	_lacks_points = lacks_points
 	if state != Research.State.AVAILABLE and _holding:
@@ -344,11 +347,18 @@ func _set_badge_scale(value: float) -> void:
 
 # The icon in its state's colour.
 func _apply_ink() -> void:
-	_icon.modulate = SILHOUETTE_INK if _silhouette() else _ink
+	var ink := SILHOUETTE_INK if _silhouette() else _ink
+	_icon.modulate = ink.lerp(_locked_ink, _locked_over)
+
+
+func _set_locked_over(value: float) -> void:
+	_locked_over = value
+	_apply_ink()
+	queue_redraw()
 
 
 func _shades() -> Dictionary:
-	return SHADES[palette]
+	return TilePaint.SHADES[palette]
 
 
 func _silhouette() -> bool:
@@ -413,6 +423,9 @@ func _draw() -> void:
 			TilePaint.border(self, rect, Color(1, 1, 1, edge), 1.0)
 		_:
 			_draw_silhouette(rect, 1.0)
+	if _locked_over > 0.0:
+		TilePaint.body(self, rect, Color(LOCKED_COLOR, _locked_over))
+		TilePaint.border(self, rect, Color(1, 1, 1, 0.16 * _locked_over), 1.0)
 	if _progress > 0.0:
 		var filled := Rect2(0, SIZE.y * (1.0 - _progress), SIZE.x, SIZE.y * _progress)
 		for part: PackedVector2Array in Geometry2D.intersect_polygons(
