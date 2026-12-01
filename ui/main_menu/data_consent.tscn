@@ -87,7 +87,7 @@ theme_override_constants/separation = 24
 [node name="Ask" type="VBoxContainer" parent="Center/Card/Margin/Content" unique_id=1169885896]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 32
+theme_override_constants/separation = 36
 
 [node name="Head" type="HBoxContainer" parent="Center/Card/Margin/Content/Ask" unique_id=378485316]
 custom_minimum_size = Vector2(0, 72)
