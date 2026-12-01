@@ -6,7 +6,8 @@ extends RefCounted
 ## the drive's "bus.charge_time" and "bus.quick_time", and
 ## "temperature.comfortable_temperature", "quests.done_happiness" and
 ## "cabin.quality_per_upgrade", "capsules.enabled" and "capsules.passenger_chance",
-## and a star system's by its name, as "lyra.fare_multiplier":
+## and a star system's by its name, as "lyra.fare_multiplier", and its asteroid fields' as
+## "sol_fields.bump_shock":
 ## any exported number on those resources and nodes.
 ## "upgrade_credits" / "upgrade_points", a list of costs by tree row, and "upgrade_cost",
 ## one upgrade's own {title: [credits, points]}. "start_with" set to "all" starts on a bus
@@ -77,6 +78,8 @@ func apply_to_scene(system: SolarSystem, planets: Array[Planet]) -> void:
 		planet.fuel_price *= float(_overrides.get("fuel_price_scale", 1.0))
 	for star: StarSystem in (system.get_node(^"%StarMap") as StarMap).get_systems():
 		_set_on({star.name.to_lower(): star})
+		for field: Node in star.find_children("*", "AsteroidField", true, false):
+			_set_on({star.name.to_lower() + "_fields": field})
 	var research := lab.get_research()
 	var mechanic := system.get_node(^"%MechanicCall") as MechanicCall
 	mechanic.enabled = bool(_overrides.get("mechanic", false))
