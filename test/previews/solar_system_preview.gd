@@ -11,6 +11,8 @@ extends Node
 ## `space` starts the course with a point in space, so its diamond shows, and `fly` sends the
 ## bus off on it.
 ## `chime` leaves out the station cameras, so the hover shows how many wait in a tooltip.
+## `-- Fuel` opens nothing and shows the tutorial's fuel card on the dock panel's fuel row,
+## with the pointer that shows the hold on the fuel button.
 ## `-- Trip`
 ## opens nothing, puts two passengers in line at Ember, where the bus is docked, boards one
 ## going where the first one is, so their row shows "1 aboard", and pins the first one's
@@ -136,9 +138,11 @@ func _ready() -> void:
 		return
 	if (
 		planet_name
-		in ["Research", "Quick", "Full", "Call", "Flyby", "PickUp", "FiveStars", "Shield"]
+		in ["Research", "Quick", "Full", "Call", "Flyby", "PickUp", "FiveStars", "Shield", "Fuel"]
 	):
-		if planet_name == "FiveStars":
+		if planet_name == "Fuel":
+			await _show_fuel_card(system)
+		elif planet_name == "FiveStars":
 			await _rate_five_stars(system)
 		elif planet_name == "PickUp":
 			await _show_pick_up(system, name_given)
@@ -176,6 +180,20 @@ func _ready() -> void:
 	for i: int in waiting.max_per_planet:
 		waiting.add(planet)
 	system.open_planet(planet)
+
+
+# The tutorial's fuel card on the dock panel's fuel row, the tank half full and credits to
+# fill it, so the button reads as it does on that step.
+func _show_fuel_card(system: SolarSystem) -> void:
+	var tank := (system.find_child("Bus") as FrameshiftBus).get_fuel_tank()
+	tank.fuel = tank.capacity * 0.5
+	system.get_ledger().credits = 300
+	# The dock panel shows the planet a frame in.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var dock := system.find_child("DockPanel") as DockPanel
+	var cards := TutorialCards.new(system.find_child("GuideCard") as GuideCard)
+	cards.open("REFUEL", dock.get_fuel_row(), {}, dock.get_fuel_button() as BaseButton)
 
 
 func _raise_the_shield(system: SolarSystem, args: PackedStringArray) -> void:

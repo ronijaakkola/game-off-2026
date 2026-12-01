@@ -188,8 +188,9 @@ func _init(guide: GuideCard, cards: Dictionary = CARDS) -> void:
 ## Opens [param step]'s card on [param target], or on [member GuideCard.target_rect] when
 ## it is null, with [param names] filling in its text. While a card still shows, it waits
 ## until that one has gone, and a beat; another card opened meanwhile wins. It returns once
-## the card opens, or would have.
-func open(step: String, target: Control, names: Dictionary) -> void:
+## the card opens, or would have. With [param hold], the card shows that button is held
+## down ([member GuideCard.hold_target]).
+func open(step: String, target: Control, names: Dictionary, hold: BaseButton = null) -> void:
 	_open_for = step
 	if _guide.visible:
 		await _guide.get_tree().create_timer(GAP).timeout
@@ -197,6 +198,7 @@ func open(step: String, target: Control, names: Dictionary) -> void:
 			return
 	var card: Dictionary = _cards[step]
 	_guide.target = target
+	_guide.hold_target = hold
 	_guide.title = card.title
 	_guide.text = (card.text as String).format(names)
 	_guide.tasks = PackedStringArray(card.get("tasks", []))

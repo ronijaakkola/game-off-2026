@@ -437,7 +437,7 @@ func _cabin(runner: GdUnitSceneRunner) -> Cabin:
 func _passenger(to: Planet, need_after: float) -> Passenger:
 	var snack := Need.new()
 	snack.id = &"snack"
-	snack.serve_label = "Hand a snack"
+	snack.serve_label = "Hold to serve"
 	snack.served_line = "Munching"
 	snack.served_seconds = 30.0
 	snack.min_interval = need_after
