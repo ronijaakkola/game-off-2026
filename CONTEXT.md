@@ -161,7 +161,7 @@ A passenger who rated a ride five stars and turns up in a line again later, the 
 _Avoid_: regular, loyal passenger, repeat passenger
 
 **VIP**:
-A gold passenger with a star badge who calls the bus to pick them up at a planet and take them on a **tour**: several stops in order, the last where they get off. They never wait in a line. `Vip` and `Tour` in code; `VipCalls` has them call, and their quest is a `VipTourQuest`. A hand-written one, with a set title, name and call text, is a `CustomVip`.
+A gold passenger with a star badge who calls the bus to pick them up at a planet and take them on a **tour**: several stops in order, the last where they get off. They never wait in a line. `Vip` and `Tour` in code; `VipCalls` has them call, and their quest is a `VipTourQuest`. A hand-written one, with a set title, name, call text and looks, is a `CustomVip`.
 _Avoid_: celebrity, special passenger, itinerary (the tour)
 
 **Happiness**:

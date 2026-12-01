@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CustomVip" format=3 uid="uid://dpgy7ex0o3lat"]
+
+[ext_resource type="Script" uid="uid://ck0q4g1vgjmox" path="res://game/passengers/custom_vip.gd" id="1_custom"]
+
+[resource]
+script = ExtResource("1_custom")
+title = "Lady"
+name = "Hillington"
+text = "Hello, lovely! I'm on {pick_up}. Coffee first, then wool, then home. There's a good driver."
+stop_lines = Array[String](["Coffee! Oh, I feel human again.", "Wool, got it. Wait. THE CAT. Home, quick!", "Home! The cat's fine. Warm, but fine."])
+race = 1
+head = 1
+eyes = 1
+glasses_color = Color(0.62, 0.28, 0.3, 1)
+glasses_shape = 1
+outfit_color = Color(0.11764706, 0.34117648, 0.2509804, 1)

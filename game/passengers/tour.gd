@@ -4,10 +4,16 @@ extends RefCounted
 ## at each in turn with them on board, and they get off at the last. Their
 ## [member Passenger.destination] is the stop they are on.
 
+## They made a stop they have [param line] for ([member lines]).
+signal said(line: String)
+
 ## Every stop, in order.
 var stops: Array[Planet] = []
 ## How many of them the bus has made with them on board.
 var done := 0
+## What they say as the bus makes each stop, in order, or none for a stop with an empty
+## line or none at all. A [CustomVip]'s.
+var lines: Array[String] = []
 
 
 func _init(planets: Array[Planet], made := 0) -> void:
@@ -23,7 +29,11 @@ static func from_save(saved: Dictionary, planets: Dictionary[String, Planet]) ->
 		if not planets.has(str(stop)):
 			return null
 		found.append(planets[str(stop)])
-	return null if found.is_empty() else Tour.new(found, int(saved.get("done", 0)))
+	if found.is_empty():
+		return null
+	var tour := Tour.new(found, int(saved.get("done", 0)))
+	tour.lines.assign(saved.get("lines", []))
+	return tour
 
 
 ## The stop they are on, or the last one once the tour is over.
@@ -36,15 +46,22 @@ func is_last() -> bool:
 	return done >= stops.size() - 1
 
 
-## The bus made the stop they were on. False when that was the last.
+## The bus made the stop they were on, and they say their line for it, if any. False when
+## that was the last.
 func advance() -> bool:
 	done = mini(done + 1, stops.size())
+	var line := lines[done - 1] if done - 1 < lines.size() else ""
+	if line:
+		said.emit(line)
 	return done < stops.size()
 
 
-## The stops by name and how many are made, for a save game.
+## The stops by name, how many are made and any lines, for a save game.
 func to_save() -> Dictionary:
 	var names: Array[String] = []
 	for stop: Planet in stops:
 		names.append(String(stop.name))
-	return {"stops": names, "done": done}
+	var saved := {"stops": names, "done": done}
+	if lines:
+		saved["lines"] = lines
+	return saved
