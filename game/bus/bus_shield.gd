@@ -11,6 +11,10 @@ extends Node3D
 ## ([method ward_off]): [constant HEAT_BURN] times the heat, [constant ROCKS_BURN] times the
 ## rocks, or [constant SURF_BURN] times with Asteroid surfing, the larger when it wards off
 ## both. At rest the bus burns nothing, so it costs nothing docked.
+## It drops as the bus jumps, to the next system or through a warp gate
+## ([member system_jump]), and as the star chart opens ([member star_chart]), from which the
+## bus goes to another star; it can't be raised through either, nor at the headquarters
+## ([method StarMap.is_at_headquarters]).
 
 ## What the shield keeps off the bus.
 enum Ward { HEAT, ROCKS }
@@ -43,6 +47,13 @@ const DOWN_SOUND := preload("res://game/bus/shield_down.ogg")
 
 ## The bus it is on, whose tank it burns.
 @export var bus: FrameshiftBus
+## Drops the shield while a jump is under way. None, and nothing does.
+@export var system_jump: SystemJump
+## Drops the shield while it is open. None, and nothing does.
+@export var star_chart: StarChart
+## Says whether the bus is at the headquarters, where the shield can't be raised. None, and
+## it always can be.
+@export var star_map: StarMap
 
 var _up := false
 # The last process frame each Ward said the shield kept it off, -1 for never.
@@ -76,7 +87,7 @@ func _process(_delta: float) -> void:
 	if _up:
 		var tank := bus.get_fuel_tank()
 		tank.burn_scale = get_burn_scale()
-		if tank.is_empty():
+		if tank.is_empty() or not _may_be_up():
 			lower()
 	if _bubble.visible and bus:
 		_bubble.global_position = bus.global_position
@@ -120,9 +131,10 @@ func surfs_rocks() -> bool:
 	return bus != null and bus.get_stats().get_traits().has(BusTraits.Type.ASTEROID_SURFING)
 
 
-## Whether it can be raised now: fitted, down, and with fuel in the tank to burn.
+## Whether it can be raised now: fitted, down, with fuel in the tank to burn, and neither
+## jumping nor at the headquarters.
 func is_ready() -> bool:
-	return is_fitted() and not _up and not bus.get_fuel_tank().is_empty()
+	return is_fitted() and not _up and not bus.get_fuel_tank().is_empty() and _may_be_up()
 
 
 ## Raises the shield if it is down, lowers it if it is up.
@@ -157,6 +169,16 @@ func lower() -> void:
 	bus.get_fuel_tank().burn_scale = 1.0
 	Audio.play_sfx(DOWN_SOUND)
 	_show_change(false)
+
+
+# Whether the shield may be up here and now: not through a jump, with the star chart open,
+# nor at the headquarters.
+func _may_be_up() -> bool:
+	if system_jump and system_jump.is_jumping():
+		return false
+	if star_chart and star_chart.is_open():
+		return false
+	return not (star_map and star_map.is_at_headquarters())
 
 
 # Closes the bubble along its edge, or opens it and hides it, from as far closed and as

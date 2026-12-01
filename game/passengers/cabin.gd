@@ -79,7 +79,7 @@ const SERVING_ROBOTS := preload("res://game/passengers/amenities/serving_robots.
 @export_range(0.0, 1.0, 0.05) var tip := 0.1
 ## The research points a 5-star ride earns on top of the type's, once the bus has the
 ## Passenger happiness survey.
-@export_range(0, 10) var survey_points := 2
+@export_range(0, 10) var survey_points := 1
 ## How many times as long someone picked up waits for their first requests, once the bus
 ## has Free station coffee.
 @export_range(1.0, 3.0, 0.05) var coffee_delay := 1.5

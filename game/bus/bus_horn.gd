@@ -10,7 +10,9 @@ extends Node3D
 ## gains nothing there. A planet that answers sends a small ring of its own, and the quick
 ## text over the bus says how many came ([constant ANSWER_TEXT]). With the Business horn
 ## ([constant BusTraits.Type.BUSINESS_HORN]), every planet that hears it gets someone new,
-## and they may be a Business passenger ([member business_chance]).
+## and they may be a Business passenger ([member business_chance]). From the
+## moment The Boss's call is answered ([method BossPickUp.is_under_way]) it brings nobody,
+## and at the headquarters ([method StarMap.is_at_headquarters]) it doesn't sound at all.
 
 ## What the quick text over the bus says when a honk brings someone, one or more.
 const ANSWER_TEXT := "+1 passenger"
@@ -44,6 +46,8 @@ const ANSWER_SECONDS := 0.9
 ## The quick text over the bus, which says how many a honk brought. None, and it says
 ## nothing.
 @export var quick_text: BusQuickText
+## Once its call is answered, a honk brings nobody. None, and it always can.
+@export var boss_pick_up: BossPickUp
 ## The chance that a planet that hears a honk gets someone new in its line. With the
 ## Business horn, it always does.
 @export_range(0.0, 1.0, 0.05) var chance := 0.25
@@ -94,16 +98,21 @@ func is_fitted() -> bool:
 	return bus != null and bus.get_stats().get_traits().has(BusTraits.Type.HONK)
 
 
-## Sounds the horn, if the bus has one, until [method release], and sends out a ring.
+## Whether it can sound now: fitted, and not at the headquarters.
+func is_ready() -> bool:
+	return is_fitted() and not (star_map and star_map.is_at_headquarters())
+
+
+## Sounds the horn, if it is ready, until [method release], and sends out a ring.
 func honk() -> void:
-	if not is_fitted():
+	if not is_ready():
 		return
 	_sound.press()
 	_streak = mini(_streak + 1, STREAK_MAX) if _since_honk <= STREAK_SECONDS else 0
 	_since_honk = 0.0
 	var reach := REACH * (1.0 + STREAK_REACH * _streak)
 	_send_ring(reach, RING_SECONDS * reach / REACH, null)
-	if not waiting or not star_map:
+	if not waiting or not star_map or (boss_pick_up and boss_pick_up.is_under_way()):
 		return
 	var came := 0
 	var business_horn := bus.get_stats().get_traits().has(BusTraits.Type.BUSINESS_HORN)
