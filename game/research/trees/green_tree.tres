@@ -32,8 +32,8 @@ script = ExtResource("2_upgrade")
 title = "Tip jar"
 description = "Happy passengers tip more: 1.2x the fare, and 1.3x for a 5-star ride."
 icon = ExtResource("30_tip_jar")
-credits = 240
-points = 4
+credits = 220
+points = 5
 requires = Array[Resource]([ExtResource("40_door_chime")])
 traits = Array[int]([10])
 tier = 1
@@ -43,8 +43,8 @@ script = ExtResource("2_upgrade")
 title = "Free station coffee"
 description = "Delays the first snack or drink request from passengers by 50%."
 icon = ExtResource("30_free_station_coffee")
-credits = 240
-points = 4
+credits = 220
+points = 5
 requires = Array[Resource]([SubResource("Resource_station_waiting_lounge")])
 traits = Array[int]([11])
 tier = 1
@@ -55,22 +55,22 @@ script = ExtResource("2_upgrade")
 title = "Timetables"
 description = "Increases the chance that multiple waiting passengers have the same destination."
 icon = ExtResource("30_timetables")
-credits = 240
-points = 4
+credits = 220
+points = 5
 requires = Array[Resource]([SubResource("Resource_station_waiting_lounge")])
 traits = Array[int]([12])
 tier = 1
 column = 4
 
-[sub_resource type="Resource" id="Resource_honk"]
+[sub_resource type="Resource" id="Resource_passenger_happiness_survey"]
 script = ExtResource("2_upgrade")
-title = "Honk"
-description = "A horn for the bus. Honk near a planet, and now and then more passengers appear at the queue."
-icon = ExtResource("30_honk")
-credits = 550
-points = 7
+title = "Passenger happiness survey"
+description = "5-star rides earn 1 extra research point."
+icon = ExtResource("30_passenger_happiness_survey")
+credits = 470
+points = 9
 requires = Array[Resource]([SubResource("Resource_tip_jar")])
-traits = Array[int]([24])
+traits = Array[int]([18])
 tier = 2
 
 [sub_resource type="Resource" id="Resource_station_cameras"]
@@ -78,8 +78,8 @@ script = ExtResource("2_upgrade")
 title = "Station cameras"
 description = "Hovering a planet on the map shows waiting passengers and their destinations."
 icon = ExtResource("30_station_cameras")
-credits = 300
-points = 4
+credits = 260
+points = 5
 requires = Array[Resource]([ExtResource("40_door_chime")])
 traits = Array[int]([8])
 tier = 2
@@ -90,8 +90,8 @@ script = ExtResource("2_upgrade")
 title = "Gate tuning"
 description = "Warping through a gate costs a quarter of the fuel tank instead of half."
 icon = ExtResource("30_gate_tuning")
-credits = 550
-points = 7
+credits = 470
+points = 9
 requires = Array[Resource]([SubResource("Resource_free_station_coffee")])
 traits = Array[int]([16])
 tier = 2
@@ -102,22 +102,22 @@ script = ExtResource("2_upgrade")
 title = "Destination sign"
 description = "Waiting passengers are more likely to go where someone on board is going."
 icon = ExtResource("30_destination_sign")
-credits = 550
-points = 7
+credits = 470
+points = 9
 requires = Array[Resource]([SubResource("Resource_timetables")])
 traits = Array[int]([17])
 tier = 2
 column = 4
 
-[sub_resource type="Resource" id="Resource_passenger_happiness_survey"]
+[sub_resource type="Resource" id="Resource_honk"]
 script = ExtResource("2_upgrade")
-title = "Passenger happiness survey"
-description = "5-star rides earn 1 extra research point."
-icon = ExtResource("30_passenger_happiness_survey")
-credits = 800
-points = 10
-requires = Array[Resource]([SubResource("Resource_honk"), SubResource("Resource_station_cameras")])
-traits = Array[int]([18])
+title = "Honk"
+description = "A horn for the bus. Honk near a planet, and now and then more passengers appear at the queue."
+icon = ExtResource("30_honk")
+credits = 680
+points = 13
+requires = Array[Resource]([SubResource("Resource_passenger_happiness_survey"), SubResource("Resource_station_cameras")])
+traits = Array[int]([24])
 tier = 3
 
 [sub_resource type="Resource" id="Resource_business_class"]
@@ -125,22 +125,22 @@ script = ExtResource("2_upgrade")
 title = "Business class"
 description = "Business passengers stand one more extra stop before starting to get frustrated."
 icon = ExtResource("30_business_class")
-credits = 550
-points = 7
+credits = 470
+points = 9
 requires = Array[Resource]([SubResource("Resource_station_waiting_lounge")])
 traits = Array[int]([19])
 tier = 3
 column = 3
 
-[sub_resource type="Resource" id="Resource_bottomless_complaints_box"]
+[sub_resource type="Resource" id="Resource_business_horn"]
 script = ExtResource("2_upgrade")
-title = "Bottomless complaints box"
-description = "Rides rated under 3 stars don't count toward your overall rating."
+title = "Business horn"
+description = "A classier horn. Every honk now brings a passenger, with a chance to attract Business passengers."
 icon = ExtResource("31_placeholder")
 credits = 1100
-points = 14
-requires = Array[Resource]([SubResource("Resource_station_cameras"), SubResource("Resource_passenger_happiness_survey")])
-traits = Array[int]([21])
+points = 18
+requires = Array[Resource]([SubResource("Resource_honk")])
+traits = Array[int]([34])
 tier = 4
 
 [sub_resource type="Resource" id="Resource_remote_terminal"]
@@ -148,24 +148,24 @@ script = ExtResource("2_upgrade")
 title = "Remote terminal"
 description = "Research at any planet the bus is docked at, lab or not."
 icon = ExtResource("31_placeholder")
-credits = 800
-points = 10
-requires = Array[Resource]([SubResource("Resource_station_cameras"), SubResource("Resource_business_class"), SubResource("Resource_gate_tuning")])
+credits = 680
+points = 13
+requires = Array[Resource]([SubResource("Resource_destination_sign"), SubResource("Resource_business_class")])
 traits = Array[int]([22])
 tier = 4
-column = 2
+column = 4
 
-[sub_resource type="Resource" id="Resource_research_grant"]
+[sub_resource type="Resource" id="Resource_loyalty_program"]
 script = ExtResource("2_upgrade")
-title = "Research grant"
-description = "Trade credits and research points both ways in the research screen. One research point for 200 credits."
+title = "Loyalty program"
+description = "Passengers who loved their ride come back sooner, and more often."
 icon = ExtResource("31_placeholder")
 credits = 1100
-points = 14
-requires = Array[Resource]([SubResource("Resource_destination_sign"), SubResource("Resource_business_class")])
-traits = Array[int]([23])
+points = 18
+requires = Array[Resource]([SubResource("Resource_station_cameras"), SubResource("Resource_business_class"), SubResource("Resource_gate_tuning")])
+traits = Array[int]([35])
 tier = 4
-column = 4
+column = 2
 
 [sub_resource type="Resource" id="Resource_warp_gate"]
 script = ExtResource("2_upgrade")
@@ -173,15 +173,16 @@ title = "Warp gate"
 description = "Allows moving the system's warp gates when docked to a planet."
 icon = ExtResource("31_placeholder")
 credits = 1100
-points = 14
-requires = Array[Resource]([SubResource("Resource_remote_terminal"), SubResource("Resource_research_grant"), SubResource("Resource_bottomless_complaints_box")])
+points = 18
+requires = Array[Resource]([SubResource("Resource_business_horn"), SubResource("Resource_loyalty_program"), SubResource("Resource_remote_terminal")])
 traits = Array[int]([25])
 tier = 5
 column = 2
+
 
 [resource]
 script = ExtResource("1_tree")
 title = "Planets"
 icon = ExtResource("20_globe")
 palette = 2
-upgrades = Array[ExtResource("2_upgrade")]([ExtResource("40_door_chime"), SubResource("Resource_station_waiting_lounge"), SubResource("Resource_tip_jar"), SubResource("Resource_free_station_coffee"), SubResource("Resource_timetables"), SubResource("Resource_honk"), SubResource("Resource_station_cameras"), SubResource("Resource_gate_tuning"), SubResource("Resource_destination_sign"), SubResource("Resource_passenger_happiness_survey"), SubResource("Resource_business_class"), SubResource("Resource_bottomless_complaints_box"), SubResource("Resource_remote_terminal"), SubResource("Resource_research_grant"), SubResource("Resource_warp_gate")])
+upgrades = Array[ExtResource("2_upgrade")]([ExtResource("40_door_chime"), SubResource("Resource_station_waiting_lounge"), SubResource("Resource_tip_jar"), SubResource("Resource_free_station_coffee"), SubResource("Resource_timetables"), SubResource("Resource_passenger_happiness_survey"), SubResource("Resource_station_cameras"), SubResource("Resource_gate_tuning"), SubResource("Resource_destination_sign"), SubResource("Resource_honk"), SubResource("Resource_business_class"), SubResource("Resource_business_horn"), SubResource("Resource_warp_gate"), SubResource("Resource_remote_terminal"), SubResource("Resource_loyalty_program")])

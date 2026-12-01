@@ -28,6 +28,7 @@ extends Node
 ## gold group sits on top with their stops under their card; with `VipLate` too, their
 ## tour's time is gone, and with `VipNext` they make their next stop a second in. With
 ## `PointStop` too, the pointer rests on their last stop's icon, so its name's tooltip opens.
+## With a hand-written VIP's name too, such as `Hillington`, the VIP is them.
 ## `-- Breakdown` opens the panel the pointer on a happiness bar opens, for the third
 ## seat, on a bus with Movies, after a stop too many and a quest failed.
 ## `-- Castaway` makes the last seat the castaway on a hop quest, going nowhere and as happy
@@ -36,6 +37,10 @@ extends Node
 ## fetch under their card; with `BossFetched` too, the bowtie is fetched, and with `BossHq`
 ## both are and, after a second, the way to the headquarters joins them and the rows fold away.
 
+const CUSTOM_VIPS := "res://game/quests/custom_vips"
+
+## The shock "Scare" gives everyone on board.
+const SCARE := -25.0
 const COMMUTER := preload("res://game/passengers/types/commuter.tres")
 const BUSINESS := preload("res://game/passengers/types/business.tres")
 # The seats whose passenger is Business.
@@ -110,6 +115,10 @@ func _ready() -> void:
 			passenger.tour = Tour.new([planets[3], planets[1], planets[4]], 1)
 			passenger.tick(Passenger.BOARDING_SECONDS, cabin.docked)
 			Vip.dress(passenger)
+			for file: String in DirAccess.get_files_at(CUSTOM_VIPS):
+				var custom := load(CUSTOM_VIPS.path_join(file.trim_suffix(".remap"))) as CustomVip
+				if custom and custom.name in args:
+					custom.dress(passenger, rng)
 			if "VipLate" in args:
 				passenger.ride.clock = 200.0
 		if seat == HAPPINESS.size() - 1 and "Castaway" in args:
@@ -133,7 +142,7 @@ func _ready() -> void:
 	if "Scare" in OS.get_cmdline_user_args():
 		await get_tree().process_frame
 		await get_tree().process_frame
-		cabin.shock(Cabin.KICK_SHOCK)
+		cabin.shock(SCARE)
 	if "Nudge" in OS.get_cmdline_user_args():
 		for frame: int in 20:
 			await get_tree().process_frame

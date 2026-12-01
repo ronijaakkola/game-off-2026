@@ -6,10 +6,12 @@ extends Node
 ## factor in every equal step as the tutorial's zoom out does. On the way the orbit lines
 ## fade, the planets shrink where they are until they are gone, as do the rocks and
 ## whatever else orbits the star, and the capsules hide then. The bus's model glides from
-## the bus to beside its star, wherever the bus is, growing as the camera rises, so it ends
-## a little smaller on screen than it is in play. The heat zone's glow fades, and the sky
-## goes from the system's colours to plain ones. The other systems show as their stars from
-## the start, and come into view as the camera rises. [method close] plays it back. The HUD
+## the bus round its star to under it on screen, wherever the bus is, growing as the
+## camera rises, so it ends a little smaller on screen than it is in play. The heat zone's
+## glow fades, and the sky goes from the system's colours to plain ones. The other
+## systems show as their stars from
+## the start, and come into view as the camera rises; one that would be in view already
+## starts just past the screen's edge and slides to its place. [method close] plays it back. The HUD
 ## stays, and takes no clicks but on the notices and the pause button while the chart is
 ## open, as pan and zoom wait. Under Reduce motion both cut.
 ## Open, the bus can go to another star ([method travel]): its model flies there over the
@@ -39,9 +41,9 @@ const DEBUG_CLOSE_TEXT := "Close star chart"
 @export var heat_zone: HeatZone
 ## Its model shows on the chart, beside the star of the system the bus is in.
 @export var bus: FrameshiftBus
-## How far from its star's centre the bus's model sits on the chart, on the side the bus
-## is on.
-@export_range(0.0, 50.0, 0.1) var bus_star_distance := 6.5
+## How far from its star's centre the bus's model sits on the chart, on the ground
+## straight under it on screen.
+@export_range(0.0, 50.0, 0.1) var bus_star_distance := 9.0
 ## Hides once the planets are gone.
 @export var capsules: Node3D
 ## How far back the camera ends.
@@ -54,8 +56,9 @@ const DEBUG_CLOSE_TEXT := "Close star chart"
 @export_range(0.1, 20.0, 0.1) var open_seconds := 2.0
 ## Seconds the way back in takes.
 @export_range(0.1, 20.0, 0.1) var close_seconds := 1.5
-## Seconds the bus's model takes to fly from one star to another.
-@export_range(0.1, 20.0, 0.1) var travel_seconds := 1.8
+## Seconds the bus's model takes to fly from one star to another, setting out slowly and
+## braking as it comes in.
+@export_range(0.1, 20.0, 0.1) var travel_seconds := 2.2
 
 @export_group("Timing")
 ## How far through the pull back the orbit lines are gone, from 0 to 1.
@@ -63,6 +66,8 @@ const DEBUG_CLOSE_TEXT := "Close star chart"
 ## How far through it the planets start to shrink, and are gone.
 @export_range(0.0, 1.0, 0.01) var planets_shrink := 0.2
 @export_range(0.0, 1.0, 0.01) var planets_gone := 0.75
+## How far through it a star that started past the screen's edge is at its own place.
+@export_range(0.0, 1.0, 0.01) var stars_home := 0.6
 ## How far through it the sky starts to lose the system's colours. Plain at the end.
 @export_range(0.0, 1.0, 0.01) var sky_fades := 0.25
 
@@ -91,6 +96,9 @@ var _pan := Vector3.ZERO
 var _sky_colors: Array[Color] = []
 # The systems on the chart, and whether each showed on the map.
 var _systems: Dictionary[StarSystem, bool] = {}
+# How far from its place each star that didn't show starts, so it comes in from past the
+# screen's edge.
+var _star_shifts: Dictionary[StarSystem, Vector3] = {}
 # What orbits those systems' stars and showed on the map, with the capsules.
 var _contents: Array[Node3D] = []
 var _planets: Array[Planet] = []
@@ -196,7 +204,7 @@ func is_still() -> bool:
 
 ## The bus goes to another star while the chart is open and still. [param enter] makes that
 ## star's system the one the bus works in and puts the bus there; the chart is then that
-## system's, and the bus's model flies from beside the star it left to beside the new one.
+## system's, and the bus's model flies from under the star it left to under the new one.
 ## It returns once the model is there; [method close] then closes into the new system.
 func travel(enter: Callable) -> void:
 	if not is_still():
@@ -217,7 +225,7 @@ func travel(enter: Callable) -> void:
 	if not Settings.reduce_motion:
 		if _motion:
 			_motion.kill()
-		_motion = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_motion = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		_motion.tween_method(_set_travel, 0.0, 1.0, travel_seconds)
 		await _motion.finished
 	_travel_from = Vector3.INF
@@ -265,6 +273,8 @@ func _remember() -> void:
 			node.visible = system.visible
 		if system.visible:
 			_planets.append_array(system.get_planets())
+		else:
+			_star_shifts[system] = _get_star_shift(system)
 		system.visible = true
 	if capsules.visible:
 		_contents.append(capsules)
@@ -272,6 +282,30 @@ func _remember() -> void:
 	rig.max_distance = maxf(_max_distance, chart_distance)
 	rig.bounds_center = _to
 	rig.bounds_radius = _to.distance_to(_from) + 1.0
+
+
+# How far along the ground, away from where the camera looks, [param system]'s star has to
+# go to be out of view from where the camera starts. Nothing when it is out of view there.
+func _get_star_shift(system: StarSystem) -> Vector3:
+	var away := system.position - _from
+	away = Vector3(away.x, 0.0, away.z).normalized()
+	var shift := Vector3.ZERO
+	for i: int in 100:
+		if not _is_in_view(system.position + shift, system.star_radius * 2.0):
+			break
+		shift += away * 2.0
+	return shift
+
+
+# Whether a ball of [param radius] at [param point] shows from where the camera starts.
+func _is_in_view(point: Vector3, radius: float) -> bool:
+	var eye := _from + rig.global_basis.z * _from_distance * rig.get_view_scale()
+	var local := (point - eye) * rig.global_basis
+	if local.z >= 0.0:
+		return false
+	var half := -local.z * tan(deg_to_rad(get_viewport().get_camera_3d().fov) * 0.5)
+	var size := get_viewport().get_visible_rect().size
+	return absf(local.y) < half + radius and absf(local.x) < half * size.x / size.y + radius
 
 
 # Lets the player pan the open chart sideways, as far as the end stars, or takes the
@@ -311,6 +345,7 @@ func _restore() -> void:
 	for system: StarSystem in _systems:
 		system.visible = _systems[system]
 		system.held = false
+		system.star.position = Vector3.ZERO
 	heat_zone.held = false
 	for node: Node3D in _contents:
 		node.visible = true
@@ -318,6 +353,7 @@ func _restore() -> void:
 	bus.get_model().shown_at = Vector3.INF
 	bus.get_model().scale = Vector3.ONE
 	_systems.clear()
+	_star_shifts.clear()
 	_contents.clear()
 	_planets.clear()
 	rig.max_distance = _max_distance
@@ -338,6 +374,9 @@ func _step(progress: float) -> void:
 		planet.orbit_opacity = orbits
 		planet.body_scale = size
 	heat_zone.set_opacity(size)
+	for system: StarSystem in _star_shifts:
+		var left := 1.0 - smoothstep(0.0, stars_home, progress)
+		system.star.position = _star_shifts[system] * left
 	_progress = progress
 	_place_bus()
 	var gone := progress >= planets_gone
@@ -356,9 +395,10 @@ func _step(progress: float) -> void:
 	sky.star_color = _sky_colors[3].lerp(sky_star_color, plain)
 
 
-# Puts the bus's model on its way from the bus to beside its star, from when the planets
+# Puts the bus's model on its way from the bus to under its star, from when the planets
 # start to shrink to the end, and as big as keeps its size on screen from where the camera
-# is.
+# is. It goes round the star, never through it: its bearing from the star turns the short
+# way to the camera's side while its distance from the star changes.
 func _place_bus() -> void:
 	var model := bus.get_model()
 	var along := smoothstep(planets_shrink, 1.0, _progress)
@@ -366,17 +406,23 @@ func _place_bus() -> void:
 		model.shown_at = Vector3.INF
 		model.scale = Vector3.ONE
 		return
-	var star := star_map.get_nearest_system(bus.global_position).global_position
-	var out := bus.global_position - star
-	out = Vector3(out.x, 0.0, out.z)
-	var side := out.normalized() if out.length() > 0.01 else Vector3.RIGHT
-	var beside := star + side * bus_star_distance
-	if _travel_from.is_finite():
-		beside = _travel_from.lerp(beside, _travel)
-	model.shown_at = bus.global_position.lerp(beside, along)
 	# The rig has just put the shot where the camera will be.
 	var back := rig.global_basis.z
 	var eye := rig.global_position + back * rig.distance * rig.get_view_scale()
+	var star := star_map.get_nearest_system(bus.global_position).global_position
+	var out := bus.global_position - star
+	out = Vector3(out.x, 0.0, out.z)
+	# The way along the ground that is straight down on the screen from the star, seen
+	# from over the middle of the chart, so the bus stays put as the player pans.
+	var over := _center + back * chart_distance * rig.get_view_scale()
+	var under := (star - over).cross(rig.global_basis.y).cross(Vector3.UP).normalized()
+	if under.dot(back) < 0.0:
+		under = -under
+	var side := out.normalized() if out.length() > 0.01 else under
+	side = side.rotated(Vector3.UP, side.signed_angle_to(under, Vector3.UP) * along)
+	model.shown_at = star + side * lerpf(out.length(), bus_star_distance, along)
+	if _travel_from.is_finite():
+		model.shown_at = _travel_from.lerp(model.shown_at, _travel)
 	var depth := (eye - model.shown_at).dot(back)
 	model.scale = Vector3.ONE * lerpf(1.0, bus_size * depth / bus_view_distance, along)
 

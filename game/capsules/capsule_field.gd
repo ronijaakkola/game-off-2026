@@ -30,7 +30,8 @@ extends Node3D
 ## A capsule [method place]d holds still, stays, and pays what it was given, collected even
 ## before the capsules start, as the [Tutorial]'s.
 ## Capsules aren't stops: a right click on one sets a point in space where it is, as on
-## empty space. None appear while the bus jumps, and a new system starts with none.
+## empty space. None appear while the bus jumps, nor at the headquarters
+## ([method StarMap.is_at_headquarters]), and a new system starts with none.
 
 ## The bus collected a capsule, whatever it held.
 signal collected
@@ -161,6 +162,8 @@ func _process(delta: float) -> void:
 		elif _is_touching(capsule):
 			_collect(capsule)
 	if not _started or not enabled or _capsules.size() >= _for_level(max_capsules):
+		return
+	if star_map.is_at_headquarters():
 		return
 	_until_next -= delta
 	if _until_next > 0.0:

@@ -92,6 +92,15 @@ func announce_transmission(caller: Transmission, known := true, declinable := fa
 	return _add(notice)
 
 
+## [param caller] says [param text]: an info notice with their photo and name over the
+## line, that closes by itself after [param seconds].
+func say(caller: Transmission, text: String, seconds: float) -> Notice:
+	var notice := NOTICE.instantiate() as Notice
+	notice.setup(Notice.Kind.INFO, text, false, seconds, "")
+	notice.show_caller(caller, true, false, portrait_studio)
+	return _add(notice)
+
+
 ## The player tried to pick someone up with every seat taken: an info notice that closes by
 ## itself. While one shows, another try starts its time over rather than adding a second.
 func tell_bus_full() -> Notice:

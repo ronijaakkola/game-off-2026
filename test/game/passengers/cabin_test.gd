@@ -81,7 +81,7 @@ func test_happiness_holds_while_the_bus_parks() -> void:
 	assert_float(passenger.happiness).is_equal(30.0)
 
 
-func test_a_kick_scares_everyone_left_on_board() -> void:
+func test_a_kick_costs_nobody_left_on_board() -> void:
 	var kicked := _passenger(_away)
 	var staying := _passenger(_away)
 	_cabin.board(kicked)
@@ -89,11 +89,8 @@ func test_a_kick_scares_everyone_left_on_board() -> void:
 
 	assert_bool(_cabin.kick(kicked)).is_true()
 
-	assert_float(staying.happiness).is_equal(START + Cabin.KICK_SHOCK)
+	assert_float(staying.happiness).is_equal(START)
 	assert_float(kicked.happiness).is_equal(START)
-	# The scare stays with them as the bus leaves.
-	_cabin.docked = false
-	assert_float(staying.happiness).is_equal(START + Cabin.KICK_SHOCK)
 
 
 func test_following_other_stats_stops_following_the_first() -> void:

@@ -124,6 +124,10 @@ func _show() -> void:
 	key.charge = maxf(bus.get_charge_progress(), 0.02) if charging else 0.0
 	key.warmth = bus.get_warmth()
 	(%HonkKey as BusKey).visible = horn != null and horn.is_fitted()
+	(%HonkKey as BusKey).disabled = horn == null or not horn.is_ready()
+	# A key hidden while it is down never says it was let go.
+	if horn and not (%HonkKey as BusKey).is_visible_in_tree():
+		horn.release()
 	var shield_key := %ShieldKey as ShieldKey
 	shield_key.visible = shield != null and shield.is_fitted()
 	if shield_key.visible:
@@ -223,6 +227,11 @@ func _on_frameshift_key_button_up() -> void:
 func _on_honk_key_button_down() -> void:
 	if horn:
 		horn.honk()
+
+
+func _on_honk_key_button_up() -> void:
+	if horn:
+		horn.release()
 
 
 func _on_shield_key_button_down() -> void:

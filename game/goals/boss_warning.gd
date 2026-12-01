@@ -275,8 +275,7 @@ func _level() -> Level:
 	return level if level else Campaign.LEVELS[0]
 
 
-# Every recent rating becomes 1 star, as if the last rides all went that badly. With the
-# Bottomless complaints box none of them counts.
+# Every recent rating becomes 1 star, as if the last rides all went that badly.
 func _debug_rate_one_star() -> void:
 	if ledger:
 		for ride: int in Ledger.RECENT_RATINGS:

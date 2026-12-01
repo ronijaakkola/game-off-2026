@@ -6,9 +6,11 @@ The menus' icons are from [Lucide](https://lucide.dev) (`lucide-static` 1.52.0),
 |---|---|---|
 | `arrow_left.svg` | `arrow-left` | ISC (`LICENSE.txt`) |
 | `arrow_right.svg` | `arrow-right` | ISC (`LICENSE.txt`) |
+| `chart_no_axes_column.svg` | `chart-no-axes-column` | ISC (`LICENSE.txt`) |
 | `check.svg` | `check` | ISC (`LICENSE.txt`) |
 | `circle_play.svg` | `circle-play` | ISC (`LICENSE.txt`) |
 | `folder_plus.svg` | `folder-plus` | ISC (`LICENSE.txt`) |
+| `git_compare_arrows.svg` | `git-compare-arrows` | ISC (`LICENSE.txt`) |
 | `house.svg` | `house` | ISC (`LICENSE.txt`) |
 | `keyboard.svg` | `keyboard` | ISC (`LICENSE.txt`) |
 | `layout_grid.svg` | `layout-grid` | ISC (`LICENSE.txt`) |

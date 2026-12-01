@@ -57,8 +57,6 @@ enum Type {
 	BUSINESS_CLASS = 19,
 	## The player can kick passengers off the bus from their cards ([PassengerPanel]).
 	AIRLOCK = 20,
-	## Rides rated under 3 stars don't count toward the rating ([Ledger]).
-	COMPLAINTS_BOX = 21,
 	## Docked at any planet, the player can research there, lab or not ([ResearchLab]).
 	REMOTE_TERMINAL = 22,
 	## The research screen sells research points for credits ([ResearchLab]).
@@ -81,6 +79,11 @@ enum Type {
 	ASTEROID_SURFING = 32,
 	## Every passenger's ride clock runs slower on board, whatever they are doing ([Comfort]).
 	TIME_DILATION = 33,
+	## Someone a honk brings may be a Business passenger ([BusHorn]).
+	BUSINESS_HORN = 34,
+	## Everyone who rates a ride five stars comes back, sooner and more often
+	## ([ReturningPassengers]).
+	LOYALTY_PROGRAM = 35,
 }
 
 # How many times each trait the bus has was added and not yet taken out.

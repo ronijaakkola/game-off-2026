@@ -6,13 +6,25 @@ extends MenuScreen
 ## takes a Range (an HSlider), a bool one a BaseButton (a CheckButton). The name is the only
 ## link, so a new setting without its control fails as the screen loads.
 ## A menu opens it over itself ([MenuScreen]).
-## Where [member offers_campaign_reset] is on, a Campaign progress card holds a Reset
+## The last card holds Share gameplay data where the game can go online
+## ([method Online.can_go_online]), and, where [member offers_campaign_reset] is on, a Reset
 ## campaign button, held to confirm, which forgets the run and how far the player has got
 ## ([method Campaign.reset]), as well as the tutorial and the feature hints seen, so the
-## game starts as on a first visit. With nothing to reset it is off, and says so.
+## game starts as on a first visit. With nothing to reset it is off, and says so. With
+## neither row, the card isn't there. Its heading names what it holds: Data and progress,
+## Gameplay data or Campaign progress.
 
 ## The campaign was reset from the screen.
 signal campaign_reset
+
+## The last card's heading and icon: by whether it holds Share gameplay data, then Reset
+## campaign.
+const DATA_HEADINGS: Dictionary[bool, Dictionary] = {
+	true: {true: "Data and progress", false: "Gameplay data"},
+	false: {true: "Campaign progress", false: ""},
+}
+const DATA_ICON := preload("res://ui/icons/chart_no_axes_column.svg")
+const PROGRESS_ICON := preload("res://shared/icons/flag.svg")
 
 ## Whether the screen offers to reset the campaign. The main menu's does; the pause menu's
 ## doesn't, since the run under it would save over the reset at the next planet.
@@ -27,14 +39,11 @@ func _ready() -> void:
 	for setting: String in Settings.get_names():
 		_bind(setting)
 	_read_settings()
-	# Show FPS has no description, yet stands as tall as a row with one, label centred, so the
-	# toggles sit evenly spaced.
-	%ShowFpsRow.custom_minimum_size.y = %EdgeScrollRow.get_combined_minimum_size().y
 
 
 func _opening() -> void:
 	_read_settings()
-	_show_campaign_reset()
+	_show_data_card()
 
 
 func _first_control() -> Control:
@@ -67,9 +76,14 @@ func _read_settings() -> void:
 			(control as BaseButton).set_pressed_no_signal(Settings.get(setting))
 
 
-# Off, with a tooltip saying why, while there is nothing to reset.
-func _show_campaign_reset() -> void:
-	%CampaignCard.visible = offers_campaign_reset
+# Reset campaign is off, with a tooltip saying why, while there is nothing to reset.
+func _show_data_card() -> void:
+	%ShareGameplayDataRow.visible = Online.can_go_online()
+	%ResetRow.visible = offers_campaign_reset
+	%DataCard.visible = %ShareGameplayDataRow.visible or %ResetRow.visible
+	var sharing: bool = %ShareGameplayDataRow.visible
+	(%DataHeading as Label).text = DATA_HEADINGS[sharing][%ResetRow.visible]
+	(%DataHeadingIcon as TextureRect).texture = DATA_ICON if sharing else PROGRESS_ICON
 	_set_resettable(Campaign.has_progress())
 
 

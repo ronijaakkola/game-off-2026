@@ -26,8 +26,8 @@ signal getting_off(passenger: Passenger)
 ## [param passenger] got off at their destination and paid [param payout] credits.
 signal delivered(passenger: Passenger, payout: int)
 ## [param passenger] was kicked off the bus mid-ride ([method kick]). They pay nothing and
-## rate nothing. By the player, the rest take a [constant KICK_SHOCK]; with
-## [param made_room], a VIP or The Boss kicked them to make room ([Seating]), and nobody does.
+## rate nothing, and nobody else minds. With [param made_room], a VIP or The Boss kicked them
+## to make room ([Seating]), not the player.
 signal kicked(passenger: Passenger, made_room: bool)
 ## [param passenger] stayed behind in space, as the bus jumped to the next star system or
 ## as they hopped out ([method leave_behind]). They pay nothing and rate nothing.
@@ -44,8 +44,6 @@ signal unloaded
 ## The stop is over: everyone going there got off, and everyone picked up got on.
 signal stop_finished
 
-## The scare everyone left on board takes when the player kicks someone off.
-const KICK_SHOCK := -25.0
 ## How many fewer requests can be open at once than the bus has seats.
 const QUIET_SEATS := 2
 ## The happiness everyone on board gains when the bus leaves a planet on a quick stop.
@@ -236,18 +234,16 @@ func hold_serve(passenger: Passenger, held: bool) -> void:
 
 
 ## The player kicks [param passenger] off the bus: they leave their seat at once, wherever
-## the bus is, paying and rating nothing, and everyone left takes [constant KICK_SHOCK].
-## Without [param shocks], someone boarding kicked them to make room, and nobody takes it.
+## the bus is, paying and rating nothing, and nobody else minds. Without [param by_player],
+## someone boarding kicked them to make room.
 ## False, and nothing happens, when they aren't on board, as when they are already getting
 ## off at a stop.
-func kick(passenger: Passenger, shocks := true) -> bool:
+func kick(passenger: Passenger, by_player := true) -> bool:
 	if passenger not in _passengers:
 		return false
 	_passengers.erase(passenger)
 	_forget(passenger)
-	if shocks:
-		shock(KICK_SHOCK)
-	kicked.emit(passenger, not shocks)
+	kicked.emit(passenger, not by_player)
 	return true
 
 
@@ -354,7 +350,8 @@ func _leave(passenger: Passenger) -> int:
 	_passengers.erase(passenger)
 	_forget(passenger)
 	passenger.arrive()
-	return passenger.get_payout(tip if _has(BusTraits.Type.TIP_JAR) else 0.0)
+	var tipped := tip if _has(BusTraits.Type.TIP_JAR) else 0.0
+	return passenger.get_payout(tipped, _has(BusTraits.Type.LOYALTY_PROGRAM))
 
 
 ## The player picks up [param passenger]: they get on after everyone getting off and

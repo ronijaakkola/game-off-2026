@@ -243,6 +243,7 @@ def summarize(reports: list[dict]) -> dict:
         ),
         "pay % of fare": 100.0 * sum(ride["payout"] for ride in rides)
         / max(sum(ride["fare"] for ride in rides), 1),
+        "returning %": share(rides, lambda ride: ride.get("returning", False)),
     }
     row.update(summarize_promoted(reports))
     return row
@@ -279,6 +280,7 @@ def summarize_promoted(reports: list[dict]) -> dict:
         "next: business stars": mean([ride["stars"] for ride in business]),
         "next: business %": share(rides, lambda ride: ride["type"] == "Business"),
         "next: 5* %": share(rides, lambda ride: ride["stars"] == 5),
+        "next: returning %": share(rides, lambda ride: ride.get("returning", False)),
         "next: tows/10 min": mean(
             [600.0 * len([t for t in r.get("tow_times", []) if t >= system["arrived"]])
              / max(r["seconds"] - system["arrived"], 1.0) for r, system in arrived]

@@ -6,7 +6,10 @@ extends RefCounted
 ## ([method take]) as a returning passenger ([member Passenger.returning]), who pays more
 ## ([constant Payment.RETURNING]), rides [constant BONUS] happier and is likelier to call
 ## with a quest. They are gone from here once they turn up, so coming back again takes
-## another five-star ride.
+## another five-star ride. With the Loyalty program ([member loyal]) everyone who rates a
+## ride [constant LOYAL_STARS] or more is remembered, comes back after
+## [constant LOYAL_AWAY_SECONDS], turns up by [constant LOYAL_SHARE] and pays
+## [constant Payment.LOYAL_RETURNING].
 
 
 ## Someone who may come back.
@@ -24,6 +27,16 @@ const MAX_REMEMBERED := 6
 ## Seconds someone stays away before they can turn up again, so nobody waits at the next
 ## planet moments after getting off.
 const AWAY_SECONDS := 60.0
+## With the Loyalty program, the fewest stars that have someone remembered, the seconds they
+## stay away, and the chance that the next passenger decided is one who comes back, while
+## one is due.
+const LOYAL_STARS := 4.0
+const LOYAL_AWAY_SECONDS := 30.0
+const LOYAL_SHARE := 0.5
+
+## Whether the bus has the Loyalty program: everyone who rates a ride [constant LOYAL_STARS]
+## or more is remembered, and they come back sooner and more often. [method run] sets it.
+var loyal := false
 
 var _rng := RandomNumberGenerator.new()
 # Those remembered, away longest first, and the seconds each still stays away.
@@ -37,8 +50,10 @@ func seed_dice(value: int) -> void:
 	_rng.seed = value
 
 
-## Runs [param delta] seconds of everyone's time away.
-func run(delta: float) -> void:
+## Runs [param delta] seconds of everyone's time away, with the Loyalty program or not
+## ([param loyalty_program]).
+func run(delta: float, loyalty_program := false) -> void:
+	loyal = loyalty_program
 	for person: Person in _people:
 		_away[person] = maxf(_away[person] - delta, 0.0)
 
@@ -49,27 +64,30 @@ func count() -> int:
 
 
 ## [param passenger] got off. When they rate the ride five stars they are remembered, by
-## [param chance] from 0 to 1. True when they are.
+## [param chance] from 0 to 1; while [member loyal], always, and from
+## [constant LOYAL_STARS]. True when they are.
 func remember(passenger: Passenger, chance: float) -> bool:
-	if passenger.get_rating() < Passenger.MAX_STARS or _rng.randf() >= chance:
+	if passenger.get_rating() < (LOYAL_STARS if loyal else Passenger.MAX_STARS):
+		return false
+	if not loyal and _rng.randf() >= chance:
 		return false
 	var person := Person.new()
 	person.name = passenger.name
 	person.type = passenger.type
 	person.race = passenger.race
 	person.look = passenger.look
-	_add(person, AWAY_SECONDS)
+	_add(person, LOYAL_AWAY_SECONDS if loyal else AWAY_SECONDS)
 	return true
 
 
-## Someone who comes back now, by [param chance] from 0 to 1, or null: the one away
-## longest of those whose time away is over and whom [param fits] accepts, called with
-## each [Person]. They are no longer remembered.
+## Someone who comes back now, by [param chance] from 0 to 1, or [constant LOYAL_SHARE]
+## while [member loyal], or null: the one away longest of those whose time away is over and
+## whom [param fits] accepts, called with each [Person]. They are no longer remembered.
 func take(chance: float, fits: Callable) -> Person:
 	for person: Person in _people:
 		if _away[person] > 0.0 or not fits.call(person):
 			continue
-		if _rng.randf() >= chance:
+		if _rng.randf() >= (LOYAL_SHARE if loyal else chance):
 			return null
 		_people.erase(person)
 		_away.erase(person)

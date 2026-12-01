@@ -19,7 +19,7 @@ extends Node
 signal changed
 
 ## Seconds of play after a move before the next.
-const COOLDOWN_SECONDS := 120.0
+const COOLDOWN_SECONDS := 90.0
 const MOVE_TEXT := "Move warp gate here"
 const COOLDOWN_TEXT := "Warp gate can move again in %d:%02d"
 ## What the notice says while the player picks the other end: the first line, then the

@@ -2,10 +2,13 @@ extends Node
 ## The online services, through Talo (https://trytalo.com): the player's identity, analytics
 ## events and stats, leaderboards and play sessions. Game code calls this, not Talo.
 ##
-## Online is on only in release web builds with an access key in core/online/talo_settings.cfg.
-## Editor runs, desktop builds, headless runs (CI, check.py, tests) and debug web builds send
-## nothing, the last unless asked to ([constant DEBUG_QUERY]). Every call is safe
-## when offline: it does nothing, or returns an empty result. docs/online.md has the setup.
+## Online can go on only in release web builds with an access key in
+## core/online/talo_settings.cfg. Editor runs, desktop builds, headless runs (CI, check.py,
+## tests) and debug web builds send nothing, the last unless asked to ([constant DEBUG_QUERY]).
+## Where it can, it goes on only once the player has agreed to share their gameplay data
+## ([member Settings.share_gameplay_data]), and goes off the moment they stop sharing. Every
+## call is safe when offline: it does nothing, or returns an empty result. docs/online.md has
+## the setup.
 
 ## Keeps the player's anonymous identifier between sessions.
 const PLAYER_PATH := "user://online.cfg"
@@ -39,6 +42,11 @@ const DEVELOPER_NOTICES: Dictionary[bool, String] = {
 const NOTICE_SECONDS := 4.0
 
 var _waiting_events: Array[Dictionary] = []
+# Whether the player has answered the data consent dialog, kept in PLAYER_PATH.
+var _consent_answered := false
+# Whether Online talks to Talo now: set up, identifying or identified.
+var _started := false
+var _flush_timer: Timer
 var _stat_changes: Dictionary[String, float] = {}
 var _identify_retry_seconds := IDENTIFY_RETRY_SECONDS
 var _identify_retry: Timer
@@ -60,15 +68,60 @@ func _ready() -> void:
 	var file := ConfigFile.new()
 	file.load(PLAYER_PATH)  # A missing file is no developer's.
 	_developer_mode = file.get_value("player", "developer", false)
+	_consent_answered = file.get_value("player", "consent_answered", false)
 	if OS.has_feature("web"):
 		var asked := "new URLSearchParams(location.search).has('%s')" % DEBUG_QUERY
 		_debug_online = bool(JavaScriptBridge.eval(asked))
-	if not is_enabled():
+	apply_sharing()
+	# The live config asks nothing of the player and sends nothing about them, so it is read
+	# wherever Online can go on, whether or not the player shares their gameplay data.
+	if can_go_online():
+		_load_config()
+
+
+## Starts Online when it is enabled and stops it when it isn't. Settings calls it as the
+## player turns sharing their gameplay data on or off.
+func apply_sharing() -> void:
+	if is_enabled():
+		_start()
+	elif _started:
+		_stop()
+
+
+func _start() -> void:
+	if _started:
 		return
-	var timer := Timer.new()
-	timer.timeout.connect(flush)
-	add_child(timer)
-	timer.start(FLUSH_SECONDS)
+	_started = true
+	if not _flush_timer:
+		_set_up()
+	_flush_timer.start(FLUSH_SECONDS)
+	# Sessions come from the socket. Turned on here rather than in the settings file, so the
+	# socket also reconnects after a dropped connection. A reset, as it may have been opened
+	# and closed before in this visit.
+	Talo.settings.auto_connect_socket = true
+	Talo.socket.reset_connection()
+	_identify()
+
+
+# Nothing more goes out: what waits to be sent is dropped, the session ends and Talo forgets
+# the requests it would have tried again.
+func _stop() -> void:
+	_started = false
+	for timer: Timer in [_flush_timer, _send_soon, _identify_retry]:
+		timer.stop()
+	_identify_retry_seconds = IDENTIFY_RETRY_SECONDS
+	_waiting_events.clear()
+	_stat_changes.clear()
+	Talo.events.clear_queue()
+	Talo.continuity_manager.clear_requests()
+	Talo.settings.auto_connect_socket = false
+	Talo.socket.close_connection()
+
+
+func _set_up() -> void:
+	_flush_timer = Timer.new()
+	_flush_timer.timeout.connect(flush)
+	add_child(_flush_timer)
 	_send_soon = Timer.new()
 	_send_soon.one_shot = true
 	_send_soon.timeout.connect(flush)
@@ -82,12 +135,6 @@ func _ready() -> void:
 	# Talo tries once. Without this, a failed identify (no network at boot and no cached player, or
 	# Talo failing the request) leaves Online unidentified for the rest of the visit.
 	Talo.players.identification_failed.connect(_on_identification_failed)
-	# Sessions come from the socket. Turned on here rather than in the settings file, so the
-	# socket also reconnects after a dropped connection.
-	Talo.settings.auto_connect_socket = true
-	Talo.socket.open_connection()
-	_identify()
-	_load_config()
 
 
 # In every build, the release build above all: it is how the team plays the released game.
@@ -107,13 +154,37 @@ func _notification(what: int) -> void:
 		flush()
 
 
-## True when Online talks to Talo: a web build with an access key, out of developer mode. A
-## debug build, such as a pull request's preview build, only when its page's address asks
-## for it ([constant DEBUG_QUERY]), so the team's everyday builds send nothing.
+## True when Online talks to Talo: where it can ([method can_go_online]), once the player
+## shares their gameplay data.
 func is_enabled() -> bool:
+	return can_go_online() and Settings.share_gameplay_data
+
+
+## True where Online could talk to Talo if the player shares their gameplay data: a web build
+## with an access key, out of developer mode. A debug build, such as a pull request's preview
+## build, only when its page's address asks for it ([constant DEBUG_QUERY]), so the team's
+## everyday builds send nothing.
+func can_go_online() -> bool:
 	if _developer_mode or (OS.is_debug_build() and not _debug_online):
 		return false
 	return OS.has_feature("web") and not Talo.settings.access_key.is_empty()
+
+
+## True where Online could go on and the player hasn't yet said whether to share their
+## gameplay data: the main menu asks with the data consent dialog.
+func needs_consent() -> bool:
+	return can_go_online() and not _consent_answered
+
+
+## Keeps the player's answer to the data consent dialog: share their gameplay data or not.
+## It isn't asked again in this browser; Settings changes it from then on.
+func answer_consent(share: bool) -> void:
+	_consent_answered = true
+	var file := ConfigFile.new()
+	file.load(PLAYER_PATH)
+	file.set_value("player", "consent_answered", true)
+	file.save(PLAYER_PATH)
+	Settings.share_gameplay_data = share
 
 
 ## Whether what this build sends is dev data, which Talo keeps apart from the players': a
@@ -265,6 +336,8 @@ func _show_notice(text: String) -> void:
 
 
 func _on_identified(_alias: TaloPlayerAlias) -> void:
+	if not _started:
+		return
 	for event: Dictionary in _waiting_events:
 		Talo.events.track(event.name, event.props)
 	_waiting_events.clear()
@@ -296,6 +369,8 @@ func _load_config() -> void:
 
 
 func _on_identification_failed(_error: TaloIdentifyError) -> void:
+	if not _started:
+		return
 	_identify_retry.start(_identify_retry_seconds)
 	_identify_retry_seconds = minf(_identify_retry_seconds * 2.0, IDENTIFY_RETRY_MAX_SECONDS)
 

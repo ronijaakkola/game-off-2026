@@ -22,6 +22,8 @@ enum Stats {
 	TOO_FEW = 2,
 	## They couldn't be fetched: offline, or the stats service is down.
 	UNREACHABLE = 3,
+	## The player doesn't share their gameplay data, so the game doesn't ask.
+	NOT_SHARING = 4,
 }
 
 const MAIN_MENU_SCENE := "res://ui/main_menu/main_menu.tscn"
@@ -39,6 +41,7 @@ const MIN_VOTES := 3
 const STATS_HEADINGS: Dictionary[Stats, String] = {
 	Stats.TOO_FEW: "You're one of the first to get this far",
 	Stats.UNREACHABLE: "Couldn't load what other players chose",
+	Stats.NOT_SHARING: "Share gameplay data in Settings to see what others chose",
 }
 ## The ending's picture: the left half of its render, with the bus at Horizon's black hole.
 const PICTURES: Dictionary[Campaign.Ending, Texture2D] = {
@@ -92,6 +95,10 @@ func _ready() -> void:
 	for i: int in labels.size():
 		# A line left empty still takes its room, so the choices stay where they are.
 		labels[i].text = lines[i] if i < lines.size() else ""
+	# Where the game could go online but the player said no, it says how to see the numbers.
+	var declined := Online.can_go_online() and not Settings.share_gameplay_data
+	if asks_online and declined:
+		stats = Stats.NOT_SHARING
 	_show_choices()
 	var studio := %Studio as CreatorStudio
 	studio.shoot([%Roni, %Marko, %Sami] as Array[CreatorCard])
@@ -101,7 +108,7 @@ func _ready() -> void:
 			row.modulate.a = 0.0
 	(%ContinueButton as Control).hide()
 	_open()
-	if asks_online:
+	if asks_online and not declined:
 		_ask_votes()
 
 
@@ -150,7 +157,7 @@ func _show_choices() -> void:
 	(%ChoicesHeading as Label).text = STATS_HEADINGS.get(stats, CHOICES_HEADING)
 	var kill := %Kill as ChoicePlate
 	var save := %Save as ChoicePlate
-	var dash := stats != Stats.TOO_FEW
+	var dash := stats not in [Stats.TOO_FEW, Stats.NOT_SHARING]
 	kill.show_choice("killed The Boss", _ending == Campaign.Ending.KILLED, dash)
 	save.show_choice("saved The Boss", _ending == Campaign.Ending.SAVED, dash)
 	if stats == Stats.SHARED:

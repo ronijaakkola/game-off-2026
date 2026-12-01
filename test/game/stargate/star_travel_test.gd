@@ -4,9 +4,9 @@ extends GdUnitTestSuite
 ## closes into that star's system, and the bus flies in to dock beside its stargate
 ## burning no fuel, so an almost empty tank still gets there. Docking there is no quick
 ## stop, and the drive comes in cold even with the Warm drive. The capsules adrift in the
-## system the bus left go with it. Esc closes the chart, staying in the same system, and
-## leaves the pause menu shut, as does the Back button on the card of the star the bus is
-## beside.
+## system the bus left go with it, and a shield that was up drops as the chart opens. Esc
+## closes the chart, staying in the same system, and leaves the pause menu shut, as does the
+## Back button on the card of the star the bus is beside.
 
 const SOL := "res://test/previews/sol_preview.tscn"
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
@@ -45,11 +45,17 @@ func test_jumping_to_lyra_docks_beside_its_stargate_without_burning_fuel_or_a_qu
 	var tank := bus.get_fuel_tank()
 	tank.fuel = 0.5 * tank.burn_per_unit
 	bus.get_stats().get_traits().add(BusTraits.Type.WARM_DRIVE)
+	bus.get_stats().get_traits().add(BusTraits.Type.HEAT_SHIELD)
+	var shield := runner.find_child("BusShield") as BusShield
+	shield.raise()
+	assert_bool(shield.is_up()).is_true()
 	var capsules := runner.find_child("CapsuleField") as CapsuleField
 	var left_behind := capsules.place(bus.global_position + Vector3(6.0, 0.0, 0.0), 50)
 	var chart := runner.find_child("StarChart") as StarChart
 	var travel := runner.find_child("StarTravel") as StarTravel
 	await travel.open()
+	var over_chart := "The shield is up over the chart"
+	assert_bool(shield.is_up()).override_failure_message(over_chart).is_false()
 	var lyra := runner.find_child("Lyra") as StarSystem
 	var camera := runner.scene().get_viewport().get_camera_3d()
 

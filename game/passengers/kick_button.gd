@@ -10,7 +10,7 @@ extends Button
 const FADE_SECONDS := 0.18
 const TOOLTIP := preload("res://ui/tooltip/tooltip.tscn")
 const KICK_TITLE := "Kick off the bus"
-const KICK_TEXT := "They pay nothing, and everyone else on board loses happiness."
+const KICK_TEXT := "They pay nothing and rate nothing."
 ## The drop-off's title, with [code]%s[/code] for the planet, and what it does.
 const DROP_TITLE := "Drop off at %s"
 const DROP_TEXT := "They get off here and pay as at their stop, without the bus docking."
