@@ -73,6 +73,36 @@ func test_space_charges_without_clicking_the_key_first() -> void:
 	assert_bool(bus.frameshift_held).is_false()
 
 
+func test_pressing_the_key_without_a_route_hints_to_set_one_once() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var key := runner.find_child("FrameshiftKey") as FrameshiftKey
+	assert_bool(key.disabled).is_true()
+
+	runner.set_mouse_position(key.get_global_rect().get_center())
+	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	await runner.await_input_processed()
+	runner.simulate_key_pressed(KEY_SPACE)
+	await runner.await_input_processed()
+
+	assert_int(_no_route_hints(runner).size()).is_equal(1)
+
+
+func test_pressing_the_key_while_cooling_down_brings_no_route_hint() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var bus := runner.find_child("Bus") as FrameshiftBus
+	bus.plot_course(RouteStop.at_planet(runner.find_child("Terra") as Planet))
+	bus.temperature.set_temperature(bus.temperature.overheat_temperature)
+	await runner.simulate_frames(2)
+	assert_bool(bus.temperature.is_cooling()).is_true()
+
+	runner.simulate_key_pressed(KEY_SPACE)
+	await runner.await_input_processed()
+
+	assert_array(_no_route_hints(runner)).is_empty()
+
+
 func test_the_key_pops_up_once_charged_and_its_release_doesnt_stop_the_bus() -> void:
 	var runner := scene_runner(SCENE)
 	await runner.simulate_frames(2)
@@ -204,6 +234,49 @@ func test_the_shield_key_raises_the_shield_and_latches_and_again_lowers_it() -> 
 	assert_bool(key.up).is_false()
 
 
+func test_e_works_the_shield_key_and_r_the_honk_key_once_the_bus_has_them() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var bus := runner.find_child("Bus") as FrameshiftBus
+	var shield := runner.find_child("BusShield") as BusShield
+	var horn := runner.find_child("BusHorn") as BusHorn
+	var waiting := runner.find_child("WaitingPassengers") as WaitingPassengers
+	horn.chance = 1.0
+	waiting.max_total = waiting.count_all() + 3
+
+	# Without the keys showing, the letters do nothing.
+	await _tap(runner, KEY_E)
+	await _tap(runner, KEY_R)
+	assert_bool(shield.is_up()).is_false()
+
+	bus.get_stats().get_traits().add(BusTraits.Type.HEAT_SHIELD)
+	bus.get_stats().get_traits().add(BusTraits.Type.HONK)
+	await runner.simulate_frames(2)
+	await _tap(runner, KEY_E)
+	assert_bool(shield.is_up()).is_true()
+	await _tap(runner, KEY_E)
+	assert_bool(shield.is_up()).is_false()
+
+	# Held, R keeps the Honk cap down as the pointer does, and let go it comes back up.
+	var honk_key := runner.find_child("HonkKey") as BusKey
+	var before := waiting.count_all()
+	runner.simulate_key_press(KEY_R)
+	await runner.await_input_processed()
+	assert_int(waiting.count_all()).is_greater(before)
+	assert_bool(honk_key._is_down()).is_true()
+	runner.simulate_key_release(KEY_R)
+	await runner.await_input_processed()
+	assert_bool(honk_key._is_down()).is_false()
+
+
+func _tap(runner: GdUnitSceneRunner, key: Key) -> void:
+	runner.simulate_key_press(key)
+	await runner.await_input_processed()
+	runner.simulate_key_release(key)
+	await runner.await_input_processed()
+	await runner.simulate_frames(2)
+
+
 func _click(runner: GdUnitSceneRunner, key: Control) -> void:
 	runner.set_mouse_position(key.get_global_rect().get_center())
 	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
@@ -225,3 +298,10 @@ func test_the_preview_shows_the_bus_travelling_with_three_of_eight_seats_taken()
 	var key := runner.find_child("FrameshiftKey") as FrameshiftKey
 	assert_bool(key.disabled).is_false()
 	assert_bool(key.stop).is_true()
+
+
+func _no_route_hints(runner: GdUnitSceneRunner) -> Array[Notice]:
+	var notices := (runner.find_child("Notices") as NoticeStack).get_notices()
+	return notices.filter(
+		func(notice: Notice) -> bool: return notice.get_text() == BusStatusPanel.NO_ROUTE
+	)

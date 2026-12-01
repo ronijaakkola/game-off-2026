@@ -71,3 +71,18 @@ func test_the_bus_full_notice_shows_once_and_another_try_prolongs_it() -> void:
 	await assert_signal(notice).wait_until(2000).is_emitted("dismissed")
 	# Once it has gone, the next try brings a new one.
 	assert_object(stack.tell_bus_full()).is_not_same(notice)
+
+
+# A told notice freed outside its own leaving left a freed reference behind, which the next
+# try assigned to a typed variable.
+func test_a_told_notice_freed_brings_a_new_one_on_the_next_try() -> void:
+	var stack := (load(STACK) as PackedScene).instantiate() as NoticeStack
+	add_child(stack)
+	auto_free(stack)
+	var notice := stack.tell_bus_full()
+	notice.free()
+
+	var next := stack.tell_bus_full()
+
+	assert_bool(is_instance_valid(next)).is_true()
+	assert_int(stack.get_child_count()).is_equal(1)

@@ -84,6 +84,8 @@ func _draw() -> void:
 ## Pops the key up as if let go, while the pointer still holds it, so its release does
 ## nothing more. Disabling a button is the only way to drop its press.
 func release() -> void:
+	_hotkey_held = false
+	queue_redraw()
 	if not is_pressed():
 		return
 	var was_disabled := disabled
@@ -93,7 +95,7 @@ func release() -> void:
 
 
 func _is_down() -> bool:
-	return is_pressed() or charge > 0.0
+	return super() or charge > 0.0
 
 
 # Whether the key waits to be held: a course is set and the drive hasn't started to charge.

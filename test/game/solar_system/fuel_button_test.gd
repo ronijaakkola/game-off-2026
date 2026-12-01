@@ -51,6 +51,27 @@ func test_the_fuel_button_stays_held_while_a_pan_key_moves_the_camera() -> void:
 	assert_bool(button.is_held()).is_false()
 
 
+func test_f_holds_the_fuel_button_as_the_pointer_does_but_not_while_it_is_off() -> void:
+	var button := (load(SCENE) as PackedScene).instantiate() as FuelButton
+	var runner := scene_runner(button)
+	button.show_fuel(0.5, 8, true, "")
+	await runner.simulate_frames(2)
+
+	runner.simulate_key_press(KEY_F)
+	await runner.await_input_processed()
+	assert_bool(button.is_held()).is_true()
+	runner.simulate_key_release(KEY_F)
+	await runner.await_input_processed()
+	assert_bool(button.is_held()).is_false()
+
+	button.show_fuel(1.0, 0, false, "Tank full")
+	runner.simulate_key_press(KEY_F)
+	await runner.await_input_processed()
+	assert_bool(button.is_held()).is_false()
+	runner.simulate_key_release(KEY_F)
+	await runner.await_input_processed()
+
+
 # A nearly full tank's fill rounds down to no whole credit, and read "$ 0", as if free.
 func test_a_fill_under_one_credit_reads_under_one() -> void:
 	var button := (load(SCENE) as PackedScene).instantiate() as FuelButton

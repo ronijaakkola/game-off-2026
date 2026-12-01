@@ -8,7 +8,7 @@ extends RefCounted
 const EDGES: Array[float] = [3.5, 4.25]
 ## The share of passengers who are Business, by band.
 const BUSINESS_SHARE: Array[float] = [0.03, 0.08, 0.45]
-## How many Business passengers one line holds at most, by band.
+## How many business passengers one line holds at most, by band.
 const BUSINESS_PER_LINE: Array[int] = [1, 2, 2]
 
 

@@ -14,6 +14,7 @@
 [ext_resource type="Script" uid="uid://cxpievv81snbv" path="res://ui/hairline.gd" id="90_hairline"]
 [ext_resource type="Script" uid="uid://dtwwylvr7xiyo" path="res://game/solar_system/empty_line_label.gd" id="91_empty"]
 [ext_resource type="Texture2D" uid="uid://ce4ax86y8uxqb" path="res://game/solar_system/icons/user_round_x.svg" id="92_nobody"]
+[ext_resource type="Script" uid="uid://dqbak1af8nfpi" path="res://ui/hotkey_tag.gd" id="93_tag"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nudge"]
 draw_center = false
@@ -119,10 +120,11 @@ texture = ExtResource("6_fuel")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="FuelButton" parent="Card/Clip/Content/Services/FuelRow" unique_id=1671080909 instance=ExtResource("4_fuel")]
+[node name="FuelButton" parent="Card/Clip/Content/Services/FuelRow" unique_id=1671080909 node_paths=PackedStringArray("hotkey_tag") instance=ExtResource("4_fuel")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+hotkey_tag = NodePath("../../../../../../FuelTag")
 
 [node name="ResearchSlot" type="Control" parent="Card/Clip/Content/Services" unique_id=1190838199]
 unique_name_in_owner = true
@@ -319,6 +321,14 @@ layout_mode = 2
 theme_type_variation = &"DescriptionLabel"
 text = "Nobody lives here."
 horizontal_alignment = 1
+
+[node name="FuelTag" type="Control" parent="." unique_id=1164903728 node_paths=PackedStringArray("target")]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("93_tag")
+action = &"refuel"
+target_offset = Vector2(-3, 1)
+target = NodePath("../Card/Clip/Content/Services/FuelRow/FuelButton")
 
 [connection signal="pressed" from="Card/Clip/Content/Services/ResearchSlot/ResearchRow/ResearchButton" to="." method="_on_research_button_pressed"]
 [connection signal="pressed" from="Card/Clip/Content/Services/TeleportSlot/TeleportRow/TeleportButton" to="." method="_on_teleport_button_pressed"]

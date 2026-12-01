@@ -2,6 +2,7 @@ class_name Notice
 extends Control
 ## One notice in the [NoticeStack]: an icon and a line of text on a card, coloured by its
 ## [enum Kind], with an optional action button and an optional close button on the right.
+## Each {name} of [constant ControlIcons.ICONS] in the text shows as its icon.
 ## The notice is the card's slot in the stack: it is as tall as the card plus the gap under
 ## it, so shrinking it closes the gap. [method dismiss] fades the card out, then shrinks the
 ## slot and frees it, even while the game is paused. Under Reduce motion the card only
@@ -76,6 +77,8 @@ const PANELS: Dictionary[Kind, StringName] = {
 # From 1 while it shows to 0 once its gap has closed.
 var _open := 1.0
 var _kind := Kind.INFO
+# What it says, as given, control icons still as their {name}.
+var _text := ""
 # What the action button reads, and the credits it costs, or 0 for none.
 var _action := ""
 var _action_price := 0
@@ -134,7 +137,8 @@ func setup(kind: Kind, text: String, closable: bool, seconds: float, action: Str
 		glass.set_shader_parameter(&"fill_opacity", CALL_FILL_OPACITY)
 		card.material = glass
 	(%Glow as Control).visible = kind == Kind.CALL
-	(%Label as Label).text = text
+	_text = text
+	ControlIcons.write(%Label as RichTextLabel, text)
 	(%CloseButton as Button).visible = closable
 	show_action(action)
 	_kind = kind
@@ -187,7 +191,7 @@ func show_caller(
 	caller_name.show()
 	(%Line as HBoxContainer).add_theme_constant_override(&"separation", CALLER_LINE_GAP)
 	(%Icon as Control).custom_minimum_size = Vector2.ONE * CALLER_ICON_SIZE
-	(%Label as Label).theme_type_variation = &"DimLabel"
+	(%Label as RichTextLabel).theme_type_variation = &"DimRichTextLabel"
 	(%DeclineButton as Button).visible = declinable
 
 
@@ -198,13 +202,14 @@ func show_caller(
 ## [method show_caller] and before it enters the tree.
 func talk(caller: Transmission) -> void:
 	(%IconNudge as Control).hide()
-	var label := %Label as Label
-	label.hide()
-	var speech := %Speech as RichTextLabel
-	speech.install_effect(MoneyEffect.new())
-	speech.install_effect(ShoutEffect.new())
-	speech.text = TransmissionPanel.held_still(label.text)
-	speech.show()
+	var line := %Label as RichTextLabel
+	line.theme_type_variation = &"BodyRichTextLabel"
+	# Moving letters may reach past the line's own box.
+	line.clip_contents = false
+	line.bbcode_enabled = true
+	line.install_effect(MoneyEffect.new())
+	line.install_effect(ShoutEffect.new())
+	line.text = TransmissionPanel.held_still(_text)
 	_talker = caller
 	_talk = NoticeTalk.new()
 	add_child(_talk)
@@ -223,11 +228,12 @@ func _dismiss_on_trigger(..._args: Array) -> void:
 	dismiss()
 
 
-## The text it shows, without the tags of a line said.
+## The text it shows, each control icon still written as its {name}, or for a line said,
+## the line without its tags.
 func get_text() -> String:
 	if _talk:
-		return (%Speech as RichTextLabel).get_parsed_text()
-	return (%Label as Label).text
+		return (%Label as RichTextLabel).get_parsed_text()
+	return _text
 
 
 ## Whether it has started to leave.
@@ -281,7 +287,7 @@ func enter() -> void:
 	_motion.tween_property(card, ^"scale", Vector2.ONE, ENTER_SECONDS)
 	if _talk:
 		var done := _start_life if _seconds > 0.0 else func() -> void: pass
-		_talk.start(%Speech as RichTextLabel, %CallerPhoto as CallerPhoto, _talker, done)
+		_talk.start(%Label as RichTextLabel, %CallerPhoto as CallerPhoto, _talker, done)
 	elif _seconds > 0.0:
 		_start_life()
 	if _kind == Kind.CALL:

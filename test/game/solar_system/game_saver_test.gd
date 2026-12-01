@@ -18,7 +18,7 @@ func after() -> void:
 
 
 func test_continuing_puts_back_the_research_and_its_open_stages() -> void:
-	# Speed 1 by its tree where the first layout had it, and Door chime by Terra, where the
+	# Speed I by its tree where the first layout had it, and Door chime by Terra, where the
 	# green tree used to be.
 	SaveGame.write({"research": ["blue_tree/0/0", "Terra/0/1"], "research_stages": 2})
 	SaveGame.continue_saved()
@@ -28,7 +28,7 @@ func test_continuing_puts_back_the_research_and_its_open_stages() -> void:
 
 	var lab := runner.find_child("ResearchLab") as ResearchLab
 	var research := lab.get_research()
-	assert_str(_upgrade_at(lab, "Performance", 0, 2).title).is_equal("Speed 1")
+	assert_str(_upgrade_at(lab, "Performance", 0, 2).title).is_equal("Speed I")
 	assert_bool(research.is_researched(_upgrade_at(lab, "Performance", 0, 2))).is_true()
 	assert_bool(research.is_researched(_upgrade_at(lab, "Planets", 0, 1))).is_true()
 	assert_bool(research.is_researched(_upgrade_at(lab, "Comfort", 0, 0))).is_false()
@@ -36,7 +36,7 @@ func test_continuing_puts_back_the_research_and_its_open_stages() -> void:
 
 
 func test_a_save_in_the_layout_now_keys_upgrades_where_they_sit() -> void:
-	SaveGame.write({"research": ["orange_tree/0/0"], "research_layout": GameSaver.RESEARCH_LAYOUT})
+	SaveGame.write({"research": ["orange_tree/0/0"], "research_layout": ResearchLayouts.CURRENT})
 	SaveGame.continue_saved()
 
 	var runner := scene_runner(SCENE)
@@ -48,7 +48,7 @@ func test_a_save_in_the_layout_now_keys_upgrades_where_they_sit() -> void:
 
 
 func test_a_save_in_the_second_layout_finds_the_upgrades_that_moved_trees() -> void:
-	# Slingshot, Warp gate and Express service where the second layout had them.
+	# Slingshot, Relocation permit and Express service where the second layout had them.
 	var keys := ["blue_tree/4/3", "blue_tree/5/2", "green_tree/4/4"]
 	SaveGame.write({"research": keys, "research_layout": 2})
 	SaveGame.continue_saved()
@@ -67,7 +67,7 @@ func test_a_save_in_the_second_layout_finds_the_upgrades_that_moved_trees() -> v
 	for upgrade: Upgrade in moved:
 		titles.append(upgrade.title)
 		assert_bool(research.is_researched(upgrade)).is_true()
-	assert_array(titles).is_equal(["Slingshot", "Warp gate", "Express service"])
+	assert_array(titles).is_equal(["Slingshot", "Relocation permit", "Express service"])
 
 
 func test_a_save_in_the_third_layout_moves_slingshot_and_drops_asteroid_shielding() -> void:

@@ -8,7 +8,8 @@ extends Node
 ## With "honk", the bus has its horn and has just honked, its ring starting out, and every
 ## planet in reach answers, the lines together holding room for them. With "shield", the
 ## bus has its shield and has just raised it; with "shield_down", it has it and leaves it
-## down.
+## down. With "credits", the player has 50 credits, enough for the station's fuel button to
+## be on.
 
 const SEATS := 8
 const ON_BOARD := 3
@@ -40,6 +41,8 @@ func _ready() -> void:
 		bus.get_stats().get_traits().add(BusTraits.Type.HEAT_SHIELD)
 	if "shield" in args:
 		(system.get_node(^"BusShield") as BusShield).raise()
+	if "credits" in args:
+		(system as SolarSystem).get_ledger().credits = 50
 	if "low" in args:
 		var tank := bus.get_fuel_tank()
 		tank.fuel = tank.capacity * 0.1

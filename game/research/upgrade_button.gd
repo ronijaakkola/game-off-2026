@@ -1,7 +1,7 @@
 class_name UpgradeButton
 extends Control
 ## One upgrade in the research screen: a rounded square tile with its icon, and, where its
-## title ends in a step ("Speed 2", "Bigger portions II"), that step as a numeral on a chip
+## title ends in a step ("Speed II", "Bigger portions II"), that step as a numeral on a chip
 ## across the tile's bottom edge. The icon is a line icon tinted for the state, or a
 ## rendered one ([RenderedIcon]) in its own colours, dimmed for the state. It shows its
 ## [enum Research.State] in the shades of its tree's race ([member palette]):

@@ -186,6 +186,12 @@ func _add_shift() -> void:
 	all("res://game/bus/route_bar.gd", "_flying_text", "label")
 	one("Bus full", "notice", {text = [NOTICES, "BUS_FULL"]})
 	one(
+		"No route",
+		"notice",
+		{text = ["res://game/bus/bus_status_panel.gd", "NO_ROUTE"]},
+		{kind = "tutorial"}
+	)
+	one(
 		"Low fuel",
 		"notice",
 		{text = ["res://game/solar_system/low_fuel_warning.gd", "TEXT"]},

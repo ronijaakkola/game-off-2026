@@ -20,7 +20,7 @@ Once, by a human:
 4. **Game settings** page: set **Display name prop key** to `name`. Leaderboards then show the name a player picks with `Online.set_player_name()` instead of their random identifier.
 5. **Game settings › Data retention**: turn on **Purge dev players**. Every browser that opens a build that sends dev data makes a dev player, and this deletes the ones inactive for 60 days. Leave **Purge live players** off: it deletes real players who stop playing, with their leaderboard entries.
 6. **Stats** page: create `ending-killed` and `ending-saved`, the two endings' vote counts (The last choice). For each: **Global** on, default value 0, min value 0, max value 1, max change 1, **Min time between updates** 0. The max value is what keeps it to one vote a player.
-7. Check it in a preview build opened with `?online` (Trying it out): click into the game, leave Share ticked and press Start, then open the console (F1) and type `online`. It answers `Online as <identifier>, name not set, session open`, and the player appears on the dashboard's **Players** page.
+7. Check it in a preview build opened with `?online` (Trying it out): click into the game, press Share & start, then open the console (F1) and type `online`. It answers `Online as <identifier>, name not set, session open`, and the player appears on the dashboard's **Players** page.
 
 ## When it's on
 
@@ -49,7 +49,7 @@ Offline, every `Online` call is safe: it does nothing, or returns null or an emp
 
 ## Consent
 
-Where Online can go on (`Online.can_go_online()`), the main menu asks once, after the title card's click, in the data consent dialog (`ui/main_menu/data_consent.tscn`): one checkbox, ticked as it opens, and Start. Ticked is a yes. The answer is `Settings.share_gameplay_data`, off until then, and `Online.answer_consent()` also keeps in `user://online.cfg` that it was asked, so the dialog doesn't come back until the site's data is cleared. From then on the settings screen's Share gameplay data toggle changes it; it shows only where Online can go on.
+Where Online can go on (`Online.can_go_online()`), the main menu asks once, after the title card's click, in the data consent dialog (`ui/main_menu/data_consent.tscn`): two buttons, "Share & start" and "Start without sharing". The answer is `Settings.share_gameplay_data`, off until then, and `Online.answer_consent()` also keeps in `user://online.cfg` that it was asked, so the dialog doesn't come back until the site's data is cleared. From then on the settings screen's Share gameplay data toggle changes it; it shows only where Online can go on.
 
 - Before an answer, and after a no, nothing about the player reaches Talo: no identify, no socket, no events. The one request is the live config's read (The galactic transmission), which carries only the game's access key, so every player sees the team's transmission.
 - Turned on, Online starts at once: it identifies and opens the socket.

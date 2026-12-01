@@ -8,7 +8,7 @@ extends Node
 ## leans toward where those already in the line are going only once the bus has
 ## Timetables, and toward where someone on board is going once it has the Destination sign,
 ## a race dealt from a bag, and a type by the band of the player's recent
-## rating ([RatingBand]), with no Business passenger in the first star system. Their
+## rating ([RatingBand]), with no business passenger in the first star system. Their
 ## trip time and fare come from the distance to their destination then.
 ## Someone who rated a ride five stars may turn up again later as a returning passenger
 ## ([ReturningPassengers]), the same in name, type, race and look, at most one in a line.
@@ -30,7 +30,7 @@ const MAX_SAME_DESTINATION := 2
 ## rating, or by the star system's own share where it has one. Without one, everyone is
 ## ordinary.
 @export var business: PassengerType
-## Which star system the bus works in: no Business passenger turns up in the first. Without
+## Which star system the bus works in: no business passenger turns up in the first. Without
 ## one, they turn up anywhere.
 @export var star_map: StarMap
 ## The bus, whose speed and charge time set how long a trip should take.
@@ -225,8 +225,8 @@ func add_starting_passengers(bus_planet: Planet) -> void:
 
 ## Puts someone new in line at [param planet], not yet decided, unless it is abandoned,
 ## [member max_per_planet] already wait there, a [member reserved] VIP among them, or
-## [member max_total] wait in all. With [param business_due], as a honk with the Business horn
-## brings them, they are a Business passenger where one could turn up there at all.
+## [member max_total] wait in all. With [param business_due], as a honk with the Golden horn
+## brings them, they are a business passenger where one could turn up there at all.
 func add(planet: Planet, business_due := false) -> void:
 	if not _waiting.has(planet) or planet.abandoned:
 		return
@@ -400,9 +400,9 @@ func create_adrift(at: Vector3) -> Passenger:
 
 
 # Someone who comes back into [param line] now, by [member returning_share], or null: at
-# most one in a line, and a Business passenger only where the line has room for one more
+# most one in a line, and a business passenger only where the line has room for one more
 # of them and still a place for someone ordinary, and never in the first star system.
-# Nobody, past it, until the first Business passenger there is dealt.
+# Nobody, past it, until the first business passenger there is dealt.
 func _take_returning(line: Array) -> ReturningPassengers.Person:
 	if line.any(func(p: Passenger) -> bool: return p.returning):
 		return null

@@ -9,6 +9,19 @@ const VIEW := Rect2(0.0, 0.0, 1152.0, 648.0)
 const FROM_EDGE := BusIndicator.EDGE_GAP + BusIndicator.TIP
 const FROM_PANEL := BusIndicator.PANEL_GAP + BusIndicator.TIP
 
+var _window_size: Vector2i
+
+
+func before() -> void:
+	# Headless, the window is 64×64, and the canvas_items stretch would scale every
+	# simulated click. At the base size it scales by 1.
+	_window_size = get_tree().root.size
+	get_tree().root.size = Vector2i(1152, 648)
+
+
+func after() -> void:
+	get_tree().root.size = _window_size
+
 
 func test_with_nothing_in_the_way_its_point_stops_short_of_the_edge() -> void:
 	var at := BusIndicator.place_on_line(VIEW, Vector2.RIGHT, [])
@@ -132,3 +145,35 @@ func test_it_shows_once_the_camera_leaves_the_bus_and_hides_while_the_bus_is_ope
 	await runner.simulate_frames(2)
 
 	assert_bool(indicator.is_showing()).is_false()
+
+
+func test_a_left_click_on_the_disc_glides_the_camera_over_the_bus_and_sets_no_course() -> void:
+	await _assert_click_glides(MOUSE_BUTTON_LEFT)
+
+
+func test_a_right_click_on_the_disc_glides_the_camera_over_the_bus_and_sets_no_course() -> void:
+	await _assert_click_glides(MOUSE_BUTTON_RIGHT)
+
+
+# Clicks the badge's disc with [param button] while the camera is off the bus, and checks
+# that the camera comes back to the bus, which is given no stop.
+func _assert_click_glides(button: MouseButton) -> void:
+	var runner := scene_runner(PREVIEW)
+	await runner.simulate_frames(5)
+	var indicator := runner.find_child("BusIndicator") as BusIndicator
+	var rig := runner.find_child("CameraRig") as CameraRig
+	var bus := runner.find_child("Bus") as FrameshiftBus
+	var before := rig.global_position.distance_to(bus.global_position)
+	assert_bool(indicator.is_showing()).is_true()
+	assert_float(before).is_greater(5.0)
+
+	runner.set_mouse_position(indicator.get_global_transform_with_canvas().origin)
+	await runner.await_input_processed()
+	runner.simulate_mouse_button_press(button)
+	await runner.await_input_processed()
+	runner.simulate_mouse_button_release(button)
+	await runner.await_input_processed()
+	await runner.simulate_frames(int(CameraRig.GLIDE_SECONDS * 60.0) + 20, 16)
+
+	assert_float(rig.global_position.distance_to(bus.global_position)).is_less(1.0)
+	assert_array(bus.get_route_stops()).is_empty()

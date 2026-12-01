@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## In a run from the main menu, the first Business passenger waiting in the dock panel
+## In a run from the main menu, the first business passenger waiting in the dock panel
 ## pauses the game with the business hint beside their row, once the row is in.
 
 const SCENE := "res://game/solar_system/solar_system.tscn"
@@ -60,7 +60,7 @@ func test_hint_waits_for_the_panels_to_come_back_after_the_call() -> void:
 	var passenger := waiting.create(planet)
 	passenger.type = BUSINESS
 	waiting.restore(planet, [passenger] as Array[Passenger], 0)
-	# The Business passenger waits in the line while the call hides the panels, as on
+	# The business passenger waits in the line while the call hides the panels, as on
 	# arriving in a system after a jump.
 	await get_tree().create_timer(BUSINESS_HINT.SETTLE_SECONDS + 0.5).timeout
 	assert_bool(hints.is_showing()).is_false()

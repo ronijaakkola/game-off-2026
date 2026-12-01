@@ -138,7 +138,7 @@ func _seats_from(state: Dictionary, id: String) -> int:
 # "all" takes everyone who fits, longest waiting first, as the dock panel's button does.
 # "smart" takes those going where someone on board already goes first, then the nearest
 # destinations, and never to more than max_destinations planets at once. "business" set
-# to "avoid" leaves Business passengers behind, and "prefer" takes them first.
+# to "avoid" leaves business passengers behind, and "prefer" takes them first.
 func _pick_passengers(state: Dictionary, seats: int) -> Array[String]:
 	var picked: Array[String] = []
 	var free := seats
