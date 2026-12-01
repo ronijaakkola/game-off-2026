@@ -26,8 +26,8 @@
 shader = ExtResource("4_panorama")
 shader_parameter/pan = 0.0
 shader_parameter/screen_aspect = 1.7777778
-shader_parameter/screen_height = 648.0
-shader_parameter/drift = 0.0
+shader_parameter/screen_height = null
+shader_parameter/drift = null
 
 [node name="MainMenu" type="Control" unique_id=1815156436]
 layout_mode = 3
@@ -132,8 +132,8 @@ theme_override_constants/separation = 3
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_type_variation = &"SlantTitleLabel"
-theme_override_colors/font_color = Color(0.1059, 0.0902, 0.251, 1)
 theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.1059, 0.0902, 0.251, 1)
 text = "Continue"
 vertical_alignment = 2
 
@@ -141,8 +141,8 @@ vertical_alignment = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BodyTextLabel"
-theme_override_colors/font_color = Color(0.1059, 0.0902, 0.251, 0.702)
 theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.1059, 0.0902, 0.251, 0.702)
 text = "Your first shift"
 
 [node name="PlayButton" type="Button" parent="Home/Column/Items" unique_id=1929021640]
