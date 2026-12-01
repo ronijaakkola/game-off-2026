@@ -40,6 +40,7 @@ const LEVELS: Dictionary[String, float] = {
 	"ui/audio/bgm3.tres": 0.55,
 	"ui/audio/bgm3_fx.tres": 0.55,
 	"ui/audio/bgm4.tres": 0.55,
+	"ui/audio/ending.tres": 0.61,
 	"ui/audio/menu_music.ogg": 0.55,
 }
 ## The level of a clip with no entry.

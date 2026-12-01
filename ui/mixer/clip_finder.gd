@@ -21,6 +21,7 @@ const SKIPPED: Array[String] = [
 	"ui/audio/bgm2/",
 	"ui/audio/bgm3/",
 	"ui/audio/bgm4/",
+	"ui/audio/ending/",
 ]
 ## A clip at least this long, in seconds, is a music track, not a sound effect.
 const TRACK_SECONDS := 30.0

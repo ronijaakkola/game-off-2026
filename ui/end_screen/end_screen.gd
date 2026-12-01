@@ -27,6 +27,11 @@ enum Stats {
 }
 
 const MAIN_MENU_SCENE := "res://ui/main_menu/main_menu.tscn"
+## The ending's song: it starts as the screen opens and plays on through the main menu, which
+## leaves it alone, until another track takes over or the game is restarted.
+const MUSIC := preload("res://ui/audio/ending.tres")
+## Seconds it takes to come in over the track before it, under the black the screen opens on.
+const MUSIC_FADE_SECONDS := 2.5
 ## Seconds after a choice's plate starts coming in that its fill starts, so the two read as
 ## one movement.
 const FILL_DELAY := 0.18
@@ -108,6 +113,7 @@ func _ready() -> void:
 		for row: Control in _rows(step):
 			row.modulate.a = 0.0
 	(%ContinueButton as Control).hide()
+	Audio.play_music(MUSIC, MUSIC_FADE_SECONDS)
 	_open()
 	if asks_online and not declined:
 		_ask_votes()

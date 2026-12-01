@@ -227,6 +227,16 @@ func test_title_card_esc_does_not_start_it() -> void:
 	assert_bool(_music_playing()).is_true()
 
 
+func test_the_menu_leaves_the_endings_song_playing() -> void:
+	var ending: AudioStream = load("res://ui/audio/ending.tres")
+	Audio.play_music(ending, 0.0)
+	var runner := scene_runner(MENU)
+	await runner.simulate_frames(2)
+
+	assert_object(Audio.get_music()).is_same(ending)
+	assert_bool(_music_playing()).is_false()
+
+
 func _click(runner: GdUnitSceneRunner, control: Control) -> void:
 	# Containers place their children a frame after entering the tree.
 	await runner.simulate_frames(1)
