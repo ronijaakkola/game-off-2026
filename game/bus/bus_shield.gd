@@ -91,6 +91,7 @@ func _process(_delta: float) -> void:
 			lower()
 	if _bubble.visible and bus:
 		_bubble.global_position = bus.global_position
+		ShaderValues.show(_material, &"motion", 0.0 if Settings.reduce_motion else 1.0)
 
 
 ## Whether the bus has a shield: Heat shielding is researched.

@@ -16,6 +16,8 @@ uniform float streaks : hint_range(0.0, 1.0) = 0.6;
 uniform float winding = 2.5;
 // Radians a second the disc turns. 0 holds it still.
 uniform float turn_speed = 0.12;
+// How much of that turn shows, from 0 (still, as under Reduce motion) to 1.
+uniform float motion : hint_range(0.0, 1.0) = 1.0;
 
 float dither(vec2 pixel) {
 	return fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715)))) - 0.5;
@@ -49,7 +51,7 @@ void fragment() {
 	float t = clamp((r - inner_radius) / (1.0 - inner_radius), 0.0, 1.0);
 	float fall = pow(1.0 - t, 1.8) * smoothstep(inner_radius - width, inner_radius + width, r);
 	// Wound tighter toward the hole, so round noise stretches into arcs.
-	vec2 q = turned(p, winding / (0.25 + r) + TIME * turn_speed);
+	vec2 q = turned(p, winding / (0.25 + r) + TIME * turn_speed * motion);
 	float n = noise(q * 5.0) * 0.6 + noise(q * 11.0 + vec2(3.7, 1.3)) * 0.4;
 	float streak = mix(1.0, smoothstep(0.3, 0.7, n), streaks);
 	ALBEDO = mix(outer_color, inner_color, fall);
