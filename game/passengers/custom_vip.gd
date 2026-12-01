@@ -32,6 +32,8 @@ extends Resource
 @export var glasses_shape := PortraitWear.Shape.ROUND
 ## What they wear under the head, or clear for the portraits' own.
 @export var outfit_color := Color.TRANSPARENT
+## Their stubble, or clear for none.
+@export var stubble_color := Color.TRANSPARENT
 
 
 ## Makes [param vip], rolled as any VIP, this one: their title, name and looks, each
@@ -51,6 +53,7 @@ func dress(vip: Passenger, rng: RandomNumberGenerator) -> void:
 	vip.look.glasses_color = glasses_color
 	vip.look.glasses_shape = glasses_shape
 	vip.look.outfit_color = outfit_color
+	vip.look.stubble_color = stubble_color
 	if vip.tour:
 		vip.tour.lines = stop_lines.duplicate()
 	Vip.dress(vip)

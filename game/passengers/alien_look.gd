@@ -2,7 +2,8 @@ class_name AlienLook
 extends RefCounted
 ## What a passenger looks like in their portrait: one of their [Race]'s head shapes and an
 ## eye style, for now each picked at random, and their race's skin colour. A hand-written
-## passenger can also wear glasses and an outfit of their own colour ([CustomVip]).
+## passenger can also wear glasses, stubble and an outfit of their own colour
+## ([CustomVip]).
 
 ## Each race's head shapes. A race's heads share a build, so its shape shows the race as
 ## well as its colour, and differ in a detail. Blue are tall and smooth with eyes in the
@@ -38,6 +39,8 @@ var glasses_color := Color.TRANSPARENT
 var glasses_shape := PortraitWear.Shape.ROUND
 ## What they wear under the head, or clear for the portraits' own.
 var outfit_color := Color.TRANSPARENT
+## Their stubble, or clear for none.
+var stubble_color := Color.TRANSPARENT
 
 
 ## A look in [param race]'s skin colour and one of its head shapes, with every other part
@@ -62,11 +65,12 @@ static func from_save(saved: Dictionary, race: Race.Type) -> AlienLook:
 	look.glasses_color = Color.from_string(saved.get("glasses", ""), Color.TRANSPARENT)
 	look.glasses_shape = int(saved.get("glasses_shape", 0)) as PortraitWear.Shape
 	look.outfit_color = Color.from_string(saved.get("outfit", ""), Color.TRANSPARENT)
+	look.stubble_color = Color.from_string(saved.get("stubble", ""), Color.TRANSPARENT)
 	return look
 
 
 ## Which of [param race]'s heads and which eye style it has, for a save game, and any
-## glasses and outfit. The skin colour comes from the race.
+## glasses, outfit and stubble. The skin colour comes from the race.
 func to_save(race: Race.Type) -> Dictionary:
 	var saved := {
 		"head": maxi(HEADS[race].find(head), 0), "eyes": maxi(EYE_STYLES.find(eye_style), 0)
@@ -76,4 +80,6 @@ func to_save(race: Race.Type) -> Dictionary:
 		saved["glasses_shape"] = glasses_shape
 	if outfit_color.a > 0.0:
 		saved["outfit"] = outfit_color.to_html()
+	if stubble_color.a > 0.0:
+		saved["stubble"] = stubble_color.to_html()
 	return saved
