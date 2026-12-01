@@ -136,6 +136,7 @@ func _ready() -> void:
 	_cards = TutorialCards.new(guide, CARDS)
 	dock_panel.get_stargate_row().pressed.connect(_on_row_pressed)
 	goals.goal_completed.connect(_dress.unbind(1))
+	goals.goal_completed.connect(_cheer_fetch)
 	DebugPanel.add_button(DEBUG_BEGIN_TEXT, begin, self, Progression.DEBUG_GROUP)
 
 
@@ -338,6 +339,16 @@ func _get_errands() -> Transmission:
 # goal panel swaps goals ([method GoalPanel.swap_goals]).
 func _give_goals(animated: bool) -> void:
 	goal_panel.swap_goals(ERRANDS_HEADER, _set_goals, animated)
+
+
+# A success sounds for each of The Boss's things fetched, a bigger one for the second,
+# whichever order they come in.
+func _cheer_fetch(goal: Goal) -> void:
+	if not goal is FetchGoal:
+		return
+	var met := func(other: Goal) -> bool: return other is FetchGoal and other.is_met()
+	var second := goals.get_goals().filter(met).size() > 1
+	SuccessSound.play(SuccessSound.Step.THREE if second else SuccessSound.Step.TWO)
 
 
 # The Boss wears what has been fetched.

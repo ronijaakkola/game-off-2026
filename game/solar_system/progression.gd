@@ -90,6 +90,8 @@ func _ready() -> void:
 	arrival_call.closed.connect(_on_arrival_call_closed)
 	if vips:
 		vips.unlocked.connect(_add_vip_goal)
+	if goals:
+		goals.goal_completed.connect(_on_goal_completed)
 	_debug_buttons.append(DebugPanel.add_button(DEBUG_CALL_TEXT, _ring, self, DEBUG_GROUP))
 	var complete := _debug_complete_system
 	_debug_buttons.append(DebugPanel.add_button(DEBUG_COMPLETE_TEXT, complete, self, DEBUG_GROUP))
@@ -183,6 +185,13 @@ func stay() -> void:
 	if not star_map.get_jump_target():
 		promote()
 	_offer_jump(true)
+
+
+# A delivery or credits goal done sounds. The Boss's own goals on the same tracker sound as
+# [BossPickUp] has them.
+func _on_goal_completed(goal: Goal) -> void:
+	if goal is DeliveryCountGoal or goal is EarnCreditsGoal:
+		SuccessSound.play(SuccessSound.Step.THREE)
 
 
 # [param jumps] takes the promotion's jump now, else the bus stays for now.

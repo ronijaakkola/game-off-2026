@@ -54,6 +54,8 @@ const UNKNOWN_NAME := "Someone very important"
 const MARKER_LINE := "VIP waiting for a pick-up"
 ## Seconds a line a VIP says at a stop of their tour stays up ([member Tour.lines]).
 const SAY_SECONDS := 6.0
+## The success sounds as the bus makes each stop of a VIP's tour before the last, in order.
+const STOP_STEPS: Array[SuccessSound.Step] = [SuccessSound.Step.TWO, SuccessSound.Step.THREE]
 
 @export var bus: FrameshiftBus
 @export var cabin: Cabin
@@ -95,6 +97,8 @@ func _ready() -> void:
 		cabin.boarded.connect(_on_boarded)
 	if quest_giver:
 		quest_giver.changed.connect(_on_quests_changed)
+		# A tour put back from a save too, so it sounds as it did.
+		quest_giver.quest_added.connect(_on_quest_added)
 
 
 func _process(delta: float) -> void:
@@ -341,8 +345,21 @@ func _on_boarded(passenger: Passenger) -> void:
 	if not _quest or passenger != _quest.passenger:
 		return
 	(_quest.goal as VipTourGoal).board()
+	SuccessSound.play(SuccessSound.Step.ONE)
 	if pick_up_markers:
 		pick_up_markers.remove_marker(passenger.origin)
+
+
+func _on_quest_added(quest: Quest) -> void:
+	if not quest is VipTourQuest:
+		return
+	var tour := quest.passenger.tour
+	if not tour.stop_made.is_connected(_on_stop_made):
+		tour.stop_made.connect(_on_stop_made)
+
+
+func _on_stop_made(number: int) -> void:
+	SuccessSound.play(STOP_STEPS[mini(number, STOP_STEPS.size()) - 1])
 
 
 # The flag on their portrait says the step the player is on.

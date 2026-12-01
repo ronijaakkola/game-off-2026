@@ -1,6 +1,7 @@
 class_name GoalsMetCall
 extends Node
-## The Boss's call with the promotion, which [method ring] starts once every goal holds.
+## The Boss's call with the promotion, which [method ring] starts once every goal holds,
+## with the biggest success sound ([SuccessSound]).
 ## The call notice's Answer opens their transmission; left unanswered for
 ## [constant ANSWER_SECONDS] seconds while it shows, it opens by itself, and The Boss starts
 ## by telling the player off. Either answer takes the promotion: "Jump to new system" jumps
@@ -79,6 +80,7 @@ func ring(joins: bool, text := "") -> void:
 	if quest_giver:
 		quest_giver.hold(self)
 	_ringing_seconds = 0.0
+	SuccessSound.play(SuccessSound.Step.FOUR)
 	_notice = notices.announce_transmission(_boss())
 	_notice.action_pressed.connect(_open.bind("" if _own_text else TEXT))
 

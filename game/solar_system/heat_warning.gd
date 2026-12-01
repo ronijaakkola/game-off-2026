@@ -19,7 +19,7 @@ const OVERHEAT_SHOCK := -5.0
 ## Seconds the cooled down notice shows.
 const COOLED_SECONDS := 6.0
 ## Plays from the overheating on. Its jingle, 8.86 s in, says the bus is good to go: the
-## cooldown ends 8.89 s in by the clock, so a change to its length leaves the jingle off.
+## cooldown ends 8.89 s in by the clock, so a new version keeps the jingle where it is.
 const OVERHEAT_SOUND := preload("res://game/solar_system/overheat.ogg")
 
 @export var bus: FrameshiftBus

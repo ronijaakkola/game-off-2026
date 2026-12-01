@@ -488,7 +488,7 @@ func _on_goal_completed(goal: Goal) -> void:
 		research_lab.commit()
 	if quest.passenger in cabin.get_passengers():
 		quest.passenger.admire(done_happiness, true)
-	QuestEnding.show_done(goal, notices, quick_text)
+	QuestEnding.show_done(quest, notices, quick_text)
 	_finish(quest)
 
 

@@ -38,6 +38,11 @@ const DEBUG_ALL_TEXT := "Research all"
 const DEBUG_RESET_TEXT := "Reset upgrades"
 ## The credits a research point trades for with the Research grant, buying or selling.
 const POINT_PRICE := 200
+## The success sound for an upgrade researched in each stage, the first stage's first. A
+## tree's last upgrade has the biggest instead.
+const STAGE_SOUNDS: Array[SuccessSound.Step] = [
+	SuccessSound.Step.ONE, SuccessSound.Step.TWO, SuccessSound.Step.THREE
+]
 
 ## The bus whose stats upgrades change.
 @export var bus: FrameshiftBus
@@ -204,7 +209,17 @@ func research(upgrade: Upgrade) -> void:
 	if upgrade.points > 0:
 		ledger.spend_research(upgrade.points)
 	_research.research(upgrade)
+	SuccessSound.play(_success_of(upgrade), true)
 	bought.emit(upgrade)
+
+
+# A tree's last upgrade is the one on its bottom row, which each path through it leads to.
+func _success_of(upgrade: Upgrade) -> SuccessSound.Step:
+	var no_lower := func(other: Upgrade) -> bool: return other.tier <= upgrade.tier
+	for tree: ResearchTree in trees:
+		if upgrade in tree.upgrades and tree.upgrades.all(no_lower):
+			return SuccessSound.Step.FOUR
+	return STAGE_SOUNDS[Research.get_stage(upgrade)]
 
 
 ## Sells the player a research point for [constant POINT_PRICE] credits, with the Research

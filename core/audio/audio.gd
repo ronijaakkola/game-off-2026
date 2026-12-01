@@ -12,6 +12,8 @@ extends Node
 enum Bus { MASTER, MUSIC, SFX, MUFFLE }
 
 const SFX_PLAYERS := 8
+## Seconds a stinger takes to fade out as another cuts it off.
+const STINGER_FADE_SECONDS := 0.08
 ## Each [enum Bus]'s name in default_bus_layout.tres. Set an AudioStreamPlayer's bus from it:
 ## [code]player.bus = Audio.BUS_NAMES[Audio.Bus.SFX][/code].
 const BUS_NAMES: Dictionary[Bus, StringName] = {
@@ -46,6 +48,16 @@ var _music: AudioStream
 var _levels: Dictionary[String, float] = {}
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _next_sfx := 0
+# The stingers' own players, taking turns so the one cut off can fade out, which of them
+# played last, that stinger's rank, and the last fade.
+var _stingers: Array[AudioStreamPlayer] = []
+var _stinger := 0
+var _stinger_rank := 0
+var _stinger_fade: Tween
+# While the timer runs stingers are held back, and the highest ranked so far waits for it.
+var _stinger_hold := Timer.new()
+var _held: AudioStream
+var _held_rank := 0
 # How muffled the music is, from 0 to 1, and the one tween that moves it.
 var _muffle := 0.0
 var _muffling: Tween
@@ -61,6 +73,13 @@ func _ready() -> void:
 		_decks.append(deck)
 	for i: int in SFX_PLAYERS:
 		_sfx_players.append(_add_player(Bus.SFX))
+	for i: int in 2:
+		_stingers.append(_add_player(Bus.SFX))
+	_stinger_hold.one_shot = true
+	# Heard time, as the sound it waits on keeps, whatever pace the game runs at.
+	_stinger_hold.ignore_time_scale = true
+	_stinger_hold.timeout.connect(_play_held)
+	add_child(_stinger_hold)
 
 
 ## Crossfades to [param stream] over [param fade] seconds. Asking for the track
@@ -211,6 +230,43 @@ func play_sfx(stream: AudioStream, pitch_jitter := 0.0, volume_scale := 1.0) -> 
 	player.play()
 
 
+## Plays [param stream] once at its [method get_clip_volume], as a stinger: only one is
+## heard at a time. It cuts off the one playing, which fades out over
+## [constant STINGER_FADE_SECONDS], but for one with a higher [param rank], which plays on
+## while this one stays silent, unless [param over_any], as for one that answers what the
+## player just did. While stingers are held ([method hold_stingers]) it waits.
+func play_stinger(stream: AudioStream, rank: int, over_any := false) -> void:
+	if not _stinger_hold.is_stopped():
+		_wait_stinger(stream, rank)
+		return
+	var last := _stingers[_stinger]
+	if last.playing and rank < _stinger_rank and not over_any:
+		return
+	if _stinger_fade:
+		_stinger_fade.kill()
+	if last.playing:
+		_stinger_fade = create_tween().set_ignore_time_scale()
+		_stinger_fade.tween_property(last, ^"volume_linear", 0.0, STINGER_FADE_SECONDS)
+		_stinger_fade.tween_callback(last.stop)
+	_stinger = 1 - _stinger
+	_stinger_rank = rank
+	var player := _stingers[_stinger]
+	player.stream = stream
+	player.volume_linear = get_clip_volume(stream)
+	player.play()
+
+
+## Holds every stinger back for [param seconds], by the clock, to leave room in a sound
+## already playing. Then one is played, as [method play_stinger] plays it: the highest
+## ranked of [param stream], with [param rank], and those asked for meanwhile, the latest of
+## equals.
+func hold_stingers(seconds: float, stream: AudioStream, rank: int) -> void:
+	if _stinger_hold.is_stopped():
+		_held = null
+	_wait_stinger(stream, rank)
+	_stinger_hold.start(seconds)
+
+
 ## Sets [param bus]'s volume, from 0.0 (silent) to 1.0 (as mixed).
 func set_volume(bus: Bus, linear: float) -> void:
 	AudioServer.set_bus_volume_linear(_index(bus), linear)
@@ -219,6 +275,17 @@ func set_volume(bus: Bus, linear: float) -> void:
 ## [param bus]'s volume, from 0.0 (silent) to 1.0 (as mixed).
 func get_volume(bus: Bus) -> float:
 	return AudioServer.get_bus_volume_linear(_index(bus))
+
+
+func _wait_stinger(stream: AudioStream, rank: int) -> void:
+	if not _held or rank >= _held_rank:
+		_held = stream
+		_held_rank = rank
+
+
+# The timer has stopped by now, so it plays.
+func _play_held() -> void:
+	play_stinger(_held, _held_rank)
 
 
 func _set_muffle(amount: float) -> void:
