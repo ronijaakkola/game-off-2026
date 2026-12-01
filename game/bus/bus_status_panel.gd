@@ -39,7 +39,7 @@ const SHIELD_TIP := "While up, less heat and no knocks from rocks. Flying burns 
 const SHIELD_SURF_TIP := "While up, less heat and no rocks reach the bus. Flying burns more fuel."
 ## The hint a press on the Frameshift key brings while it waits for a route, and seconds it
 ## shows after the last press.
-const NO_ROUTE := "Set a route first: right-click a planet."
+const NO_ROUTE := "Set a route first. Right click {mouse_right} a planet or a point in space."
 const NO_ROUTE_SECONDS := 3.0
 
 ## The bus whose status it shows.
