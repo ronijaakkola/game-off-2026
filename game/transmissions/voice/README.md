@@ -1,6 +1,6 @@
 # Alien voice clips
 
-One folder per race: `blue/`, `orange/`, `green/`. Mono, dry, normalised, silence trimmed, `.ogg`. Any pitch shift or ring-mod is baked in before export: the web build has no bus effects.
+One folder per race: `blue/`, `orange/`, `green/`. Mono, dry, silence trimmed, `.ogg`, clips of a kind levelled to the same perceived loudness (K-weighted) in every race, with the kinds set apart on purpose (an exclaim is louder than a blip, a long clip quieter), so a race's `volume` is its only level. Any pitch shift or ring-mod is baked in before export: the web build has no bus effects.
 
 ## File names
 

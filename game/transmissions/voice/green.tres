@@ -40,6 +40,8 @@
 [ext_resource type="AudioStream" uid="uid://dp8xnld3s2x80" path="res://game/transmissions/voice/green/g_h06.ogg" id="h06"]
 [ext_resource type="AudioStream" uid="uid://7e0g4g5nn26q" path="res://game/transmissions/voice/green/g_h07.ogg" id="h07"]
 [ext_resource type="AudioStream" uid="uid://dypee7nnmqiu4" path="res://game/transmissions/voice/green/g_h08.ogg" id="h08"]
+[ext_resource type="AudioStream" uid="uid://c4xwmsofe3mqv" path="res://game/transmissions/voice/green/g_k01.ogg" id="k01"]
+[ext_resource type="AudioStream" uid="uid://b2nq7mi6py8aw" path="res://game/transmissions/voice/green/g_k02.ogg" id="k02"]
 [ext_resource type="AudioStream" uid="uid://sfkpsn4enwj8" path="res://game/transmissions/voice/green/g_l01.ogg" id="l01"]
 [ext_resource type="AudioStream" uid="uid://cnwhyvmh5a2p6" path="res://game/transmissions/voice/green/g_l02.ogg" id="l02"]
 [ext_resource type="AudioStream" uid="uid://cs2tne6w7dtgt" path="res://game/transmissions/voice/green/g_l03.ogg" id="l03"]
@@ -59,8 +61,7 @@
 [ext_resource type="AudioStream" uid="uid://dkgg22icwe2ic" path="res://game/transmissions/voice/green/g_s05.ogg" id="s05"]
 [ext_resource type="AudioStream" uid="uid://bt0dhgvkfkejm" path="res://game/transmissions/voice/green/g_s06.ogg" id="s06"]
 [ext_resource type="AudioStream" uid="uid://diqsd4jnfklhq" path="res://game/transmissions/voice/green/g_s07.ogg" id="s07"]
-[ext_resource type="AudioStream" uid="uid://c4xwmsofe3mqv" path="res://game/transmissions/voice/green/g_k01.ogg" id="k01"]
-[ext_resource type="AudioStream" uid="uid://b2nq7mi6py8aw" path="res://game/transmissions/voice/green/g_k02.ogg" id="k02"]
+[ext_resource type="AudioStream" uid="uid://cujr5mfs3s6wf" path="res://game/transmissions/voice/green/g_s08.ogg" id="s08"]
 [ext_resource type="Script" uid="uid://jvrxrmesvlbt" path="res://game/transmissions/voice/voice.gd" id="voice_script"]
 
 [resource]
@@ -71,9 +72,9 @@ exclaims = Array[AudioStream]([ExtResource("e01"), ExtResource("e02"), ExtResour
 longs = Array[AudioStream]([ExtResource("l01"), ExtResource("l02"), ExtResource("l03"), ExtResource("l04"), ExtResource("l05"), ExtResource("l06"), ExtResource("l07"), ExtResource("l08")])
 stingers_annoyed = Array[AudioStream]([ExtResource("a01"), ExtResource("a02"), ExtResource("a03"), ExtResource("a04"), ExtResource("a05"), ExtResource("a06")])
 stingers_happy = Array[AudioStream]([ExtResource("h01"), ExtResource("h02"), ExtResource("h03"), ExtResource("h04"), ExtResource("h05"), ExtResource("h06"), ExtResource("h07"), ExtResource("h08")])
-stingers_scared = Array[AudioStream]([ExtResource("s01"), ExtResource("s02"), ExtResource("s03"), ExtResource("s04"), ExtResource("s05"), ExtResource("s06"), ExtResource("s07")])
+stingers_scared = Array[AudioStream]([ExtResource("s01"), ExtResource("s02"), ExtResource("s03"), ExtResource("s04"), ExtResource("s05"), ExtResource("s06"), ExtResource("s07"), ExtResource("s08")])
 kicked = Array[AudioStream]([ExtResource("k01"), ExtResource("k02")])
-volume = 0.4
+volume = 0.6
 pitch_max = 1.2
 voice_count = 8
 pitch_jitter = 0.0
