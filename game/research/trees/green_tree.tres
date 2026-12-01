@@ -23,7 +23,7 @@
 [sub_resource type="Resource" id="Resource_station_waiting_lounge"]
 script = ExtResource("2_upgrade")
 title = "Station waiting lounge"
-description = "Waiting passengers become happier the longer they wait at a planet."
+description = "Passengers grow happier the longer they wait at a planet."
 icon = ExtResource("30_station_waiting_lounge")
 credits = 120
 points = 2
@@ -44,7 +44,7 @@ tier = 1
 [sub_resource type="Resource" id="Resource_free_station_coffee"]
 script = ExtResource("2_upgrade")
 title = "Free station coffee"
-description = "Delays the first snack or drink request from passengers by 50%."
+description = "Passengers ask for their first snack or drink 50% later."
 icon = ExtResource("30_free_station_coffee")
 credits = 220
 points = 5
@@ -56,7 +56,7 @@ column = 2
 [sub_resource type="Resource" id="Resource_timetables"]
 script = ExtResource("2_upgrade")
 title = "Timetables"
-description = "Increases the chance that multiple waiting passengers have the same destination."
+description = "Passengers waiting at a planet are more likely to share a destination."
 icon = ExtResource("30_timetables")
 credits = 220
 points = 5
@@ -79,7 +79,7 @@ tier = 2
 [sub_resource type="Resource" id="Resource_station_cameras"]
 script = ExtResource("2_upgrade")
 title = "Station cameras"
-description = "Hovering a planet on the map shows waiting passengers and their destinations."
+description = "Resting the pointer on a planet shows who waits there and where they are going."
 icon = ExtResource("30_station_cameras")
 credits = 260
 points = 5
@@ -115,7 +115,7 @@ column = 4
 [sub_resource type="Resource" id="Resource_honk"]
 script = ExtResource("2_upgrade")
 title = "Honk"
-description = "A horn for the bus. Honk near a planet, and now and then more passengers appear at the queue."
+description = "A horn for the bus. A honk near a planet now and then brings someone new to its line."
 icon = ExtResource("30_honk")
 credits = 680
 points = 13
@@ -126,7 +126,7 @@ tier = 3
 [sub_resource type="Resource" id="Resource_business_class"]
 script = ExtResource("2_upgrade")
 title = "Business class"
-description = "Business passengers stand one more extra stop before starting to get frustrated."
+description = "Business passengers take one more stop calmly before they get frustrated."
 icon = ExtResource("30_business_class")
 credits = 470
 points = 9
@@ -138,7 +138,7 @@ column = 3
 [sub_resource type="Resource" id="Resource_business_horn"]
 script = ExtResource("2_upgrade")
 title = "Business horn"
-description = "A classier horn. Every honk now brings a passenger, with a chance to attract Business passengers."
+description = "A classier horn. Every honk brings someone new to each planet that hears it, half the time a Business passenger."
 icon = ExtResource("30_business_horn")
 credits = 1100
 points = 18
@@ -161,7 +161,7 @@ column = 2
 [sub_resource type="Resource" id="Resource_remote_terminal"]
 script = ExtResource("2_upgrade")
 title = "Remote terminal"
-description = "Research at any planet the bus is docked at, lab or not."
+description = "The bus can research at any planet it is docked at, lab or not."
 icon = ExtResource("30_remote_terminal")
 credits = 680
 points = 13
@@ -173,7 +173,7 @@ column = 4
 [sub_resource type="Resource" id="Resource_warp_gate"]
 script = ExtResource("2_upgrade")
 title = "Warp gate"
-description = "Allows moving the system's warp gates when docked to a planet."
+description = "The bus can move the star system's warp gates: one to the planet it is docked at, the other to any planet."
 icon = ExtResource("30_warp_gate")
 credits = 1100
 points = 18

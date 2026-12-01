@@ -18,7 +18,7 @@ func after() -> void:
 
 
 func test_continuing_puts_back_the_research_and_its_open_stages() -> void:
-	# Speed 1 by its tree where the first layout had it, and Door chime by Terra, where the
+	# Speed I by its tree where the first layout had it, and Door chime by Terra, where the
 	# green tree used to be.
 	SaveGame.write({"research": ["blue_tree/0/0", "Terra/0/1"], "research_stages": 2})
 	SaveGame.continue_saved()
@@ -28,15 +28,15 @@ func test_continuing_puts_back_the_research_and_its_open_stages() -> void:
 
 	var lab := runner.find_child("ResearchLab") as ResearchLab
 	var research := lab.get_research()
-	assert_str(_upgrade_at(lab, "Performance", 0, 2).title).is_equal("Speed 1")
-	assert_bool(research.is_researched(_upgrade_at(lab, "Performance", 0, 2))).is_true()
+	assert_str(_upgrade_at(lab, "Performance", 0, 1).title).is_equal("Speed I")
+	assert_bool(research.is_researched(_upgrade_at(lab, "Performance", 0, 1))).is_true()
 	assert_bool(research.is_researched(_upgrade_at(lab, "Planets", 0, 1))).is_true()
 	assert_bool(research.is_researched(_upgrade_at(lab, "Comfort", 0, 0))).is_false()
 	assert_int(research.get_open_stages()).is_equal(2)
 
 
 func test_a_save_in_the_layout_now_keys_upgrades_where_they_sit() -> void:
-	SaveGame.write({"research": ["orange_tree/0/0"], "research_layout": GameSaver.RESEARCH_LAYOUT})
+	SaveGame.write({"research": ["orange_tree/0/0"], "research_layout": ResearchLayouts.CURRENT})
 	SaveGame.continue_saved()
 
 	var runner := scene_runner(SCENE)
@@ -138,6 +138,23 @@ func test_a_save_in_the_sixth_layout_finds_the_upgrades_that_moved() -> void:
 		assert_bool(research.is_researched(upgrade)).is_false()
 	assert_array(researched).is_equal(["Honk", "Remote terminal", "Snack cart"])
 	assert_array(left).is_equal(["Passenger happiness survey", "Loyalty program"])
+
+
+func test_a_save_in_the_seventh_layout_finds_speed_i_and_quick_charge() -> void:
+	# Speed I and Quick charge where the seventh layout had them.
+	SaveGame.write({"research": ["blue_tree/0/2", "blue_tree/1/1"], "research_layout": 7})
+	SaveGame.continue_saved()
+
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+
+	var lab := runner.find_child("ResearchLab") as ResearchLab
+	var research := lab.get_research()
+	var speed := _upgrade_at(lab, "Performance", 0, 1)
+	var charge := _upgrade_at(lab, "Performance", 1, 2)
+	assert_array([speed.title, charge.title]).is_equal(["Speed I", "Quick charge"])
+	assert_bool(research.is_researched(speed)).is_true()
+	assert_bool(research.is_researched(charge)).is_true()
 
 
 func test_a_save_in_the_fourth_layout_moves_the_comfort_tree_s_left_edge() -> void:

@@ -11,10 +11,10 @@ amount = 10.0
 
 [resource]
 script = ExtResource("1_upgrade")
-title = "Speed 1"
+title = "Speed I"
 description = "The bus flies 10% faster."
 icon = ExtResource("3_speed")
 credits = 120
 points = 2
 modifiers = Array[ExtResource("2_modifier")]([SubResource("Resource_speed_1_mod")])
-column = 2
+column = 1
