@@ -119,6 +119,10 @@ func _ready() -> void:
 	(%ActionButton as Button).pressed.connect(_on_action_pressed)
 	(%DeclineButton as Button).pressed.connect(_on_decline_pressed)
 	(%CloseButton as Button).pressed.connect(dismiss)
+	if _talk:
+		# A wrapping line starts narrow and tall, and the card, in no container, grows to
+		# hold it and would stay that tall: it shrinks back as the line finds its width.
+		(%Label as Control).resized.connect(card.reset_size)
 	_fit()
 
 
@@ -197,7 +201,8 @@ func show_caller(
 
 ## Has the caller [method show_caller] showed say the line as it comes in, typing out in
 ## their voice while their photo bobs ([NoticeTalk]), as a lighter transmission, with no
-## icon before it. The line is BBCode, with the tags a transmission's text has. Its
+## icon before it. The line is BBCode, with the tags a transmission's text has, and wraps
+## onto more lines when it is long, the card growing with it. Its
 ## countdown to closing by itself starts once they have said it all. Call it after
 ## [method show_caller] and before it enters the tree.
 func talk(caller: Transmission) -> void:
@@ -207,6 +212,7 @@ func talk(caller: Transmission) -> void:
 	# Moving letters may reach past the line's own box.
 	line.clip_contents = false
 	line.bbcode_enabled = true
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.install_effect(MoneyEffect.new())
 	line.install_effect(ShoutEffect.new())
 	line.text = TransmissionPanel.held_still(_text)

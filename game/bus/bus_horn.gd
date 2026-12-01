@@ -14,6 +14,9 @@ extends Node3D
 ## moment The Boss's call is answered ([method BossPickUp.is_under_way]) it brings nobody,
 ## and at the headquarters ([method StarMap.is_at_headquarters]) it doesn't sound at all.
 
+## It sounded.
+signal honked
+
 ## What the quick text over the bus says when a honk brings someone, one or more.
 const ANSWER_TEXT := "+1 passenger"
 const ANSWER_TEXT_MANY := "+%d passengers"
@@ -108,6 +111,7 @@ func honk() -> void:
 	if not is_ready():
 		return
 	_sound.press()
+	honked.emit()
 	_streak = mini(_streak + 1, STREAK_MAX) if _since_honk <= STREAK_SECONDS else 0
 	_since_honk = 0.0
 	var reach := REACH * (1.0 + STREAK_REACH * _streak)
