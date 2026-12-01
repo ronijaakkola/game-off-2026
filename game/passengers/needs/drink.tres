@@ -11,6 +11,7 @@ item = "a drink"
 request_line = "Thirsty. Wants a drink"
 serve_label = "Drag to pour"
 icon = ExtResource("2_icon")
+served_by_drag = true
 served_action = 2
 served_line = "Sipping a drink"
 min_interval = 26.0

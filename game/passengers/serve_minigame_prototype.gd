@@ -88,8 +88,9 @@ static var drink_mode := Mode.SLIDE
 
 ## How much of the request is served, from 0 to 1. The button sets it.
 var progress := 0.0
-## The request's label, which decides the game in [constant Mode.BY_NEED].
-var request_label := ""
+## Whether the request is served by a drag ([member Need.served_by_drag]), which decides the
+## game in [constant Mode.BY_NEED].
+var by_drag := false
 
 var _running := Mode.HOLD
 var _pressed := false
@@ -149,7 +150,7 @@ func _process(delta: float) -> void:
 func get_game() -> Mode:
 	if mode != Mode.BY_NEED:
 		return mode
-	return drink_mode if request_label.containsn("drink") else Mode.HOLD
+	return drink_mode if by_drag else Mode.HOLD
 
 
 ## Whether a game takes the hold's place, so the button's own hold must serve nothing.

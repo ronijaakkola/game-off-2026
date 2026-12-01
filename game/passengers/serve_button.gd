@@ -73,13 +73,15 @@ func _ready() -> void:
 	add_child(_game)
 
 
-## Shows the request's [param label] and [param request_icon], centred together.
-func show_request(label: String, request_icon: Texture2D) -> void:
+## Shows the request's [param label] and [param request_icon], centred together, and takes
+## the player's serving by a drag with [param by_drag] ([member Need.served_by_drag]), else
+## by a hold, whatever the label says.
+func show_request(label: String, request_icon: Texture2D, by_drag: bool) -> void:
 	if _label.text != label:
 		_label.text = label
 	_icon.texture = request_icon
 	_icon.visible = request_icon != null
-	_game.request_label = label
+	_game.by_drag = by_drag
 	_row.modulate.a = _game.get_label_alpha()
 
 
