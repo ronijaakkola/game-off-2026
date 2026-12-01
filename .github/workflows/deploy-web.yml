@@ -1,9 +1,13 @@
 name: deploy-web
+# Every push to main is checked and exported. Only a version tag (v1.0.0, v1.0.0-rc.1)
+# goes on to itch.io.
 on:
   push:
     branches: [main]
+    tags: ["v*"]
+# A push to main must not cancel a release that is on its way out.
 concurrency:
-  group: deploy-web
+  group: deploy-web-${{ github.ref_type }}
   cancel-in-progress: true
 # Pushing to itch.io uses BUTLER_API_KEY, not the token.
 permissions:
@@ -13,6 +17,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      # compare reads main...tag: behind or identical means main has the tagged commit.
+      - name: Check the tag is on main
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq .status)
+          if [[ $status != behind && $status != identical ]]; then
+            echo "::error::$GITHUB_REF_NAME isn't a commit on main, so it isn't released"
+            exit 1
+          fi
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.2.0
       - uses: chickensoft-games/setup-godot@v2.4.3
@@ -20,21 +35,27 @@ jobs:
           version: 4.7.2
           use-dotnet: false
           include-templates: true
-      # Two PRs green on their own can still break main together, so check the merge before
-      # anything goes live. A failure keeps the last good build on itch.io.
+      # Two PRs green on their own can still break main together, so check the merge, and
+      # check the tagged commit again before it goes live. A failure keeps the last build
+      # on itch.io.
       - name: Lint, load check, tests, smoke run
         run: uv run tools/check.py all
+      # A tag's build shows its version on the menu; main's shows its commit.
       - name: Export web
+        env:
+          BUILD_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
         run: uv run tools/check.py export
       - name: Install butler 15.32.0
+        if: github.ref_type == 'tag'
         run: |
           curl -fsSL -o "$RUNNER_TEMP/butler.zip" https://broth.itch.zone/butler/linux-amd64/15.32.0/archive/default
           unzip -q "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
           chmod +x "$RUNNER_TEMP/butler/butler"
           echo "$RUNNER_TEMP/butler" >> "$GITHUB_PATH"
       - name: Push to itch.io
+        if: github.ref_type == 'tag'
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
         run: |
           butler push build/web "${{ vars.ITCH_TARGET }}:html5" \
-            --userversion "${{ github.run_number }}-${GITHUB_SHA::7}" --if-changed
+            --userversion "${GITHUB_REF_NAME#v}+${GITHUB_SHA::7}" --if-changed
