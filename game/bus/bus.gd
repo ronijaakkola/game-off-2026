@@ -414,9 +414,10 @@ func _process(delta: float) -> void:
 	var burning := (state == State.FLYING or warm) and not _towing
 	var thrust := 1.0 if burning else maxf(get_charge_progress(), get_warmth())
 	var still := state != State.FLYING
-	(%Model as BusModel).animate(delta, still, get_charge_progress(), _turn_rate, thrust)
+	var share := maxf(_speed / max_speed, 1.0) if burning else 1.0
+	(%Model as BusModel).animate(delta, still, get_charge_progress(), _turn_rate, thrust, share)
 	var burn := (%Model as BusModel).thrust if state == State.FLYING else 0.0
-	(%ThrusterTrail as ThrusterTrail).advance(global_transform * TRAIL_START, burn, delta)
+	(%ThrusterTrail as ThrusterTrail).advance(global_transform * TRAIL_START, burn, delta, share)
 	_draw_route()
 
 

@@ -125,7 +125,7 @@ func test_the_bus_pulls_out_and_turns_toward_its_next_stop_while_charging() -> v
 
 func test_the_thrusters_light_up_while_charging_burn_in_flight_and_go_dark_docked() -> void:
 	var model := _bus.get_node(^"%Model") as BusModel
-	var glow := model.find_child("ThrusterGlow", true, false) as MeshInstance3D
+	var glow := model.find_child("LeftThrusterGlow", true, false) as MeshInstance3D
 	var glow_material := glow.material_override as StandardMaterial3D
 	assert_float(model.thrust).is_equal(0.0)
 	_bus.plot_course(RouteStop.at_planet(_near))

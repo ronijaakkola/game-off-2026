@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://bn6ox17s3jhhw"]
+
+[ext_resource type="Script" uid="uid://cjgeyjpm2mqn4" path="res://test/previews/thruster_surge_preview.gd" id="1_preview"]
+
+[sub_resource type="Environment" id="Environment_space"]
+background_mode = 1
+background_color = Color(0.03, 0.03, 0.08, 1)
+
+[node name="ThrusterSurgePreview" type="Node3D" unique_id=832293135]
+script = ExtResource("1_preview")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=137187420]
+environment = SubResource("Environment_space")
+
+[node name="Camera" type="Camera3D" parent="." unique_id=1752161255]
+unique_name_in_owner = true
+fov = 50.0

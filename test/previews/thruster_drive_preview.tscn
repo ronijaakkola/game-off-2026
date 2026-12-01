@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://b88xucrv6t62j"]
+
+[ext_resource type="Script" uid="uid://d3sktdotatt6e" path="res://test/previews/thruster_drive_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" uid="uid://dl44qfykqfvcv" path="res://game/solar_system/solar_system.tscn" id="2_system"]
+
+[node name="ThrusterDrivePreview" type="Node" unique_id=711164950]
+script = ExtResource("1_preview")
+
+[node name="SolarSystem" parent="." unique_id=90068471 instance=ExtResource("2_system")]
