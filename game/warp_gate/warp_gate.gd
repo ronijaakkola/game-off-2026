@@ -110,7 +110,8 @@ func _process(delta: float) -> void:
 	var out := Vector3(body.x - star.x, 0.0, body.z - star.z).normalized()
 	out = out.rotated(Vector3.UP, deg_to_rad(side_degrees))
 	global_position = body + out * DISTANCE
-	_ring.rotate_object_local(Vector3.UP, TAU * delta / TURN_SECONDS)
+	if not Settings.reduce_motion:
+		_ring.rotate_object_local(Vector3.UP, TAU * delta / TURN_SECONDS)
 	if ghost:
 		_time += delta
 		_breathe()

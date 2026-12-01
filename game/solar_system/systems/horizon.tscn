@@ -7,6 +7,7 @@
 [ext_resource type="Shader" uid="uid://br1iwhgvfv4vl" path="res://game/solar_system/accretion_disc.gdshader" id="5_disc"]
 [ext_resource type="Shader" uid="uid://8my6fi58fekn" path="res://game/solar_system/black_hole_lens.gdshader" id="6_lens_shader"]
 [ext_resource type="Script" uid="uid://dm3fgyu3bwx10" path="res://game/solar_system/black_hole_lens.gd" id="7_lens"]
+[ext_resource type="Script" uid="uid://bte481vuc6h8w" path="res://game/solar_system/accretion_disc.gd" id="8_disc"]
 [ext_resource type="AudioStream" uid="uid://7g5sx4ct0ths" path="res://ui/audio/bgm4.tres" id="90_music"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_hole"]
@@ -29,7 +30,6 @@ shader_parameter/inner_radius = 0.24
 shader_parameter/brightness = null
 shader_parameter/streaks = null
 shader_parameter/winding = null
-shader_parameter/turn_speed = null
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lens"]
 shader = ExtResource("6_lens_shader")
@@ -103,6 +103,7 @@ surface_material_override/0 = SubResource("StandardMaterial3D_hole")
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_disc")
 surface_material_override/0 = SubResource("ShaderMaterial_disc")
+script = ExtResource("8_disc")
 
 [node name="Lens" type="ColorRect" parent="Star" unique_id=1258943567 node_paths=PackedStringArray("hole")]
 material = SubResource("ShaderMaterial_lens")
