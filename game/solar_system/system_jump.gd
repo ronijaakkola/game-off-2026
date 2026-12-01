@@ -242,6 +242,8 @@ func _leave() -> void:
 	if shows_loading_screen:
 		# Under Reduce motion the screen comes before the sound is over.
 		(%WarpSound as WarpSound).keep_in_playing()
+		# The screen waits for the new system's music, should it still be on its way.
+		Audio.late_music.expect(_target.music)
 		await SceneFlow.show_loading_screen(Campaign.find(String(_target.name)))
 	crossed.emit(_target)
 	var arrival := _arrival_point()

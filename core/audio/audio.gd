@@ -7,6 +7,8 @@ extends Node
 ## [method muffle_music] eases a low-pass filter and a duck in on it, so the Music volume
 ## stays the player's setting. [method set_view_muffle] sets a second muffle that the caller
 ## moves itself, as the star chart does with its zoom; the deeper of the two is heard.
+## A level's track is asked for by its path, through [member late_music], since the itch.io
+## build fetches the tracks past Level 1 after it starts.
 
 ## The buses in core/audio/default_bus_layout.tres.
 enum Bus { MASTER, MUSIC, SFX, MUFFLE }
@@ -39,6 +41,9 @@ const WEB_POSITION_LAG := 1.0
 ## Seconds [method seconds_to_beat] adds to the position it reads:
 ## [constant WEB_POSITION_LAG] on the web, nothing elsewhere.
 var position_lag := WEB_POSITION_LAG if OS.has_feature("web") else 0.0
+## Plays a track by its path, once its files have come:
+## [code]Audio.late_music.play(path, fade)[/code].
+var late_music := LateMusic.new(play_music)
 
 var _decks: Array[MusicDeck] = []
 var _music_tweens: Array[Tween] = [null, null]
@@ -80,11 +85,13 @@ func _ready() -> void:
 	_stinger_hold.ignore_time_scale = true
 	_stinger_hold.timeout.connect(_play_held)
 	add_child(_stinger_hold)
+	add_child(late_music)
 
 
 ## Crossfades to [param stream] over [param fade] seconds. Asking for the track
 ## that's already playing does nothing.
 func play_music(stream: AudioStream, fade := 1.0) -> void:
+	late_music.forget()
 	if stream == _music:
 		return
 	_music = stream
@@ -153,6 +160,7 @@ func seek_music(seconds: float) -> void:
 
 ## Fades the music out over [param fade] seconds.
 func stop_music(fade := 1.0) -> void:
+	late_music.forget()
 	_music = null
 	_fade_out(_current, fade)
 
