@@ -21,7 +21,7 @@ const BUS_FULL_SECONDS := 2.5
 @export var portrait_studio: PortraitStudio
 
 # The notices [method tell] shows, by their text, so another try prolongs one rather than
-# adding a second.
+# adding a second. Each is erased as it leaves the tree.
 var _told: Dictionary[String, Notice] = {}
 
 
@@ -113,12 +113,19 @@ func tell_bus_full() -> Notice:
 ## second coming in.
 func tell(text: String, kind: Notice.Kind, seconds: float) -> Notice:
 	var told: Notice = _told.get(text)
-	if is_instance_valid(told) and not told.is_leaving():
+	if told and not told.is_leaving():
 		told.prolong()
 		return told
 	told = push(text, kind, false, seconds)
 	_told[text] = told
+	# Gone, it is forgotten, so the dictionary never holds a freed notice.
+	told.tree_exited.connect(_forget.bind(text, told))
 	return told
+
+
+func _forget(text: String, told: Notice) -> void:
+	if _told.get(text) == told:
+		_told.erase(text)
 
 
 func _on_visibility_changed() -> void:
