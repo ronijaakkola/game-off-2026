@@ -9,8 +9,9 @@ extends RefCounted
 ## A VIP's tour comes first: it picks up a VIP waiting where it docks before anyone else,
 ## and flies to the stop the VIP on board is on, or to where an accepted VIP waits.
 
-## Flying this many times the straight distance must fit in the tank, or the bot refuels:
-## planets move, and the bus chases them. It also refuels below the policy's
+## Flying this many times the way to the next planet (round the star where the straight
+## way crosses it) must fit in the tank, or the bot refuels: planets move, and the bus
+## chases them. It also refuels below the policy's
 ## "refuel_below" share of a full tank (half by default).
 const FUEL_MARGIN := 1.5
 
@@ -49,7 +50,7 @@ func decide(state: Dictionary) -> Dictionary:
 	var next := _pick_vip_stop(state, board)
 	if next.is_empty():
 		next = _pick_next(state, going)
-	var needed := _distance_to(state, next) * FUEL_MARGIN * float(state["fuel"]["burn_per_unit"])
+	var needed := _way_to(state, next) * FUEL_MARGIN * float(state["fuel"]["burn_per_unit"])
 	var below := float(policy.get("refuel_below", 0.5))
 	var low := float(state["fuel"]["fuel"]) < float(state["fuel"]["capacity"]) * below
 	return {
@@ -217,8 +218,8 @@ func _pick_next(state: Dictionary, going: Array[String]) -> String:
 	return next
 
 
-func _distance_to(state: Dictionary, planet_name: String) -> float:
+func _way_to(state: Dictionary, planet_name: String) -> float:
 	for planet: Dictionary in state["planets"]:
 		if planet["name"] == planet_name:
-			return float(planet["distance"])
+			return float(planet.get("way", planet["distance"]))
 	return 0.0

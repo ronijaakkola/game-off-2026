@@ -17,7 +17,8 @@ var flight_seconds := 0.0
 var docked_seconds := 0.0
 var seat_seconds := 0.0
 var capacity_seconds := 0.0
-var fuel_credits := 0
+## Credits the fuel pumped at docks cost, unrounded.
+var fuel_spent := 0.0
 var tows := 0
 var overheats := 0
 ## When each tow and overheat came, in seconds.
@@ -68,7 +69,8 @@ func dock(planet: Planet, passengers: Array[Passenger]) -> void:
 			_rides[passenger]["stops"] += 1
 
 
-func deliver(passenger: Passenger, payout: int, ledger: Ledger) -> void:
+## [param dropped] says they were dropped off in flight (Express service).
+func deliver(passenger: Passenger, payout: int, ledger: Ledger, dropped := false) -> void:
 	var ride: Dictionary = _rides.get(passenger, {"at": _time, "aboard": 0, "stops": 0})
 	_rides.erase(passenger)
 	_open_since.erase(passenger)
@@ -91,6 +93,7 @@ func deliver(passenger: Passenger, payout: int, ledger: Ledger) -> void:
 		"quest_done": passenger.quest_bonus > 0.0,
 		"returning": passenger.returning,
 		"towed": ride.get("towed", false),
+		"dropped": dropped,
 	}
 	deliveries.append(row)
 	news.append(
@@ -191,7 +194,7 @@ func report(ledger: Ledger) -> Dictionary:
 		"points": ledger.get_research(),
 		"earned": earned,
 		"spent_on_research": spent_on_research,
-		"fuel_credits": fuel_credits,
+		"fuel_credits": roundi(fuel_spent),
 		"average_rating": snappedf(ledger.get_average_rating(), 0.001),
 		"recent_rating": snappedf(ledger.get_recent_rating(), 0.001),
 		"holds": holds,

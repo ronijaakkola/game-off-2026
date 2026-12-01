@@ -3,7 +3,9 @@ extends Node
 ## seeded dice and a scripted player, and writes what happened as JSON: the balance run
 ## behind `tools/balance.py`. The player decides only at docks; a hand model serves
 ## requests one at a time, each after a reaction time, in flight and at stops, the player
-## steers round the star's hot zone (detour.gd), and answers calls with quests (calls.gd).
+## steers round the star's hot zone (detour.gd), answers calls with quests (calls.gd),
+## and uses what research puts on the bus: the shield, the horn, Express drop-offs, and
+## capsules on the way (gear.gd). Fuel is pumped as the dock's fuel button pumps it.
 ## By default the run starts where a new run does once the tutorial is over
 ## (overrides.gd), and is never promoted. With "promote_to" naming a star system, it is
 ## promoted as in play until the bus works there: The Boss's calls are answered as any
@@ -21,6 +23,8 @@ const Player := preload("res://tools/balance/player.gd")
 const Detour := preload("res://tools/balance/detour.gd")
 const Calls := preload("res://tools/balance/calls.gd")
 const Overrides := preload("res://tools/balance/overrides.gd")
+const Gear := preload("res://tools/balance/gear.gd")
+const Upgrades := preload("res://tools/balance/upgrades.gd")
 ## Seconds the hand takes to move from one serve button to the next.
 const HAND_SWITCH := 0.3
 ## Seconds a player takes to ask for a tow once the bus has stopped.
@@ -49,6 +53,9 @@ var _tow_notice: Notice
 var _detour: Detour
 var _calls: Calls
 var _overrides: Overrides
+var _gear: Gear
+# The tank's fuel last frame, so what the pump adds while docked is billed to fuel.
+var _last_fuel := 0.0
 # The hand model: who it serves, when it is free again, and when it notices each request.
 var _hand: Passenger
 var _hand_free_at := 0.0
@@ -79,6 +86,12 @@ func _ready() -> void:
 	_overrides.apply_before_ready(_system)
 	# The game pauses as in play, though the player doesn't.
 	_system.process_mode = Node.PROCESS_MODE_PAUSABLE
+	# The same dice for the same seed. The calls and the capsules roll their first wait as
+	# the system starts, in its _ready, so they are seeded before it is in the tree.
+	var seed_value := int(_config.get("seed", 1))
+	_giver = _system.get_node(^"%QuestGiver") as QuestGiver
+	_giver.seed_dice(seed_value + 104729)
+	(_system.get_node(^"%CapsuleField") as CapsuleField).seed_dice(seed_value + 130363)
 	add_child(_system)
 	_bus = _system.get_node(^"%Bus") as FrameshiftBus
 	_cabin = _system.get_node(^"%Cabin") as Cabin
@@ -102,12 +115,8 @@ func _ready() -> void:
 	_recorder.rating_goal = float(overrides.get("rating_goal", first.rating))
 	_recorder.deliveries_goal = int(overrides.get("deliveries_goal", first.deliveries))
 	_overrides.apply_to_scene(_system, _planets)
-	# The same dice for the same seed: the lines start over with it, and the calls.
-	var seed_value := int(_config.get("seed", 1))
+	# The lines start over with the seed.
 	_waiting.seed_dice(seed_value)
-	_giver = _system.get_node(^"%QuestGiver") as QuestGiver
-	_giver.seed_dice(seed_value + 104729)
-	(_system.get_node(^"%CapsuleField") as CapsuleField).seed_dice(seed_value + 130363)
 	_waiting.start(_planets, _bus.get_docked_planet(), _ledger)
 	_player = Player.new(_config.get("policy", {}), seed_value + 7919)
 	_think_left = float(_player.policy.get("dock_think", 3.0))
@@ -119,6 +128,8 @@ func _ready() -> void:
 	var call_dice := RandomNumberGenerator.new()
 	call_dice.seed = seed_value + 15485863
 	_calls = Calls.new(_player.policy, call_dice, _system, _detour)
+	_gear = Gear.new(_player.policy, _system, _detour, seed_value + 49979687)
+	_last_fuel = _bus.get_fuel_tank().fuel
 	_bus.left_quickly.connect(func() -> void: _recorder.quick_stops += 1)
 	_cabin.boarded.connect(_on_boarded)
 	_cabin.delivered.connect(_on_delivered)
@@ -146,6 +157,8 @@ func _process(delta: float) -> void:
 			_tow_notice.action_pressed.emit()
 			_tow_notice.dismiss()
 	_calls.tick(delta)
+	_gear.tick(delta)
+	_count_fuel()
 	_recorder.check_goals(_progression.goals)
 	if _bus.is_at_planet():
 		_at_dock(delta)
@@ -162,7 +175,8 @@ func _at_dock(delta: float) -> void:
 	# A request open as the bus parks stays open, and is served here.
 	_serve(delta)
 	if _decided:
-		_bus.frameshift_held = not _bus.get_route_stops().is_empty()
+		# The drive waits for the pump: the two holds take turns.
+		_bus.frameshift_held = not _bus.get_route_stops().is_empty() and not _gear.is_pumping()
 		return
 	# One hand: it serves before it picks anyone up.
 	if _cabin.is_stopping() or _hand:
@@ -188,6 +202,7 @@ func _at_dock(delta: float) -> void:
 	_decision_count += 1
 	_recorder.news.clear()
 	_calls.news.clear()
+	_gear.news.clear()
 	if not _apply(decision):
 		# Nothing was plotted, so the bus would sit here until the run's time is up.
 		printerr('balance run: "next" must be another planet, not "%s"' % decision.get("next"))
@@ -208,32 +223,28 @@ func _apply(decision: Dictionary) -> bool:
 		if passenger.name in decision.get("kick", []):
 			_cabin.kick(passenger)
 	if decision.get("refuel", false):
-		_refuel(planet)
+		_gear.pump()
 	for id: String in decision.get("research", []):
-		var upgrade := _upgrade(id)
-		if upgrade and planet.has_lab:
+		var upgrade := Upgrades.find(_lab, id)
+		if upgrade and _lab.can_research_at(planet):
 			_lab.research(upgrade)
 	var panel := _system.get_node(^"%DockPanel") as DockPanel
 	for id: String in decision.get("board", []):
 		if _ids.has(id):
 			panel.board_pressed.emit(_ids[id])
 	_detour.plot(next)
+	_gear.detour_for_capsule(next)
 	return true
 
 
-# A full tank at the planet's price, or as much as the credits buy: what holding the fuel
-# button until it stops comes to.
-func _refuel(planet: Planet) -> void:
+# What the pump put in the tank while docked, at the planet's price, whoever held it: the
+# player, or the Pit crew. Fuel gained in flight (a capsule, Solar fuel) costs nothing.
+func _count_fuel() -> void:
 	var tank := _bus.get_fuel_tank()
-	if not planet.sells_fuel or planet.fuel_price <= 0.0:
-		return
-	var amount := minf(tank.capacity - tank.fuel, maxi(_ledger.credits, 0) / planet.fuel_price)
-	var cost := floori(amount * planet.fuel_price)
-	if cost <= 0:
-		return
-	tank.refuel(amount)
-	_ledger.spend(cost)
-	_recorder.fuel_credits += cost
+	var added := tank.fuel - _last_fuel
+	_last_fuel = tank.fuel
+	if added > 0.0 and _bus.is_at_planet():
+		_recorder.fuel_spent += added * _bus.get_docked_planet().fuel_price
 
 
 # One hand: it serves the request noticed first, holds until it is served, then moves on.
@@ -300,9 +311,11 @@ func _describe() -> Dictionary:
 			"name": planet.display_name,
 			"here": planet == here,
 			"distance": snappedf(distance, 0.1),
+			# How far the course there flies, round the star when the straight way crosses it.
+			"way": snappedf(_detour.way_to(planet), 0.1) if planet != here else 0.0,
 			"flight_seconds": roundi(_bus.charge_time + distance / _bus.max_speed + 2.0),
 			"full_tank_costs": ceili(tank.capacity * planet.fuel_price),
-			"research": planet.has_lab,
+			"research": _lab.can_research_at(planet),
 		}
 		if markers:
 			row["waiting"] = _waiting.count_at(planet)
@@ -330,8 +343,8 @@ func _describe() -> Dictionary:
 		"on_board": on_board,
 		"waiting": waiting,
 		"planets": planets,
-		"upgrades": _upgrade_rows(here),
-		"news": _recorder.news + _calls.news,
+		"upgrades": Upgrades.rows(_lab, _ledger, here),
+		"news": _recorder.news + _calls.news + _gear.news,
 		"vip_pick_up": _vip_pick_up(),
 	}
 
@@ -359,54 +372,6 @@ func _passenger_row(passenger: Passenger) -> Dictionary:
 	}
 
 
-func _upgrade_rows(here: Planet) -> Array[Dictionary]:
-	var rows: Array[Dictionary] = []
-	var research := _lab.get_research()
-	for tree: ResearchTree in _lab.trees:
-		for i: int in tree.upgrades.size():
-			var upgrade := tree.upgrades[i]
-			var state := research.get_state(upgrade, _ledger.credits, _ledger.get_research())
-			if state == Research.State.HIDDEN or state == Research.State.SHUT:
-				continue
-			var seats := 0
-			for modifier: StatModifier in upgrade.modifiers:
-				if modifier.stat == BusStats.Type.SEATS:
-					seats += roundi(modifier.amount)
-			var requires: Array[String] = []
-			for needs: Resource in upgrade.requires:
-				requires.append("%s#%d" % [tree.title, tree.upgrades.find(needs)])
-			(
-				rows
-				. append(
-					{
-						"id": "%s#%d" % [tree.title, i],
-						"tree": tree.title,
-						"here": here.has_lab,
-						"title": upgrade.title,
-						"does": upgrade.description,
-						"not_built": upgrade.description.contains("NOT IMPLEMENTED"),
-						"credits": upgrade.credits,
-						"points": upgrade.points,
-						"requires": requires,
-						"seats": seats,
-						"state": (Research.State.find_key(state) as String).to_lower(),
-					}
-				)
-			)
-	return rows
-
-
-func _upgrade(id: String) -> Upgrade:
-	var parts := id.split("#")
-	if parts.size() != 2:
-		return null
-	for tree: ResearchTree in _lab.trees:
-		if tree.title == parts[0]:
-			var index := int(parts[1])
-			return tree.upgrades[index] if index >= 0 and index < tree.upgrades.size() else null
-	return null
-
-
 func _planet(planet_name: String) -> Planet:
 	for planet: Planet in _planets:
 		if planet.display_name.to_lower() == planet_name.to_lower():
@@ -425,6 +390,10 @@ func _finish(done: bool) -> void:
 	report["quests"] = _calls.report()
 	report["earned"] = int(report["earned"]) + _calls.credits
 	report["points_earned"] = int(report["points_earned"]) + _calls.points
+	# Capsules pay too, as quests do.
+	report["gear"] = _gear.report()
+	report["earned"] = int(report["earned"]) + _gear.capsule_credits
+	report["points_earned"] = int(report["points_earned"]) + _gear.capsule_points
 	_write(str(_config.get("out", "")), report)
 	if _config.has("state_out"):
 		_write(str(_config["state_out"]), {"done": true})
@@ -447,6 +416,7 @@ func _on_docked(planet: Planet) -> void:
 	if _stop_dice.randf() < float(_player.policy.get("quick_stop_miss", 0.0)):
 		_think_left = maxf(_think_left, _bus.quick_time + SLOW_STOP_MARGIN)
 	_recorder.dock(planet, _cabin.get_passengers())
+	_gear.on_docked()
 
 
 func _on_boarded(passenger: Passenger) -> void:
@@ -454,7 +424,7 @@ func _on_boarded(passenger: Passenger) -> void:
 
 
 func _on_delivered(passenger: Passenger, payout: int) -> void:
-	_recorder.deliver(passenger, payout, _ledger)
+	_recorder.deliver(passenger, payout, _ledger, _gear.dropping)
 
 
 func _on_jumped(system: StarSystem) -> void:

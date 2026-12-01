@@ -70,6 +70,34 @@ func steer() -> void:
 		_bus.plot_course(stops[0], true)
 
 
+## How far a course to [param planet] flies from where the bus is: straight, or round the
+## star's hot zone when the straight leg crosses it, as [method plot] sets it. The longer of
+## the way to where the planet is, which the course is set by, and to where it will be by
+## the time the bus gets there, so a chase round the star counts.
+func way_to(planet: Planet) -> float:
+	var from := _bus.global_position
+	var now := planet.get_body_global_position()
+	var moving := RouteStop.flat(planet.get_body_velocity())
+	var length := _way_through(from, now)
+	var ahead := length
+	# Twice, since where the planet will be moves how far it is.
+	for i: int in 2:
+		ahead = _way_through(from, now + moving * (ahead / _bus.max_speed + GAP_LEAD))
+	return maxf(length, ahead)
+
+
+# How far it is from [param from] to [param to], round the hot zone where the straight leg
+# crosses it.
+func _way_through(from: Vector3, to: Vector3) -> float:
+	var points: Array[Vector3] = [from]
+	points.append_array(_round_star(from, to))
+	points.append(to)
+	var length := 0.0
+	for i: int in points.size() - 1:
+		length += points[i].distance_to(points[i + 1])
+	return length
+
+
 ## The waypoint that keeps a leg from [param from] to [param to] at least [param clear]
 ## from the star, both relative to the star on the orbit plane, or null when the straight
 ## leg already does. It goes at least [param out] from the star, beyond where the leg comes
