@@ -36,6 +36,8 @@ extends Node
 ## `-- Boss` has The Boss ride alone instead, with the two things they have the player
 ## fetch under their card; with `BossFetched` too, the bowtie is fetched, and with `BossHq`
 ## both are and, after a second, the way to the headquarters joins them and the rows fold away.
+## `-- Hold` opens the snack's feature hint on the first serve button that is held to serve,
+## so the pointer that shows the hold plays on it.
 
 const CUSTOM_VIPS := "res://game/quests/custom_vips"
 
@@ -134,6 +136,14 @@ func _ready() -> void:
 	panel.portrait_studio = %PortraitStudio as PortraitStudio
 	panel.cabin = cabin
 	panel.kicks_allowed = "Kick" in args
+	if "Hold" in args:
+		# The cards lay out a frame in.
+		await get_tree().process_frame
+		await get_tree().process_frame
+		for passenger: Passenger in cabin.get_passengers():
+			if passenger.request and passenger.request.id == &"snack":
+				_show_hold(panel.get_card(passenger).get_serve_button() as BaseButton)
+				break
 	if "VipNext" in OS.get_cmdline_user_args():
 		await get_tree().create_timer(1.2).timeout
 		for passenger: Passenger in cabin.get_passengers():
@@ -224,6 +234,22 @@ func _ready() -> void:
 			onto.global_position = onto.position
 			# In the canvas's own pixels, so it lands at any window size.
 			get_viewport().push_input(onto, true)
+
+
+# The snack's feature hint on [param button], with the pointer that shows the hold.
+func _show_hold(button: BaseButton) -> void:
+	var guide := preload("res://ui/guide_card/guide_card.tscn").instantiate() as GuideCard
+	add_child(guide)
+	var hint: Dictionary = FeatureHints.HINTS[&"requests"]
+	guide.kind = GuideCard.Kind.FEATURE_HINT
+	guide.title = hint.title
+	guide.text = hint.text
+	guide.side = hint.side
+	guide.awaits_action = true
+	guide.ring = true
+	guide.target = button
+	guide.hold_target = button
+	guide.open()
 
 
 # [param asker] asks anew every 2 s, so their photo pops each time.

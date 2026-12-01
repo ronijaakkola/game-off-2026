@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 ## one card the tutorial reuses for every step does. A card with no room on its side of
 ## the target, or that would cover the spot it keeps off, sits on the opposite one. A card
 ## given tasks lists them in its text's place, and ticks the one its owner says is done.
+## A card on a button that is held down shows the hold on it, but while the player holds
+## the button, and no longer once it has closed.
 
 const SCENE := "res://ui/guide_card/guide_card.tscn"
 
@@ -128,3 +130,35 @@ func test_tasks_take_the_texts_place_and_tick() -> void:
 	card.set_task_done(1)
 	assert_bool((rows.get_child(0) as GuideTask).done).is_false()
 	assert_bool((rows.get_child(1) as GuideTask).done).is_true()
+
+
+func test_a_card_on_a_held_button_shows_the_hold_until_it_is_held() -> void:
+	var runner := scene_runner(SCENE)
+	var card := runner.scene() as GuideCard
+	var button := auto_free(Button.new()) as Button
+	button.position = Vector2(400, 300)
+	button.size = Vector2(200, 24)
+	add_child(button)
+	card.text = "Press and hold this button."
+	card.target = button
+	card.hold_target = button
+	card.side = GuideCard.Side.LEFT
+	card.open()
+	await runner.simulate_frames(40)
+	var cue := card.find_children("*", "HoldCue", true, false)[0] as HoldCue
+	assert_bool(cue.visible).is_true()
+
+	button.button_down.emit()
+	await runner.simulate_frames(30)
+	assert_bool(cue.visible).is_false()
+
+	# Let go without finishing, the player sees it again.
+	button.button_up.emit()
+	await runner.simulate_frames(2)
+	assert_bool(cue.visible).is_true()
+
+	card.close()
+	await runner.simulate_frames(30)
+	button.button_up.emit()
+	await runner.simulate_frames(2)
+	assert_bool(cue.visible).is_false()
