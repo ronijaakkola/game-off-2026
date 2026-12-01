@@ -5,7 +5,8 @@ extends Node
 ## cooldown is over, and then an info notice for [constant COOLED_SECONDS] says the drive
 ## can charge again. Overheating also scares everyone on board
 ## ([constant OVERHEAT_SHOCK]) and gives them a line about it on their card for the length
-## of the cooldown, and sounds ([constant OVERHEAT_SOUND]). Past the comfortable
+## of the cooldown, and sounds ([constant OVERHEAT_SOUND]). On the way there a siren warns,
+## louder as it nears ([HeatSiren]). Past the comfortable
 ## temperature, it tells the cabin they are uncomfortable, and the portrait studio how much
 ## they sweat. The first time they become uncomfortable, the heat zone's feature hint points
 ## at the temperature gauge, offered every frame they are until the hints take it.
@@ -19,7 +20,7 @@ const OVERHEAT_SHOCK := -5.0
 ## Seconds the cooled down notice shows.
 const COOLED_SECONDS := 6.0
 ## Plays from the overheating on. Its jingle, 8.86 s in, says the bus is good to go: the
-## cooldown ends 8.89 s in by the clock, so a change to its length leaves the jingle off.
+## cooldown ends 8.89 s in by the clock, so a new version keeps the jingle where it is.
 const OVERHEAT_SOUND := preload("res://game/solar_system/overheat.ogg")
 
 @export var bus: FrameshiftBus
@@ -47,6 +48,9 @@ func _ready() -> void:
 	add_child(_player)
 	# Decoded now, so it doesn't start late, behind the cooldown.
 	Audio.warm_up(OVERHEAT_SOUND)
+	var siren := HeatSiren.new()
+	siren.temperature = bus.temperature
+	add_child(siren)
 	_last = bus.temperature.temperature
 	bus.temperature.overheated.connect(_on_overheated)
 	hints.set_debug_target(&"heat_zone", bus_bars.get_temperature_gauge)

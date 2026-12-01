@@ -7,7 +7,8 @@ extends Node3D
 ## a shock of [member bump_shock] and gets over it slowly for [member shaken_seconds]
 ## ([method Cabin.bump], which lifts a rock lover instead), and is thrown about in their
 ## seat, the bus rocks and the camera shakes. Holding still among them, or towed, costs
-## nothing. With the bus's [member shield] up they don't knock it, and with Asteroid surfing
+## nothing. With the bus's [member shield] up they don't knock it, and where a knock would
+## have come only [constant PARRY_SOUND] sounds, and with Asteroid surfing
 ## they don't slow it either, and it flies [constant BusShield.SURF_BOOST] percent faster
 ## among them; the field tells the shield so, which burns more fuel for it.
 ## Put it at the star's centre.
@@ -30,6 +31,8 @@ const ALERT := preload("res://shared/icons/triangle_alert.svg")
 const ROUGH_RIDE := "Rough ride!"
 ## The lightest knock's share of the hardest one's strength.
 const LIGHTEST_BUMP := 0.35
+## What sounds in place of a knock while the shield is up.
+const PARRY_SOUND := preload("res://game/asteroid_field/shield_parry.ogg")
 
 ## Where the rocks are and where the gaps are.
 @export var belt: AsteroidBelt
@@ -80,6 +83,8 @@ const LIGHTEST_BUMP := 0.35
 ## How loud the lightest knock sounds, as a share of the hardest one: in between, a harder
 ## knock is louder.
 @export_range(0.0, 1.0, 0.05) var light_bump_volume := 0.4
+## How far the shield's parry strays in pitch at random from one to the next.
+@export_range(0.0, 0.5, 0.01) var parry_pitch_jitter := 0.1
 @export_group("Look")
 @export var rock_seed := 7
 @export_range(0, 10000) var rock_count := 350
@@ -97,6 +102,9 @@ const LIGHTEST_BUMP := 0.35
 var _cap := INF
 var _in_rocks := false
 var _until_bump := 0.0
+# Seconds until the shield's next parry. It follows the knocks while the shield is down, so
+# a shield raised among the rocks parries where the next knock would have come.
+var _until_parry := 0.0
 # Seconds of play the rocks have tumbled for, which stops while the game is paused.
 var _tumble_time := 0.0
 # The boost on the bus's top speed while it surfs the rocks, on the bus's stats while
@@ -176,6 +184,7 @@ func _ride(delta: float) -> void:
 	if not was_in:
 		_cap = bus.get_stats().get_stat(BusStats.Type.MAX_SPEED).get_value()
 		_until_bump = 0.0
+		_until_parry = 0.0
 		if quick_text and not _shielded():
 			quick_text.show_text(ROUGH_RIDE, ALERT, BusQuickText.Kind.LOSS)
 		entered_rocks.emit()
@@ -186,6 +195,7 @@ func _ride(delta: float) -> void:
 		# the bus brakes in from top speed.
 		shield.ward_off(BusShield.Ward.ROCKS)
 		_until_bump = 0.0
+		_parry(delta)
 		if shield.surfs_rocks():
 			if bus.speed_cap == _cap:
 				bus.speed_cap = INF
@@ -199,6 +209,15 @@ func _ride(delta: float) -> void:
 	if _until_bump <= 0.0:
 		_until_bump += bump_seconds
 		_bump()
+	_until_parry = _until_bump
+
+
+# Sounds the shield's parry at the knocks' pace.
+func _parry(delta: float) -> void:
+	_until_parry -= delta
+	if _until_parry <= 0.0:
+		_until_parry += bump_seconds
+		Audio.play_sfx(PARRY_SOUND, parry_pitch_jitter)
 
 
 func _shielded() -> bool:

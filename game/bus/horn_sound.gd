@@ -17,7 +17,7 @@ const CROSSFADE_SECONDS := 0.06
 ## Held this far into [constant HELD], near its end, a second player takes over from
 ## [constant LOOP_FROM], where the stretch that repeats starts.
 const TAKE_OVER_AT := 8.4
-const LOOP_FROM := 0.452
+const LOOP_FROM := 0.4985
 
 # Two of each take turns, so one still dying away isn't cut off by the next.
 var _held: Array[AudioStreamPlayer] = []

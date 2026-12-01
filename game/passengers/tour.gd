@@ -6,6 +6,8 @@ extends RefCounted
 
 ## They made a stop they have [param line] for ([member lines]).
 signal said(line: String)
+## They made a stop with more of the tour to come: [param number] of them, counted from 1.
+signal stop_made(number: int)
 
 ## Every stop, in order.
 var stops: Array[Planet] = []
@@ -53,6 +55,8 @@ func advance() -> bool:
 	var line := lines[done - 1] if done - 1 < lines.size() else ""
 	if line:
 		said.emit(line)
+	if done < stops.size():
+		stop_made.emit(done)
 	return done < stops.size()
 
 

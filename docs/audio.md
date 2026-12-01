@@ -1,6 +1,6 @@
 # Audio master list
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 What plays, what is missing, and what each clip is. Levels are the mixer's table in `core/audio/clip_levels.gd` (1 is as recorded). The mix, each alien voice's volume of 0.4 included, is set with the Master, Music and Sound effects sliders at their default, the middle (0.5).
 
@@ -38,15 +38,18 @@ A track's files start together, the loops silent. Just past the loop point, wher
 | File | Plays when | Level | Status |
 |---|---|---|---|
 | `game/bus/flying.ogg` | The bus flies: fades in over 0.5 s at once, in time with the music (4 beats long: it loops all along, and while silent starts again from its top each time the music comes round to 4 beats) and fades out over 0.5 s when the flight ends or the game pauses. Silent while the bus is towed, as only the tow ship is heard then. No seek, pitch or speed change | 0.7 | Done |
-| `game/bus/arrival.ogg` | The bus starts to park at a planet, about 1.6 s before it has docked: from there on no change of course turns it away. The flying sound fades out under it | 1.05 | Done |
+| `game/bus/arrival.ogg` | The landing: the bus starts to park at a planet, about 1.6 s before it has docked: from there on no change of course turns it away. The flying sound fades out under it. 8 beats at 88 bpm, with room 3 beats in for the jingle | 1.05 | Done |
+| `game/bus/arrival_jingle.ogg` | 3 beats (2.05 s by the clock) into the landing. A success earned by then (a quest done or a VIP's stop as the bus docks, a goal) plays in its place, and one earned later fades it out and takes over (Success, below). It is a stinger as they are, ranked under every one. 5 beats long | 1.05 | Done |
 | `game/bus/charge.ogg` | The Frameshift key is held to charge the drive. It starts partway in, as far as the charge still needed says, so its main part ends as the drive is charged; its tail rings on as the bus leaves. Let go, a cancel or a pause fades it out over 0.1 s. Starts at its full level (each file has a 10 ms fade-in at its top). Three versions, one sound stretched with its pitch kept, and the one nearest the charge under way plays: this one for 1.67 s by the clock (1.5 s of the game), and in `game/bus/charge_stretched/`, `charge_quick.ogg` for 1.11 s (Quick charge) and `charge_warm.ogg` for 0.56 s, which no charge is any more, since a charge from a warm drive builds at the normal speed. A drive fully warm needs no charge, so nothing plays. This clip's level is all three's | 0.82 | Done |
 | `game/asteroid_field/asteroid01.ogg`, `asteroid02.ogg` | A rock knocks the bus, as it and the camera shake: about every 0.8 s among the rocks. Each knock plays one of the two at random. Its pitch varies at random by up to 15%, and its volume with how hard the knock is, picked at random too, the lightest at 40% of the hardest | 0.34 and 0.22 | Done |
-| `game/bus/honk.ogg` | The Honk key goes down, after the key's click, and the horn holds until the key is let go: then it fades out over 0.06 s as its tail, `game/bus/honk_tail/honk_tail.ogg` (1.43 s), rings out. A tap still sounds 0.15 s first. A pause, the key hidden or the game no longer in front lets it go too. It doesn't loop, since a looping clip gaps on the web and starts again from its top: the file is the horn's start, then one 0.75 s stretch of it eleven times in all (8.7 s). Held to 8.4 s, a second player starts it again from 0.45 s over the same 0.06 s. This clip's level is the tail's too, and the mixer's Play holds the horn 2 beats and lets it go | 0.8 | Done |
+| `game/asteroid_field/shield_parry.ogg` | The bus flies among the rocks with the shield up: in place of the knocks, at their pace (about every 0.8 s), the first as it flies in, or where the next knock would have come when the shield is raised among them. Its pitch varies at random by up to 10%. 2 beats long | 1.0 | Done |
+| `game/bus/honk.ogg` | The Honk key goes down, after the key's click, and the horn holds until the key is let go: then it fades out over 0.06 s as its tail, `game/bus/honk_tail/honk_tail.ogg` (0.75 s), rings out. A tap still sounds 0.15 s first. A pause, the key hidden or the game no longer in front lets it go too. It doesn't loop, since a looping clip gaps on the web and starts again from its top: the file is the horn's start, then one 0.6 s stretch of it fourteen times in all (8.8 s). Held to 8.4 s, a second player starts it again from 0.5 s over the same 0.06 s. This clip's level is the tail's too, and the mixer's Play holds the horn 2 beats and lets it go | 0.8 | Done |
 | `game/bus/shield_up.ogg` | The shield is raised, as the Shield key is pressed (after the key's click): 2 beats long at 88 bpm | 1.0 | Done |
 | `game/bus/shield_down.ogg` | The shield drops: the Shield key is pressed again (after the key's click), or the tank runs dry. 2 beats long | 1.0 | Done |
 | `game/capsules/pickup.ogg` | The bus collects a capsule, whatever it holds: 2 beats long at 88 bpm | 0.8 | Done |
 | `game/bus/tow.ogg` | The tow ship flies: in time with the music as `flying.ogg` is (2 beats long). The ship is new for each tow, so it fades in over 0.5 s once the music comes round to 2 beats, up to 1.4 s after it shifts in, and fades out over 0.5 s as it shifts out again | 0.5 | Done |
-| `game/solar_system/overheat.ogg` | The bus overheats. It plays through the cooldown, and its jingle, 8.86 s in, says the bus is good to go as the cooldown ends (8 s of the game, 8.89 s by the clock). A pause, research too, pauses it with the cooldown. 11.59 s long | 0.85 | Done |
+| `game/solar_system/heat_siren.ogg` | The bus nears overheating: a one-shot 1.5 beats long, played again on each of the music's beats, its tail over the next. It fades in from halfway between the resting and the overheat temperature (40.5° of 21° to 60°), its volume rising evenly with the temperature to this level at 60°, and back down as the bus cools, whether it flies, waits or is docked. Overheated, it fades out over 0.15 s for `overheat.ogg`. A pause, research too, pauses it | 0.35 | Done |
+| `game/solar_system/overheat.ogg` | The bus overheats. It plays through the cooldown, and its jingle, 8.86 s in, says the bus is good to go as the cooldown ends (8 s of the game, 8.89 s by the clock). A pause, research too, pauses it with the cooldown. 11.73 s long | 0.85 | Done |
 | `game/bus/tow_hook.ogg` | The tow ship hooks on to the bus: its main hit, 0.42 s in, comes as the cable latches on. It starts as the ship swings its stern round, and the ship holds the cable back until it is that far on: it is shot over the last 0.3 s of the game before the hit. 2 beats long | 1.0 | Done |
 
 ### Warping
@@ -63,13 +66,24 @@ A track's files start together, the loops silent. Just past the loop point, wher
 | `game/solar_system/fuel.ogg` | The fuel pump, for as long as fuel flows | 0.35 | Done |
 | `game/solar_system/ringtone.ogg` | A call notice shows: 2 beats at 88 bpm, looped from the music's next beat, fading out in 0.15 s as the call is answered or goes. Silent while the notices are hidden or the game is paused | 0.1 | Done |
 
+### Success
+
+Four steps from a small success to a big one, each 4 beats at 88 bpm. Only one is heard at a time: a new one cuts off the one playing, but a smaller one stays silent while a bigger one plays, so of the successes that land together (a VIP's tour done and the goal for VIPs delivered) the biggest is heard. One cut off fades out over 0.08 s. An upgrade researched is always heard, cutting off a bigger one too. As the bus lands, those earned before the jingle is due wait for its place, and the biggest plays there instead of it (`game/bus/arrival_jingle.ogg`, Bus). A drop-off or a fare has none, nor has the rating goal, which can be met and lost again.
+
+| File | Plays when | Level | Status |
+|---|---|---|---|
+| `shared/sounds/success01.ogg` | A VIP boards where the bus picks them up, and an upgrade of a tree's first stage (its top two rows) is researched | 1.0 | Done |
+| `shared/sounds/success02.ogg` | The bus makes the first stop of a VIP's tour, a quest is done (but a VIP's tour and one that pays a gadget), the first of The Boss's two things is fetched, and a second stage upgrade is researched | 1.0 | Done |
+| `shared/sounds/success03.ogg` | The bus makes the second stop of a VIP's tour, a delivery or credits goal is done, the second of The Boss's things is fetched, and a third stage upgrade but a tree's last is researched | 1.0 | Done |
+| `shared/sounds/success04.ogg` | A VIP's tour is done, as the bus docks at the last stop; a quest that pays one of Tim's Gadgets is done; The Boss's call with the promotion starts to ring, over the ringtone; and a tree's last upgrade, alone on its bottom row, is researched (Slingshot, Time dilation cabin, Relocation permit) | 1.0 | Done |
+
 ### Buttons and clicks
 
 The two don't stack: a new click or hover fades out the one still playing over 0.08 s.
 
 | File | Plays when | Level | Status |
 |---|---|---|---|
-| `core/feedback/btn.ogg` | Anything clickable is pressed down: every button, in the menus and in the game (the bus keys, with Space on the Frameshift key, and the held fuel, serve and reset buttons included), a research tile (again as its hold completes, and for one that can't be researched), a waiting passenger's row, a stop's remove badge and the web build's title card. Also when the SFX slider is let go in Settings. The mixer's play buttons are silent | 1.14 | Done |
+| `core/feedback/btn.ogg` | Anything clickable is pressed down: every button, in the menus and in the game (the bus keys, with Space on the Frameshift key, and the held fuel, serve and reset buttons included), a research tile (one that can't be researched too; a hold that completes sounds a success (below) instead of a second click), a waiting passenger's row, a stop's remove badge and the web build's title card. Also when the SFX slider is let go in Settings. The mixer's play buttons are silent | 1.14 | Done |
 | `core/feedback/hover.ogg` | The mouse moves onto any of those that can be pressed (the title card apart), or onto a creator's photo on the Credits screen. Silent for a touch, for focus moved with the keys, and for what slides under a still pointer | 0.32 | Done |
 
 ### Alien voices
@@ -95,26 +109,26 @@ Nothing in the specs asks for these, so none is a bug. No event below has a soun
 - **Serving.** The hold that serves a snack request (1.2 s, like the fuel pump), the slide that pours a drink, and the request done.
 - **Setting a course.** A stop added to the route with a right click, a stop removed, the route cleared, the route set.
 - **The drive.** The bus leaving with its drive fully warm, which needs no charge. The charge draining as the key is let go. The quick stop's window.
-- **Notices.** An info notice showing ("The bus is already full!"), a warning, a goal done. A call being hung up.
+- **Notices.** An info notice showing ("The bus is already full!"), a warning. A call being hung up.
 - **The transmission.** The modal opening and closing, the tube turning on.
 
 ### Moments
 
-- **Goals.** A milestone done, a standing goal met, The Boss's call that every goal holds, a promotion, and, as the player stays, the goals giving way to the jump card.
+- **Goals.** A standing goal met, a promotion, and, as the player stays, the goals giving way to the jump card.
 - **The jump to the next star system.** The black circle closing. The bus leaving and coming out has its own sounds.
 - **Warp gates.** The ring's hum, the fuel the warp takes as the bus comes out, and the warning when the tank is too low for it.
-- **The Boss's story.** The lights coming on over The Boss as they meet the player, the stargate appearing beside Earth, and the briefcase and the bowtie fetched. The passengers thrown off as The Boss boards do scream.
+- **The Boss's story.** The lights coming on over The Boss as they meet the player, and the stargate appearing beside Earth. The passengers thrown off as The Boss boards do scream.
 - **Travel between stars.** The star chart pulling back, a star picked, the bus flying to another star, and the chart closing in again.
-- **Quests.** A call answered, accepted, declined, done (and the caller's dance), failed. The ride quests' own moments: a fly past or a photo stop done, a warp through a gate with the caller on board, a rock ride among the asteroids. A VIP's tour: a stop of it reached, and the tour done or failed.
+- **Quests.** A call answered, accepted or declined, the caller's dance, and a quest failed, a VIP's tour too. The ride quests' own moments on the way: a warp through a gate with the caller on board, a rock ride among the asteroids.
 - **Capsules.** One appearing and emerging from nothing, its beacon blinking, and drifting off; Major Tim boarding once their quest is accepted; one shrinking away uncollected. Collecting one has a sound, the same whatever it holds. Every capsule looks alike, so a sound of its own for each thing inside (credits, research points, fuel, or the castaway) would tell the player what it was.
 - **A returning passenger.** Someone who rated a five-star ride boarding again, and the castaway coming back.
-- **Research.** The screen opening, a research completing, the badge nudging for a new upgrade, a trade with the Research grant.
+- **Research.** The screen opening, the badge nudging for a new upgrade, a trade with the Research grant.
 - **Hints and the tutorial.** A feature hint's card appearing, a tutorial step finishing, the way-home waypoint being set.
 - **Levels.** A level's loading screen, its bar filling, the Start button dropping in, a level completed, a scene fade, the ending screen after the last choice.
 
 ### Trouble
 
-- **Heat.** The bus getting too hot (above 32°), the smoke. Sol's unstable sun swelling and shrinking back has only the music's change.
+- **Heat.** The bus getting uncomfortable (above 32°) until the siren fades in at 40.5°, the smoke. Sol's unstable sun swelling and shrinking back has only the music's change.
 - **Fuel.** The tank running low (the gauge sends out red rings), and empty.
 - **The tow.** The tow ship's frameshifts in and out, the cable twanging taut, the beacon and the cable reeling in. Its flying and its hooking on have sounds.
 - **The asteroid field.** Rocks slowing the bus.
@@ -134,5 +148,5 @@ Nothing in the specs asks for these, so none is a bug. No event below has a soun
 
 ### Voices and the rest
 
-- **The Boss needs a voice.** The Boss is a shadowy figure in the dark, and every one of their calls is in Orange's voice (`BOSS_RACE` in `transmission.gd`), so they sound like any Orange passenger. A voice set of their own would set them apart and make their calls land: the two about the tutorial's trial period, the first shift, the promotions, and the meeting at Earth and what follows. It is a full set like a race's: blips, long, question, exclaim, annoyed, happy and scared stingers (no kicked), and a stern, slower, lower delivery. It needs a letter of its own in the voice README's table, a `boss.tres`, and a way for a transmission to name a voice other than a race's.
+- **The Boss needs a voice.** The Boss is a shadowy figure in the dark, and every one of their calls is in Orange's voice (`BOSS_RACE` in `transmission.gd`) at a pitch of their own, 0.7 (`BOSS_PITCH` in `voice_speaker.gd`), below any Orange passenger's. A voice set of their own would set them apart and make their calls land: the two about the tutorial's trial period, the first shift, the promotions, and the meeting at Earth and what follows. It is a full set like a race's: blips, long, question, exclaim, annoyed, happy and scared stingers (no kicked), and a stern, slower, lower delivery. It needs a letter of its own in the voice README's table, a `boss.tres`, and a way for a transmission to name a voice other than a race's.
 - **The mechanic** (Rusty) speaks in Blue's voice (`MECHANIC_RACE`) and may want a voice of their own too.

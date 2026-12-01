@@ -22,6 +22,8 @@ extends Node3D
 ## The bus docked at [param planet] after flying there and parking: the end of its route,
 ## or a planet stop on it. Not emitted for [member start_planet].
 signal docked(planet: Planet)
+## The bus started to park at a planet it flew to: from there on it docks there.
+signal parking_started
 ## The tank ran dry in flight or in space. The route is cleared, so it coasts to a stop.
 signal ran_out_of_fuel
 ## A tow from [method tow_to] docked at [param planet] and the tank is full again. Emitted
@@ -55,8 +57,6 @@ const DOOR := Vector3(-0.19, 0.03, 0.095)
 
 ## Where the bus starts docked. None starts it holding where it stands.
 @export var start_planet: Planet
-## Plays as the bus starts to park at a planet it flew to: from there on it docks there.
-@export var dock_sound: AudioStream
 ## Seconds of holding the Frameshift key to leave, before upgrades: the CHARGE_TIME stat's base.
 @export_range(0.1, 10.0, 0.1) var charge_time := 1.5:
 	set(value):
@@ -514,8 +514,7 @@ func _arrive(stop: RouteStop) -> void:
 		return
 	_dock(stop.planet, stop.get_side(global_position))
 	state = State.PARKING
-	if dock_sound:
-		Audio.play_sfx(dock_sound)
+	parking_started.emit()
 
 
 # Parked side-on: the bus has docked. It waits there, course or not, for the drive. With
