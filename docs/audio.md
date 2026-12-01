@@ -10,10 +10,11 @@ What plays, what is missing, and what each clip is. Levels are the mixer's table
 
 | File | Plays when | Level | Status |
 |---|---|---|---|
-| `ui/audio/bgm1.tres` | The main menu and Level 1 (Vela). 88 bpm, 160 beats, loops from beat 64 (0:43.63 to 1:49.09); everything that lands on the beat reads its grid | 0.6 | Done |
+| `ui/audio/bgm1.tres` | The main menu (but after the ending, below) and Level 1 (Vela). 88 bpm, 160 beats, loops from beat 64 (0:43.63 to 1:49.09); everything that lands on the beat reads its grid | 0.6 | Done |
 | `ui/audio/bgm2.tres` | Level 2 (Lyra). It fades in as the track before fades out, over 2 s, as the bus crosses into the system or the level starts. 88 bpm, 192 beats, loops from beat 64 (0:43.63 to 2:10.90) | 0.55 | Done |
 | `ui/audio/bgm3.tres` | Level 3 (Sol), faded in as `bgm2.tres` is. 88 bpm, 256 beats, loops from beat 64 (0:43.63 to 2:54.55). It has a plain version and one with effects, played in step: while Sol's sun is swollen halfway or more (from halfway through the 20 s it swells over to halfway through the 15 s it shrinks over), it fades over about 3 s to the one with effects (`ui/audio/bgm3_fx.tres`, with a level of its own), and back. | 0.55, with effects 0.55 | Done |
 | `ui/audio/bgm4.tres` | Horizon, the black hole, faded in as `bgm2.tres` is, for as long as the bus works there; back in Vela, its track comes back. An ambience, 88 bpm: a 2-bar slower start, then it loops its bars 3 to 8 (below) | 0.55 | Done |
+| `ui/audio/ending.tres` | The end screen, from the moment it opens: it fades in over 2.5 s, under the black the screen opens on, over the track before. It plays on through the credits and the thank-you and into the main menu, which leaves it playing in place of `bgm1.tres`, until the game is restarted or a level's music takes over (a level started again, then the menu's own comes back). 88 bpm, 192 beats, loops from beat 64 (0:43.63 to 2:10.90) | 0.61 | Done |
 | `ui/audio/menu_music.ogg` | Nothing: the menu plays `bgm1.tres`. The itch.io build leaves it out (the Web preset in `export_presets.cfg`), so it shows in the mixer only in the editor and the preview build | 0.55 | Unused |
 
 The music tracks but the menu's unused one are cut for the web, which can't loop from a loop point (`docs/web-constraints.md`, Audio). Each is a `SplitTrack` resource whose files are in the folder of its name (`ui/audio/bgm1/` and so on), cut from its 48 kHz WAV and encoded at Vorbis quality 6:
@@ -25,6 +26,7 @@ The music tracks but the menu's unused one are cut for the web, which can't loop
 |---|---|---|---|---|
 | `bgm1` | 5,236,364 | 2,094,545 | 2,127,272 | 3,141,819 to the end, then 2,094,545 to 3,141,819 |
 | `bgm2` | 6,283,636 | 2,094,545 | 2,127,272 | 4,189,091 to the end, then 2,094,545 to 4,189,091 |
+| `ending` | 6,283,636 | 2,094,545 | 2,127,272 | 4,189,091 to the end, then 2,094,545 to 4,189,091 |
 | `bgm3` | 14,661,818 | 2,094,545 | 2,127,272 | 6,283,637 to 8,378,182, then 2,094,545 to 6,283,637 (faded in, below) |
 
 `bgm3`'s WAVs hold the part from the loop point on twice, and the track is the first time through, 8,378,182 samples. `loop.ogg`'s 4,800 samples from the loop point (0.1 s) fade, on a raised cosine, from the WAV's 4,800 from 8,378,182, which follow straight on from the track's end, into its own from 2,094,545. So the loop comes round with no jump, and is back to the intro's audio before the loops take over. The two WAVs are cut as mixed, with no gain: -17.8 LUFS plain and -14.7 with effects over the track, against -19.9 for `bgm1` and -19.4 for `bgm2`. Its version with effects is `fx_intro.ogg` and `fx_loop.ogg`, cut the same way.
@@ -90,9 +92,9 @@ The two don't stack: a new click or hover fades out the one still playing over 0
 
 | Folder | Clips | Plays when | Status |
 |---|---|---|---|
-| `game/transmissions/voice/blue/` | 53: blips 23, long 8, question 4, exclaim 4, annoyed 4, happy 4, scared 3, kicked 3 | A transmission's text types out: a blip per word of three letters or more, the question and exclaim clips before `?` and `!`, a long clip at the start of a line, a stinger as it opens (the caller's mood). A passenger card opening a request for food or a drink plays the passenger's race's annoyed stinger, at their pitch. Each caller of a race has a pitch of their own. Each race's loudness is its voice's volume, set in the mixer | Done |
-| `game/transmissions/voice/orange/` | 61: blips 18, long 8, question 9, exclaim 7, annoyed 3, happy 5, scared 9, kicked 2 | The same | Done |
-| `game/transmissions/voice/green/` | 61: blips 19, long 8, question 4, exclaim 7, annoyed 6, happy 8, scared 7, kicked 2 | The same. Major Tim, the castaway, talks in it too | Done |
+| `game/transmissions/voice/blue/` | 51: blips 21, long 8, question 4, exclaim 4, annoyed 4, happy 4, scared 3, kicked 3 | A transmission's text types out: a blip per word of three letters or more, the question and exclaim clips before `?` and `!`, a long clip at the start of a line, a stinger as it opens (the caller's mood). A passenger card opening a request for food or a drink plays the passenger's race's annoyed stinger, at their pitch. Each caller of a race has a pitch of their own. Each race's loudness is its voice's volume, set in the mixer | Done |
+| `game/transmissions/voice/orange/` | 62: blips 16, long 8, question 9, exclaim 7, annoyed 6, happy 5, scared 9, kicked 2 | The same | Done |
+| `game/transmissions/voice/green/` | 62: blips 19, long 8, question 4, exclaim 7, annoyed 6, happy 8, scared 8, kicked 2 | The same. Major Tim, the castaway, talks in it too | Done |
 
 Clicking or tapping a photo on the Credits screen plays a happy stinger, and from the 4th tap of a run (taps no more than 2.5 s apart) an annoyed one: Roni in Blue's voice at a pitch of 1.0, Marko in Green's at 0.8, Sami in Orange's at 0.7 and Henna in Orange's at 1.25, each at the voice's volume.
 

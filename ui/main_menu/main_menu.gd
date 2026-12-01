@@ -23,6 +23,8 @@ const SERVE_LAB_SCENE := "res://game/passengers/serve_minigame_lab_prototype.tsc
 const VOICE_LAB_SCENE := "res://game/transmissions/voice_lab.tscn"
 const MIXER_SCENE := "res://ui/mixer/mixer.tscn"
 const MUSIC := preload("res://ui/audio/bgm1.tres")
+## The ending's song ([EndScreen]), which the menu leaves playing in the menu's place.
+const ENDING_MUSIC_PATH := "res://ui/audio/ending.tres"
 ## The background once the player has seen each ending: the bus at Horizon's black hole, as
 ## the end screen showed it, over the same two halves as the usual one. Loaded only for the
 ## ending the player saw.
@@ -72,6 +74,9 @@ func _ready() -> void:
 
 func _start_music() -> void:
 	_music_started = true
+	var playing := Audio.get_music()
+	if playing and playing.resource_path == ENDING_MUSIC_PATH:
+		return
 	Audio.play_music(MUSIC)
 
 

@@ -31,6 +31,15 @@ func test_it_shows_the_ending_the_campaign_keeps() -> void:
 	assert_bool(_tag(runner, "Kill").visible).is_false()
 
 
+func test_it_starts_the_endings_song() -> void:
+	Audio.stop_music(0.0)
+	var runner := scene_runner(END_SCREEN)
+	await runner.simulate_frames(1)
+
+	assert_str(Audio.get_music().resource_path).is_equal("res://ui/audio/ending.tres")
+	Audio.stop_music(0.0)
+
+
 func test_the_rows_come_in_only_once_the_picture_is_out_of_black() -> void:
 	var runner := scene_runner(END_SCREEN)
 	await runner.simulate_frames(1)
