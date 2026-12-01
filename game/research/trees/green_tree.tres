@@ -172,7 +172,7 @@ column = 4
 
 [sub_resource type="Resource" id="Resource_warp_gate"]
 script = ExtResource("2_upgrade")
-title = "Warp gate"
+title = "Relocation permit"
 description = "The bus can move the star system's warp gates: one to the planet it is docked at, the other to any planet."
 icon = ExtResource("30_warp_gate")
 credits = 1100

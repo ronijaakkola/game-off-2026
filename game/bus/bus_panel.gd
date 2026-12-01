@@ -75,7 +75,7 @@ const TRAIT_NAMES := {
 	BusTraits.Type.HEAT_SHIELD: "Heat shielding",
 	BusTraits.Type.ASTEROID_SURFING: "Asteroid surfing",
 	BusTraits.Type.AIRLOCK: "Airlock",
-	BusTraits.Type.GATE_MOVER: "Warp gate",
+	BusTraits.Type.GATE_MOVER: "Relocation permit",
 }
 
 ## The width of each row's delta slot, wide enough for "+100%".

@@ -4,9 +4,9 @@ extends Control
 ## in its colour ([member ResearchTree.palette]) counting the upgrades researched of all it has,
 ## over the tree drawn top to bottom, each upgrade at its tier and column, centred in the column.
 ## Every upgrade shows, one whose stage isn't open yet as a silhouette. A line runs from each
-## upgrade to each one it requires, centre to centre under the tiles, or from higher up the
-## centre line of the one it requires where a line from its centre would cross another tile:
-## lit in the tree's colour
+## upgrade to each one it requires, centre to centre under the tiles, or where that would
+## cross another tile, from the side of the one it requires, half way up, to the nearest
+## rounded corner of the other: lit in the tree's colour
 ## once that one is researched, a little brighter while it can be researched, and faint otherwise
 ## or into a stage that isn't open. The parent places the rows, so every column's stages line up,
 ## sizes the card to the rows, and
@@ -28,6 +28,8 @@ const CARD_BORDER := Color(1, 1, 1, 0.12)
 const CARD_RADIUS := 8
 const LINE_WIDTH := 2.0
 const LIT_WIDTH := 3.0
+## Pixels a line to a tile's corner runs on under it, so its end never shows a gap.
+const CORNER_TUCK := 2.0
 ## How strong a lit line is.
 const LIT_ALPHA := 0.8
 const FAINT_LINE := Color(1, 1, 1, 0.08)
@@ -136,8 +138,9 @@ func _draw() -> void:
 
 
 func _draw_link(from: UpgradeButton, to: UpgradeButton) -> void:
-	var end := to.position + UpgradeButton.SIZE * 0.5
-	var start := _link_start(from, to, end)
+	var ends := _link_ends(from, to)
+	var start := ends[0]
+	var end := ends[1]
 	if to.get_state() == Research.State.SHUT:
 		draw_line(start, end, FAINT_LINE, LINE_WIDTH, true)
 		return
@@ -149,16 +152,24 @@ func _draw_link(from: UpgradeButton, to: UpgradeButton) -> void:
 	draw_line(start, end, OPEN_LINE if open else FAINT_LINE, LINE_WIDTH, true)
 
 
-# Where the line from [param from] to [param end], [param to]'s centre, starts: [param from]'s
-# centre, or where that line would cross another tile, the lowest point up its centre line to
-# its top edge from which it crosses none. With none clear, the centre.
-func _link_start(from: UpgradeButton, to: UpgradeButton, end: Vector2) -> Vector2:
-	var centre := from.position + UpgradeButton.SIZE * 0.5
-	for rise: int in range(0, int(UpgradeButton.SIZE.y * 0.5) + 1, 2):
-		var start := centre - Vector2(0, rise)
-		if not _crosses_a_tile(start, end, [from, to]):
-			return start
-	return centre
+# Where the line from [param from] to [param to] starts and ends: centre to centre, or where
+# that would cross another tile, from [param from]'s side facing [param to], half way up, to
+# the middle of [param to]'s rounded corner facing [param from], a little under the tile so
+# no gap shows. Where that crosses one too, centre to centre all the same.
+func _link_ends(from: UpgradeButton, to: UpgradeButton) -> PackedVector2Array:
+	var half := UpgradeButton.SIZE * 0.5
+	var start := from.position + half
+	var end := to.position + half
+	if not _crosses_a_tile(start, end, [from, to]):
+		return PackedVector2Array([start, end])
+	var toward := (end - start).sign()
+	var side := start + Vector2(toward.x * half.x, 0)
+	var arc := half - Vector2.ONE * UpgradeButton.RADIUS * (1.0 - sqrt(0.5))
+	var corner := end - toward * arc
+	corner += side.direction_to(corner) * CORNER_TUCK
+	if _crosses_a_tile(side, corner, [from, to]):
+		return PackedVector2Array([start, end])
+	return PackedVector2Array([side, corner])
 
 
 # Whether the line from [param start] to [param end] crosses a tile other than [param ends].
