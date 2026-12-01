@@ -26,7 +26,7 @@ extends Node
 ## presses the upgrade down and keeps it held, so its fill sweeps up (`--frames 40` shows
 ## it part way), and
 ## `dock` gives Ember, where the bus is docked, a lab and opens nothing, so the dock panel
-## shows its Research button; `rich` gives credits and points too, so its outline shows,
+## shows its Research button; `rich` gives credits and points too, so its outline and dot show,
 ## and `guide` starts the research guide, on the research points (about frame 80);
 ## `guide button` goes on to the Research button (about frame 200) and `guide upgrade` to
 ## the research screen (about frame 550), where `poor` starts with too few
