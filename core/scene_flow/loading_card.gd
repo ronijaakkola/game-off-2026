@@ -6,16 +6,28 @@ extends Control
 ## loads. Nothing on it moves but the marker. Once loaded, [method wait_for_start] swaps the
 ## bar for a Start button under the name, so the player can read the tip and start when ready.
 
-## The tip about the autosave, which Level 1's loading screen always shows until the player
-## has been through the tutorial, so a first run hears of it; then it is one of [constant TIPS].
-const SAVE_TIP := "The game autosaves often, so remember to take breaks. Your run will wait."
-## Tips any level's loading screen shows, as well as the level's own.
+## Tips any level's loading screen shows, as well as the level's own. {queue_key_name} is
+## the key that adds a stop to the route, as the player's browser has it ([QueueKey]).
 const TIPS: Array[String] = [
-	"Hold Frameshift to leave a planet once your passengers are on board.",
 	"Flying close to the star heats the bus. Steer away before it overheats.",
 	"Refuel while docked before a long trip. An empty tank means paying for a tow.",
-	"Esc opens the menu at any time.",
-	SAVE_TIP,
+	"You can change your route mid-flight. This can be useful for quick changes of plans.",
+	"Hold {queue_key_name} while setting a route to queue several stops in a row. Smart!",
+	"Hold the right mouse button on empty space to steer the bus by hand.",
+	"Passengers do not lose happiness on planets. Use the time to plan your route carefully.",
+	"Waiting at a planet does not make new passengers appear. Better keep the bus moving!",
+	"An open request decreases a passenger's happiness fast. Serve it as soon as possible.",
+	(
+		"A five-star ride may bring that passenger back as a returning passenger. "
+		+ "They will pay more."
+	),
+	"Remember to check for new upgrades often. They are the best way to use your credits.",
+	"Drifting capsules in space can be a quick source for extra credits and resources.",
+	"Rumor has it that someone likes to travel inside those space capsules.",
+	(
+		"You can always restart the current level without losing your progress "
+		+ "from previous levels."
+	),
 ]
 
 ## Seconds the Start button takes to appear, and the pixels it drops into place meanwhile.
@@ -94,13 +106,17 @@ func clear() -> void:
 	(%Picture as TextureRect).texture = null
 
 
+# The level's first tip for a player new to the level, else one of the rest, never the one
+# shown last.
 func _pick_tip(level: Level) -> String:
-	if Campaign.number(level) == 1 and not SaveGame.is_tutorial_done():
-		_last_tip = SAVE_TIP
-		return _last_tip
 	var tips: Array[String] = TIPS.duplicate()
 	tips.append_array(Array(level.tips))
+	if not level.first_tip.is_empty():
+		if Campaign.is_new_to(level):
+			tips = [level.first_tip]
+		else:
+			tips.append(level.first_tip)
 	if tips.size() > 1:
 		tips.erase(_last_tip)
 	_last_tip = tips.pick_random()
-	return _last_tip
+	return _last_tip.format({"queue_key_name": QueueKey.get_label()})

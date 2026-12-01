@@ -10,4 +10,5 @@ picture = "res://shared/level_art/level_3_loading.jpg"
 card_crop = Rect2(0.2821, 0.0201, 0.4557, 0.9599)
 from_planet_color = Color(0.784, 0.333, 0.227, 1)
 to_planet_color = Color(0.247, 0.525, 0.788, 1)
-tips = PackedStringArray()
+tips = PackedStringArray("They say that the Earth has been completely abandoned, and no one lives there.", "A VIP takes two seats. Whoever is in the way gets thrown off the bus.", "When you see the Sun pulsing, it is about to swell. Get out of the heat!")
+first_tip = "VIP passengers do not like waiting. Their clock runs down even on planets."

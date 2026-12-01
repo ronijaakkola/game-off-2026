@@ -24,3 +24,6 @@ extends Resource
 @export var to_planet_color := Color.WHITE
 ## Tips only this level's loading screen shows, as well as those every level's does.
 @export var tips := PackedStringArray()
+## The tip its loading screen always shows a player new to the level
+## ([method Campaign.is_new_to]), so they hear of it; after that it is one of [member tips].
+@export var first_tip := ""

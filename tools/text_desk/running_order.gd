@@ -126,11 +126,10 @@ func _add_start() -> void:
 			{title = ["res://shared/level_art/level_%d.tres" % level, "resource/title"]}
 		)
 	all(LOADING, "TIPS/", "label", {width = 360})
-	one("Tip: saving", "label", {text = [LOADING, "SAVE_TIP"]}, {width = 360})
 	for level: int in [1, 2, 3]:
-		all(
-			"res://shared/level_art/level_%d.tres" % level, "resource/tips/", "label", {width = 360}
-		)
+		var file := "res://shared/level_art/level_%d.tres" % level
+		all(file, "resource/tips/", "label", {width = 360})
+		all(file, "resource/first_tip", "label", {width = 360})
 	all(LOADING, "show_", "label")
 
 

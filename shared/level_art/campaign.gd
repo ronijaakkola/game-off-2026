@@ -48,6 +48,12 @@ static func is_done(level: Level) -> bool:
 	return count_done() >= number(level)
 
 
+## Whether the player comes to [param level] for the first time: it isn't the level the saved
+## run is in, and they have never finished it.
+static func is_new_to(level: Level) -> bool:
+	return level != get_in_progress() and not is_done(level)
+
+
 ## Whether [param level] can be played: the first, or one whose level before it is done.
 static func is_open(level: Level) -> bool:
 	return number(level) == 1 or count_done() >= number(level) - 1

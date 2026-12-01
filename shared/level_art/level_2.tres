@@ -10,4 +10,4 @@ picture = "res://shared/level_art/level_2_loading.jpg"
 card_crop = Rect2(0.4258, 0.0502, 0.4089, 0.8603)
 from_planet_color = Color(0.416, 0.82, 0.627, 1)
 to_planet_color = Color(1, 0.561, 0.659, 1)
-tips = PackedStringArray("Among the asteroids, the bus slows to a crawl, and every knock shakes your passengers. Look for the gaps.")
+tips = PackedStringArray("Asteroids will slow the bus to a crawl, and every knock shakes your passengers. Look for the gaps.", "Warp gates are a quick way to travel between planets, but a warp costs half a tank.", "When a passenger calls you, it is a good idea to answer. Quests reward a good amount of credits.", "Fueling the bus too slow? Check if there is an upgrade that will make your life easier.", "Business passengers pay more and give you more research points, but they are more demanding.", "Business passengers are always in a hurry. Consider delivering them first.")

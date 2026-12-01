@@ -20,6 +20,7 @@ const SAMPLES := {
 	"destination": "Moon",
 	"stars": "5 stars",
 	"queue_key": "{shift}",
+	"queue_key_name": "Shift",
 	"planet": "Giant",
 	"pick_up": "Giant",
 	"stops": "Frost, Terra and Moon",
