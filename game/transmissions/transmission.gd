@@ -81,6 +81,9 @@ var reward_research := 0
 ## The gadget a quest gives when it is done, shown as Major Tim's head and
 ## [constant Gadget.REWARD_TEXT], or null.
 var reward_gadget: Gadget
+## Whether this is The Boss's promotion: the modal glows from its top edge and shows a
+## "Promotion" tag beside the caller's name ([PromotionMark]).
+var promotion := false
 ## The primary button's label, and the quiet button's beside it. Without a decline label
 ## there is only the primary button.
 var accept_text := "Got it"

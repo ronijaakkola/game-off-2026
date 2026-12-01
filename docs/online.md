@@ -60,7 +60,7 @@ Where Online can go on (`Online.can_go_online()`), the main menu asks once, afte
 
 - **Identity.** Once the player agrees to share, `Online` makes a random identifier, keeps it in `user://online.cfg`, and identifies the player as an `anonymous` alias. If that fails (no network, or Talo is down), it tries again after 5 seconds, doubling the wait up to a minute; events tracked meanwhile wait for it (up to 50), and stat changes go out with the first batch after. Each browser is one player for as long as it keeps `user://`; incognito or blocked storage makes a new player each visit.
 - **Sessions.** Talo counts a session while the player is identified on its socket, which `Online` opens. The dashboard shows sessions and average session length. Closing the tab ends the session.
-- **Meta props.** Every event carries the OS, `application/config/version` from `project.godot`, the window mode and the window size.
+- **Meta props.** Every event carries the OS, the build's version (a release's tag, such as `1.0.0-rc.1`; `application/config/version` from `project.godot` for any other build), the window mode and the window size.
 
 ## Wiring things up
 
@@ -121,7 +121,7 @@ A request several fed counts for whoever fed it last, the station before the pla
 
 - **Where players stop** is the last checkpoint a player sent: break `level_checkpoint_reached` down by `level` and `minute`. A player who quits leaves no other trace.
 - **Play time** counts unpaused play only, over every visit to the level, and starts over as the bus first comes into the next level.
-- **Telling jam data from test data:** every event carries `application/config/version`. Bump it in `project.godot` for the release build.
+- **Telling jam data from test data:** every event carries the build's version, which a release gets from its tag.
 
 ## The last choice
 

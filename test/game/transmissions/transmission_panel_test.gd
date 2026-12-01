@@ -193,3 +193,27 @@ func test_reduce_motion_leaves_out_the_moving_effects() -> void:
 	var message := panel.find_child("Message") as RichTextLabel
 	Settings.reduce_motion = reduce_motion
 	assert_str(message.text).is_equal("Now, resource. [shout]Go[/shout].")
+
+
+# The promotion's call shows its tag beside the caller's name, at once when the player
+# skips ahead, and a call after it that is no promotion shows none.
+func test_promotion_shows_its_tag_and_other_calls_do_not() -> void:
+	var runner := scene_runner(SCENE)
+	var panel := runner.scene() as TransmissionPanel
+	var tag := runner.find_child("PromotionTag") as Control
+	var call := Transmission.from_boss()
+	call.text = "Hello."
+	call.promotion = true
+	panel.open(call)
+	panel.skip()
+	assert_bool(tag.is_visible_in_tree()).is_true()
+	assert_float(tag.modulate.a).is_equal(1.0)
+	panel.accept()
+	var answered := await PauseProofWait.for_signal(panel.answered, 3000)
+	assert_bool(answered).override_failure_message("The transmission never closed").is_true()
+	if is_failure():
+		return
+	var plain := Transmission.from_boss()
+	plain.text = "Hello."
+	panel.open(plain)
+	assert_bool(tag.is_visible_in_tree()).is_false()

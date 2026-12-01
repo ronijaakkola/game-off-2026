@@ -21,6 +21,10 @@ const VOICES: Dictionary[Race.Type, Voice] = {
 ## The lowest and highest rate a clip plays at.
 const MIN_PITCH := 0.5
 const MAX_PITCH := 2.0
+## The Boss's pitch, below any caller's of a race, and the names they go by, in lower case,
+## on a call and as a passenger.
+const BOSS_PITCH := 0.7
+const BOSS_NAMES: Array[String] = ["your boss", "the boss"]
 ## The kind a blip's last clip is kept under.
 const BLIP := &"blip"
 ## Seconds a clip fades out over when an ending or a long clip cuts in on it.
@@ -107,10 +111,13 @@ func begin(race: Race.Type, caller_name: String) -> void:
 	set_process(false)
 
 
-## The pitch of the current caller's voice, 1 with no voice.
+## The pitch of the current caller's voice, 1 with no voice: [constant BOSS_PITCH] for The
+## Boss, else one their name picks.
 func get_caller_pitch() -> float:
 	if not voice:
 		return 1.0
+	if _caller_name.to_lower() in BOSS_NAMES:
+		return BOSS_PITCH
 	return caller_pitch(_caller_name, voice.pitch_min, voice.pitch_max, voice.voice_count)
 
 

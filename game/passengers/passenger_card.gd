@@ -175,7 +175,9 @@ func _process(delta: float) -> void:
 		(%DockedMark as DockedMark).follow(docked, delta, %HappinessBar)
 		if passenger:
 			var breakdown := %HappinessBreakdown as HappinessBreakdown
-			breakdown.follow(passenger, comfort, docked, %HappinessBar, MOOD_COLORS)
+			var serving := passenger.request != null
+			var line: Control = %ServeButton if serving else %ActivityLabel
+			breakdown.follow(passenger, comfort, docked, %HappinessBar, line, serving, MOOD_COLORS)
 	(%KickButton as KickButton).reveal(_wants_options())
 	_fit_slot()
 
@@ -386,7 +388,7 @@ func _show() -> void:
 	if passenger.request:
 		# Docked, the station serves it, and the cabin's line says so.
 		var label := passenger.activity if docked else passenger.request.serve_label
-		button.show_request(label, passenger.request.icon)
+		button.show_request(label, passenger.request.icon, passenger.request.served_by_drag)
 
 
 ## The passenger sounds [param stinger] in their race's voice, at their own pitch, after

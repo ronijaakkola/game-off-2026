@@ -94,14 +94,12 @@ func test_the_pointer_on_a_waiting_row_shows_their_trip_and_a_click_pins_it() ->
 	await runner.simulate_frames(2)
 	assert_object(arc.get_destination()).is_same(row.passenger.destination)
 	assert_bool(row.highlighted).is_true()
-	# Both in their race's colour, not the destination's, which can come close to another
-	# race's.
-	var race_color := Race.SKIN_COLORS[row.passenger.race]
+	# Both white, whatever their race.
 	var arc_material := arc.mesh.surface_get_material(0) as ShaderMaterial
-	assert_object(arc_material.get_shader_parameter(&"color")).is_equal(race_color)
+	assert_object(arc_material.get_shader_parameter(&"color")).is_equal(Color.WHITE)
 	var panel := row.find_child("Panel", true, false) as Control
 	var style := panel.get_theme_stylebox(&"panel") as StyleBoxFlat
-	assert_object(style.border_color).is_equal(race_color)
+	assert_object(style.border_color).is_equal(Color.WHITE)
 	_send_motion(away)
 	await runner.simulate_frames(2)
 	assert_object(arc.get_destination()).is_null()
@@ -180,6 +178,16 @@ func test_waiting_markers_show_only_while_the_bus_has_the_trait() -> void:
 
 	traits.remove(BusTraits.Type.WAITING_MARKERS)
 	await runner.simulate_frames(1)
+	assert_bool(markers.is_shown(terra)).is_false()
+
+
+# Paused before its first frame, as under a research screen that opens at once, nothing
+# places them: they showed stacked at the screen's top left corner.
+func test_waiting_markers_are_hidden_until_they_are_placed() -> void:
+	var runner := scene_runner(SCENE)
+	var markers := runner.find_child("WaitingMarkers") as WaitingMarkers
+	var terra := runner.find_child("Terra") as Planet
+
 	assert_bool(markers.is_shown(terra)).is_false()
 
 

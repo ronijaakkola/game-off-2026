@@ -1,6 +1,7 @@
 class_name GoalsMetCall
 extends Node
-## The Boss's call with the promotion, which [method ring] starts once every goal holds.
+## The Boss's call with the promotion, which [method ring] starts once every goal holds,
+## with the biggest success sound ([SuccessSound]).
 ## The call notice's Answer opens their transmission; left unanswered for
 ## [constant ANSWER_SECONDS] seconds while it shows, it opens by itself, and The Boss starts
 ## by telling the player off. Either answer takes the promotion: "Jump to new system" jumps
@@ -18,9 +19,10 @@ const CALLER := "Your Boss"
 ## and after [constant UNANSWERED_TEXT] when the call opened by itself. [constant OFFER]
 ## sends the bus to the next system, and [constant JOIN_OFFER], in the last one, joins them.
 const OFFER := (
-	"Most of you don't get this far, but maybe I have a use for you after all. There's more "
-	+ "[money]money[/money] to be made in another system, and I want you there immediately. "
-	+ "Say a word, and I get your bus transferred there."
+	"Most of you don't get this far, but maybe I have a use for you after all. You are "
+	+ "[money]PROMOTED![/money] There's more [money]money[/money] to be made in another "
+	+ "system, and I want you there immediately. Say a word, and I get your bus transferred "
+	+ "there."
 )
 const JOIN_OFFER := (
 	"You've worked every system I have. From now on they're all your route, and so is all "
@@ -79,6 +81,7 @@ func ring(joins: bool, text := "") -> void:
 	if quest_giver:
 		quest_giver.hold(self)
 	_ringing_seconds = 0.0
+	SuccessSound.play(SuccessSound.Step.FOUR)
 	_notice = notices.announce_transmission(_boss())
 	_notice.action_pressed.connect(_open.bind("" if _own_text else TEXT))
 
@@ -107,4 +110,5 @@ func _open(opening: String) -> void:
 func _boss() -> Transmission:
 	var call := Transmission.from_boss()
 	call.caller_name = CALLER
+	call.promotion = true
 	return call

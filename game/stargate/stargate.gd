@@ -96,7 +96,8 @@ func _process(delta: float) -> void:
 	var star := planet.light_source
 	var out := Vector3(body.x - star.x, 0.0, body.z - star.z).normalized()
 	global_position = body + out * DISTANCE
-	(%Spin as Node3D).rotate_object_local(Vector3.BACK, TAU * delta / TURN_SECONDS)
+	if not Settings.reduce_motion:
+		(%Spin as Node3D).rotate_object_local(Vector3.BACK, TAU * delta / TURN_SECONDS)
 	for material: ShaderMaterial in _hull:
 		ShaderValues.show(material, &"light_source", star)
 

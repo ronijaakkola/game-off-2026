@@ -69,9 +69,11 @@ CAPTURE_SIZE = re.compile(r"^[1-9]\d*x[1-9]\d*$")
 # Not part of the game, and not exported: smoke never runs a scene in these.
 NOT_GAME = ("tools/", "test/")
 # Written by run_export and read by the main menu; ignored by git.
-BUILD_COMMIT_FILE = "ui/main_menu/build_commit.txt"
+BUILD_LABEL_FILE = "ui/main_menu/build_label.txt"
 # Files check.py writes, which a script may name although the repo doesn't have them.
-GENERATED_FILES = (BUILD_COMMIT_FILE,)
+GENERATED_FILES = (BUILD_LABEL_FILE,)
+# A release's tag: v1.0.0, or v1.0.0-rc.1 for a release candidate.
+VERSION_TAG = re.compile(r"v(\d+\.\d+\.\d+(?:-rc\.\d+)?)")
 # The preview build's front page: itch's embed, with the game in an iframe under game/.
 PREVIEW_FRAME = "tools/preview_frame.html"
 ERROR_LINE = re.compile(r"^(SCRIPT )?ERROR", re.MULTILINE)
@@ -1980,13 +1982,24 @@ def run_export(preview: bool):
     pck = directory / "index.pck"
     pck.unlink(missing_ok=True)
     mode = "--export-debug" if preview else "--export-release"
-    # Only the export sees the file, so the editor never shows a stale commit.
-    commit = Path(BUILD_COMMIT_FILE)
-    commit.write_text(build_commit() + "\n", encoding="utf-8")
+    # Only the export sees the file, so the editor never shows a stale build. A release also
+    # gets its version as the project's, which Talo sends with every event, for this export
+    # only: the tag is where a version is kept, not project.godot.
+    version = build_version()
+    label = Path(BUILD_LABEL_FILE)
+    name = f"v{version}" if version else f"Commit {build_commit()}"
+    label.write_text(name + "\n", encoding="utf-8")
+    project = Path("project.godot")
+    settings = project.read_bytes()
+    if version:
+        stamp = f'config/version="{version}"'.encode()
+        project.write_bytes(re.sub(rb"(?m)^config/version=.*$", stamp, settings))
     try:
         result = run_godot(["--headless", "--path", ".", mode, preset, f"{folder}/index.html"])
     finally:
-        commit.unlink(missing_ok=True)
+        label.unlink(missing_ok=True)
+        if version:
+            project.write_bytes(settings)
     if "No export template found" in result.stdout:
         raise CheckFailed(
             f"the Godot {GODOT_VERSION} Web export templates aren't installed. In the editor: "
@@ -1996,9 +2009,9 @@ def run_export(preview: bool):
     if result.returncode != 0 or not pck.exists():
         print(result.stdout, end="")
         raise CheckFailed(f"the {preset} export failed")
-    if BUILD_COMMIT_FILE.encode() not in pck.read_bytes():
+    if BUILD_LABEL_FILE.encode() not in pck.read_bytes():
         raise CheckFailed(
-            f"{BUILD_COMMIT_FILE} isn't in the pack, so the menu shows no commit. "
+            f"{BUILD_LABEL_FILE} isn't in the pack, so the menu doesn't say which build it is. "
             f"Add it to the {preset} preset's include_filter in export_presets.cfg"
         )
     # From the repo root, --main-pack would load the project instead of the pack. The pack
@@ -2020,6 +2033,21 @@ def run_export(preview: bool):
                 f"errors logged while booting the exported pack ({scene or 'main scene'})"
             )
     return f"{pck.as_posix()} {pck.stat().st_size / 1e6:.1f} MB, boots clean"
+
+
+def build_version() -> str | None:
+    """The version of the release being built, "1.0.0-rc.1", from the tag the deploy sets as
+    BUILD_VERSION. None for every other export, whose menu shows its commit instead."""
+    tag = os.environ.get("BUILD_VERSION")
+    if not tag:
+        return None
+    match = VERSION_TAG.fullmatch(tag)
+    if not match:
+        raise CheckFailed(
+            f"{tag} isn't a version tag. A release is tagged v1.0.0, or v1.0.0-rc.1 for a "
+            "release candidate"
+        )
+    return match[1]
 
 
 def build_commit() -> str:

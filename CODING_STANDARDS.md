@@ -13,7 +13,7 @@ Folders are by feature:
 | Folder | What goes there |
 |---|---|
 | `addons/` | Vendored plugins at pinned versions. Left exactly as vendored, except `addons/limbo_console.cfg`, which is the project's console config, and Phantom Camera, vendored without its `examples/` folder. |
-| `core/<system>/` | One folder per autoload: `core/events/`, `core/audio/`, `core/scene_flow/`, `core/settings/`, `core/save_game/`, `core/feedback/`, `core/cursor/`, `core/focus_ring/`, `core/online/`, `core/dev_console/`, `core/debug_panel/`, `core/fps_counter/`. |
+| `core/<system>/` | One folder per autoload: `core/events/`, `core/audio/`, `core/scene_flow/`, `core/settings/`, `core/save_game/`, `core/feedback/`, `core/cursor/`, `core/focus_ring/`, `core/online/`, `core/dev_console/`, `core/debug_panel/`, `core/fps_counter/`, `core/run_clock/`. |
 | `ui/` | Main menu, campaign screen (`ui/campaign/`), settings and controls screens, pause menu, the shared Theme, shared widgets. |
 | `game/<feature>/` | The game, one folder per feature: `game/asteroid_field/`, `game/bus/`, `game/capsules/`, `game/feature_hints/`, `game/gadgets/`, `game/goals/`, `game/passengers/`, `game/quests/`, `game/research/`, `game/solar_system/`, `game/space_sky/`, `game/stargate/`, `game/transmissions/`, `game/tutorial/`, `game/warp_gate/`. |
 | `shared/` | Assets used by more than one feature, such as `shared/two_tone.gdshader`, and the levels with their pictures (`shared/level_art/`), which the menus and the loading screen both show. |
@@ -82,6 +82,7 @@ The first run builds the reference into `build/api/` in a few seconds. A name th
 | `DevConsole` | `core/dev_console/` | Loads `dev_commands.gd` when `LimboConsole` is running. See Dev console. |
 | `DebugPanel` | `core/debug_panel/` | The **debug panel**: testing buttons and sliders that scenes add with `add_button(text, action, scene)` and `add_slider(...)`, opened with F2. In every build until release. See Debug panel. |
 | `FpsCounter` | `core/fps_counter/` | The frame rate in the top right corner over every scene, while the debug panel's Toggle FPS has it on. Its `RenderDiagnostics` child adds the debug panel's Rendering switches. |
+| `RunClock` | `core/run_clock/` | How long the run has taken, in real time, under the frame rate over every scene, while the debug panel's Toggle run clock has it on. `RunClock.start(scene)` starts it from zero, as The Boss's first-shift call rings in a new run; it stops as that scene leaves or the player makes the last choice. |
 | `PhantomCameraManager` | `addons/phantom_camera/` | The Phantom Camera plugin's autoload. Game code never calls it; see `docs/cameras.md`. |
 
 Add an autoload only for a service that must outlive a scene change, or that has exactly one instance game-wide. It lives in `core/<name>/`, works without knowing what the current scene is, and gets a row in this table.

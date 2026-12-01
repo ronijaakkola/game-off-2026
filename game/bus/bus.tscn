@@ -15,10 +15,11 @@
 [ext_resource type="AudioStream" uid="uid://jg54tnihhdp2" path="res://game/bus/charge.ogg" id="14_charge_cold"]
 [ext_resource type="AudioStream" uid="uid://c6ond1yaw32oy" path="res://game/bus/charge_stretched/charge_quick.ogg" id="15_charge_quick"]
 [ext_resource type="AudioStream" uid="uid://lh5o8idjqjca" path="res://game/bus/charge_stretched/charge_warm.ogg" id="16_charge_warm"]
+[ext_resource type="Script" uid="uid://b1pkc5jfp610e" path="res://game/bus/landing_sound.gd" id="18_landing"]
+[ext_resource type="AudioStream" uid="uid://wl33318s3x1k" path="res://game/bus/arrival_jingle.ogg" id="19_jingle"]
 
 [node name="Bus" type="Node3D" unique_id=845724280]
 script = ExtResource("1_bus")
-dock_sound = ExtResource("5_arrival")
 
 [node name="Model" type="Node3D" parent="." unique_id=11086623]
 unique_name_in_owner = true
@@ -52,6 +53,12 @@ model = NodePath("../Model")
 [node name="FlightSound" type="Node" parent="." unique_id=291160042 node_paths=PackedStringArray("bus")]
 script = ExtResource("11_flight")
 sound = ExtResource("12_flying")
+bus = NodePath("..")
+
+[node name="LandingSound" type="Node" parent="." unique_id=1864935411 node_paths=PackedStringArray("bus")]
+script = ExtResource("18_landing")
+sound = ExtResource("5_arrival")
+jingle = ExtResource("19_jingle")
 bus = NodePath("..")
 
 [node name="ChargeSound" type="Node" parent="." unique_id=1646934840 node_paths=PackedStringArray("bus")]

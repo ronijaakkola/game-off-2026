@@ -120,6 +120,9 @@ func set_planets(planets: Array[Planet]) -> void:
 	_card.close()
 	for planet: Planet in planets:
 		var pips := WaitingPips.new()
+		# Hidden until _process() places them: paused before then, as under a screen that
+		# opens at once, they would show at the screen's corner.
+		pips.visible = false
 		add_child(pips)
 		_pips[planet] = pips
 		_show_waiting(planet)

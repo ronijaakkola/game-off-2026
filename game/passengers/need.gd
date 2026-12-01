@@ -2,7 +2,8 @@ class_name Need
 extends Resource
 ## Something a passenger asks for during a ride, such as a snack, a drink or entertainment.
 ## While the request is open the passenger's happiness heads for 0, until the player serves
-## it, holding the serve button, or a food [Amenity] on the bus does.
+## it with the serve button, as [member served_by_drag] has it, or a food [Amenity] on the
+## bus does.
 
 ## What a passenger's portrait acts out while the need is served.
 enum Action { NONE = 0, EAT = 1, DRINK = 2, WATCH = 3 }
@@ -19,6 +20,9 @@ enum Action { NONE = 0, EAT = 1, DRINK = 2, WATCH = 3 }
 @export var serve_label := "Serve"
 ## The serve button's icon on the card, white so the button tints it.
 @export var icon: Texture2D
+## Whether the player serves it by dragging the serve button's slider to the right end, as a
+## drink is poured, rather than by holding the button.
+@export var served_by_drag := false
 ## What their portrait acts out while it is served, by the player or an amenity.
 @export var served_action := Action.NONE
 ## The card's line while the player's service lasts.

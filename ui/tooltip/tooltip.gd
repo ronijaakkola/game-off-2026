@@ -50,6 +50,9 @@ static var _leaving: Tooltip
 ## The control the pointer rests on. It needs a [member Control.mouse_filter] that takes
 ## the pointer.
 @export var target: Control
+## What it sits beside and its notch points at, when that is only part of [member target],
+## as a bar is of the row the pointer rests on to read about it. Unset, the target.
+@export var anchor: Control
 @export var title := "":
 	set(value):
 		title = value
@@ -131,7 +134,7 @@ func _draw() -> void:
 	var box := get_theme_stylebox(&"panel") as StyleBoxFlat
 	if not notch or not target or not box:
 		return
-	var centre := target.get_global_rect().get_center() - global_position
+	var centre := _anchor_rect().get_center() - global_position
 	var along := centre.y if side == Side.RIGHT else centre.x
 	var length := size.y if side == Side.RIGHT else size.x
 	var least := minf(NOTCH_CORNER_MARGIN, length * 0.5)
@@ -293,7 +296,7 @@ func _fit() -> void:
 func _place() -> void:
 	if not target:
 		return
-	var rect := target.get_global_rect()
+	var rect := _anchor_rect()
 	if side == Side.RIGHT:
 		_place_right(rect)
 		return
@@ -308,6 +311,11 @@ func _place() -> void:
 	position = Vector2(left, top).round() if snap_to_pixels else Vector2(left, top)
 	pivot_offset = Vector2(centre - position.x, 0.0 if below else size.y)
 	position.y += toward * _slide
+
+
+# Where on screen it sits beside: its anchor, or its target.
+func _anchor_rect() -> Rect2:
+	return (anchor if anchor else target).get_global_rect()
 
 
 # To the right of the target and centred on it top to bottom, as near as the screen's top

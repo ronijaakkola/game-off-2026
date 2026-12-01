@@ -14,11 +14,11 @@ extends Control
 ## [constant HOLD_SECONDS] it tells its parent, which researches it, and once researched the
 ## fill fades off the lit tile as it pops. Letting go or leaving it first drains the fill.
 ## A press on one that can't be researched flashes its border, and pulses the badge of one
-## the player can't afford. A click sounds as a hold completes, and another for a press it
-## can't act on. [method reveal] fades it in, as its tree or its stage
-## opens. Under Reduce motion nothing pops or pulses; the fades and flashes stay. The pointer
-## over it opens its [Tooltip] at once, above it, so it never covers the rows under it;
-## the parent fills it ([UpgradeTooltip]).
+## the player can't afford. A press clicks; a hold that completes makes no second click, as
+## researching has a sound of its own ([ResearchLab]). [method reveal] fades it in, as its
+## tree or its stage opens. Under Reduce motion nothing pops or pulses; the fades and flashes
+## stay. The pointer over it opens its [Tooltip] at once, above it, so it never covers the
+## rows under it; the parent fills it ([UpgradeTooltip]).
 
 ## It was held down long enough to research it.
 signal held
@@ -248,7 +248,6 @@ func _process(delta: float) -> void:
 	_holding = false
 	set_process(false)
 	_researching = true
-	Feedback.click_sound()
 	held.emit()
 	_drain_fill(DONE_SECONDS)
 

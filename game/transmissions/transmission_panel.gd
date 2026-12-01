@@ -129,6 +129,11 @@ func open(transmission: Transmission) -> void:
 	_fade.tween_property(%Root, "modulate:a", 1.0, FADE_IN_SECONDS).set_trans(Tween.TRANS_CUBIC)
 	_fade.tween_property(modal, "scale", Vector2.ONE, FADE_IN_SECONDS).set_trans(Tween.TRANS_EXPO)
 	(%Screen as TransmissionScreen).turn_on()
+	if transmission.promotion:
+		# With the picture, or at once when the text shows at once.
+		(%PromotionMark as PromotionMark).come_in(0.0 if still else TransmissionScreen.ON_SECONDS)
+	else:
+		(%PromotionMark as PromotionMark).clear()
 	_say_text(TALK_DELAY)
 
 
@@ -183,6 +188,7 @@ func _say(letters: int, talking: bool) -> void:
 func skip() -> void:
 	if not _revealed:
 		get_voice().stop()
+		(%PromotionMark as PromotionMark).settle()
 		_reveal(true)
 
 
