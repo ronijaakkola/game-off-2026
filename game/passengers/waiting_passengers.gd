@@ -225,7 +225,7 @@ func add_starting_passengers(bus_planet: Planet) -> void:
 
 ## Puts someone new in line at [param planet], not yet decided, unless it is abandoned,
 ## [member max_per_planet] already wait there, a [member reserved] VIP among them, or
-## [member max_total] wait in all. With [param business_due], as a honk with the Business horn
+## [member max_total] wait in all. With [param business_due], as a honk with the Golden horn
 ## brings them, they are a Business passenger where one could turn up there at all.
 func add(planet: Planet, business_due := false) -> void:
 	if not _waiting.has(planet) or planet.abandoned:

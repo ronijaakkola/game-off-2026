@@ -4,7 +4,9 @@ extends Control
 ## in its colour ([member ResearchTree.palette]) counting the upgrades researched of all it has,
 ## over the tree drawn top to bottom, each upgrade at its tier and column, centred in the column.
 ## Every upgrade shows, one whose stage isn't open yet as a silhouette. A line runs from each
-## upgrade to each one it requires, centre to centre under the tiles: lit in the tree's colour
+## upgrade to each one it requires, centre to centre under the tiles, or from higher up the
+## centre line of the one it requires where a line from its centre would cross another tile:
+## lit in the tree's colour
 ## once that one is researched, a little brighter while it can be researched, and faint otherwise
 ## or into a stage that isn't open. The parent places the rows, so every column's stages line up,
 ## sizes the card to the rows, and
@@ -134,8 +136,8 @@ func _draw() -> void:
 
 
 func _draw_link(from: UpgradeButton, to: UpgradeButton) -> void:
-	var start := from.position + UpgradeButton.SIZE * 0.5
 	var end := to.position + UpgradeButton.SIZE * 0.5
+	var start := _link_start(from, to, end)
 	if to.get_state() == Research.State.SHUT:
 		draw_line(start, end, FAINT_LINE, LINE_WIDTH, true)
 		return
@@ -145,6 +147,37 @@ func _draw_link(from: UpgradeButton, to: UpgradeButton) -> void:
 	var state := from.get_state()
 	var open := state == Research.State.AVAILABLE or state == Research.State.UNAFFORDABLE
 	draw_line(start, end, OPEN_LINE if open else FAINT_LINE, LINE_WIDTH, true)
+
+
+# Where the line from [param from] to [param end], [param to]'s centre, starts: [param from]'s
+# centre, or where that line would cross another tile, the lowest point up its centre line to
+# its top edge from which it crosses none. With none clear, the centre.
+func _link_start(from: UpgradeButton, to: UpgradeButton, end: Vector2) -> Vector2:
+	var centre := from.position + UpgradeButton.SIZE * 0.5
+	for rise: int in range(0, int(UpgradeButton.SIZE.y * 0.5) + 1, 2):
+		var start := centre - Vector2(0, rise)
+		if not _crosses_a_tile(start, end, [from, to]):
+			return start
+	return centre
+
+
+# Whether the line from [param start] to [param end] crosses a tile other than [param ends].
+func _crosses_a_tile(start: Vector2, end: Vector2, ends: Array[UpgradeButton]) -> bool:
+	for button: UpgradeButton in _buttons:
+		if button in ends:
+			continue
+		var rect := Rect2(button.position, UpgradeButton.SIZE)
+		var corners: Array[Vector2] = [
+			rect.position,
+			Vector2(rect.end.x, rect.position.y),
+			rect.end,
+			Vector2(rect.position.x, rect.end.y)
+		]
+		for i: int in corners.size():
+			var edge_end := corners[(i + 1) % corners.size()]
+			if Geometry2D.segment_intersects_segment(start, end, corners[i], edge_end) != null:
+				return true
+	return false
 
 
 # Whether the line from [param from] to [param to] is lit: drawn last, so it stays whole.

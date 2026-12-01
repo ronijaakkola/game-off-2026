@@ -5,7 +5,7 @@ extends RefCounted
 
 ## Which layout of the research trees a save keys its upgrades by. A save from before the
 ## trees were first laid out again keys them by the first layout, saved as no number.
-const CURRENT := 8
+const CURRENT := 7
 ## Where each upgrade the first layout kept somewhere else sits now, or "" for one that is
 ## gone, by its key then.
 const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
@@ -75,7 +75,7 @@ const FIFTH_LAYOUT_PLACES: Dictionary[String, String] = {
 ## gone, by its key then: Honk and the Passenger happiness survey swapped places, the Remote
 ## terminal moved to the right, Bigger portions I and II a column left and the Snack
 ## cart and the Food dispenser one right; the Bottomless complaints box and the Research
-## grant are gone, the Business horn in the box's place.
+## grant are gone, the Golden horn in the box's place.
 const SIXTH_LAYOUT_PLACES: Dictionary[String, String] = {
 	"green_tree/2/0": "green_tree/3/0",
 	"green_tree/3/0": "green_tree/2/0",
@@ -87,13 +87,6 @@ const SIXTH_LAYOUT_PLACES: Dictionary[String, String] = {
 	"orange_tree/2/4": "orange_tree/2/3",
 	"orange_tree/3/3": "orange_tree/3/4",
 }
-## Where each upgrade the seventh layout kept somewhere else sits now, by its key then:
-## Speed I moved a column left and Quick charge one right, so the line from Speed I to the
-## Warm drive no longer crosses Quick charge.
-const SEVENTH_LAYOUT_PLACES: Dictionary[String, String] = {
-	"blue_tree/0/2": "blue_tree/0/1",
-	"blue_tree/1/1": "blue_tree/1/2",
-}
 ## Each layout's places, the first layout's first.
 const PLACES: Array[Dictionary] = [
 	FIRST_LAYOUT_PLACES,
@@ -102,7 +95,6 @@ const PLACES: Array[Dictionary] = [
 	FOURTH_LAYOUT_PLACES,
 	FIFTH_LAYOUT_PLACES,
 	SIXTH_LAYOUT_PLACES,
-	SEVENTH_LAYOUT_PLACES,
 ]
 
 

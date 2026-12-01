@@ -60,7 +60,7 @@ points = 5
 requires = Array[Resource]([ExtResource("40_speed_1")])
 modifiers = Array[ExtResource("3_modifier")]([SubResource("Resource_quick_charge_mod")])
 tier = 1
-column = 2
+column = 1
 
 [sub_resource type="Resource" id="Resource_faster_pumps_mod"]
 script = ExtResource("3_modifier")
@@ -118,7 +118,7 @@ column = 3
 [sub_resource type="Resource" id="Resource_pit_crew"]
 script = ExtResource("2_upgrade")
 title = "Pit crew"
-description = "The tank fills by itself while docked, unless the drive is charging."
+description = "The tank fills by itself while docked, unless the frameshift drive is charging."
 icon = ExtResource("30_pit_crew")
 credits = 470
 points = 9
@@ -130,7 +130,7 @@ column = 4
 [sub_resource type="Resource" id="Resource_heat_shielding"]
 script = ExtResource("2_upgrade")
 title = "Heat shielding"
-description = "A shield for the bus. While it is up, the star heats the bus far less and rocks can't knock it, though they still slow it. Flying with it up burns more fuel."
+description = "A shield for the bus. While it is up, the star heats the bus far less and rocks can't knock it, though they still slow it. Having the shield active burns more fuel."
 icon = ExtResource("30_heat_shielding")
 credits = 260
 points = 5

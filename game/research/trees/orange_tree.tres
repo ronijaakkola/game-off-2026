@@ -20,7 +20,7 @@
 [sub_resource type="Resource" id="Resource_pillows"]
 script = ExtResource("2_upgrade")
 title = "Pillows"
-description = "Passengers take short naps, and time passes slower while they doze."
+description = "Passengers take short naps, and time passes slower while they are sleeping."
 icon = ExtResource("30_pillows")
 credits = 120
 points = 2
@@ -90,7 +90,7 @@ column = 4
 [sub_resource type="Resource" id="Resource_gaming_system"]
 script = ExtResource("2_upgrade")
 title = "Arcade cabinet"
-description = "Arcade games on board. Passengers are happier still, and the ride flies by for longer while they play."
+description = "Arcade games on board. Passengers are even happier, and the ride flies by for longer while they play."
 icon = ExtResource("30_space_invaders")
 credits = 260
 points = 5
@@ -211,7 +211,7 @@ column = 4
 [sub_resource type="Resource" id="Resource_time_dilation_cabin"]
 script = ExtResource("2_upgrade")
 title = "Time dilation cabin"
-description = "Time runs slower inside the bus: every passenger's ride feels a fifth shorter, asleep or awake."
+description = "Time runs slower inside the bus. Every passenger's ride feels a fifth shorter, asleep or awake."
 icon = ExtResource("30_time_dilation_cabin")
 credits = 1100
 points = 18

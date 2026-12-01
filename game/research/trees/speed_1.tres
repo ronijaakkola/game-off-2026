@@ -17,4 +17,4 @@ icon = ExtResource("3_speed")
 credits = 120
 points = 2
 modifiers = Array[ExtResource("2_modifier")]([SubResource("Resource_speed_1_mod")])
-column = 1
+column = 2

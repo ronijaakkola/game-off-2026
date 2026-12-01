@@ -23,7 +23,7 @@
 [sub_resource type="Resource" id="Resource_station_waiting_lounge"]
 script = ExtResource("2_upgrade")
 title = "Station waiting lounge"
-description = "Passengers grow happier the longer they wait at a planet."
+description = "Passengers get happier the longer they wait at a planet."
 icon = ExtResource("30_station_waiting_lounge")
 credits = 120
 points = 2
@@ -33,7 +33,7 @@ column = 3
 [sub_resource type="Resource" id="Resource_tip_jar"]
 script = ExtResource("2_upgrade")
 title = "Tip jar"
-description = "Happy passengers tip more: 1.2x the fare, and 1.3x for a 5-star ride."
+description = "Happy passengers tip 1.2x more. For a 5-star ride, 1.3x more."
 icon = ExtResource("30_tip_jar")
 credits = 220
 points = 5
@@ -91,7 +91,7 @@ column = 1
 [sub_resource type="Resource" id="Resource_gate_tuning"]
 script = ExtResource("2_upgrade")
 title = "Gate tuning"
-description = "Warping through a gate costs a quarter of the fuel tank instead of half."
+description = "Warping through a gate costs 25% of the fuel tank instead of 50%."
 icon = ExtResource("30_gate_tuning")
 credits = 470
 points = 9
@@ -115,7 +115,7 @@ column = 4
 [sub_resource type="Resource" id="Resource_honk"]
 script = ExtResource("2_upgrade")
 title = "Honk"
-description = "A horn for the bus. A honk near a planet now and then brings someone new to its line."
+description = "A horn for the bus. A honk near a planet may bring more waiting passengers."
 icon = ExtResource("30_honk")
 credits = 680
 points = 13
@@ -137,8 +137,8 @@ column = 3
 
 [sub_resource type="Resource" id="Resource_business_horn"]
 script = ExtResource("2_upgrade")
-title = "Business horn"
-description = "A classier horn. Every honk brings someone new to each planet that hears it, half the time a Business passenger."
+title = "Golden horn"
+description = "A classier horn. Every honk brings someone new to each planet that hears it. 50% of the time it will be a Business passenger."
 icon = ExtResource("30_business_horn")
 credits = 1100
 points = 18
@@ -161,7 +161,7 @@ column = 2
 [sub_resource type="Resource" id="Resource_remote_terminal"]
 script = ExtResource("2_upgrade")
 title = "Remote terminal"
-description = "The bus can research at any planet it is docked at, lab or not."
+description = "The bus can research at any planet it is docked at, no matter if it has a lab or not."
 icon = ExtResource("30_remote_terminal")
 credits = 680
 points = 13
