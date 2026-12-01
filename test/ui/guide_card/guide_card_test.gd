@@ -157,6 +157,8 @@ func test_a_card_on_a_held_button_shows_the_hold_until_it_is_held() -> void:
 	await runner.simulate_frames(2)
 	assert_bool(cue.visible).is_true()
 
+	# Its owner readies the next card before this one has closed.
+	card.hold_target = null
 	card.close()
 	await runner.simulate_frames(30)
 	button.button_up.emit()

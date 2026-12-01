@@ -149,6 +149,8 @@ var _dots_at := -1.0
 var _dots: Tween
 var _ring: GuideRing
 var _hold: HoldCue
+# The button the hold shows on while the card is open: hold_target as it opened.
+var _held_button: BaseButton
 
 
 func _ready() -> void:
@@ -208,8 +210,9 @@ func open() -> void:
 	if ring:
 		_ring.show_ring()
 	if hold_target:
-		hold_target.button_down.connect(_hold.stop)
-		hold_target.button_up.connect(_hold.play)
+		_held_button = hold_target
+		_held_button.button_down.connect(_hold.stop)
+		_held_button.button_up.connect(_hold.play)
 		_hold.play()
 	_animate(1.0, 1.0, Tooltip.OPEN_SECONDS)
 	if not Settings.reduce_motion:
@@ -236,9 +239,10 @@ func close() -> void:
 # The hold stops showing, and the button no longer starts it.
 func _stop_hold() -> void:
 	_hold.stop()
-	if is_instance_valid(hold_target) and hold_target.button_up.is_connected(_hold.play):
-		hold_target.button_down.disconnect(_hold.stop)
-		hold_target.button_up.disconnect(_hold.play)
+	if is_instance_valid(_held_button):
+		_held_button.button_down.disconnect(_hold.stop)
+		_held_button.button_up.disconnect(_hold.play)
+	_held_button = null
 
 
 # Only once: a press while it closes is too late.
@@ -344,8 +348,8 @@ func _place() -> void:
 	var rect := target.get_global_rect() if target else target_rect
 	_ring.target_rect = rect
 	_ring.circle = target == null
-	if hold_target:
-		_hold.target_rect = hold_target.get_global_rect()
+	if is_instance_valid(_held_button):
+		_hold.target_rect = _held_button.get_global_rect()
 	var screen := get_viewport_rect().size
 	_facing = side
 	var opposite: GuideCard.Side = OPPOSITE[side]
