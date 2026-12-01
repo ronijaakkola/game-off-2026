@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 const SCENE := "res://ui/main_menu/data_consent.tscn"
 const PLAYER_PATH := preload("res://core/online/online.gd").PLAYER_PATH
 
-# Start keeps the answer in the developer's own Online file and settings, so both are put
+# An answer is kept in the developer's own Online file and settings, so both are put
 # back after the suite.
 var _player_file := ""
 var _had_player_file := false
@@ -32,29 +32,28 @@ func after() -> void:
 		DirAccess.remove_absolute(PLAYER_PATH)
 
 
-func test_it_opens_ticked_with_start_focused_and_esc_does_not_close_it() -> void:
+func test_it_opens_with_share_focused_and_esc_does_not_close_it() -> void:
 	var runner := scene_runner(SCENE)
 	runner.invoke("open")
 	await runner.simulate_frames(2)
-	assert_bool((runner.find_child("ShareButton") as Button).button_pressed).is_true()
-	var start := runner.find_child("StartButton") as Control
-	assert_object(start.get_viewport().gui_get_focus_owner()).is_same(start)
+	var share := runner.find_child("ShareButton") as Control
+	assert_object(share.get_viewport().gui_get_focus_owner()).is_same(share)
 
 	runner.simulate_key_pressed(KEY_ESCAPE)
 	await runner.await_input_processed()
 	assert_bool(runner.scene().visible).is_true()
 
 
-func test_start_with_the_box_ticked_shares() -> void:
+func test_share_and_start_shares() -> void:
 	Settings.share_gameplay_data = false
 	var runner := scene_runner(SCENE)
 	runner.invoke("open")
 	await runner.simulate_frames(1)
-	await _click(runner, runner.find_child("StartButton") as Control)
+	await _click(runner, runner.find_child("ShareButton") as Control)
 	assert_bool(Settings.share_gameplay_data).is_true()
 
 
-func test_space_unticks_the_box_and_start_then_does_not_share() -> void:
+func test_start_without_sharing_does_not_share_and_closes() -> void:
 	Settings.share_gameplay_data = true
 	var runner := scene_runner(SCENE)
 	var answered := [false]
@@ -62,12 +61,7 @@ func test_space_unticks_the_box_and_start_then_does_not_share() -> void:
 	runner.invoke("open")
 	await runner.simulate_frames(1)
 
-	runner.simulate_key_pressed(KEY_SPACE)
-	await runner.await_input_processed()
-	assert_bool((runner.find_child("ShareButton") as Button).button_pressed).is_false()
-	assert_bool(answered[0]).override_failure_message("Space pressed Start").is_false()
-
-	await _click(runner, runner.find_child("StartButton") as Control)
+	await _click(runner, runner.find_child("SkipButton") as Control)
 	assert_bool(answered[0]).is_true()
 	assert_bool(Settings.share_gameplay_data).is_false()
 	await runner.simulate_frames(30, 20)

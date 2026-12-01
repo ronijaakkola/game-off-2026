@@ -5,22 +5,25 @@
 [ext_resource type="Script" uid="uid://c771vit4e4v6a" path="res://game/bus/stat_modifier.gd" id="3_modifier"]
 [ext_resource type="Texture2D" uid="uid://cuy347k31em51" path="res://game/research/icons/globe.svg" id="20_globe"]
 [ext_resource type="Texture2D" uid="uid://duv25g27frs7s" path="res://game/research/icons/rendered/business_class_36.png" id="30_business_class"]
+[ext_resource type="Texture2D" uid="uid://xj1fo6kac64" path="res://game/research/icons/rendered/business_horn_36.png" id="30_business_horn"]
 [ext_resource type="Texture2D" uid="uid://by1fbfwd0enwn" path="res://game/research/icons/rendered/destination_sign_36.png" id="30_destination_sign"]
 [ext_resource type="Texture2D" uid="uid://co26sodmq11dq" path="res://game/research/icons/rendered/free_station_coffee_36.png" id="30_free_station_coffee"]
 [ext_resource type="Texture2D" uid="uid://txx64nb06dj1" path="res://game/research/icons/rendered/gate_tuning_36.png" id="30_gate_tuning"]
 [ext_resource type="Texture2D" uid="uid://bbngpdaurltol" path="res://game/research/icons/rendered/honk_36.png" id="30_honk"]
+[ext_resource type="Texture2D" uid="uid://7lt53f53roy3" path="res://game/research/icons/rendered/loyalty_program_36.png" id="30_loyalty_program"]
 [ext_resource type="Texture2D" uid="uid://c0yamgcbcuuyp" path="res://game/research/icons/rendered/passenger_happiness_survey_36.png" id="30_passenger_happiness_survey"]
+[ext_resource type="Texture2D" uid="uid://dna3iicm8cpix" path="res://game/research/icons/rendered/remote_terminal_36.png" id="30_remote_terminal"]
 [ext_resource type="Texture2D" uid="uid://cp1r7s70puyrh" path="res://game/research/icons/rendered/station_cameras_36.png" id="30_station_cameras"]
 [ext_resource type="Texture2D" uid="uid://b08chvh403uvi" path="res://game/research/icons/rendered/station_waiting_lounge_36.png" id="30_station_waiting_lounge"]
 [ext_resource type="Texture2D" uid="uid://dxxctcn471r17" path="res://game/research/icons/rendered/timetables_36.png" id="30_timetables"]
 [ext_resource type="Texture2D" uid="uid://bkmunjifgu3bx" path="res://game/research/icons/rendered/tip_jar_36.png" id="30_tip_jar"]
-[ext_resource type="Texture2D" uid="uid://cspxodsva0min" path="res://game/research/icons/rendered/placeholder_36.png" id="31_placeholder"]
+[ext_resource type="Texture2D" uid="uid://dvmvivfqyatae" path="res://game/research/icons/rendered/warp_gate_36.png" id="30_warp_gate"]
 [ext_resource type="Resource" uid="uid://geb8ij0tdl0p" path="res://game/research/trees/door_chime.tres" id="40_door_chime"]
 
 [sub_resource type="Resource" id="Resource_station_waiting_lounge"]
 script = ExtResource("2_upgrade")
 title = "Station waiting lounge"
-description = "Waiting passengers become happier the longer they wait at a planet."
+description = "Passengers get happier the longer they wait at a planet."
 icon = ExtResource("30_station_waiting_lounge")
 credits = 120
 points = 2
@@ -30,7 +33,7 @@ column = 3
 [sub_resource type="Resource" id="Resource_tip_jar"]
 script = ExtResource("2_upgrade")
 title = "Tip jar"
-description = "Happy passengers tip more: 1.2x the fare, and 1.3x for a 5-star ride."
+description = "Happy passengers tip 1.2x more. For a 5-star ride, 1.3x more."
 icon = ExtResource("30_tip_jar")
 credits = 220
 points = 5
@@ -41,7 +44,7 @@ tier = 1
 [sub_resource type="Resource" id="Resource_free_station_coffee"]
 script = ExtResource("2_upgrade")
 title = "Free station coffee"
-description = "Delays the first snack or drink request from passengers by 50%."
+description = "Passengers ask for their first snack or drink 50% later."
 icon = ExtResource("30_free_station_coffee")
 credits = 220
 points = 5
@@ -53,7 +56,7 @@ column = 2
 [sub_resource type="Resource" id="Resource_timetables"]
 script = ExtResource("2_upgrade")
 title = "Timetables"
-description = "Increases the chance that multiple waiting passengers have the same destination."
+description = "Passengers waiting at a planet are more likely to share a destination."
 icon = ExtResource("30_timetables")
 credits = 220
 points = 5
@@ -76,7 +79,7 @@ tier = 2
 [sub_resource type="Resource" id="Resource_station_cameras"]
 script = ExtResource("2_upgrade")
 title = "Station cameras"
-description = "Hovering a planet on the map shows waiting passengers and their destinations."
+description = "Resting the pointer on a planet shows who waits there and where they are going."
 icon = ExtResource("30_station_cameras")
 credits = 260
 points = 5
@@ -88,7 +91,7 @@ column = 1
 [sub_resource type="Resource" id="Resource_gate_tuning"]
 script = ExtResource("2_upgrade")
 title = "Gate tuning"
-description = "Warping through a gate costs a quarter of the fuel tank instead of half."
+description = "Warping through a gate costs 25% of the fuel tank instead of 50%."
 icon = ExtResource("30_gate_tuning")
 credits = 470
 points = 9
@@ -112,7 +115,7 @@ column = 4
 [sub_resource type="Resource" id="Resource_honk"]
 script = ExtResource("2_upgrade")
 title = "Honk"
-description = "A horn for the bus. Honk near a planet, and now and then more passengers appear at the queue."
+description = "A horn for the bus. A honk near a planet may bring more waiting passengers."
 icon = ExtResource("30_honk")
 credits = 680
 points = 13
@@ -123,7 +126,7 @@ tier = 3
 [sub_resource type="Resource" id="Resource_business_class"]
 script = ExtResource("2_upgrade")
 title = "Business class"
-description = "Business passengers stand one more extra stop before starting to get frustrated."
+description = "Business passengers take one more stop calmly before they get frustrated."
 icon = ExtResource("30_business_class")
 credits = 470
 points = 9
@@ -134,32 +137,20 @@ column = 3
 
 [sub_resource type="Resource" id="Resource_business_horn"]
 script = ExtResource("2_upgrade")
-title = "Business horn"
-description = "A classier horn. Every honk now brings a passenger, with a chance to attract Business passengers."
-icon = ExtResource("31_placeholder")
+title = "Golden horn"
+description = "A classier horn. Every honk brings someone new to each planet that hears it. 50% of the time it will be a business passenger."
+icon = ExtResource("30_business_horn")
 credits = 1100
 points = 18
 requires = Array[Resource]([SubResource("Resource_honk")])
 traits = Array[int]([34])
 tier = 4
 
-[sub_resource type="Resource" id="Resource_remote_terminal"]
-script = ExtResource("2_upgrade")
-title = "Remote terminal"
-description = "Research at any planet the bus is docked at, lab or not."
-icon = ExtResource("31_placeholder")
-credits = 680
-points = 13
-requires = Array[Resource]([SubResource("Resource_destination_sign"), SubResource("Resource_business_class")])
-traits = Array[int]([22])
-tier = 4
-column = 4
-
 [sub_resource type="Resource" id="Resource_loyalty_program"]
 script = ExtResource("2_upgrade")
 title = "Loyalty program"
 description = "Passengers who loved their ride come back sooner, and more often."
-icon = ExtResource("31_placeholder")
+icon = ExtResource("30_loyalty_program")
 credits = 1100
 points = 18
 requires = Array[Resource]([SubResource("Resource_station_cameras"), SubResource("Resource_business_class"), SubResource("Resource_gate_tuning")])
@@ -167,18 +158,29 @@ traits = Array[int]([35])
 tier = 4
 column = 2
 
+[sub_resource type="Resource" id="Resource_remote_terminal"]
+script = ExtResource("2_upgrade")
+title = "Remote terminal"
+description = "The bus can research at any planet it is docked at, no matter if it has a lab or not."
+icon = ExtResource("30_remote_terminal")
+credits = 680
+points = 13
+requires = Array[Resource]([SubResource("Resource_destination_sign"), SubResource("Resource_business_class")])
+traits = Array[int]([22])
+tier = 4
+column = 4
+
 [sub_resource type="Resource" id="Resource_warp_gate"]
 script = ExtResource("2_upgrade")
-title = "Warp gate"
-description = "Allows moving the system's warp gates when docked to a planet."
-icon = ExtResource("31_placeholder")
+title = "Relocation permit"
+description = "The bus can move the star system's warp gates: one to the planet it is docked at, the other to any planet."
+icon = ExtResource("30_warp_gate")
 credits = 1100
 points = 18
 requires = Array[Resource]([SubResource("Resource_business_horn"), SubResource("Resource_loyalty_program"), SubResource("Resource_remote_terminal")])
 traits = Array[int]([25])
 tier = 5
 column = 2
-
 
 [resource]
 script = ExtResource("1_tree")

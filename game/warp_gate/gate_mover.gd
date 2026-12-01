@@ -1,6 +1,6 @@
 class_name GateMover
 extends Node
-## Moves a star system's pair of warp gates ([WarpGate]) once the bus has the Warp gate
+## Moves a star system's pair of warp gates ([WarpGate]) once the bus has the Relocation permit
 ## upgrade ([constant BusTraits.Type.GATE_MOVER]). Docked at a planet with no gate in a
 ## system with a pair, the station's warp row ([GateService]) offers to move it there.
 ## Pressed ([method pick_from]), the player picks the other end on the map: every other

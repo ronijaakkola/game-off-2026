@@ -79,7 +79,7 @@ enum Type {
 	ASTEROID_SURFING = 32,
 	## Every passenger's ride clock runs slower on board, whatever they are doing ([Comfort]).
 	TIME_DILATION = 33,
-	## Someone a honk brings may be a Business passenger ([BusHorn]).
+	## Someone a honk brings may be a business passenger ([BusHorn]).
 	BUSINESS_HORN = 34,
 	## Everyone who rates a ride five stars comes back, sooner and more often
 	## ([ReturningPassengers]).

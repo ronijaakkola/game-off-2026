@@ -194,7 +194,7 @@ func _fill_research(level: int) -> void:
 	for hint: StringName in HINT_LEVELS:
 		if HINT_LEVELS[hint] < level:
 			SaveGame.mark_hint_seen(hint)
-	# The first Business passenger turns up at the first stop in Lyra.
+	# The first business passenger turns up at the first stop in Lyra.
 	waiting.first_business_dealt = level > 2
 
 

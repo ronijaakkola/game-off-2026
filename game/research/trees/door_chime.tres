@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1_upgrade")
 title = "Door chime"
-description = "Shows how many passengers wait at each planet, under its name."
+description = "Every planet shows how many passengers wait there, under its name."
 icon = ExtResource("2_door_chime")
 credits = 120
 points = 2

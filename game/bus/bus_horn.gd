@@ -8,9 +8,9 @@ extends Node3D
 ## at too, may answer with someone new in its line ([method WaitingPassengers.add], so
 ## never past what a line holds), and then hears no honk for a while, so honking again
 ## gains nothing there. A planet that answers sends a small ring of its own, and the quick
-## text over the bus says how many came ([constant ANSWER_TEXT]). With the Business horn
+## text over the bus says how many came ([constant ANSWER_TEXT]). With the Golden horn
 ## ([constant BusTraits.Type.BUSINESS_HORN]), every planet that hears it gets someone new,
-## and they may be a Business passenger ([member business_chance]). From the
+## and they may be a business passenger ([member business_chance]). From the
 ## moment The Boss's call is answered ([method BossPickUp.is_under_way]) it brings nobody,
 ## and at the headquarters ([method StarMap.is_at_headquarters]) it doesn't sound at all.
 
@@ -49,9 +49,9 @@ const ANSWER_SECONDS := 0.9
 ## Once its call is answered, a honk brings nobody. None, and it always can.
 @export var boss_pick_up: BossPickUp
 ## The chance that a planet that hears a honk gets someone new in its line. With the
-## Business horn, it always does.
+## Golden horn, it always does.
 @export_range(0.0, 1.0, 0.05) var chance := 0.25
-## With the Business horn, the chance that someone a honk brings is a Business passenger,
+## With the Golden horn, the chance that someone a honk brings is a business passenger,
 ## where one could turn up at all. Otherwise they are whoever the line would have had.
 @export_range(0.0, 1.0, 0.05) var business_chance := 0.5
 

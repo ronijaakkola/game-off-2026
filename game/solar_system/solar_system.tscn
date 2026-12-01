@@ -932,10 +932,11 @@ layout_mode = 2
 size_flags_horizontal = 4
 research_hidden = true
 
-[node name="BusStatusPanel" parent="Hud" unique_id=923292603 node_paths=PackedStringArray("bus", "horn", "shield") instance=ExtResource("19_status")]
+[node name="BusStatusPanel" parent="Hud" unique_id=923292603 node_paths=PackedStringArray("bus", "notices", "horn", "shield") instance=ExtResource("19_status")]
 unique_name_in_owner = true
 anchors_preset = 7
 bus = NodePath("../../Bus")
+notices = NodePath("../Notices")
 horn = NodePath("../../BusHorn")
 shield = NodePath("../../BusShield")
 

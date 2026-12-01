@@ -1,15 +1,15 @@
 class_name QuestPicks
 extends RefCounted
 ## Which quests a passenger on board may ask for ([QuestGiver]), in the order the dice try
-## them. Past the first star system a Business passenger asks for an errand, a photo stop
+## them. Past the first star system a business passenger asks for an errand, a photo stop
 ## or a warp, and now and then for a ride through the rocks or a sauna, by
 ## [constant BUSINESS_WEIGHTS]; anyone else asks for a fly past or an errand, as likely one
-## as the other. In [constant BUSINESS_ONLY_LEVEL] only Business passengers ask. And which
+## as the other. In [constant BUSINESS_ONLY_LEVEL] only business passengers ask. And which
 ## quest the castaway asks for out of their capsule ([method for_castaway]).
 
-## The star system, counted from 0, where only Business passengers call.
+## The star system, counted from 0, where only business passengers call.
 const BUSINESS_ONLY_LEVEL := 1
-## How likely a Business passenger past the first system is to ask for each kind of quest,
+## How likely a business passenger past the first system is to ask for each kind of quest,
 ## against the others that suit: a ride through the rocks and a sauna are the rare ones.
 const BUSINESS_WEIGHTS: Dictionary[String, float] = {
 	ErrandQuest.KIND: 1.0,
@@ -41,7 +41,7 @@ static func for_passenger(
 	return kinds
 
 
-# The quests a Business passenger past the first system can ask for, in the order the dice
+# The quests a business passenger past the first system can ask for, in the order the dice
 # try them: each drawn by its weight among those left.
 static func _business_kinds(field: AsteroidField, rng: RandomNumberGenerator) -> Array[Quest]:
 	var rocks := RockRideQuest.new()
