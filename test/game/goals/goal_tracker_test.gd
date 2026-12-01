@@ -2,8 +2,9 @@ extends GdUnitTestSuite
 ## The goals the tracker follows, told what happens in a real Cabin and Ledger: deliveries
 ## count toward a milestone, a quest completes on its passenger's delivery and fails on
 ## their kick, a standing rating goal follows the ledger, an on-time milestone skips the
-## late, an earning goal counts credits that come in, whatever is spent, and a milestone's
-## text names its type in lower case.
+## late, an earning goal counts credits that come in, whatever is spent, a milestone's
+## text names its type in lower case, and a milestone put completed, as Fast-forward puts
+## it, shows its count reached, while a standing goal is left to hold as things stand.
 
 const BUSINESS := preload("res://game/passengers/types/business.tres")
 
@@ -232,6 +233,29 @@ func test_an_earning_goal_comes_back_from_a_save() -> void:
 	back.load_save(goal.to_save())
 
 	assert_int(back.earned).is_equal(250)
+
+
+func test_a_milestone_put_completed_shows_its_count_reached_and_stays_so_over_a_save() -> void:
+	var count := DeliveryCountGoal.new(50)
+	var credits := EarnCreditsGoal.new(1000)
+	var back := DeliveryCountGoal.new(50)
+
+	assert_bool(count.put_completed()).is_true()
+	assert_bool(credits.put_completed()).is_true()
+	back.load_save(count.to_save())
+
+	for goal: Goal in [count, credits, back]:
+		assert_bool(goal.is_met()).is_true()
+		assert_float(goal.get_progress()).is_equal(1.0)
+	assert_int(back.delivered).is_equal(50)
+
+
+func test_a_standing_goal_is_not_put_completed() -> void:
+	var goal := RatingGoal.new(4.0)
+	_tracker.add(goal)
+
+	assert_bool(goal.put_completed()).is_false()
+	assert_bool(goal.is_met()).is_false()
 
 
 func _passenger(type: PassengerType = PassengerType.new()) -> Passenger:

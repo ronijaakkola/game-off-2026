@@ -30,6 +30,11 @@ func load_save(saved: Dictionary) -> void:
 	super(saved)
 
 
+func put_completed() -> bool:
+	earned = target
+	return super()
+
+
 func _on_credits_earned(amount: int) -> void:
 	earned += amount
 	if earned >= target:

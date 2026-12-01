@@ -47,10 +47,17 @@ static func random(rng: RandomNumberGenerator, race: Race.Type) -> AlienLook:
 ## The look [method to_save] gave, for a passenger of [param race]. A part it doesn't
 ## name is the first of its kind.
 static func from_save(saved: Dictionary, race: Race.Type) -> AlienLook:
+	return pick(race, int(saved.get("head", 0)), int(saved.get("eyes", 0)))
+
+
+## A look in [param race]'s skin colour, with its head shape numbered [param head] in
+## [constant HEADS] and the eye style numbered [param eyes] in [constant EYE_STYLES], each
+## held to those there are.
+static func pick(race: Race.Type, head: int, eyes: int) -> AlienLook:
 	var look := AlienLook.new()
 	var heads := HEADS[race]
-	look.head = heads[clampi(int(saved.get("head", 0)), 0, heads.size() - 1)] as PackedScene
-	look.eye_style = EYE_STYLES[clampi(int(saved.get("eyes", 0)), 0, EYE_STYLES.size() - 1)]
+	look.head = heads[clampi(head, 0, heads.size() - 1)] as PackedScene
+	look.eye_style = EYE_STYLES[clampi(eyes, 0, EYE_STYLES.size() - 1)]
 	look.skin_color = Race.SKIN_COLORS[race]
 	return look
 

@@ -161,8 +161,14 @@ func to_save() -> Dictionary:
 ## Puts back what [method to_save] gave, after [method start]: VIPs unlock at once if
 ## enough passengers were delivered.
 func load_save(saved: Dictionary) -> void:
+	set_delivered(int(saved.get("delivered", 0)))
+
+
+## Counts [param delivered] passengers as delivered in this star system, after
+## [method start]: VIPs unlock at once if that is enough.
+func set_delivered(delivered: int) -> void:
 	if _ledger:
-		_rated_at_start = _ledger.get_rating_count() - int(saved.get("delivered", 0))
+		_rated_at_start = _ledger.get_rating_count() - delivered
 	_check_unlocked()
 
 

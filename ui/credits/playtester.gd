@@ -48,8 +48,7 @@ static func cast(names: Array[String]) -> Array[Playtester]:
 	for i: int in deal.size():
 		var tester := testers[deal[i]]
 		tester.race = races[i % races.size()] as Race.Type
-		var saved := {"head": i / races.size() % 2, "eyes": i / heads % 2}
-		tester.look = AlienLook.from_save(saved, tester.race)
+		tester.look = AlienLook.pick(tester.race, i / races.size() % 2, i / heads % 2)
 	return testers
 
 

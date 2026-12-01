@@ -195,6 +195,8 @@ A **preview** is a scene in `test/previews/<scene>_preview.tscn` that sets up ma
 
 A file in `user://` belongs to one script, which writes its path once, as a `const`: `Settings.PATH`, `Online.PLAYER_PATH`. Everything else, tests included, names that const (`preload("res://core/settings/settings.gd").PATH` in a test). No check sees `user://`, so a copy left behind when the path changes reads or deletes a file nothing writes, and a test of it passes without testing anything. `check.py lint` fails on a second script that writes the same path (`user-path-owner`).
 
+A save game's Dictionary keys belong to the type that writes them, in its `to_save()`, and reads them, in its `load_save()` or `from_save()`. Code elsewhere that wants an object in some state, as Fast-forward wants its goals met or the credits a playtester's look, never writes those keys itself: once one is renamed, `get(key, default)` reads the default and nothing errors. It calls a typed method on the type, `Goal.put_completed()` or `AlienLook.pick(race, head, eyes)`, adding one that does the job. `check.py lint` fails on a game script that gives `load_save()` or `from_save()` a Dictionary it wrote (`hand-save`); tests and previews may.
+
 ## Tests
 
 - `test/` mirrors the `res://` path of what it tests, and files are named `<name>_test.gd`: `core/audio/audio.gd` → `test/core/audio/audio_test.gd`.

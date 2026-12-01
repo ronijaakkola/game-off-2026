@@ -51,6 +51,11 @@ func load_save(saved: Dictionary) -> void:
 	super(saved)
 
 
+func put_completed() -> bool:
+	delivered = target
+	return super()
+
+
 func _on_delivered(passenger: Passenger) -> void:
 	if type and passenger.type != type:
 		return

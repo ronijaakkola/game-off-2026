@@ -51,9 +51,15 @@ func is_met() -> bool:
 	return state == State.COMPLETED
 
 
-## Whether it is met or not as things stand, rather than completed once.
-func is_standing() -> bool:
-	return false
+## Marks a milestone completed, its count reached as if the player had done it, as a run
+## that starts further on has it, and says it changed but not that it completed: nobody did
+## it now. A kind of goal with a count of its own fills it. Returns false for a standing
+## goal, which is met or not as things stand, rather than completed once, and is left as it
+## is.
+func put_completed() -> bool:
+	state = State.COMPLETED
+	changed.emit()
+	return true
 
 
 func is_active() -> bool:

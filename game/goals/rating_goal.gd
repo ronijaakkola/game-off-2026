@@ -31,8 +31,8 @@ func is_met() -> bool:
 	return rides >= min_rides and rating >= target
 
 
-func is_standing() -> bool:
-	return true
+func put_completed() -> bool:
+	return false
 
 
 func _on_rating_changed(stars: float, count: int) -> void:

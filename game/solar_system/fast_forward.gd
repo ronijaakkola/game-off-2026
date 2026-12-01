@@ -148,21 +148,15 @@ func _is_ending() -> bool:
 # which adds their goal, and each milestone is completed with its count reached. A standing
 # goal holds by the rolled rating, topped up with five-star rides where it falls short.
 func _meet_goals() -> void:
-	vips.load_save({"delivered": VipCalls.FIRST_DELIVERIES})
+	vips.set_delivered(VipCalls.FIRST_DELIVERIES)
 	for goal: Goal in goals.get_goals():
-		if goal.is_standing():
-			# Ten fives make the recent rating five.
-			for i: int in Ledger.RECENT_RATINGS:
-				if goal.is_met():
-					break
-				_ledger.rate(5.0)
+		if goal.put_completed():
 			continue
-		var done := {"state": Goal.State.COMPLETED}
-		if goal is DeliveryCountGoal:
-			done["delivered"] = (goal as DeliveryCountGoal).target
-		elif goal is EarnCreditsGoal:
-			done["earned"] = (goal as EarnCreditsGoal).target
-		goal.load_save(done)
+		# Ten fives make the recent rating five.
+		for i: int in Ledger.RECENT_RATINGS:
+			if goal.is_met():
+				break
+			_ledger.rate(5.0)
 
 
 # Rolls what a player has in the ledger as the bus arrives in the level numbered

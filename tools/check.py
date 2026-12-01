@@ -280,6 +280,10 @@ DYNAMIC_MEMBER = re.compile(r"\.\s*(set|set_deferred|get)\s*\(")
 PROCESS_PRIORITY = re.compile(
     r"\b(?:(process(?:_physics)?_priority)\s*=(?!=)[ \t]*([^\n]*)|(set_process(?:_physics)?_priority)\s*\()"
 )
+# A save Dictionary written by hand and given to a type's from_save() or load_save(): a
+# literal in the call, or a name the script set to a literal.
+SAVE_CALL = re.compile(r"\b(from_save|load_save)\s*\(\s*(?:(\{)|(\w+)\s*[,)])")
+DICTIONARY_LITERAL_VAR = r"^[ \t]*var[ \t]+{name}\b[^=\n]*=[ \t]*\{{"
 FRAME_ORDER_STAGE = re.compile(r"FrameOrder\.[A-Z][A-Z0-9_]*")
 FRAME_ORDER_SCRIPT = "game/solar_system/frame_order.gd"
 # A func or signal declaration up to the bracket that opens its parameters, the
@@ -759,6 +763,7 @@ def script_problems(path: str, hook: bool) -> list[str]:
     if not outside:
         problems += saved_enum_problems(path, code)
         problems += process_priority_problems(path, code)
+        problems += hand_save_problems(path, code)
     # The hook leaves this out: a script may name a scene before it is written.
     if not (outside or hook):
         problems += missing_path_problems(path, strings)
@@ -1111,6 +1116,27 @@ def process_priority_problems(path: str, code: str) -> list[str]:
             f"{FRAME_ORDER_SCRIPT} for a new place in the order."
         )
         problems.append(problem(path, line_at(code, m.start()), "frame-order", message, PROCESS_ORDER))
+    return problems
+
+
+def hand_save_problems(path: str, code: str) -> list[str]:
+    """A save Dictionary's keys belong to the to_save() and load_save() (or from_save())
+    that write and read them. One written by hand elsewhere, to put an object in a state,
+    reads as the defaults once a key there is renamed: get(key, default) finds nothing, and
+    nothing errors. So game code builds an object's state through a typed method, and only
+    what to_save() gave goes back into load_save()."""
+    problems = []
+    for m in SAVE_CALL.finditer(code):
+        name = m.group(3)
+        if name and not re.search(DICTIONARY_LITERAL_VAR.format(name=name), code, re.MULTILINE):
+            continue
+        message = (
+            f"{m.group(1)}() is given a Dictionary written here, whose keys are its owner's "
+            "save format: once one is renamed there, this reads as the default with no error. "
+            "Call a typed method on the type instead, adding one that does the job, as "
+            "AlienLook.pick() and Goal.put_completed() do."
+        )
+        problems.append(problem(path, line_at(code, m.start()), "hand-save", message, USER_FILES))
     return problems
 
 
