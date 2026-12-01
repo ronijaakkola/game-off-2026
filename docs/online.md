@@ -127,7 +127,7 @@ A request several fed counts for whoever fed it last, the station before the pla
 
 Each ending has a stat, `ending-killed` and `ending-saved` (Setup, step 6), which `EndingVotes` (`core/online/ending_votes.gd`) adds 1 to at the choice, in a request of its own. The stat's max value of 1 makes its global value the number of players who chose that ending; a player who plays again and chooses the other counts in both. The end screen reads both totals once the write is answered and shows each ending's share, from 3 votes in all (`EndScreen.MIN_VOTES`).
 
-A build that sends dev data votes too, as a dev player, so the count can be tried before launch: in a preview build opened with `?online`, the main menu's debug panel (F2) has Fast-forward to ending. Whether Talo keeps dev players' votes out of the total a live build reads is unconfirmed, so reset both stats in the dashboard as the launch build goes up.
+A build that sends dev data votes too, as a dev player, so the count can be tried: in a preview build opened with `?online`, the main menu's debug panel (F2) has Fast-forward to ending. Whether Talo keeps dev players' votes out of the total a live build reads is unconfirmed, so reset both stats in the dashboard after trying it.
 
 ## The galactic transmission
 

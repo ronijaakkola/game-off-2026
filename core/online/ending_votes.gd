@@ -2,8 +2,8 @@ class_name EndingVotes
 ## How many players made each of the last choice's two endings, kept as two Talo stats, one
 ## an ending. Each is a stat a player can add 1 to once, so its total over all players is how
 ## many players chose it; one who plays again and chooses the other counts in both.
-## A build that sends dev data votes as a dev player, so the count can be tried before
-## launch; both stats are reset in the dashboard for the launch build (docs/online.md).
+## A build that sends dev data votes as a dev player, so the count can be tried there; both
+## stats are reset in the dashboard afterwards (docs/online.md).
 
 ## The stats' internal names in the Talo dashboard.
 const KILLED_STAT := "ending-killed"
