@@ -26,6 +26,7 @@ const LEVELS: Dictionary[String, float] = {
 	"game/bus/tow_hook.ogg": 1.0,
 	"game/capsules/pickup.ogg": 0.8,
 	"game/solar_system/fuel.ogg": 0.35,
+	"game/solar_system/heat_siren.ogg": 0.35,
 	"game/solar_system/overheat.ogg": 0.85,
 	"game/solar_system/ringtone.ogg": 0.1,
 	"game/solar_system/warp_in.ogg": 0.64,

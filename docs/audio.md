@@ -48,6 +48,7 @@ A track's files start together, the loops silent. Just past the loop point, wher
 | `game/bus/shield_down.ogg` | The shield drops: the Shield key is pressed again (after the key's click), or the tank runs dry. 2 beats long | 1.0 | Done |
 | `game/capsules/pickup.ogg` | The bus collects a capsule, whatever it holds: 2 beats long at 88 bpm | 0.8 | Done |
 | `game/bus/tow.ogg` | The tow ship flies: in time with the music as `flying.ogg` is (2 beats long). The ship is new for each tow, so it fades in over 0.5 s once the music comes round to 2 beats, up to 1.4 s after it shifts in, and fades out over 0.5 s as it shifts out again | 0.5 | Done |
+| `game/solar_system/heat_siren.ogg` | The bus nears overheating: a one-shot 1.5 beats long, played again on each of the music's beats, its tail over the next. It fades in from halfway between the resting and the overheat temperature (40.5° of 21° to 60°), its volume rising evenly with the temperature to this level at 60°, and back down as the bus cools, whether it flies, waits or is docked. Overheated, it fades out over 0.15 s for `overheat.ogg`. A pause, research too, pauses it | 0.35 | Done |
 | `game/solar_system/overheat.ogg` | The bus overheats. It plays through the cooldown, and its jingle, 8.86 s in, says the bus is good to go as the cooldown ends (8 s of the game, 8.89 s by the clock). A pause, research too, pauses it with the cooldown. 11.73 s long | 0.85 | Done |
 | `game/bus/tow_hook.ogg` | The tow ship hooks on to the bus: its main hit, 0.42 s in, comes as the cable latches on. It starts as the ship swings its stern round, and the ship holds the cable back until it is that far on: it is shot over the last 0.3 s of the game before the hit. 2 beats long | 1.0 | Done |
 
@@ -127,7 +128,7 @@ Nothing in the specs asks for these, so none is a bug. No event below has a soun
 
 ### Trouble
 
-- **Heat.** The bus getting too hot (above 32°), the smoke. Sol's unstable sun swelling and shrinking back has only the music's change.
+- **Heat.** The bus getting uncomfortable (above 32°) until the siren fades in at 40.5°, the smoke. Sol's unstable sun swelling and shrinking back has only the music's change.
 - **Fuel.** The tank running low (the gauge sends out red rings), and empty.
 - **The tow.** The tow ship's frameshifts in and out, the cable twanging taut, the beacon and the cable reeling in. Its flying and its hooking on have sounds.
 - **The asteroid field.** Rocks slowing the bus.
