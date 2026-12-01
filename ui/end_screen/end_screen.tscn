@@ -126,6 +126,11 @@ theme_type_variation = &"SlantLabel"
 theme_override_font_sizes/font_size = 26
 text = "You became The Boss"
 
+[node name="HeadlineGap" type="Control" parent="Content/Center/Lean/EndingRows" unique_id=1954668526]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="Line1" type="Label" parent="Content/Center/Lean/EndingRows" unique_id=28541189]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 22)

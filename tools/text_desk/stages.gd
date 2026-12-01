@@ -21,6 +21,8 @@ const SAMPLES := {
 	"stars": "5 stars",
 	"queue_key": "{shift}",
 	"planet": "Giant",
+	"pick_up": "Giant",
+	"stops": "Frost, Terra and Moon",
 	"what": "Your mechanic brought new upgrades for every tree.",
 }
 const SAMPLE_NAMES: Array[String] = ["Frost", "Giant", "Terra"]

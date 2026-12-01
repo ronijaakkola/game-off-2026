@@ -29,10 +29,12 @@ func grab(control: Control) -> void:
 
 ## Takes the focus away if its ring is hidden. For keys that do something else too: the
 ## arrow keys also move the focus, which would show the ring of the button last clicked.
-## A button held down keeps it, since losing the focus would let it go.
+## A button held down keeps it, since losing the focus would let it go, and so does a text
+## field, which the keys type into.
 func drop_hidden() -> void:
 	var owner := get_viewport().gui_get_focus_owner()
-	if owner and not owner.has_focus(true) and not _is_held_down(owner):
+	var typed_into := owner is LineEdit or owner is TextEdit
+	if owner and not owner.has_focus(true) and not _is_held_down(owner) and not typed_into:
 		owner.release_focus()
 
 

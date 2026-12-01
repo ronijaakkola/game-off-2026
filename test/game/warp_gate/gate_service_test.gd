@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## The warp between Lyra's twins, through the dock panel's button: docked at Hither, it reads
 ## where it goes and its share of a full tank, and pressed the bus comes out at Yon, taking
 ## that fuel only as it comes out. With less fuel than that in the tank, it is off and takes
-## nothing.
+## nothing, and while the bus cools down after overheating it is off too.
 
 const SCENE := "res://game/solar_system/solar_system.tscn"
 
@@ -47,6 +47,24 @@ func test_with_less_than_its_share_in_the_tank_the_warp_is_off_and_takes_nothing
 	await runner.simulate_frames(10)
 
 	assert_float(tank.fuel).is_equal(fuel)
+	assert_bool((runner.find_child("SystemJump") as SystemJump).is_jumping()).is_false()
+	assert_object(bus.get_docked_planet()).is_same(runner.find_child("Hither"))
+
+
+func test_while_the_bus_cools_down_after_overheating_the_warp_is_off() -> void:
+	var runner := await _docked_at_hither(1.0)
+	var bus := runner.find_child("Bus") as FrameshiftBus
+	var button := runner.find_child("TeleportButton") as Button
+	var fuel := bus.get_fuel_tank().fuel
+
+	bus.temperature.set_temperature(bus.temperature.overheat_temperature)
+	await runner.simulate_frames(2)
+	assert_bool(bus.temperature.is_cooling()).is_true()
+	assert_bool(button.disabled).is_true()
+	button.pressed.emit()
+	await runner.simulate_frames(10)
+
+	assert_float(bus.get_fuel_tank().fuel).is_equal(fuel)
 	assert_bool((runner.find_child("SystemJump") as SystemJump).is_jumping()).is_false()
 	assert_object(bus.get_docked_planet()).is_same(runner.find_child("Hither"))
 

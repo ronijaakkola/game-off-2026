@@ -24,7 +24,7 @@ The asteroid fields, Lyra's and Sol's two thinner ones: a band of asteroids roun
 
 **Blender is still an option** if the generated shapes look too samey. Export a few rocks as one `.glb` (the `blender-models` skill) and give each MultiMesh one of its meshes. Nothing else changes. Generating them in code fits "everything is generated from shaders and meshes" (`docs/ui.md`) and costs no asset.
 
-**Not measured:** frame rate in a browser. Headless capture says nothing about a laptop iGPU. Check it in the preview build with Show FPS, and drop `pebble_count` first if it is slow.
+**Not measured:** frame rate in a browser. Headless capture says nothing about a laptop iGPU. Check it in the preview build with the debug panel's Toggle FPS, and drop `pebble_count` first if it is slow.
 
 ## How it plays
 

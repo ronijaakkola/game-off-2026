@@ -7,8 +7,8 @@ extends VBoxContainer
 ## tutorial's steps do, comes in where it rests and never drops as the old one's gap
 ## closes. While the stack is hidden, a new notice waits to come in until it shows, and the
 ## countdowns of those showing stop. [method offer_tow] and [method announce_transmission]
-## are the notices with an action of their own, and [method tell_bus_full] one that shows
-## once however often its cause comes up.
+## are the notices with an action of their own, and [method tell] one that shows once
+## however often its cause comes up, as [method tell_bus_full] does.
 
 const NOTICE := preload("res://game/solar_system/notice.tscn")
 ## What a call's notice says under its caller's name.
@@ -20,8 +20,9 @@ const BUS_FULL_SECONDS := 2.5
 ## Renders the callers' photos on the call notices.
 @export var portrait_studio: PortraitStudio
 
-# The bus full notice while it shows, so another try prolongs it rather than adding one.
-var _bus_full: Notice
+# The notices [method tell] shows, by their text, so another try prolongs one rather than
+# adding a second. Each is erased as it leaves the tree.
+var _told: Dictionary[String, Notice] = {}
 
 
 func _ready() -> void:
@@ -73,7 +74,7 @@ func get_notices() -> Array[Notice]:
 ## [param payer] in its place, as "Tow (Boss pays)", while someone else pays. It stays
 ## until its button is pressed.
 func offer_tow(fee: int, payer := "") -> Notice:
-	var notice := push("You ran out of fuel", Notice.Kind.ERROR, false, 0.0, "Tow")
+	var notice := push("You ran out of fuel.", Notice.Kind.ERROR, false, 0.0, "Tow")
 	if payer:
 		notice.show_action("Tow (%s)" % payer)
 	else:
@@ -92,14 +93,39 @@ func announce_transmission(caller: Transmission, known := true, declinable := fa
 	return _add(notice)
 
 
+## [param caller] says [param text]: an info notice with their photo and name over the
+## line, that closes by itself after [param seconds].
+func say(caller: Transmission, text: String, seconds: float) -> Notice:
+	var notice := NOTICE.instantiate() as Notice
+	notice.setup(Notice.Kind.INFO, text, false, seconds, "")
+	notice.show_caller(caller, true, false, portrait_studio)
+	return _add(notice)
+
+
 ## The player tried to pick someone up with every seat taken: an info notice that closes by
 ## itself. While one shows, another try starts its time over rather than adding a second.
 func tell_bus_full() -> Notice:
-	if is_instance_valid(_bus_full) and not _bus_full.is_leaving():
-		_bus_full.prolong()
-		return _bus_full
-	_bus_full = push(BUS_FULL, Notice.Kind.INFO, false, BUS_FULL_SECONDS)
-	return _bus_full
+	return tell(BUS_FULL, Notice.Kind.INFO, BUS_FULL_SECONDS)
+
+
+## A notice saying [param text], of [param kind], that closes by itself after
+## [param seconds]. While one saying the same shows, its time starts over rather than a
+## second coming in.
+func tell(text: String, kind: Notice.Kind, seconds: float) -> Notice:
+	var told: Notice = _told.get(text)
+	if told and not told.is_leaving():
+		told.prolong()
+		return told
+	told = push(text, kind, false, seconds)
+	_told[text] = told
+	# Gone, it is forgotten, so the dictionary never holds a freed notice.
+	told.tree_exited.connect(_forget.bind(text, told))
+	return told
+
+
+func _forget(text: String, told: Notice) -> void:
+	if _told.get(text) == told:
+		_told.erase(text)
 
 
 func _on_visibility_changed() -> void:

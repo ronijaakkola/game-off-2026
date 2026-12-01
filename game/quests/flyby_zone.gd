@@ -12,7 +12,8 @@ extends MeshInstance3D
 ## quest's row in the goal panel it pulses brighter, so the player sees where the row sends
 ## them; under Reduce motion it brightens without pulsing.
 ## With no quest, it shows a spot someone has the player find ([method mark]), as a hop
-## location's.
+## location's. One zone shows a passenger's quest, and another the castaway's
+## ([member castaway]), since both can be under way at once.
 ## It stays visible and only fades, so the scene's first draw compiles its shader.
 
 ## Seconds it takes to fade in or out.
@@ -29,6 +30,8 @@ const OPEN_EASE := 2.5
 
 ## Whose quest under way it shows.
 @export var quest_giver: QuestGiver
+## Whether it shows the castaway's quest rather than a passenger's.
+@export var castaway := false
 
 # The planet it is round, or null for a hop quest's spot in open space, [member _spot].
 var _planet: Planet
@@ -58,8 +61,15 @@ func unmark() -> void:
 	_marked = false
 
 
+func _ready() -> void:
+	# Its own, since it changes it and more than one zone shows.
+	material_override = material_override.duplicate()
+
+
 func _process(delta: float) -> void:
-	var quest := quest_giver.get_quest() if quest_giver else null
+	var quest: Quest = null
+	if quest_giver:
+		quest = quest_giver.get_castaway_quest() if castaway else quest_giver.get_quest()
 	var goal := quest.goal as FlybyGoal if quest else null
 	var hop := quest.goal as HopGoal if quest else null
 	var material := material_override as ShaderMaterial

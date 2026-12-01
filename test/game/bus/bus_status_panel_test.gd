@@ -73,6 +73,36 @@ func test_space_charges_without_clicking_the_key_first() -> void:
 	assert_bool(bus.frameshift_held).is_false()
 
 
+func test_pressing_the_key_without_a_route_hints_to_set_one_once() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var key := runner.find_child("FrameshiftKey") as FrameshiftKey
+	assert_bool(key.disabled).is_true()
+
+	runner.set_mouse_position(key.get_global_rect().get_center())
+	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	await runner.await_input_processed()
+	runner.simulate_key_pressed(KEY_SPACE)
+	await runner.await_input_processed()
+
+	assert_int(_no_route_hints(runner).size()).is_equal(1)
+
+
+func test_pressing_the_key_while_cooling_down_brings_no_route_hint() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var bus := runner.find_child("Bus") as FrameshiftBus
+	bus.plot_course(RouteStop.at_planet(runner.find_child("Terra") as Planet))
+	bus.temperature.set_temperature(bus.temperature.overheat_temperature)
+	await runner.simulate_frames(2)
+	assert_bool(bus.temperature.is_cooling()).is_true()
+
+	runner.simulate_key_pressed(KEY_SPACE)
+	await runner.await_input_processed()
+
+	assert_array(_no_route_hints(runner)).is_empty()
+
+
 func test_the_key_pops_up_once_charged_and_its_release_doesnt_stop_the_bus() -> void:
 	var runner := scene_runner(SCENE)
 	await runner.simulate_frames(2)
@@ -152,7 +182,7 @@ func test_overheated_a_course_can_be_set_but_the_key_is_off_until_it_cools_down(
 
 	assert_array(bus.get_route_planets()).contains([terra])
 	assert_int(bus.state).is_equal(FrameshiftBus.State.DOCKED)
-	assert_str(_text(runner, "StateLabel")).is_equal("Overheated: cooling down")
+	assert_str(_text(runner, "StateLabel")).is_equal("Overheated, cooling down")
 	assert_bool(key.disabled).is_true()
 
 	await assert_func(bus.temperature, "is_cooling").wait_until(2000).is_false()
@@ -268,3 +298,10 @@ func test_the_preview_shows_the_bus_travelling_with_three_of_eight_seats_taken()
 	var key := runner.find_child("FrameshiftKey") as FrameshiftKey
 	assert_bool(key.disabled).is_false()
 	assert_bool(key.stop).is_true()
+
+
+func _no_route_hints(runner: GdUnitSceneRunner) -> Array[Notice]:
+	var notices := (runner.find_child("Notices") as NoticeStack).get_notices()
+	return notices.filter(
+		func(notice: Notice) -> bool: return notice.get_text() == BusStatusPanel.NO_ROUTE
+	)

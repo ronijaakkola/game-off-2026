@@ -60,7 +60,7 @@ func show_level(shown: Level, number: int, card_state: State) -> void:
 	(%Completed as Control).visible = state == State.DONE
 	(%InProgress as Control).visible = state == State.IN_PROGRESS
 	(%Locked as Control).visible = locked
-	(%LockedReason as Label).text = "Complete Level %d first" % (number - 1)
+	(%LockedReason as Label).text = "Complete level %d first" % (number - 1)
 	(%TutorialChip as Control).hide()
 
 

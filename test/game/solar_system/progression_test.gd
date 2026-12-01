@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## The end of a star system: once every goal has held for 5 s The Boss calls with the
 ## promotion, and its answer "Jump to new system" jumps the bus to the next system from
 ## wherever it is, leaving whoever is on board behind. The goals the promotion took stay on
-## the goal panel, ticked, until the next system's goals replace them.
+## the goal panel, ticked, until the next system's goals replace them. Only past the first
+## system does the goal to deliver passengers say "any".
 
 const SCENE := "res://game/solar_system/solar_system.tscn"
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
@@ -140,6 +141,8 @@ func test_a_promotion_leaves_the_goals_on_the_panel_until_the_next_ones_come() -
 	progression.start()
 	var taken := goals.get_goals()
 	assert_int(taken.size()).is_equal(2)
+	# No one but ordinary passengers turns up in the first system, so "any" says nothing there.
+	assert_str(taken[0].get_text()).starts_with("Deliver 20 ")
 	(runner.scene() as SolarSystem).get_ledger().rate(5.0)
 	for i: int in 20:
 		(taken[0] as DeliveryCountGoal).passenger_delivered(null)
@@ -154,12 +157,16 @@ func test_a_promotion_leaves_the_goals_on_the_panel_until_the_next_ones_come() -
 	assert_bool(panel.visible).override_failure_message("the panel went").is_true()
 	assert_bool(star_map.get_jump_target() != null).is_true()
 
-	(runner.find_child("SystemJump") as SystemJump).finished.emit(star_map.get_jump_target())
+	var jump := runner.find_child("SystemJump") as SystemJump
+	var lyra := star_map.get_jump_target()
+	jump.crossed.emit(lyra)
+	jump.finished.emit(lyra)
 	await runner.simulate_frames(2)
 
 	var next := goals.get_goals()
-	assert_int(next.size()).is_equal(2)
+	assert_int(next.size()).is_equal(3)
 	assert_bool(next[0] in taken).is_false()
+	assert_str(next[0].get_text()).starts_with("Deliver any ")
 	assert_bool(goals.frozen).is_false()
 	assert_bool(goals.are_all_met()).is_false()
 	assert_bool(panel.visible).is_true()

@@ -21,7 +21,7 @@ const TUTORIAL_CARDS := "res://game/tutorial/tutorial_cards.gd"
 const TUTORIAL_RIDE := "res://game/tutorial/tutorial_ride.gd"
 const MECHANIC := "res://game/research/mechanic_call.gd"
 const RESEARCH_GUIDE := "res://game/research/research_guide.gd"
-const QUEST_GIVER := "res://game/quests/quest_giver.gd"
+const QUEST_ENDING := "res://game/quests/quest_ending.gd"
 const VIP_CALLS := "res://game/quests/vip_calls.gd"
 const NOTICE := "res://game/solar_system/notice.gd"
 const NOTICES := "res://game/solar_system/notice_stack.gd"
@@ -71,7 +71,7 @@ const QUESTS: Array[Array] = [
 		"ASK",
 		{planet = false, gadget = true},
 	],
-	["vip_tour", ["LINES"], "vip", "get_ask#2", {wait = "2:00", stops = true}],
+	["vip_tour", ["TITLE_LINES", "LINES"], "vip", "get_ask#2", {wait = "2:00", stops = true}],
 ]
 ## The passenger types that ask quests, each with what they say once it is answered.
 const QUEST_ASKERS: Array[String] = ["commuter", "business", "vip"]
@@ -186,6 +186,12 @@ func _add_shift() -> void:
 	all("res://game/bus/route_bar.gd", "_flying_text", "label")
 	one("Bus full", "notice", {text = [NOTICES, "BUS_FULL"]})
 	one(
+		"No route",
+		"notice",
+		{text = ["res://game/bus/bus_status_panel.gd", "NO_ROUTE"]},
+		{kind = "tutorial"}
+	)
+	one(
 		"Low fuel",
 		"notice",
 		{text = ["res://game/solar_system/low_fuel_warning.gd", "TEXT"]},
@@ -232,13 +238,13 @@ func _add_shift() -> void:
 		"Honk", "res://game/bus/bus_status_panel.tscn", "node:BusBar/Row/Controls/HonkKey/Tooltip"
 	)
 	# The shield's tooltip names it in the scene and says what it does from the script.
-	for tip: String in ["SHIELD_TIP", "SHIELD_ROCKS_TIP"]:
+	for tip: String in ["SHIELD_TIP", "SHIELD_SURF_TIP"]:
 		var roles := {
 			title =
 			[STATUS_PANEL + ".tscn", "node:BusBar/Row/Controls/ShieldKey/ShieldTooltip/title"],
 			text = [STATUS_PANEL + ".gd", tip]
 		}
-		one("Tooltip: shield" + (", rocks too" if tip.contains("ROCKS") else ""), "tooltip", roles)
+		one("Tooltip: shield" + (", surfing" if tip.contains("SURF") else ""), "tooltip", roles)
 	tooltip("Credits", "res://game/solar_system/credits_counter.tscn", "node:Tooltip")
 	tooltip("Research points", "res://game/solar_system/research_counter.tscn", "node:Tooltip")
 	tooltip("Rating", "res://game/solar_system/rating_counter.tscn", "node:Tooltip")
@@ -408,15 +414,10 @@ func _add_quests() -> void:
 	one("VIP: unknown caller", "label", {text = [VIP_CALLS, "UNKNOWN_NAME"]})
 	one("VIP: waiting marker", "tooltip", {title = [VIP_CALLS, "MARKER_LINE"]})
 	hint("quests")
-	one("Quest done", "quick", {text = [QUEST_GIVER, "COMPLETED_TEXT"]}, {kind = "gain"})
-	one("Quest failed", "quick", {text = [QUEST_GIVER, "FAILED_TEXT"]}, {kind = "loss"})
-	one("Quest done notice", "notice", {text = [QUEST_GIVER, "_on_goal_completed"]})
-	one(
-		"Quest failed notice",
-		"notice",
-		{text = [QUEST_GIVER, "_on_goal_failed"]},
-		{kind = "warning"}
-	)
+	one("Quest done", "quick", {text = [QUEST_ENDING, "COMPLETED_TEXT"]}, {kind = "gain"})
+	one("Quest failed", "quick", {text = [QUEST_ENDING, "FAILED_TEXT"]}, {kind = "loss"})
+	one("Quest done notice", "notice", {text = [QUEST_ENDING, "show_done"]})
+	one("Quest failed notice", "notice", {text = [QUEST_ENDING, "show_failed"]}, {kind = "warning"})
 	for type: String in QUEST_ASKERS:
 		for lines: String in ["quest_declined_lines", "quest_failed_lines", "quest_done_lines"]:
 			all(TYPES % type, "resource/%s/" % lines, "label", {width = 150})

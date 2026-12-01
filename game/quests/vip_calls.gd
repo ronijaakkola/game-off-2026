@@ -27,8 +27,8 @@ const LEVEL := 2
 const FIRST_DELIVERIES := 6
 const FIRST_SECONDS := 20.0
 ## Seconds from one call or tour ending to the next call: a random value between the two.
-const CALL_MIN_SECONDS := 30.0
-const CALL_MAX_SECONDS := 60.0
+const CALL_MIN_SECONDS := 15.0
+const CALL_MAX_SECONDS := 30.0
 ## Seconds before trying again when no call could be made.
 const RETRY_SECONDS := 3.0
 ## Seconds a call rings before it goes unanswered.
@@ -52,6 +52,8 @@ const STOPS := 3
 const UNKNOWN_NAME := "Someone very important"
 ## The line under their name on the pick-up marker.
 const MARKER_LINE := "VIP waiting for a pick-up"
+## Seconds a line a VIP says at a stop of their tour stays up ([member Tour.lines]).
+const SAY_SECONDS := 6.0
 
 @export var bus: FrameshiftBus
 @export var cabin: Cabin
@@ -158,12 +160,16 @@ func to_save() -> Dictionary:
 	return {"delivered": _get_delivered()}
 
 
-## Puts back what [method to_save] gave, after [method start]: VIPs unlock at once if
-## enough passengers were delivered.
+## Puts back what [method to_save] gave, after [method start] and once the cabin is back:
+## VIPs unlock at once if enough passengers were delivered, and a VIP on board says their
+## lines at their stops.
 func load_save(saved: Dictionary) -> void:
 	if _ledger:
 		_rated_at_start = _ledger.get_rating_count() - int(saved.get("delivered", 0))
 	_check_unlocked()
+	if cabin:
+		for passenger: Passenger in cabin.get_passengers():
+			_listen(passenger)
 
 
 ## Makes the dice repeatable.
@@ -240,9 +246,7 @@ func _plan() -> VipTourQuest:
 	var quest := VipTourQuest.new()
 	quest.level = _level
 	if _custom:
-		var rolled := vip.name.split(" ", true, 1)
-		var title := _custom.title if _custom.title else rolled[0]
-		vip.name = "%s %s" % [title, _custom.name if _custom.name else rolled[1]]
+		_custom.dress(vip, _rng)
 		quest.custom_text = _custom.text
 	return quest if quest.plan(vip, bus, _planets, _waiting, _rng) else null
 
@@ -284,10 +288,22 @@ func _on_answered(accepted: bool) -> void:
 	_quest = quest
 	quest.goal.changed.connect(_on_goal_changed)
 	var vip := quest.passenger
+	_listen(vip)
 	_waiting.reserved = vip
 	if pick_up_markers:
 		pick_up_markers.show_marker(vip.origin, vip, MARKER_LINE)
 	quest_giver.take_on(quest)
+
+
+# Shows what [param vip] says at the stops of their tour, if they have lines for any.
+func _listen(vip: Passenger) -> void:
+	var say := _on_vip_said.bind(vip)
+	if vip.tour and vip.tour.lines and not vip.tour.said.is_connected(say):
+		vip.tour.said.connect(say)
+
+
+func _on_vip_said(line: String, vip: Passenger) -> void:
+	notices.say(Transmission.from_passenger(vip), line, SAY_SECONDS)
 
 
 # The call goes, declined or unanswered, or its transmission closed with no answer.

@@ -27,8 +27,9 @@ const DEBUG_GROUP := "Calls"
 ## player answered, and [constant UNANSWERED_OPENING] when the call opened by itself, as
 ## every call of theirs here does.
 const WELCOME := (
-	"At Redshift Transit, we track your performance every millisecond. Good employees get "
-	+ "rewarded with a [money]promotion[/money]. Do not disappoint us."
+	"At [color=#FF0000]Redshift Transit[/color], we track your performance every "
+	+ "millisecond. Good employees get rewarded with a [money]promotion[/money]. Do not "
+	+ "disappoint us... or [shake rate=20 level=5]me[/shake] in particular."
 )
 const OPENING := "Welcome to your first shift, resource. "
 const UNANSWERED_OPENING := "Do not test me, resource. [shout]Answer the call.[/shout] "

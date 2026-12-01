@@ -42,5 +42,5 @@ layout_mode = 0
 layout_mode = 2
 target = NodePath("..")
 title = "Credits"
-sentence = "Fares you have earned. Fuel and tows cost credits."
+sentence = "Money you have earned."
 gap = 14.0

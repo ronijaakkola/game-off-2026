@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CustomVip" format=3 uid="uid://7kxqmbyhhk4x"]
+
+[ext_resource type="Script" uid="uid://ck0q4g1vgjmox" path="res://game/passengers/custom_vip.gd" id="1_custom"]
+
+[resource]
+script = ExtResource("1_custom")
+title = "Sir"
+name = "Cloakley"
+text = "Hi! I'm on {pick_up}. Small favour. It's our anniversary and I may have forgotten. Again."
+stop_lines = Array[String](["Flowers! Nice. Those count, right?", "Cake! Okay. Okay. I've got this.", "Home! Happy anniver... it's next week? Brilliant. I'm early."])
+race = 2
+head = 0
+eyes = 0
+outfit_color = Color(0.94, 0.94, 0.96, 1)
+stubble_color = Color(0.36, 0.25, 0.14, 1)

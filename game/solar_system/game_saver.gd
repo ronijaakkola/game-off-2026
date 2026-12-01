@@ -29,7 +29,7 @@ const PLANET_TREES: Dictionary[String, String] = {
 }
 ## Which layout of the research trees a save keys its upgrades by. A save from before the
 ## trees were first laid out again keys them by the first layout, saved as no number.
-const RESEARCH_LAYOUT := 3
+const RESEARCH_LAYOUT := 7
 ## Where each upgrade the first layout kept somewhere else sits now, or "" for one that is
 ## gone, by its key then.
 const FIRST_LAYOUT_PLACES: Dictionary[String, String] = {
@@ -70,6 +70,47 @@ const SECOND_LAYOUT_PLACES: Dictionary[String, String] = {
 	"green_tree/4/4": "orange_tree/4/1",
 	"green_tree/5/2": "green_tree/4/4",
 }
+## Where each upgrade the third layout kept somewhere else sits now, or "" for one that is
+## gone, by its key then: Asteroid shielding is gone, its rocks now Heat shielding's, and
+## Slingshot moved under Heat shielding.
+const THIRD_LAYOUT_PLACES: Dictionary[String, String] = {
+	"blue_tree/4/1": "",
+	"blue_tree/5/2": "blue_tree/4/0",
+}
+## Where each upgrade the fourth layout kept somewhere else sits now, or "" for one that is
+## gone, by its key then: Karaoke is gone, Sleeping pods rose a row, and the Airlock and
+## the Express service under it moved to the comfort tree's left edge.
+const FOURTH_LAYOUT_PLACES: Dictionary[String, String] = {
+	"orange_tree/3/0": "orange_tree/2/0",
+	"orange_tree/3/1": "orange_tree/3/0",
+	"orange_tree/4/0": "",
+	"orange_tree/4/1": "orange_tree/4/0",
+}
+## Where each upgrade the fifth layout kept somewhere else sits now, by its key then:
+## Efficient burn and the Reserve tank swapped places, and so did Slingshot and Asteroid
+## surfing.
+const FIFTH_LAYOUT_PLACES: Dictionary[String, String] = {
+	"blue_tree/3/1": "blue_tree/3/4",
+	"blue_tree/3/4": "blue_tree/3/1",
+	"blue_tree/4/0": "blue_tree/5/2",
+	"blue_tree/5/2": "blue_tree/4/0",
+}
+## Where each upgrade the sixth layout kept somewhere else sits now, or "" for one that is
+## gone, by its key then: Honk and the Passenger happiness survey swapped places, the Remote
+## terminal moved to the right, Bigger portions I and II a column left and the Snack
+## cart and the Food Dispenser one right; the Bottomless complaints box and the Research
+## grant are gone, the Business horn in the box's place.
+const SIXTH_LAYOUT_PLACES: Dictionary[String, String] = {
+	"green_tree/2/0": "green_tree/3/0",
+	"green_tree/3/0": "green_tree/2/0",
+	"green_tree/4/0": "",
+	"green_tree/4/2": "green_tree/4/4",
+	"green_tree/4/4": "",
+	"orange_tree/0/4": "orange_tree/0/3",
+	"orange_tree/1/3": "orange_tree/1/4",
+	"orange_tree/2/4": "orange_tree/2/3",
+	"orange_tree/3/3": "orange_tree/3/4",
+}
 
 ## The bus whose planet, fuel and stats are kept.
 @export var bus: FrameshiftBus
@@ -106,6 +147,8 @@ const SECOND_LAYOUT_PLACES: Dictionary[String, String] = {
 @export var headquarters_trip: HeadquartersTrip
 ## Whether the spot beside the black hole is marked.
 @export var headquarters_search: HeadquartersSearch
+## The level's play clock and counts.
+@export var play_log: PlayLog
 
 ## Who waits at each planet. The parent sets it before [method start].
 var waiting: WaitingPassengers
@@ -308,6 +351,7 @@ func _write(at: Planet = null) -> void:
 		"moved_gates": gate_mover.to_save() if gate_mover else {},
 		"headquarters_trip": headquarters_trip.to_save() if headquarters_trip else {},
 		"headquarters_search": headquarters_search.to_save() if headquarters_search else {},
+		"play_log": play_log.to_save() if play_log else {},
 	}
 	SaveGame.write(run)
 	_saved_msec = Time.get_ticks_msec()
@@ -333,6 +377,14 @@ func _restore() -> void:
 			found = FIRST_LAYOUT_PLACES.get(found, found)
 		if layout < 3:
 			found = SECOND_LAYOUT_PLACES.get(found, found)
+		if layout < 4:
+			found = THIRD_LAYOUT_PLACES.get(found, found)
+		if layout < 5:
+			found = FOURTH_LAYOUT_PLACES.get(found, found)
+		if layout < 6:
+			found = FIFTH_LAYOUT_PLACES.get(found, found)
+		if layout < 7:
+			found = SIXTH_LAYOUT_PLACES.get(found, found)
 		if upgrades.has(found):
 			research.research(upgrades[found])
 	for stage: int in range(1, int(_saved.get("research_stages", 1))):
@@ -398,6 +450,8 @@ func _restore() -> void:
 		headquarters_trip.load_save(_saved.get("headquarters_trip", {}))
 	if headquarters_search:
 		headquarters_search.load_save(_saved.get("headquarters_search", {}))
+	if play_log:
+		play_log.load_save(_saved.get("play_log", {}))
 
 
 # How many passengers have been delivered towards each request's feature hint, by the hint.

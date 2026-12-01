@@ -8,7 +8,8 @@ extends Node
 ## so the jump to the next system shows in place of the goals; with "Hint" as well, its
 ## feature hint opens on the button, unless the player has closed it before, and with "Quest"
 ## as well, the card takes the goals' place over the quest, and with "Hover" as well, the
-## pointer comes onto the card 2 s in.
+## pointer comes onto the card 2 s in. With "Lyra", the goals are the second level's: 15
+## passengers of any kind, 10 business passengers and a 4.0 rating, partly done.
 
 
 func _ready() -> void:
@@ -31,17 +32,36 @@ func _ready() -> void:
 	var tracker := $SolarSystem/Goals as GoalTracker
 	for goal: Goal in tracker.get_goals():
 		tracker.remove(goal)
-	var deliveries := DeliveryCountGoal.new(50)
-	tracker.add(deliveries)
-	tracker.add(RatingGoal.new(4.0))
-	for i: int in 12:
-		deliveries.passenger_delivered(null)
+	if "Lyra" in OS.get_cmdline_user_args():
+		_show_lyra(tracker)
+	else:
+		var deliveries := DeliveryCountGoal.new(50)
+		tracker.add(deliveries)
+		tracker.add(RatingGoal.new(4.0))
+		for i: int in 12:
+			deliveries.passenger_delivered(null)
 	for goal: Goal in tracker.get_goals():
 		goal.rating_changed(4.2, 5)
 	if "Quest" in OS.get_cmdline_user_args():
 		_show_quest()
 	if "Tim" in OS.get_cmdline_user_args():
 		_show_bump()
+
+
+# The second level's goals, as Progression gives them there, a few passengers in.
+func _show_lyra(tracker: GoalTracker) -> void:
+	var business := ($SolarSystem/WaitingPassengers as WaitingPassengers).business
+	var deliveries := DeliveryCountGoal.new(15)
+	deliveries.any = true
+	var business_deliveries := DeliveryCountGoal.new(10, business)
+	tracker.add(deliveries)
+	tracker.add(business_deliveries)
+	tracker.add(RatingGoal.new(4.0))
+	for i: int in 6:
+		deliveries.passenger_delivered(null)
+	for i: int in 3:
+		business_deliveries.delivered += 1
+	business_deliveries.changed.emit()
 
 
 # Major Tim on board, asking to be bumped: the quest whose row has a status and pays one of

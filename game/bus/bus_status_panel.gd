@@ -11,7 +11,8 @@ extends VBoxContainer
 ## Stop, except while it brakes in to dock, and it is off otherwise. It reads [member bus]
 ## every frame. It stays anchored to the bottom edge as the route bar opens and closes.
 ## While the bus's route is locked ([member FrameshiftBus.route_locked]), it never stops the
-## bus. Near a black hole the fuel and temperature readouts scramble
+## bus. Pressed while off for want of a route, it brings a hint to set one
+## ([constant NO_ROUTE]). Near a black hole the fuel and temperature readouts scramble
 ## ([member BusTemperature.interference]).
 
 ## Heading for trouble, as a warning notice's amber: low fuel, a hot bus.
@@ -33,9 +34,13 @@ const SCRAMBLE_STEP := 0.09
 ## The temperature gauge's label, and its short form beside both the Shield and Honk keys.
 const TEMPERATURE := "Temperature"
 const TEMPERATURE_SHORT := "Temp"
-## What the Shield key's tooltip says, and says once the shield keeps the rocks off too.
-const SHIELD_TIP := "While up, the star heats the bus far less. Flying burns more fuel."
-const SHIELD_ROCKS_TIP := "While up, less heat and no rocks reach the bus. Flying burns more fuel."
+## What the Shield key's tooltip says, and says once the bus surfs the rocks too.
+const SHIELD_TIP := "While up, less heat and no knocks from rocks. Flying burns more fuel."
+const SHIELD_SURF_TIP := "While up, less heat and no rocks reach the bus. Flying burns more fuel."
+## The hint a press on the Frameshift key brings while it waits for a route, and seconds it
+## shows after the last press.
+const NO_ROUTE := "Set a route first. Right click {mouse_right} a planet or a point in space."
+const NO_ROUTE_SECONDS := 3.0
 
 ## The bus whose status it shows.
 @export var bus: FrameshiftBus:
@@ -44,6 +49,8 @@ const SHIELD_ROCKS_TIP := "While up, less heat and no rocks reach the bus. Flyin
 		if is_node_ready():
 			(%RouteBar as RouteBar).bus = bus
 
+## Where the hint to set a route shows. Without one, a press on the off key does nothing.
+@export var notices: NoticeStack
 ## The bus's horn, which the Honk key sounds. Without one, the key never shows.
 @export var horn: BusHorn
 ## The bus's shield, which the Shield key raises and lowers. Without one, the key never
@@ -73,6 +80,7 @@ static func fuel_color(fraction: float) -> Color:
 
 func _ready() -> void:
 	(%RouteBar as RouteBar).bus = bus
+	(%FrameshiftKey as FrameshiftKey).gui_input.connect(_on_frameshift_key_gui_input)
 	_show()
 
 
@@ -124,13 +132,17 @@ func _show() -> void:
 	key.charge = maxf(bus.get_charge_progress(), 0.02) if charging else 0.0
 	key.warmth = bus.get_warmth()
 	(%HonkKey as BusKey).visible = horn != null and horn.is_fitted()
+	(%HonkKey as BusKey).disabled = horn == null or not horn.is_ready()
+	# A key hidden while it is down never says it was let go.
+	if horn and not (%HonkKey as BusKey).is_visible_in_tree():
+		horn.release()
 	var shield_key := %ShieldKey as ShieldKey
 	shield_key.visible = shield != null and shield.is_fitted()
 	if shield_key.visible:
 		shield_key.up = shield.is_up()
 		shield_key.disabled = not (shield_key.up or shield.is_ready())
 		var tip := %ShieldTooltip as Tooltip
-		var sentence := SHIELD_ROCKS_TIP if shield.keeps_rocks_off() else SHIELD_TIP
+		var sentence := SHIELD_SURF_TIP if shield.surfs_rocks() else SHIELD_TIP
 		if tip.sentence != sentence:
 			tip.sentence = sentence
 	# With both small keys the full word no longer fits beside a fuel gauge as wide.
@@ -195,7 +207,11 @@ func _input(event: InputEvent) -> void:
 	if focus is LineEdit or focus is TextEdit:
 		return
 	if event.is_pressed():
-		if key.disabled or not key.is_visible_in_tree():
+		if not key.is_visible_in_tree():
+			return
+		if key.disabled:
+			if key == %FrameshiftKey:
+				_hint_no_route()
 			return
 		key.press_hotkey()
 	else:
@@ -210,6 +226,26 @@ func _key_for(event: InputEvent) -> BusKey:
 		if event.is_action(key.action):
 			return key
 	return null
+
+
+# A disabled button still hears the click, though it never presses.
+func _on_frameshift_key_gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		if (%FrameshiftKey as FrameshiftKey).disabled:
+			_hint_no_route()
+
+
+# Only while the key is off for want of a route alone: not cooling down, held by the
+# tutorial, or busy flying.
+func _hint_no_route() -> void:
+	if not notices or not bus or bus.last_stop or bus.grounded:
+		return
+	if bus.state not in [FrameshiftBus.State.DOCKED, FrameshiftBus.State.HOLDING]:
+		return
+	if bus.temperature.is_cooling():
+		return
+	notices.tell(NO_ROUTE, Notice.Kind.TUTORIAL, NO_ROUTE_SECONDS)
 
 
 # Stop acts at once. Otherwise the drive charges while the key stays down.
@@ -230,6 +266,11 @@ func _on_frameshift_key_button_up() -> void:
 func _on_honk_key_button_down() -> void:
 	if horn:
 		horn.honk()
+
+
+func _on_honk_key_button_up() -> void:
+	if horn:
+		horn.release()
 
 
 func _on_shield_key_button_down() -> void:

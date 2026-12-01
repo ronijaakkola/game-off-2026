@@ -6,7 +6,8 @@ extends RefCounted
 ## is on ([enum Tutorial.Step]): its title, what it says, the side of its target it sits
 ## on, whether it has a Got it button, which only a card that just tells the player
 ## something has, and whether its target is rung ([member GuideCard.ring]); one with a kind
-## is that kind of card, not a tutorial step. The [ResearchGuide] opens its own cards
+## is that kind of card, not a tutorial step, and one with tasks lists them to tick off in
+## place of its text ([member GuideCard.tasks]). The [ResearchGuide] opens its own cards
 ## through it the same way. {home} and {destination} stand for the planets' names, {stars}
 ## for the rating the passenger gave, {queue_key} for the key that adds a stop
 ## ([method QueueKey.get_icons]), and a control's name in braces for its icon
@@ -20,7 +21,7 @@ const CARDS := {
 	"BUS":
 	{
 		title = "Your bus",
-		text = "You are driving this bus. It is currently docked at planet called {home}.",
+		text = "You are driving this bus. It is currently docked at a planet called {home}.",
 		side = GuideCard.Side.RIGHT,
 		got_it = true,
 		ring = true,
@@ -28,11 +29,12 @@ const CARDS := {
 	"LOOK":
 	{
 		title = "Look around",
-		text =
-		(
-			"Hold {mouse_left} and drag, or use {wasd}, to move around.\nUse the mouse wheel "
-			+ "{mouse_wheel} to zoom. Try both."
-		),
+		text = "",
+		tasks =
+		[
+			"Hold {mouse_left} and drag, or use {wasd}, to move around.",
+			"Use the mouse wheel {mouse_wheel} to zoom.",
+		],
 		side = GuideCard.Side.RIGHT,
 		got_it = false,
 		ring = false,
@@ -42,8 +44,8 @@ const CARDS := {
 		title = "Your first passenger",
 		text =
 		(
-			"Here you can see a list of waiting passengers. This one is headed to planet "
-			+ '{destination}. Press "Board" to let them in.'
+			"Here you can see a list of waiting passengers. This one is headed to "
+			+ '{destination}. Press the "Board" button to let them in.'
 		),
 		side = GuideCard.Side.LEFT,
 		got_it = false,
@@ -54,8 +56,8 @@ const CARDS := {
 		title = "On board",
 		text =
 		(
-			"Your passenger is on board. The bar shows how happy they are: keep them happy, and "
-			+ "they pay more and rate your company better."
+			"Your passenger is on board. The bar shows how happy they are. Keep them happy, "
+			+ "and they pay more and rate your company better."
 		),
 		side = GuideCard.Side.RIGHT,
 		got_it = true,
@@ -75,8 +77,8 @@ const CARDS := {
 		title = "Leave",
 		text =
 		(
-			"Your route is set. Press and hold this button or {space} to charge the frameshift "
-			+ "drive and leave for {destination}."
+			"Your route is set. Press and hold this button or {space} to charge the "
+			+ "frameshift drive and leave towards your destination."
 		),
 		side = GuideCard.Side.ABOVE,
 		got_it = false,
@@ -87,8 +89,8 @@ const CARDS := {
 		title = "Rating",
 		text =
 		(
-			"This passenger enjoyed their quick ride and gave you {stars}. Good ratings will "
-			+ "attract more and better passengers."
+			"This passenger enjoyed their quick ride and gave you {stars}. Good ratings are "
+			+ "essential to this company's success."
 		),
 		side = GuideCard.Side.RIGHT,
 		got_it = true,
@@ -119,13 +121,27 @@ const CARDS := {
 		got_it = false,
 		ring = true,
 	},
+	"COURSE_HOME":
+	{
+		title = "Head home",
+		text =
+		(
+			"Nobody is waiting at {destination}, so let's head back home. Right click "
+			+ "{mouse_right} {home} to set a course, then hold {space} or the Frameshift "
+			+ "button to leave."
+		),
+		side = GuideCard.Side.LEFT,
+		got_it = false,
+		ring = true,
+	},
 	"SPOT":
 	{
 		title = "Capsules",
 		text =
 		(
-			"Capsules sometimes drift in space, and they can hold all kinds of valuables. "
-			+ "Right click {mouse_right} this one to fly to it and pick it up."
+			"A capsule! Capsules sometimes drift in space, and they can hold all kinds of "
+			+ "valuables. You can change course at any time, even in flight. Right click "
+			+ "{mouse_right} it to fly to it and pick it up."
 		),
 		side = GuideCard.Side.ABOVE,
 		got_it = false,
@@ -136,8 +152,8 @@ const CARDS := {
 		title = "Home",
 		text =
 		(
-			"The capsule contained some credits, nice! Now right click {mouse_right} {home} to "
-			+ "fly home."
+			"The capsule contained some credits, nice! Now right click {mouse_right} {home} "
+			+ "to fly back home."
 		),
 		side = GuideCard.Side.LEFT,
 		got_it = false,
@@ -148,8 +164,8 @@ const CARDS := {
 		title = "Chain stops",
 		text =
 		(
-			"Welcome home! Tip: you can also chain stops together: hold {queue_key} as you "
-			+ "right click {mouse_right} to add each one to the end of your route."
+			"Welcome home! For the future, you can also chain stops together by holding "
+			+ "{queue_key} as you right click {mouse_right}. You can try this later."
 		),
 		side = GuideCard.Side.ABOVE,
 		got_it = true,
@@ -183,6 +199,7 @@ func open(step: String, target: Control, names: Dictionary) -> void:
 	_guide.target = target
 	_guide.title = card.title
 	_guide.text = (card.text as String).format(names)
+	_guide.tasks = PackedStringArray(card.get("tasks", []))
 	_guide.side = card.side
 	_guide.got_it = card.got_it
 	_guide.kind = card.get("kind", GuideCard.Kind.TUTORIAL_STEP)

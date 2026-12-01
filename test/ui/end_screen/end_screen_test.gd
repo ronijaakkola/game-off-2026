@@ -115,3 +115,11 @@ func _percent(runner: GdUnitSceneRunner, plate: String) -> Label:
 
 func _tag(runner: GdUnitSceneRunner, plate: String) -> Control:
 	return runner.find_child(plate).find_child("Tag") as Control
+
+
+func test_offline_the_choices_show_without_numbers() -> void:
+	var runner := scene_runner(END_SCREEN)
+	var heading := runner.find_child("ChoicesHeading") as Label
+
+	assert_str(heading.text).is_equal("Couldn't load what other players chose")
+	assert_str(_percent(runner, "Kill").text).is_equal("—")

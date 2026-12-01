@@ -230,7 +230,7 @@ action = &"honk"
 layout_mode = 0
 target = NodePath("..")
 title = "Honk"
-sentence = "Near a planet, someone new may turn up to wait there."
+sentence = "Honking near a planet may increase the amount of waiting passengers."
 side = 1
 
 [node name="FrameshiftKey" type="Button" parent="BusBar/Row/Controls" unique_id=1574264474]
@@ -244,5 +244,6 @@ action = &"frameshift"
 
 [connection signal="button_down" from="BusBar/Row/Controls/ShieldKey" to="." method="_on_shield_key_button_down"]
 [connection signal="button_down" from="BusBar/Row/Controls/HonkKey" to="." method="_on_honk_key_button_down"]
+[connection signal="button_up" from="BusBar/Row/Controls/HonkKey" to="." method="_on_honk_key_button_up"]
 [connection signal="button_down" from="BusBar/Row/Controls/FrameshiftKey" to="." method="_on_frameshift_key_button_down"]
 [connection signal="button_up" from="BusBar/Row/Controls/FrameshiftKey" to="." method="_on_frameshift_key_button_up"]

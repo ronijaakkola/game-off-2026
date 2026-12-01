@@ -113,6 +113,12 @@ func is_joined() -> bool:
 	return _joined
 
 
+## Whether the bus works in the headquarters ([member headquarters]), where no capsule
+## drifts, the shield can't be raised and the horn can't sound.
+func is_at_headquarters() -> bool:
+	return _at_headquarters
+
+
 ## The systems the bus has been to, in the order they open, or every one once they are
 ## joined. The headquarters comes before them once it is on the star chart: the stars sit
 ## in one line in this order.

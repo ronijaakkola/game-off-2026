@@ -21,11 +21,12 @@ enum Stage { WAITING, SENT, SHOWN, ARRIVED }
 ## Seconds of play from the last thing fetched until The Boss's transmission opens.
 const CALL_SECONDS := 3.0
 const CALL_TEXT := (
-	"Now. [shout]NOW I'M READY[/shout]! Promotion, here I [shout]COME[/shout]! I sent "
-	+ "coordinates of the company headquarters star system to your navigation. Fly there "
+	"Now. NOW I'M [shake rate=20 level=5]READY[/shake]! [money]Promotion[/money], here I "
+	+ "[shout]COME[/shout]! I sent coordinates of the company headquarters star system to your "
+	+ " navigation device. \n\nFly there [shake rate=20 level=5]NOW![/shake] NO! "
 	+ "[shout]IMMEDIATELY![/shout]"
 )
-const CALL_ANSWER := "Right away, boss!"
+const CALL_ANSWER := "I guess I have to... boss."
 const GOAL_TEXT := "Use a stargate to travel to the HQ"
 ## Seconds the chart holds before it slides over, the star takes to grow, and the chart
 ## holds again before the HUD comes back.

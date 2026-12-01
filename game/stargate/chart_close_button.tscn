@@ -37,5 +37,5 @@ icon_alignment = 1
 layout_mode = 0
 target = NodePath("..")
 title = "Close star chart"
-sentence = "Esc closes it too."
+sentence = "Returns to the current system."
 side = 1

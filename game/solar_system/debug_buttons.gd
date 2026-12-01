@@ -10,6 +10,8 @@ extends Node
 
 ## The debug panel's group for the fuel, heat and scare buttons.
 const BUS_GROUP := "Bus"
+## The shock Scare passengers gives everyone on board.
+const SCARE := -25.0
 ## The debug panel's group for the transmissions, quests and notices, shared with The Boss's
 ## first shift call.
 const CALLS_GROUP := FirstShiftCall.DEBUG_GROUP
@@ -125,9 +127,9 @@ func _debug_overheat() -> void:
 	bus.temperature.set_temperature(bus.temperature.overheat_temperature)
 
 
-# Scare passengers: everyone on board takes a kick's shock, without anyone being kicked.
+# Scare passengers: everyone on board takes a shock.
 func _debug_scare_passengers() -> void:
-	cabin.shock(Cabin.KICK_SHOCK)
+	cabin.shock(SCARE)
 
 
 # Incoming transmission: the test quest's caller calls, and Answer opens the quest.

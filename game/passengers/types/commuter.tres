@@ -9,7 +9,7 @@
 script = ExtResource("1_type")
 display_name = "Commuter"
 needs = Array[ExtResource("4_need")]([ExtResource("2_snack"), ExtResource("3_drink")])
-idle_lines = Array[String](["Looking at empty space", "Counting stars", "Reading a pamphlet", "Humming quietly", "Drumming on the armrest"])
+idle_lines = Array[String](["Looking at empty space", "Counting stars", "Reading a newspaper", "Humming quietly", "Drumming on the armrest"])
 sleep_lines = Array[String](["Sleeping..."])
 watch_lines = Array[String](["Watching a show", "Watching cat videos"])
 stop_tolerance = 4

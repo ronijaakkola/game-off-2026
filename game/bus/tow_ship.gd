@@ -21,6 +21,10 @@ signal hitched
 
 enum Phase { IDLE, SHIFTING_IN, APPROACHING, HITCHING, TOWING, LEAVING, SHIFTING_OUT, GONE }
 
+# The hook's sound, and the seconds into it, by the clock, of its main hit, which comes as
+# the cable latches on.
+const HOOK_SOUND := preload("res://game/bus/tow_hook.ogg")
+const HOOK_HIT := 0.42
 # From the ship's centre to the bus's while hitched.
 const HITCH_DISTANCE := 1.4
 # How close to its hitch point the ship gets to hitch on.
@@ -84,6 +88,8 @@ var _leave_direction := Vector3.FORWARD
 # ship is paying it out or holding the bus with it, rather than reeling it in.
 var _cable_out := 0.0
 var _latched := false
+# Seconds by the clock since the hook's sound started, or less than 0 before it has.
+var _hook_seconds := -1.0
 var _cable_mesh := ImmediateMesh.new()
 # The middle of the cable's swing away from where it hangs, and how fast, in global space.
 var _swing := Vector3.ZERO
@@ -183,13 +189,30 @@ func _hitch(delta: float) -> void:
 	var away := _flat(global_position - _bus.global_position)
 	_turn_toward(away, delta * HITCH_TURN)
 	var off := absf(angle_difference(rotation.y, atan2(away.x, away.z)))
-	if _cable_out <= 0.0 and off > HITCH_AIM:
+	if _cable_out <= 0.0 and not _ready_to_shoot(off, delta):
 		return
 	_latched = true
 	_cable_out = move_toward(_cable_out, 1.0, delta / CABLE_SECONDS)
 	if _cable_out >= 1.0:
 		phase = Phase.TOWING
 		hitched.emit()
+
+
+# Whether the cable may be shot, with the ship [param off] radians from facing away: it is
+# aimed, and the hook's sound is far enough on for its hit to come as the cable latches on.
+# The sound starts once the swing left to aim is short enough for that.
+func _ready_to_shoot(off: float, delta: float) -> bool:
+	# The swing and the cable count in the game's seconds, and the sound plays by the clock.
+	var lead := HOOK_HIT - CABLE_SECONDS / Engine.time_scale
+	if _hook_seconds < 0.0:
+		var swing := maxf(off - HITCH_AIM, 0.0) / (turn_speed * HITCH_TURN)
+		if swing / Engine.time_scale > lead:
+			return false
+		_hook_seconds = 0.0
+		Audio.play_sfx(HOOK_SOUND)
+	else:
+		_hook_seconds += delta / Engine.time_scale
+	return off <= HITCH_AIM and _hook_seconds >= lead
 
 
 # Pulls ahead until the cable is taut and keeps there, facing away from the bus, until the

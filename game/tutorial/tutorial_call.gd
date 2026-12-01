@@ -16,9 +16,9 @@ const DELAY := 0.8
 ## {destination}, and the player's answer.
 const FIRST_CALLER := "Your Boss"
 const FIRST_TEXT := (
-	"Finally a new human resource, what took you so long? I remind you that you are still "
-	+ "on a trial period. Please sign this contract and show me that you are capable "
-	+ "material. Only then we can talk business."
+	"Finally a new human resource, what took you so long? I remind you that you are still on "
+	+ "your trial period. Please sign this contract and show me that you are capable material. "
+	+ "Only then, we can talk business."
 )
 const FIRST_ANSWER := "Sure, boss!"
 ## What The Boss says last, once the player has researched, and the answer.

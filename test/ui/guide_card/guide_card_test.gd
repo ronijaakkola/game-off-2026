@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## A tutorial step's guide card has a Got it button only when the step asks for one, and
 ## pressing it says the card was read. A card given shorter text shrinks to fit it, as the
 ## one card the tutorial reuses for every step does. A card with no room on its side of
-## the target, or that would cover the spot it keeps off, sits on the opposite one.
+## the target, or that would cover the spot it keeps off, sits on the opposite one. A card
+## given tasks lists them in its text's place, and ticks the one its owner says is done.
 
 const SCENE := "res://ui/guide_card/guide_card.tscn"
 
@@ -111,3 +112,19 @@ func test_a_card_the_screen_edge_slides_onto_its_avoided_spot_sits_on_the_opposi
 	card.open()
 	await runner.simulate_frames(30)
 	assert_float(card.position.y).is_greater_equal(target.end.y)
+
+
+func test_tasks_take_the_texts_place_and_tick() -> void:
+	var runner := scene_runner(SCENE)
+	var card := runner.scene() as GuideCard
+	card.tasks = PackedStringArray(["Move around.", "Use {mouse_wheel} to zoom."])
+	card.target_rect = Rect2(400, 300, 40, 40)
+	card.open()
+	await runner.simulate_frames(2)
+	var rows := runner.find_child("Tasks") as Control
+	assert_bool((runner.find_child("BodyLabel") as Control).visible).is_false()
+	assert_int(rows.get_child_count()).is_equal(2)
+
+	card.set_task_done(1)
+	assert_bool((rows.get_child(0) as GuideTask).done).is_false()
+	assert_bool((rows.get_child(1) as GuideTask).done).is_true()

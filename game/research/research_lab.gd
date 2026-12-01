@@ -6,8 +6,7 @@ extends Node
 ## first. Which planets open the screen is the dock panel's to ask ([method can_research_at]):
 ## those with a lab ([member Planet.has_lab]), and with the Remote terminal every one. With the
 ## Research grant the screen trades research points and credits both ways ([method buy_point],
-## [method sell_point]), and with the Bottomless complaints box the ledger counts no poor
-## rating ([member Ledger.complaints_box]).
+## [method sell_point]).
 ## It adds the debug panel's Resources card, whose buttons give credits and
 ## research points for testing, and Research, which opens the screen from anywhere, researches
 ## every upgrade free and takes them all back out. The first time the screen opens in a scene
@@ -19,6 +18,9 @@ extends Node
 ## quietly raises their credits to the cheapest upgrade's. It
 ## remembers which upgrades the player could pay for when they last closed the screen, so the dock
 ## panel nudges only when that has changed ([method has_unseen_upgrade]).
+
+## The player researched [param upgrade] and paid for it ([method research]).
+signal bought(upgrade: Upgrade)
 
 ## The credits the debug panel's Add credits button gives.
 const DEBUG_CREDITS := 1000
@@ -56,7 +58,6 @@ var ledger: Ledger:
 		ledger = value
 		if research_screen:
 			research_screen.ledger = value
-		_fit_complaints_box()
 
 ## How many more passengers the player delivers before the mechanic's call opens the next
 ## stage in this system, 0 once it is due, or -1 where no stage here waits on his call; and
@@ -90,7 +91,6 @@ func _ready() -> void:
 	research_screen.sell_point_pressed.connect(sell_point)
 	research_screen.point_price = POINT_PRICE
 	bus.get_stats().get_traits().changed.connect(_on_trait_changed)
-	_fit_complaints_box()
 	DebugPanel.add_button(DEBUG_OPEN_TEXT, open_screen, self, DEBUG_GROUP)
 	DebugPanel.add_button(DEBUG_ALL_TEXT, _debug_research_all, self, DEBUG_GROUP)
 	DebugPanel.add_button(DEBUG_RESET_TEXT, _debug_reset_upgrades, self, DEBUG_GROUP)
@@ -204,6 +204,7 @@ func research(upgrade: Upgrade) -> void:
 	if upgrade.points > 0:
 		ledger.spend_research(upgrade.points)
 	_research.research(upgrade)
+	bought.emit(upgrade)
 
 
 ## Sells the player a research point for [constant POINT_PRICE] credits, with the Research
@@ -233,16 +234,8 @@ func _has(type: BusTraits.Type) -> bool:
 
 
 func _on_trait_changed(type: BusTraits.Type) -> void:
-	if type == BusTraits.Type.COMPLAINTS_BOX:
-		_fit_complaints_box()
-	elif type == BusTraits.Type.RESEARCH_GRANT:
+	if type == BusTraits.Type.RESEARCH_GRANT:
 		research_screen.grant_shown = _has(type)
-
-
-# The ledger counts poor ratings unless the bus has the Bottomless complaints box.
-func _fit_complaints_box() -> void:
-	if ledger:
-		ledger.complaints_box = _has(BusTraits.Type.COMPLAINTS_BOX)
 
 
 # The debug panel's Add credits, shown as a gain that counts into the total, like a fare.

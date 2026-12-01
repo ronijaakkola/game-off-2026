@@ -26,20 +26,24 @@ signal getting_off(passenger: Passenger)
 ## [param passenger] got off at their destination and paid [param payout] credits.
 signal delivered(passenger: Passenger, payout: int)
 ## [param passenger] was kicked off the bus mid-ride ([method kick]). They pay nothing and
-## rate nothing. By the player, the rest take a [constant KICK_SHOCK]; with
-## [param made_room], a VIP or The Boss kicked them to make room ([Seating]), and nobody does.
+## rate nothing, and nobody else minds. With [param made_room], a VIP or The Boss kicked them
+## to make room ([Seating]), not the player.
 signal kicked(passenger: Passenger, made_room: bool)
 ## [param passenger] stayed behind in space, as the bus jumped to the next star system or
 ## as they hopped out ([method leave_behind]). They pay nothing and rate nothing.
 signal left_behind(passenger: Passenger)
+## [param passenger]'s request was served after being open [param waited] seconds, last
+## fed by [param server]; one the player served in a way of their own, as a drink's slide
+## is, counts as the player's.
+signal request_served(passenger: Passenger, server: RequestServing.Server, waited: float)
+## [param passenger] left the bus with a request still open.
+signal request_left_open(passenger: Passenger)
 ## Everyone getting off at the stop [method stop_at] started has got off, one step after
 ## the last of them. Emitted even when nobody got off.
 signal unloaded
 ## The stop is over: everyone going there got off, and everyone picked up got on.
 signal stop_finished
 
-## The scare everyone left on board takes when the player kicks someone off.
-const KICK_SHOCK := -25.0
 ## How many fewer requests can be open at once than the bus has seats.
 const QUIET_SEATS := 2
 ## The happiness everyone on board gains when the bus leaves a planet on a quick stop.
@@ -130,6 +134,9 @@ var _getting_on: Array[Passenger] = []
 var _until_step := 0.0
 var _bus_stats: BusStats
 var _serving := RequestServing.new()
+# How long each open request has been open, in seconds, and who last fed it.
+var _open_seconds: Dictionary[Passenger, float] = {}
+var _last_server: Dictionary[Passenger, RequestServing.Server] = {}
 # The comfort as those who love the heat feel it, and the comfort it was made from.
 var _warm_comfort := Comfort.new()
 var _warm_from: Comfort
@@ -145,7 +152,9 @@ func _process(delta: float) -> void:
 		passenger.tick(delta, docked, parking, get_comfort(passenger), open < get_request_limit())
 		if passenger.request and not asking:
 			open += 1
-		_serving.serve(passenger, delta, docked and not parking, amenities, hand_rate, portion)
+		var at_station := docked and not parking
+		var server := _serving.serve(passenger, delta, at_station, amenities, hand_rate, portion)
+		_follow_request(passenger, server, delta)
 	if _stopping:
 		_until_step -= delta
 		while _stopping and _until_step <= 0.0:
@@ -225,18 +234,16 @@ func hold_serve(passenger: Passenger, held: bool) -> void:
 
 
 ## The player kicks [param passenger] off the bus: they leave their seat at once, wherever
-## the bus is, paying and rating nothing, and everyone left takes [constant KICK_SHOCK].
-## Without [param shocks], someone boarding kicked them to make room, and nobody takes it.
+## the bus is, paying and rating nothing, and nobody else minds. Without [param by_player],
+## someone boarding kicked them to make room.
 ## False, and nothing happens, when they aren't on board, as when they are already getting
 ## off at a stop.
-func kick(passenger: Passenger, shocks := true) -> bool:
+func kick(passenger: Passenger, by_player := true) -> bool:
 	if passenger not in _passengers:
 		return false
 	_passengers.erase(passenger)
 	_forget(passenger)
-	if shocks:
-		shock(KICK_SHOCK)
-	kicked.emit(passenger, not shocks)
+	kicked.emit(passenger, not by_player)
 	return true
 
 
@@ -343,7 +350,8 @@ func _leave(passenger: Passenger) -> int:
 	_passengers.erase(passenger)
 	_forget(passenger)
 	passenger.arrive()
-	return passenger.get_payout(tip if _has(BusTraits.Type.TIP_JAR) else 0.0)
+	var tipped := tip if _has(BusTraits.Type.TIP_JAR) else 0.0
+	return passenger.get_payout(tipped, _has(BusTraits.Type.LOYALTY_PROGRAM))
 
 
 ## The player picks up [param passenger]: they get on after everyone getting off and
@@ -387,7 +395,25 @@ func _step() -> void:
 	stop_finished.emit()
 
 
+# Counts how long [param passenger]'s request stays open, and tells it served once it
+# closes, by [param server] if that fed it this frame, else by whoever fed it last.
+func _follow_request(passenger: Passenger, server: RequestServing.Server, delta: float) -> void:
+	if server != RequestServing.Server.NONE:
+		_last_server[passenger] = server
+	if passenger.request:
+		_open_seconds[passenger] = _open_seconds.get(passenger, 0.0) + delta
+	elif _open_seconds.has(passenger):
+		var by: RequestServing.Server = _last_server.get(passenger, RequestServing.Server.PLAYER)
+		request_served.emit(passenger, by, _open_seconds[passenger])
+		_open_seconds.erase(passenger)
+		_last_server.erase(passenger)
+
+
 func _forget(passenger: Passenger) -> void:
+	if _open_seconds.has(passenger) and passenger.request:
+		request_left_open.emit(passenger)
+	_open_seconds.erase(passenger)
+	_last_server.erase(passenger)
 	_serving.forget(passenger)
 	fondness.forget(passenger)
 

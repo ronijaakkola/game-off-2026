@@ -136,16 +136,21 @@ func test_every_kind_of_quest_under_way_comes_back_from_a_save() -> void:
 
 		giver.load_save(saved, on_board, by_name)
 
-		var back := giver.get_tour() if quest is VipTourQuest else giver.get_quest()
+		var back: Quest = giver.get_quest()
+		if quest is VipTourQuest:
+			back = giver.get_tour()
+		elif quest is RescueQuest:
+			back = giver.get_castaway_quest()
 		assert_object(back).is_not_same(quest)
 		assert_object(back.get_script()).is_same(script)
 		assert_object(back.get_planet()).is_same(quest.get_planet())
 		assert_str(back.goal.get_text()).is_equal(quest.goal.get_text())
 		assert_int(back.reward_credits).is_equal(100)
+		# The castaway's quest runs beside a passenger's, which stays as it was.
 		var rocks := cabin.fondness.has(passenger, Fondness.Kind.ROCKS)
-		assert_bool(rocks).is_equal(quest is RockRideQuest)
+		assert_bool(rocks).is_equal(giver.get_quest() is RockRideQuest)
 		var heat := cabin.fondness.has(passenger, Fondness.Kind.HEAT)
-		assert_bool(heat).is_equal(quest is SaunaQuest)
+		assert_bool(heat).is_equal(giver.get_quest() is SaunaQuest)
 
 
 func test_two_calls_ringing_at_once_hand_the_line_back_in_either_order() -> void:

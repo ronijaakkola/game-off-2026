@@ -6,10 +6,9 @@ extends GdUnitTestSuite
 ## and closing it leaves the game paused under the screen. The dock panel's Research button
 ## is outlined while the player can pay for an upgrade they couldn't when they last closed
 ## the screen, and not while they can't, nor for the same ones or fewer. The green tree's
-## third stage: the Bottomless complaints box comes and goes on the ledger with its trait, the
-## Remote terminal researches where there is no lab and takes the lab badges away, even
-## ones made after it, and the Research grant's buttons trade research points and credits
-## both ways while the player has what they give.
+## third stage: the Remote terminal researches where there is no lab and takes the lab
+## badges away, even ones made after it, and the Research grant's buttons trade research
+## points and credits both ways while the player has what they give.
 
 const SCENE := "res://game/solar_system/solar_system.tscn"
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
@@ -287,16 +286,6 @@ func _send_press(at: Vector2, pressed: bool) -> void:
 	event.pressed = pressed
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
-
-
-func test_the_complaints_box_comes_and_goes_with_its_trait() -> void:
-	var traits := (_runner.find_child("Bus") as FrameshiftBus).get_stats().get_traits()
-	assert_bool(_ledger.complaints_box).is_false()
-
-	traits.add(BusTraits.Type.COMPLAINTS_BOX)
-	assert_bool(_ledger.complaints_box).is_true()
-	traits.remove(BusTraits.Type.COMPLAINTS_BOX)
-	assert_bool(_ledger.complaints_box).is_false()
 
 
 func test_the_remote_terminal_researches_at_a_planet_with_no_lab() -> void:

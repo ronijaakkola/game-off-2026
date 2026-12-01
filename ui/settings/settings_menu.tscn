@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://du1swv634nyif"]
 
-[ext_resource type="Texture2D" uid="uid://dbbhejvffjis7" path="res://ui/icons/slider_notch.svg" id="10_notch"]
 [ext_resource type="Script" uid="uid://dmlvqmysra4tp" path="res://ui/settings/settings_menu.gd" id="1_settings"]
 [ext_resource type="Theme" uid="uid://67yr7b2dkwjh" path="res://ui/theme.tres" id="2_theme"]
 [ext_resource type="Material" uid="uid://cti4ji4gh5xnp" path="res://ui/glass.tres" id="3_glass"]
@@ -8,10 +7,11 @@
 [ext_resource type="Texture2D" uid="uid://c1ob2wrywiacn" path="res://ui/icons/arrow_left.svg" id="5_back"]
 [ext_resource type="Texture2D" uid="uid://bsidi4js3s4om" path="res://ui/icons/volume_2.svg" id="6_audio"]
 [ext_resource type="Texture2D" uid="uid://br1rxdwxet3gm" path="res://ui/icons/sliders_horizontal.svg" id="7_comfort"]
-[ext_resource type="Texture2D" uid="uid://c4wc5owrqvxse" path="res://shared/icons/flag.svg" id="8_flag"]
 [ext_resource type="Script" uid="uid://boygv63umxxni" path="res://ui/settings/midpoint_slider.gd" id="9_midpoint"]
 [ext_resource type="Texture2D" uid="uid://dxo3qfdhj8t17" path="res://ui/icons/rotate_ccw.svg" id="9_reset"]
+[ext_resource type="Texture2D" uid="uid://dbbhejvffjis7" path="res://ui/icons/slider_notch.svg" id="10_notch"]
 [ext_resource type="PackedScene" uid="uid://buwt7muuiolkm" path="res://ui/tooltip/tooltip.tscn" id="10_tooltip"]
+[ext_resource type="Texture2D" uid="uid://c4wc5owrqvxse" path="res://shared/icons/flag.svg" id="11_flag"]
 
 [node name="SettingsMenu" type="Control" unique_id=432771015]
 layout_mode = 3
@@ -112,9 +112,9 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 size_flags_vertical = 4
+theme_override_icons/tick = ExtResource("10_notch")
 max_value = 1.0
 step = 0.01
-theme_override_icons/tick = ExtResource("10_notch")
 tick_count = 3
 ticks_position = 3
 script = ExtResource("9_midpoint")
@@ -134,9 +134,9 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 size_flags_vertical = 4
+theme_override_icons/tick = ExtResource("10_notch")
 max_value = 1.0
 step = 0.01
-theme_override_icons/tick = ExtResource("10_notch")
 tick_count = 3
 ticks_position = 3
 script = ExtResource("9_midpoint")
@@ -156,9 +156,9 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 size_flags_vertical = 4
+theme_override_icons/tick = ExtResource("10_notch")
 max_value = 1.0
 step = 0.01
-theme_override_icons/tick = ExtResource("10_notch")
 tick_count = 3
 ticks_position = 3
 script = ExtResource("9_midpoint")
@@ -215,7 +215,6 @@ layout_mode = 2
 size_flags_vertical = 4
 
 [node name="EdgeScrollRow" type="HBoxContainer" parent="Margin/Column/Cards/ComfortCard/Rows" unique_id=341330043]
-unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 16
 
@@ -239,66 +238,68 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="ShowFpsRow" type="HBoxContainer" parent="Margin/Column/Cards/ComfortCard/Rows" unique_id=1776265917]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="Text" type="VBoxContainer" parent="Margin/Column/Cards/ComfortCard/Rows/ShowFpsRow" unique_id=1775388638]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 3
-alignment = 1
-
-[node name="Label" type="Label" parent="Margin/Column/Cards/ComfortCard/Rows/ShowFpsRow/Text" unique_id=1067039927]
-layout_mode = 2
-theme_type_variation = &"RowLabel"
-text = "Show FPS"
-
-[node name="ShowFps" type="CheckButton" parent="Margin/Column/Cards/ComfortCard/Rows/ShowFpsRow" unique_id=1366501193]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="CampaignCard" type="PanelContainer" parent="Margin/Column/Cards" unique_id=544534340]
+[node name="DataCard" type="PanelContainer" parent="Margin/Column/Cards" unique_id=544534340]
 unique_name_in_owner = true
 material = ExtResource("3_glass")
 layout_mode = 2
 theme_type_variation = &"SheetPanel"
 
-[node name="Rows" type="VBoxContainer" parent="Margin/Column/Cards/CampaignCard" unique_id=1525261646]
+[node name="Rows" type="VBoxContainer" parent="Margin/Column/Cards/DataCard" unique_id=1525261646]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Heading" type="HBoxContainer" parent="Margin/Column/Cards/CampaignCard/Rows" unique_id=1939159266]
+[node name="Heading" type="HBoxContainer" parent="Margin/Column/Cards/DataCard/Rows" unique_id=1701978473]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Icon" type="TextureRect" parent="Margin/Column/Cards/CampaignCard/Rows/Heading" unique_id=347118206]
+[node name="DataHeadingIcon" type="TextureRect" parent="Margin/Column/Cards/DataCard/Rows/Heading" unique_id=1479323119]
+unique_name_in_owner = true
 self_modulate = Color(0.957, 0.945, 1, 0.651)
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 size_flags_vertical = 4
-texture = ExtResource("8_flag")
+texture = ExtResource("11_flag")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="Margin/Column/Cards/CampaignCard/Rows/Heading" unique_id=211867226]
+[node name="DataHeading" type="Label" parent="Margin/Column/Cards/DataCard/Rows/Heading" unique_id=1609788802]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SectionHeadingLabel"
-text = "Campaign progress"
+text = "Data and progress"
 
-[node name="ResetRow" type="HBoxContainer" parent="Margin/Column/Cards/CampaignCard/Rows" unique_id=771274852]
+[node name="ShareGameplayDataRow" type="HBoxContainer" parent="Margin/Column/Cards/DataCard/Rows" unique_id=331102203]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Label" type="Label" parent="Margin/Column/Cards/CampaignCard/Rows/ResetRow" unique_id=1515860622]
+[node name="Text" type="VBoxContainer" parent="Margin/Column/Cards/DataCard/Rows/ShareGameplayDataRow" unique_id=2109120896]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Label" type="Label" parent="Margin/Column/Cards/DataCard/Rows/ShareGameplayDataRow/Text" unique_id=1080471341]
+layout_mode = 2
+theme_type_variation = &"RowLabel"
+text = "Share gameplay data"
+
+[node name="ShareGameplayData" type="CheckButton" parent="Margin/Column/Cards/DataCard/Rows/ShareGameplayDataRow" unique_id=1956691710]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="ResetRow" type="HBoxContainer" parent="Margin/Column/Cards/DataCard/Rows" unique_id=771274852]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="Margin/Column/Cards/DataCard/Rows/ResetRow" unique_id=1515860622]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"RowLabel"
 text = "Reset campaign"
 
-[node name="ResetCampaignButton" type="Button" parent="Margin/Column/Cards/CampaignCard/Rows/ResetRow" unique_id=900807766]
+[node name="ResetCampaignButton" type="Button" parent="Margin/Column/Cards/DataCard/Rows/ResetRow" unique_id=900807766]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(156, 36)
 layout_mode = 2
@@ -308,11 +309,11 @@ icon = ExtResource("9_reset")
 script = ExtResource("4_hold")
 hold_seconds = 1.5
 
-[node name="Tooltip" parent="Margin/Column/Cards/CampaignCard/Rows/ResetRow/ResetCampaignButton" unique_id=2033986545 node_paths=PackedStringArray("target") instance=ExtResource("10_tooltip")]
+[node name="Tooltip" parent="Margin/Column/Cards/DataCard/Rows/ResetRow/ResetCampaignButton" unique_id=2033986545 node_paths=PackedStringArray("target") instance=ExtResource("10_tooltip")]
 unique_name_in_owner = true
 layout_mode = 0
 target = NodePath("..")
 sentence = "There is nothing to reset yet."
 
 [connection signal="drag_ended" from="Margin/Column/Cards/AudioCard/Rows/SfxVolumeRow/SfxVolume" to="." method="_on_sfx_volume_drag_ended"]
-[connection signal="confirmed" from="Margin/Column/Cards/CampaignCard/Rows/ResetRow/ResetCampaignButton" to="." method="_on_reset_campaign_button_confirmed"]
+[connection signal="confirmed" from="Margin/Column/Cards/DataCard/Rows/ResetRow/ResetCampaignButton" to="." method="_on_reset_campaign_button_confirmed"]

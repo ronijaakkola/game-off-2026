@@ -3,7 +3,9 @@ extends PanelContainer
 ## A solid dark card that points at something on screen and says what to do with it, for
 ## the tutorial and for a feature met during play. A [member title], one to three lines of
 ## [member text], and a notch on the edge facing the target, pointing at its middle. The
-## text can show mouse buttons and keys as icons ([ControlIcons]).
+## text can show mouse buttons and keys as icons ([ControlIcons]). With [member tasks], it
+## lists them in the text's place, each a [GuideTask] its owner ticks once the player has
+## done it ([method set_task_done]).
 ## A [constant Kind.TUTORIAL_STEP] shows step dots for how far along the tutorial is, when
 ## [member step_count] is more than one, and
 ## goes once its owner sees the player did what it says. A [constant Kind.FEATURE_HINT]
@@ -119,6 +121,13 @@ var target_rect := Rect2()
 ## the card would cover it on its [member side] and not on the opposite side, it sits on
 ## that one. Its owner updates it as it moves; an empty rect keeps off nothing.
 var avoid_rect := Rect2()
+## Things for the player to try, each on a row with a ring to tick, in place of
+## [member text]. Setting it clears every tick.
+var tasks := PackedStringArray():
+	set(value):
+		tasks = value
+		if is_node_ready():
+			_show_tasks()
 
 # Where along the facing edge the notch's middle sits, from the edge's start, in pixels.
 var _notch_at := WIDTH * 0.5
@@ -146,6 +155,7 @@ func _ready() -> void:
 
 	(%StepDots as Control).draw.connect(_draw_step_dots)
 	(%GotItButton as Button).pressed.connect(_on_got_it_pressed)
+	_show_tasks()
 	_show_content()
 
 
@@ -194,6 +204,11 @@ func open() -> void:
 	if not Settings.reduce_motion:
 		_motion.tween_method(_set_slide, _slide, 0.0, Tooltip.OPEN_SECONDS)
 	_move_dots_on(Tooltip.OPEN_SECONDS + DOTS_DELAY)
+
+
+## Ticks the task at [param index] of [member tasks].
+func set_task_done(index: int) -> void:
+	(%Tasks.get_child(index) as GuideTask).done = true
 
 
 ## Closes the card where it is.
@@ -271,6 +286,18 @@ func _show_content() -> void:
 	(%Footer as Control).visible = dots.visible or button
 	dots.custom_minimum_size.x = CURRENT_DOT_SIZE + (step_count - 1) * (DOT_SIZE + DOT_GAP)
 	dots.queue_redraw()
+	reset_size()
+
+
+func _show_tasks() -> void:
+	var rows := %Tasks as Control
+	for row: Node in rows.get_children():
+		rows.remove_child(row)
+		row.queue_free()
+	for task: String in tasks:
+		rows.add_child(GuideTask.new(task))
+	rows.visible = not tasks.is_empty()
+	(%BodyLabel as Control).visible = tasks.is_empty()
 	reset_size()
 
 

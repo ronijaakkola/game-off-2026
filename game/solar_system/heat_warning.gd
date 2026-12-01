@@ -5,19 +5,22 @@ extends Node
 ## cooldown is over, and then an info notice for [constant COOLED_SECONDS] says the drive
 ## can charge again. Overheating also scares everyone on board
 ## ([constant OVERHEAT_SHOCK]) and gives them a line about it on their card for the length
-## of the cooldown. Past the comfortable temperature, it tells the cabin they are
-## uncomfortable, and the portrait studio how much they sweat. The first time they
-## become uncomfortable, the heat zone's feature hint points at the temperature gauge,
-## offered every frame they are until the hints take it.
+## of the cooldown, and sounds ([constant OVERHEAT_SOUND]). Past the comfortable
+## temperature, it tells the cabin they are uncomfortable, and the portrait studio how much
+## they sweat. The first time they become uncomfortable, the heat zone's feature hint points
+## at the temperature gauge, offered every frame they are until the hints take it.
 
 const WARNING_TEXT := "The bus is overheating. Steer away from the star."
 const OVERHEATED_TEXT := "The bus overheated. Cooling down..."
-const COOLED_TEXT := "The bus has now cooled down. You can charge your frameshift drive again."
+const COOLED_TEXT := "The bus has now cooled down. You can charge your frameshift drive."
 ## The scare everyone on board takes when the bus overheats: less than running dry, since
 ## the cooldown costs time on top.
 const OVERHEAT_SHOCK := -5.0
 ## Seconds the cooled down notice shows.
 const COOLED_SECONDS := 6.0
+## Plays from the overheating on. Its jingle, 8.86 s in, says the bus is good to go: the
+## cooldown ends 8.89 s in by the clock, so a change to its length leaves the jingle off.
+const OVERHEAT_SOUND := preload("res://game/solar_system/overheat.ogg")
 
 @export var bus: FrameshiftBus
 @export var notices: NoticeStack
@@ -33,9 +36,17 @@ var _warning: Notice
 var _overheated: Notice
 # Whether the hints took the heat zone's hint, so it isn't offered again.
 var _hint_taken := false
+# Its own player, not Audio.play_sfx: it pauses with the game, as the cooldown does.
+var _player: AudioStreamPlayer
 
 
 func _ready() -> void:
+	_player = AudioStreamPlayer.new()
+	_player.stream = OVERHEAT_SOUND
+	_player.bus = Audio.BUS_NAMES[Audio.Bus.SFX]
+	add_child(_player)
+	# Decoded now, so it doesn't start late, behind the cooldown.
+	Audio.warm_up(OVERHEAT_SOUND)
 	_last = bus.temperature.temperature
 	bus.temperature.overheated.connect(_on_overheated)
 	hints.set_debug_target(&"heat_zone", bus_bars.get_temperature_gauge)
@@ -67,6 +78,8 @@ func _process(_delta: float) -> void:
 
 # The shock first, so anyone it wakes reacts too.
 func _on_overheated() -> void:
+	_player.volume_linear = Audio.get_clip_volume(OVERHEAT_SOUND)
+	_player.play()
 	cabin.shock(OVERHEAT_SHOCK)
 	cabin.react_to_overheat(bus.temperature.cooldown_time)
 

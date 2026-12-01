@@ -199,9 +199,9 @@ func get_mood() -> Mood:
 
 
 ## The credits they pay on getting off now: their fare, and more for a good ride
-## ([Payment]). [param tip] is the Tip jar's.
-func get_payout(tip := 0.0) -> int:
-	return roundi(fare * Payment.multiple(get_rating(), tip, returning))
+## ([Payment]). [param tip] is the Tip jar's, and [param loyal] the Loyalty program's.
+func get_payout(tip := 0.0, loyal := false) -> int:
+	return roundi(fare * Payment.multiple(get_rating(), tip, returning, loyal))
 
 
 ## Puts off the first request for each of their needs, or only for [param need]: what is
@@ -319,8 +319,8 @@ func arrive() -> void:
 ## comes up opens a request only while [param can_ask]. Happiness, the ride clock and the
 ## needs' timers hold until [method depart] and while the bus is [param docked], and the
 ## first two while [param holds] too (the bus parks). A VIP on a [Tour] doesn't want to
-## wait: their clock runs on through both. The clock runs as the comfort says while asleep
-## or watching a show. Needs wait while they sleep, so a sleep runs its
+## wait: their clock runs on through both. The clock runs as the comfort says on board, and
+## slower still while asleep or watching a show. Needs wait while they sleep, so a sleep runs its
 ## length, but not while they watch: a request stops the show. While a request is being
 ## fed, happiness holds. While the bus is docked or parks, no request opens, but one
 ## already open stays open and can be served. A request saved on hold opens again.
@@ -341,11 +341,11 @@ func tick(
 	being_fed = false
 	trend = 0.0
 	if _departed and (not stopped or tour):
-		var rate := 1.0
+		var rate := giving.cabin_clock
 		if asleep:
-			rate = giving.sleep_clock
+			rate *= giving.sleep_clock
 		elif watching:
-			rate = giving.watch_clock
+			rate *= giving.watch_clock
 		var was_late := ride.get_late_seconds() > 0.0
 		ride.run(delta * rate, happiness)
 		if not was_late and ride.get_late_seconds() > 0.0:

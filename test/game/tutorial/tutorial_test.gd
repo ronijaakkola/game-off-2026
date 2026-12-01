@@ -4,8 +4,9 @@ extends GdUnitTestSuite
 ## camera's card after it waits for the player to both pan and zoom the camera. Through the
 ## call, the menu button still opens the pause menu. Skipping the tutorial puts back every
 ## rule it changed and fills the tank, and the next new run starts without it. On the way
-## home a capsule of credits waits still on the spot, and the fare and it, less filling up at
-## the Moon, make the credits a run starts with, as it does after a skip or without it.
+## home a capsule of credits appears on the spot and waits still there, and the fare and
+## it, less filling up at the Moon, make the credits a run starts with, as it does after a
+## skip or without it.
 
 const SCENE := "res://game/solar_system/solar_system.tscn"
 const PauseProofWait := preload("res://test/support/pause_proof_wait.gd")
@@ -103,13 +104,16 @@ func test_after_boarding_a_card_on_the_passenger_goes_on_to_the_course() -> void
 	# The camera card waits until the player has moved the camera.
 	await _wait_for_card(guide, "Hold {mouse_left} and drag")
 	await runner.simulate_frames(30)
-	assert_bool(guide.text.begins_with("Hold {mouse_left} and drag")).is_true()
+	assert_bool(_shows_card(guide, "Hold {mouse_left} and drag")).is_true()
 	runner.simulate_action_press(&"camera_pan_right")
 	await runner.simulate_frames(30, 16)
 	runner.simulate_action_release(&"camera_pan_right")
-	# Panning alone isn't enough: the card waits for a zoom too.
+	# Panning alone isn't enough: it ticks its task, and the card waits for a zoom too.
 	await runner.simulate_frames(60, 16)
-	assert_bool(guide.text.begins_with("Hold {mouse_left} and drag")).is_true()
+	assert_bool(_shows_card(guide, "Hold {mouse_left} and drag")).is_true()
+	var tasks := guide.find_child("Tasks", true, false) as Control
+	assert_bool((tasks.get_child(0) as GuideTask).done).is_true()
+	assert_bool((tasks.get_child(1) as GuideTask).done).is_false()
 	(runner.find_child("CameraRig") as CameraRig).zoom_to(30.0)
 	await runner.simulate_frames(30, 16)
 
@@ -153,7 +157,9 @@ func test_on_the_way_home_a_capsule_on_the_spot_pays_the_rest_of_the_tutorials_c
 	var ledger := (runner.scene() as SolarSystem).get_ledger()
 	var before := ledger.credits
 
-	var way_home := WayHome.new(tutorial, TutorialRules.new(tutorial))
+	var rules := TutorialRules.new(tutorial)
+	var way_home := WayHome.new(tutorial, rules)
+	way_home.drop_capsule()
 	await runner.simulate_frames(30)
 	assert_int(capsules.get_capsules().size()).is_equal(1)
 	var capsule := capsules.get_capsules()[0]
@@ -161,6 +167,7 @@ func test_on_the_way_home_a_capsule_on_the_spot_pays_the_rest_of_the_tutorials_c
 		way_home.get_spot(), Vector3.ONE * 0.01
 	)
 	var bus := tutorial.bus
+	rules.freeze_bus(false)
 	bus.fly_in(RouteStop.at_point(way_home.get_spot()), bus.max_speed)
 	await assert_func(self, "_is_holding", [bus]).wait_until(20000).is_true()
 	await runner.simulate_frames(2)
@@ -177,6 +184,25 @@ func test_on_the_way_home_a_capsule_on_the_spot_pays_the_rest_of_the_tutorials_c
 		)
 		. is_equal(float(TutorialRules.CREDITS))
 	)
+
+
+func test_rerouting_to_the_capsule_with_the_queue_key_still_flies_straight_there() -> void:
+	SaveGame.start_new()
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var tutorial := runner.find_child("Tutorial") as Tutorial
+	var bus := tutorial.bus
+	var way_home := WayHome.new(tutorial, TutorialRules.new(tutorial))
+	bus.fly_in(way_home.get_home(), bus.max_speed)
+	way_home.drop_capsule()
+
+	bus.plot_course(way_home.fit(RouteStop.at_point(way_home.get_spot())), true)
+	way_home.update()
+
+	var stops := bus.get_route_stops()
+	assert_int(stops.size()).is_equal(1)
+	assert_object(stops[0].planet).is_null()
+	assert_vector(stops[0].point).is_equal_approx(way_home.get_spot(), Vector3.ONE * 0.01)
 
 
 func test_on_the_way_home_the_bus_docks_where_it_started() -> void:
@@ -200,7 +226,7 @@ func test_skipping_takes_away_the_capsule_on_the_way_home() -> void:
 	var runner := scene_runner(SCENE)
 	await runner.simulate_frames(2)
 	var tutorial := runner.find_child("Tutorial") as Tutorial
-	WayHome.new(tutorial, TutorialRules.new(tutorial))
+	WayHome.new(tutorial, TutorialRules.new(tutorial)).drop_capsule()
 
 	tutorial.skip()
 
@@ -319,7 +345,8 @@ func _wait_for_card(guide: GuideCard, text: String) -> void:
 
 
 func _shows_card(guide: GuideCard, text: String) -> bool:
-	return guide.is_visible_in_tree() and guide.text.begins_with(text)
+	var shown := guide.text if guide.tasks.is_empty() else guide.tasks[0]
+	return guide.is_visible_in_tree() and shown.begins_with(text)
 
 
 func _has_row(dock: DockPanel, waiting: WaitingPassengers, home: Planet) -> bool:

@@ -8,7 +8,6 @@ extends Node
 ## under way plays. A clip played once may start partway in on the web too
 ## (docs/web-constraints.md, Audio).
 
-const FADE_IN_SECONDS := 0.03
 const FADE_OUT_SECONDS := 0.1
 ## With less than this left to charge, in seconds by the clock, only the tail is left of a
 ## sound, so none starts: the drive is charged and the bus waits for whoever is boarding.
@@ -54,7 +53,7 @@ func _process(_delta: float) -> void:
 		_start()
 	elif not (bus.can_process() and bus.state == FrameshiftBus.State.FLYING):
 		# The bus leaving lets the tail ring. Anything else cuts the charge short.
-		_fade(_current, 0.0, FADE_OUT_SECONDS).tween_callback(_players[_current].stop)
+		_fade_out(_current)
 
 
 func _start() -> void:
@@ -66,11 +65,13 @@ func _start() -> void:
 	var whole := drive.warm_charge_time if drive.is_warm_charge() else drive.charge_time
 	var nearest := _nearest(whole / Engine.time_scale)
 	_current = 1 - _current
+	# A fade-out still under way on it would turn the new sound down and stop it.
+	if _fades[_current]:
+		_fades[_current].kill()
 	var player := _players[_current]
 	player.stream = sounds[nearest]
-	player.volume_linear = 0.0
+	player.volume_linear = Audio.get_clip_volume(sounds[0])
 	player.play(maxf(full_at[nearest] - left, 0.0))
-	_fade(_current, Audio.get_clip_volume(sounds[0]), FADE_IN_SECONDS)
 
 
 # The version whose whole charge is nearest [param seconds] long.
@@ -82,11 +83,11 @@ func _nearest(seconds: float) -> int:
 	return nearest
 
 
-# A newer fade replaces an older one on the same player. By the clock, as the sound is.
-func _fade(index: int, to: float, seconds: float) -> Tween:
+# By the clock, as the sound is.
+func _fade_out(index: int) -> void:
 	if _fades[index]:
 		_fades[index].kill()
 	var tween := create_tween().set_ignore_time_scale()
-	tween.tween_property(_players[index], ^"volume_linear", to, seconds)
+	tween.tween_property(_players[index], ^"volume_linear", 0.0, FADE_OUT_SECONDS)
+	tween.tween_callback(_players[index].stop)
 	_fades[index] = tween
-	return tween

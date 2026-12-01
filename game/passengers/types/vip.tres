@@ -10,7 +10,7 @@
 script = ExtResource("1_type")
 display_name = "VIP"
 badges = Array[Texture2D]([ExtResource("5_star")])
-description = "They call to be picked up and want several stops in order. They pay well."
+description = "They call to be picked up and ask for several stops in order. They pay well."
 fare_multiplier = 1.6
 research_points = 3
 seats = 2
@@ -27,4 +27,4 @@ quest_declined_lines = Array[String](["“Do you know who I am?”"])
 quest_failed_lines = Array[String](["“Do you know who I am?”", "“You’ll hear from my agent”"])
 quest_done_lines = Array[String](["“Marvellous, darling!”", "“You may keep the autograph”", "“Five stars. Like me”"])
 names = Array[String](["Vontti", "Tuomazus", "Ev'elinis", "Rasmusar", "Jen'na", "Auron", "Ar'tturi", "Aenna-marek", "Taepani", "Fil'ip", "Sufoi", "Vinkent", "Monno", "Iveel", "Isabelix", "Lenon", "Meoje", "Tommus", "Neeleth", "Zhen'nifer", "Reizhis", "Lileth", "Thajoni", "Zhoanna", "Evelinus", "Sisus", "Veisa", "Han'nes", "Viljanenus", "Autar", "Tinhoun", "Kasperor", "Zari", "Tobiazor", "Ramion", "Viljamus", "Ozeila", "Irvor", "Mianka", "Harrus", "Aeila", "Kimen", "Lotteth", "Sylvon", "Aidra", "Adamen", "Alzan", "Er'nek", "Oros", "Ittram", "Peale", "Eemek", "Eerri", "Ail'ar", "Semo", "Oal'li", "Mon'iqar", "Jarion", "Iiriz", "Eisa", "Jaerno", "Aniit", "Sisqo", "Eerion", "Kaiza", "Miris", "Kaalle", "Zoin'tu", "Mie", "Aelarko", "Agas", "Allon", "Vil'ja", "Qimi", "Loloun", "Zaku", "Allis", "Topus", "Liaisa", "Rojrip", "Eolis", "Alinen", "Jianno", "Iroke", "Zhaana", "Noahor", "Irtep", "Nue"])
-titles = Array[String](["Sir", "Dame", "Lord", "Lady", "Baron", "Baroness", "Count", "Countess", "Duke", "Duchess", "Marquis", "Viscount", "Prince", "Princess", "Madam", "Monsieur", "Icon", "Mogul", "Magnate", "Ambassador", "Senator", "Chancellor", "Admiral", "Professor", "Doctor", "Judge", "Influencer", "Superstar", "Celebrity", "President"])
+titles = Array[String](["Sir", "Dame", "Lord", "Lady", "Baron", "Baroness", "Count", "Countess", "Duke", "Duchess", "Marquis", "Viscount", "Prince", "Princess", "Monsieur", "Icon", "Mogul", "Magnate", "Ambassador", "Senator", "Chancellor", "Admiral", "Professor", "Doctor", "Judge", "Influencer", "Superstar", "Celebrity", "President"])
