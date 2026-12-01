@@ -143,7 +143,7 @@ func cancel() -> void:
 	_from = null
 	_targets.clear()
 	for ghost: WarpGate in _ghosts.values():
-		ghost.queue_free()
+		ghost.leave()
 	_ghosts.clear()
 	if _pointed:
 		trip_arc.hide_trip()
