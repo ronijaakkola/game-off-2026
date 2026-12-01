@@ -18,8 +18,8 @@ const GAP_LEAD := 1.5
 ## How far apart the points tested along a leg for rocks are.
 const ROCK_STEP := 0.25
 
-## Star systems, by name, whose asteroid fields the player flies straight through, as if they
-## weren't there: the policy's "ram_asteroids".
+## Star systems, by name in any case ("Sol" or "sol"), whose asteroid fields the player flies
+## straight through, as if they weren't there: the policy's "ram_asteroids".
 var ram_asteroids: Array = []
 
 var _bus: FrameshiftBus
@@ -154,10 +154,13 @@ static func _crosses(a: Vector3, b: Vector3, clear: float) -> bool:
 # [member ram_asteroids].
 func _through_gap(planet: Planet) -> void:
 	var system := _star_map.get_current()
-	if system.display_name in ram_asteroids or _bus.get_route_stops().size() != 1:
+	var rammed := ram_asteroids.map(func(name: Variant) -> String: return str(name).to_lower())
+	if system.display_name.to_lower() in rammed or _bus.get_route_stops().size() != 1:
 		return
-	var fields: Array[AsteroidField] = []
-	fields.assign(system.find_children("*", "AsteroidField", true, false))
+	var all: Array[AsteroidField] = []
+	all.assign(system.find_children("*", "AsteroidField", true, false))
+	# The fields still to thread; the legs keep out of every field's rocks, passed or not.
+	var fields: Array[AsteroidField] = all.duplicate()
 	var to := planet.get_body_global_position()
 	var way: Array[Vector3] = [_bus.global_position]
 	# How far the bus has flown by the start of the leg, so later gaps are timed too.
@@ -167,7 +170,9 @@ func _through_gap(planet: Planet) -> void:
 		if not field:
 			break
 		fields.erase(field)
-		var leg := _best_gap(field, fields, way[-1], to, flown)
+		var others: Array[AsteroidField] = []
+		others.assign(all.filter(func(other: AsteroidField) -> bool: return other != field))
+		var leg := _best_gap(field, others, way[-1], to, flown)
 		if leg.is_empty():
 			continue
 		for point: Vector3 in leg:
