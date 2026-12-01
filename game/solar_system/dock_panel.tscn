@@ -327,6 +327,7 @@ anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("93_tag")
 action = &"refuel"
+target_offset = Vector2(-3, 1)
 target = NodePath("../Card/Clip/Content/Services/FuelRow/FuelButton")
 
 [connection signal="pressed" from="Card/Clip/Content/Services/ResearchSlot/ResearchRow/ResearchButton" to="." method="_on_research_button_pressed"]

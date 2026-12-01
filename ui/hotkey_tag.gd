@@ -31,6 +31,8 @@ const FLASH_SECONDS := 0.3
 ## for a tag that can't be that control's child, as past a panel that clips. Unset, the
 ## tag stays where its owner puts it.
 @export var target: Control
+## How far the tag's middle sits from the target's corner, in pixels.
+@export var target_offset := Vector2.ZERO
 
 var _box := StyleBoxFlat.new()
 var _font := FontVariation.new()
@@ -66,7 +68,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	visible = _text != "" and target.is_visible_in_tree()
 	var corner := target.get_global_transform() * Vector2(target.size.x, 0.0)
-	global_position = (corner - size * 0.5).round()
+	global_position = (corner + target_offset - size * 0.5).round()
 
 
 ## Lights the tag faintly and lets it fade, as its key is pressed. A new press starts over.
