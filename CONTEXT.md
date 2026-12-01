@@ -86,7 +86,7 @@ The station panel in the top right corner while the bus is docked or charging, f
 _Avoid_: boarding popup, station menu, planet panel (that is the open planet's)
 
 **Debug panel**:
-A side panel of testing buttons, opened with F2, that each scene fills with its own. It ships in every build until the game is released. `DebugPanel` in code.
+A side panel of testing buttons, opened with F2, that each scene fills with its own. It works in debug builds only: the editor, a local run and the PR previews. `DebugPanel` in code.
 _Avoid_: dev menu, dev console (that is LimboConsole's, F1)
 _Never_: cheat menu
 

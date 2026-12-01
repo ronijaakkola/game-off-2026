@@ -140,6 +140,28 @@ func test_a_slider_shows_its_value_and_acts_once_it_settles() -> void:
 	assert_int(groups.get_child_count()).is_equal(0)
 
 
+# The live autoload, as a fresh instance can't be told it is a release build by type.
+func test_off_in_a_release_build_it_neither_opens_nor_adds() -> void:
+	DebugPanel.enabled = false
+	var scene := auto_free(Node.new()) as Node
+	add_child(scene)
+
+	var button := DebugPanel.add_button("Do it", func() -> void: pass, scene)
+	var slider := DebugPanel.add_slider(
+		"Scale", 0.0, 1.0, 0.1, 0.5, func(_value: float) -> void: pass, scene
+	)
+	_press_f2()
+	await await_idle_frame()
+
+	assert_object(button).is_null()
+	assert_object(slider).is_null()
+	assert_bool(DebugPanel.is_open()).is_false()
+
+
+func after_test() -> void:
+	DebugPanel.enabled = OS.is_debug_build()
+
+
 # Through Input alone: the runner's own key calls deliver each event twice.
 func _press_f2() -> void:
 	var event := InputEventKey.new()
