@@ -34,9 +34,8 @@ var eye_style: AlienEyeStyle
 var skin_color: Color
 ## Their glasses' frames, or clear for none.
 var glasses_color := Color.TRANSPARENT
-## How many sides each rim has ([constant PortraitWear.ROUND] or
-## [constant PortraitWear.HEXAGON]).
-var glasses_sides := PortraitWear.ROUND
+## Their glasses' shape.
+var glasses_shape := PortraitWear.Shape.ROUND
 ## What they wear under the head, or clear for the portraits' own.
 var outfit_color := Color.TRANSPARENT
 
@@ -61,7 +60,7 @@ static func from_save(saved: Dictionary, race: Race.Type) -> AlienLook:
 	look.eye_style = EYE_STYLES[clampi(int(saved.get("eyes", 0)), 0, EYE_STYLES.size() - 1)]
 	look.skin_color = Race.SKIN_COLORS[race]
 	look.glasses_color = Color.from_string(saved.get("glasses", ""), Color.TRANSPARENT)
-	look.glasses_sides = int(saved.get("glasses_sides", PortraitWear.ROUND))
+	look.glasses_shape = int(saved.get("glasses_shape", 0)) as PortraitWear.Shape
 	look.outfit_color = Color.from_string(saved.get("outfit", ""), Color.TRANSPARENT)
 	return look
 
@@ -74,7 +73,7 @@ func to_save(race: Race.Type) -> Dictionary:
 	}
 	if glasses_color.a > 0.0:
 		saved["glasses"] = glasses_color.to_html()
-		saved["glasses_sides"] = glasses_sides
+		saved["glasses_shape"] = glasses_shape
 	if outfit_color.a > 0.0:
 		saved["outfit"] = outfit_color.to_html()
 	return saved

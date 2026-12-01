@@ -4,12 +4,13 @@
 
 [resource]
 script = ExtResource("1_custom")
-title = "Dame"
-name = "Henna"
-text = "Hello! I'm on {pick_up}. Take me to {stops}. In that order, or I'll know."
+title = "Lady"
+name = "Hillington"
+text = "Hello, lovely! I'm on {pick_up}. Coffee first, then wool, then home. There's a good driver."
+stop_lines = Array[String](["Coffee! Oh, I feel human again.", "Wool, got it. Wait. THE CAT. Home, quick!", "Home! The cat's fine. Warm, but fine."])
 race = 1
 head = 1
 eyes = 1
 glasses_color = Color(0.62, 0.28, 0.3, 1)
-glasses_sides = 6
+glasses_shape = 1
 outfit_color = Color(0.11764706, 0.34117648, 0.2509804, 1)

@@ -14,6 +14,9 @@ extends Resource
 ## planet they wait at and [code]{stops}[/code] their stops in order ("Giant, Ember and
 ## Moon").
 @export_multiline var text := ""
+## What they say as the bus makes each stop of their tour, in order, as a notice with their
+## photo: plain text, or empty for a stop they say nothing at.
+@export var stop_lines: Array[String] = []
 
 @export_group("Looks")
 ## Their race, whose head shapes they have and whose voice they talk in, or -1 for a rolled
@@ -26,13 +29,14 @@ extends Resource
 @export_enum("Rolled:-1", "Googly:0", "Bead:1") var eyes := -1
 ## Their glasses' frames, or clear for none.
 @export var glasses_color := Color.TRANSPARENT
-@export_enum("Round:32", "Hexagon:6") var glasses_sides := PortraitWear.ROUND
+@export var glasses_shape := PortraitWear.Shape.ROUND
 ## What they wear under the head, or clear for the portraits' own.
 @export var outfit_color := Color.TRANSPARENT
 
 
 ## Makes [param vip], rolled as any VIP, this one: their title, name and looks, each
-## that is set. [param rng] rolls a look of their own race when it changes theirs.
+## that is set, and the lines they say on their tour. [param rng] rolls a look of their own
+## race when it changes theirs.
 func dress(vip: Passenger, rng: RandomNumberGenerator) -> void:
 	var rolled := vip.name.split(" ", true, 1)
 	vip.name = "%s %s" % [title if title else rolled[0], name if name else rolled[-1]]
@@ -45,6 +49,8 @@ func dress(vip: Passenger, rng: RandomNumberGenerator) -> void:
 	if eyes >= 0:
 		vip.look.eye_style = AlienLook.EYE_STYLES[eyes]
 	vip.look.glasses_color = glasses_color
-	vip.look.glasses_sides = glasses_sides
+	vip.look.glasses_shape = glasses_shape
 	vip.look.outfit_color = outfit_color
+	if vip.tour:
+		vip.tour.lines = stop_lines.duplicate()
 	Vip.dress(vip)

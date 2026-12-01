@@ -156,8 +156,8 @@ static func new_portrait(look: AlienLook, type: PassengerType) -> AlienPortrait:
 	if look.outfit_color.a > 0.0:
 		portrait.outfit_color = look.outfit_color
 	if look.glasses_color.a > 0.0:
-		var sides := look.glasses_sides
-		var glasses := PortraitWear.add_glasses.bind(portrait, look.glasses_color, sides)
+		var shape := look.glasses_shape
+		var glasses := PortraitWear.add_glasses.bind(portrait, look.glasses_color, shape)
 		portrait.ready.connect(glasses, CONNECT_ONE_SHOT)
 	portrait.props.dress(type)
 	return portrait

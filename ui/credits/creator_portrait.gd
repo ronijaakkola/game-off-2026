@@ -88,7 +88,7 @@ static func dress(portrait: AlienPortrait, creator: Creator) -> void:
 ## head, with a green shirt, rose gold frames and no headphones.
 static func dress_guest(portrait: AlienPortrait) -> void:
 	portrait.outfit_color = GREEN_SHIRT_COLOR
-	PortraitWear.add_glasses(portrait, ROSE_GOLD_COLOR, PortraitWear.HEXAGON)
+	PortraitWear.add_glasses(portrait, ROSE_GOLD_COLOR, PortraitWear.Shape.AVIATOR)
 
 
 # A pencil held up beside the face, its point up and the rest running off the photo.
