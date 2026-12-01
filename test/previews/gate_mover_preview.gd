@@ -1,5 +1,5 @@
 extends Node
-## The game in Lyra, docked at Brume with the Warp gate upgrade: the player picks the gate's
+## The game in Lyra, docked at Brume with the Relocation permit upgrade: the player picks the gate's
 ## other end, with a ghost gate beside Cinder and Janus and the pointer on Cinder, and the
 ## notice warns that Lyra's own pair, between Hither and Yon, will be removed. With "built"
 ## after `--`, the pair has moved to Brume and Cinder, Cinder's gate a quarter turn round from

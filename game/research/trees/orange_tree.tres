@@ -20,7 +20,7 @@
 [sub_resource type="Resource" id="Resource_pillows"]
 script = ExtResource("2_upgrade")
 title = "Pillows"
-description = "Passengers take short naps, and time passes slower while they doze."
+description = "Passengers take short naps, and time passes slower while they are sleeping."
 icon = ExtResource("30_pillows")
 credits = 120
 points = 2
@@ -59,8 +59,8 @@ column = 3
 
 [sub_resource type="Resource" id="Resource_entertainment_system"]
 script = ExtResource("2_upgrade")
-title = "In-Flight Movies"
-description = "Movies on board. Keeps passengers happier, and the ride flies by while they watch one."
+title = "In-flight movies"
+description = "Movies on board. Passengers are happier, and the ride flies by while they watch one."
 icon = ExtResource("30_in_flight_movies")
 credits = 220
 points = 5
@@ -78,7 +78,7 @@ amount = 50.0
 [sub_resource type="Resource" id="Resource_snack_cart"]
 script = ExtResource("2_upgrade")
 title = "Snack cart"
-description = "Serving passenger requests is now 50% faster."
+description = "Serving requests is 50% faster."
 icon = ExtResource("30_snack_cart")
 credits = 220
 points = 5
@@ -89,8 +89,8 @@ column = 4
 
 [sub_resource type="Resource" id="Resource_gaming_system"]
 script = ExtResource("2_upgrade")
-title = "Space Invaders"
-description = "Arcade games on board. Passengers are even happier, and use more time consuming entertainment."
+title = "Arcade cabinet"
+description = "Arcade games on board. Passengers are even happier, and the ride flies by for longer while they play."
 icon = ExtResource("30_space_invaders")
 credits = 260
 points = 5
@@ -148,7 +148,7 @@ tier = 2
 [sub_resource type="Resource" id="Resource_airlock"]
 script = ExtResource("2_upgrade")
 title = "Airlock"
-description = "Allows kicking passengers out from the bus (hover over the passenger to kick them out)."
+description = "Passengers can be kicked off the bus mid-ride, from their card."
 icon = ExtResource("30_airlock")
 credits = 470
 points = 9
@@ -158,8 +158,8 @@ tier = 3
 
 [sub_resource type="Resource" id="Resource_food_dispenser"]
 script = ExtResource("2_upgrade")
-title = "Food Dispenser"
-description = "Hungry passengers fetch their own snacks and drinks. Only one passenger can use the machine at the same time."
+title = "Food dispenser"
+description = "Hungry passengers fetch their own snacks and drinks. One passenger at a time can use it."
 icon = ExtResource("30_food_dispenser")
 credits = 470
 points = 9
@@ -171,7 +171,7 @@ column = 4
 [sub_resource type="Resource" id="Resource_express_service"]
 script = ExtResource("2_upgrade")
 title = "Express service"
-description = "Flying near a passenger's destination, drop them off from their card: they pay as at their stop, without the bus docking."
+description = "Near a passenger's destination, they can be dropped off from their card: they pay as at their stop, and the bus never docks."
 icon = ExtResource("30_express_service")
 credits = 680
 points = 13
@@ -186,7 +186,7 @@ amount = 2.0
 
 [sub_resource type="Resource" id="Resource_extra_seat_4"]
 script = ExtResource("2_upgrade")
-title = "Extra seats III"
+title = "Extra seat III"
 description = "Two more passengers fit on board."
 icon = ExtResource("30_extra_seat")
 credits = 680
@@ -198,7 +198,7 @@ column = 2
 
 [sub_resource type="Resource" id="Resource_serving_robots"]
 script = ExtResource("2_upgrade")
-title = "Waiter Droids"
+title = "Waiter droids"
 description = "Droids bring snacks and drinks to three passengers at a time, and very quickly."
 icon = ExtResource("30_waiter_droids")
 credits = 1100
@@ -211,7 +211,7 @@ column = 4
 [sub_resource type="Resource" id="Resource_time_dilation_cabin"]
 script = ExtResource("2_upgrade")
 title = "Time dilation cabin"
-description = "Time runs slower inside the bus: every passenger's ride feels a fifth shorter, asleep or awake."
+description = "Time runs slower inside the bus. Every passenger's ride feels a fifth shorter, asleep or awake."
 icon = ExtResource("30_time_dilation_cabin")
 credits = 1100
 points = 18

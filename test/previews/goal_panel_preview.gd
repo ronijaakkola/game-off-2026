@@ -1,7 +1,7 @@
 extends Node
 ## The solar system with the goal panel showing the design's state: 12 of 50 passengers
 ## delivered, and a 4.2 average against a 4.0 rating goal, so one goal is short and one
-## is met. With "Quest" after `--`, a Business passenger rides on an express quest, so the panel
+## is met. With "Quest" after `--`, a business passenger rides on an express quest, so the panel
 ## also shows "Quests" and their portrait wears the flag; with "Failed" as well, the bus
 ## has stopped at another planet first. With "Tim", Major Tim rides on a bump, which pays one
 ## of Tim's Gadgets. With "Stay", the player has stayed after a promotion,

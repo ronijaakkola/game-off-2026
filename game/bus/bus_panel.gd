@@ -48,7 +48,7 @@ const TRAIT_NAMES := {
 	BusTraits.Type.WAITING_MARKERS: "Waiting markers",
 	BusTraits.Type.PILLOWS: "Pillows",
 	BusTraits.Type.SLEEPING_PODS: "Sleeping pods",
-	BusTraits.Type.GAMING_SYSTEM: "Space Invaders",
+	BusTraits.Type.GAMING_SYSTEM: "Arcade cabinet",
 	BusTraits.Type.ENTERTAINMENT_SYSTEM: "In-flight movies",
 	BusTraits.Type.FOOD_DISPENSER: "Food dispenser",
 	BusTraits.Type.SERVING_ROBOTS: "Waiter droids",
@@ -68,14 +68,14 @@ const TRAIT_NAMES := {
 	BusTraits.Type.REMOTE_TERMINAL: "Remote terminal",
 	BusTraits.Type.RESEARCH_GRANT: "Research grant",
 	BusTraits.Type.HONK: "Honk",
-	BusTraits.Type.BUSINESS_HORN: "Business horn",
+	BusTraits.Type.BUSINESS_HORN: "Golden horn",
 	BusTraits.Type.LOYALTY_PROGRAM: "Loyalty program",
 	BusTraits.Type.EXPRESS_SERVICE: "Express service",
 	BusTraits.Type.TIME_DILATION: "Time dilation cabin",
 	BusTraits.Type.HEAT_SHIELD: "Heat shielding",
 	BusTraits.Type.ASTEROID_SURFING: "Asteroid surfing",
 	BusTraits.Type.AIRLOCK: "Airlock",
-	BusTraits.Type.GATE_MOVER: "Warp gate",
+	BusTraits.Type.GATE_MOVER: "Relocation permit",
 }
 
 ## The width of each row's delta slot, wide enough for "+100%".

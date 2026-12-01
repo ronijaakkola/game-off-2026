@@ -1,7 +1,7 @@
 extends Node
 ## Offers the warp gate feature hint the first time the dock panel's warp row offers to move
 ## the system's warp gates there ([GateMover]): as the research screen closes
-## on the Warp gate upgrade at a planet with no gate, or at the first such planet after. On
+## on the Relocation permit upgrade at a planet with no gate, or at the first such planet after. On
 ## the warp row, once the panel is all the way in and the row has shown for
 ## [constant SETTLE_SECONDS], so the card opens on a panel that has stopped moving.
 
