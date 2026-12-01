@@ -188,8 +188,8 @@ func answer_consent(share: bool) -> void:
 
 
 ## Whether what this build sends is dev data, which Talo keeps apart from the players': a
-## debug build, or any build exported with Talo's [code]talo_dev[/code] feature, as the Web
-## preset has until the game is released (docs/online.md).
+## debug build, or any build exported with Talo's [code]talo_dev[/code] feature
+## (docs/online.md).
 func is_dev_data() -> bool:
 	return Talo.settings.is_debug_build()
 
