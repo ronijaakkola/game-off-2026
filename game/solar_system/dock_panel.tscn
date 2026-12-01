@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://b3syb2f5pm1co" path="res://game/solar_system/icons/hexagon.svg" id="9_hexagon"]
 [ext_resource type="PackedScene" uid="uid://orvp3o7uegy3" path="res://game/stargate/stargate_row.tscn" id="10_stargate"]
 [ext_resource type="Script" uid="uid://yttf4x4lapgb" path="res://game/solar_system/research_nudge.gd" id="11_nudge"]
+[ext_resource type="Script" uid="uid://oj6yfp2yfumo" path="res://game/solar_system/research_dot.gd" id="12_dot"]
 [ext_resource type="Script" uid="uid://cxpievv81snbv" path="res://ui/hairline.gd" id="90_hairline"]
 [ext_resource type="Script" uid="uid://dtwwylvr7xiyo" path="res://game/solar_system/empty_line_label.gd" id="91_empty"]
 [ext_resource type="Texture2D" uid="uid://ce4ax86y8uxqb" path="res://game/solar_system/icons/user_round_x.svg" id="92_nobody"]
@@ -154,6 +155,15 @@ texture = ExtResource("7_flask")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="ResearchDot" type="Control" parent="Card/Clip/Content/Services/ResearchSlot/ResearchRow/ResearchTile/ResearchIcon" unique_id=865441158]
+anchors_preset = 0
+offset_left = 11.5
+offset_top = -7.5
+offset_right = 21.5
+offset_bottom = 2.5
+mouse_filter = 2
+script = ExtResource("12_dot")
+
 [node name="ResearchButton" type="Button" parent="Card/Clip/Content/Services/ResearchSlot/ResearchRow" unique_id=1408588537]
 unique_name_in_owner = true
 layout_mode = 2
@@ -161,7 +171,7 @@ size_flags_horizontal = 3
 theme_type_variation = &"SmallButton"
 text = "Research"
 
-[node name="ResearchNudge" type="Panel" parent="Card/Clip/Content/Services/ResearchSlot/ResearchRow/ResearchButton" unique_id=764144757]
+[node name="ResearchNudge" type="Panel" parent="Card/Clip/Content/Services/ResearchSlot/ResearchRow/ResearchButton" unique_id=764144757 node_paths=PackedStringArray("dot")]
 unique_name_in_owner = true
 visible = false
 show_behind_parent = true
@@ -174,6 +184,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_nudge")
 script = ExtResource("11_nudge")
+dot = NodePath("../../ResearchTile/ResearchIcon/ResearchDot")
 
 [node name="Chevron" type="TextureRect" parent="Card/Clip/Content/Services/ResearchSlot/ResearchRow/ResearchButton" unique_id=757989064]
 self_modulate = Color(0.957, 0.945, 1, 0.651)
@@ -327,8 +338,8 @@ anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("93_tag")
 action = &"refuel"
-target_offset = Vector2(-3, 1)
 target = NodePath("../Card/Clip/Content/Services/FuelRow/FuelButton")
+target_offset = Vector2(-3, 1)
 
 [connection signal="pressed" from="Card/Clip/Content/Services/ResearchSlot/ResearchRow/ResearchButton" to="." method="_on_research_button_pressed"]
 [connection signal="pressed" from="Card/Clip/Content/Services/TeleportSlot/TeleportRow/TeleportButton" to="." method="_on_teleport_button_pressed"]
