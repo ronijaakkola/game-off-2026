@@ -537,7 +537,7 @@ There are three trees, all paid for with the same research points. In Vela, Fros
 | Hold the left button on the map and move | Drag the camera as the middle button does, once the pointer has moved 4 px, so a left click still clicks. A press on a panel never drags |
 | Mouse wheel | Zoom toward the point under the pointer |
 | Esc, or the pause button | Pause |
-| F2 | The debug panel |
+| F2 | The debug panel, in debug builds only |
 
 - **Left click selects, right click routes.**
 - **Esc stays pause only.** In browser fullscreen the browser takes Esc and the game never sees it, so Esc can't close a panel the same way in a window and in fullscreen.

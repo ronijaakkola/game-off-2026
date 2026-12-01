@@ -8,12 +8,9 @@ extends CanvasLayer
 ## which a button of the group's name in the main card opens and closes, its name on the left
 ## and a faint › at its right edge. Those buttons sit together under Sections, below the ones
 ## that act at once. One group's card shows at a time.
-## It ships in every build, release builds included, until [constant ENABLED] is set to
-## false before the game is released.
+## It works only in debug builds: the editor, a local run and the PR preview builds. In
+## the release build on itch.io it is off.
 
-## Whether the panel exists. Set to false before the game is released: F2 then does
-## nothing and [method add_button] and [method add_slider] add nothing.
-const ENABLED := true
 ## Opens and closes the panel. A physical key, so it is the same on every keyboard layout.
 const TOGGLE_KEY := KEY_F2
 ## How wide each card is at least.
@@ -25,6 +22,10 @@ const SECTION_MARK := "›"
 const MARK_ALPHA := 0.55
 ## The least room between a toggle's name and its mark.
 const MARK_GAP := 8.0
+
+## Whether the panel works: only in a debug build, so not in the release build on itch.io.
+## Off, F2 does nothing and [method add_button] and [method add_slider] add nothing.
+var enabled := OS.is_debug_build()
 
 # Each group's card, the column of buttons on it, and the button in the main card that
 # opens it, by the group's name.
@@ -44,7 +45,7 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not ENABLED:
+	if not enabled:
 		return
 	var key := event as InputEventKey
 	# Ctrl+F2 is Online's developer mode.
@@ -67,7 +68,7 @@ func is_open() -> bool:
 ## and the button that opens it go with the group's last button. Returns the button, so the
 ## scene can disable it while it would do nothing, or null with the panel off.
 func add_button(text: String, action: Callable, scene: Node, group := "") -> Button:
-	if not ENABLED:
+	if not enabled:
 		return null
 	var button := _make_button(text)
 	button.pressed.connect(action)
@@ -94,7 +95,7 @@ func add_slider(
 	scene: Node,
 	group := "",
 ) -> HSlider:
-	if not ENABLED:
+	if not enabled:
 		return null
 	var row := VBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 2)
