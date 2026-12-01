@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Redshift Transit"
-config/version="1.0.0"
+config/version="0.1.0"
 run/main_scene="res://ui/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.0902, 0.0745, 0.2078, 1)
