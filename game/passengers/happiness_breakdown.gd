@@ -1,11 +1,13 @@
 class_name HappinessBreakdown
 extends Control
-## The part of a passenger's happiness bar the pointer rests on to ask why it stands where
-## it does: it covers the bar and a little above and below, and opens a panel to the
-## right, its notch pointing at the bar, with a face in their mood's colour and the mood's
+## The part of a passenger's card the pointer rests on to ask why their happiness stands
+## where it does: it covers the bar and a little above and below, and the activity line
+## over it while that shows rather than a serve button, and opens a panel to the right of
+## the bar, its notch pointing at it, with a face in their mood's colour and the mood's
 ## name, and under it what is moving their happiness, one line each with an arrow, up in
 ## the gain's green or down in the loss's red ([HappinessCause]). No numbers. The card
-## tells it who to show every frame ([method follow]). Put it first among the bar's
+## tells it who to show every frame ([method follow]). It stays shut while a mouse button
+## is down, so serving, pouring or dragging past a bar never opens it. Put it first among the bar's
 ## children, so the striped end and the docked mark, which have tooltips of their own, sit
 ## over it.
 
@@ -52,17 +54,24 @@ func _ready() -> void:
 	_tooltip.theme_type_variation = &"TooltipCardPanel"
 
 
-## Covers [param bar], the [ProgressBar] it is a child of, and shows [param passenger] on
-## a bus giving [param comfort], [param docked] or not, in [param mood_colors], the card's.
+## Covers [param bar], the [ProgressBar] it is a child of, and [param activity], the
+## activity line, unless that is the serve button, [param serving], and shows
+## [param passenger] on a bus giving [param comfort], [param docked] or not, in
+## [param mood_colors], the card's.
 func follow(
 	passenger: Passenger,
 	comfort: Comfort,
 	docked: bool,
 	bar: ProgressBar,
+	activity: Control,
+	serving: bool,
 	mood_colors: Dictionary[Passenger.Mood, Color]
 ) -> void:
-	position = Vector2(0.0, -HOVER_MARGIN)
-	size = bar.size + Vector2(0.0, HOVER_MARGIN * 2.0)
+	_cover(bar, activity, serving)
+	var pressed := Input.get_mouse_button_mask() != 0
+	if pressed and not _tooltip.muted:
+		_tooltip.close()
+	_tooltip.muted = pressed
 	var mood := passenger.get_mood()
 	var ups := HappinessCause.get_ups(passenger, comfort)
 	var downs := HappinessCause.get_downs(passenger, comfort, docked)
@@ -78,6 +87,21 @@ func follow(
 	for down: String in downs:
 		rows.add_child(_row(ARROW_DOWN, ARROW_SIZE, down, DOWN_COLOR, false))
 	_tooltip.extra = rows
+
+
+# Over the bar and a margin round it, reaching up over the activity line, or only as far
+# as the serve button in its place, whose presses it must never take.
+func _cover(bar: ProgressBar, activity: Control, serving: bool) -> void:
+	_tooltip.anchor = bar
+	var top := -HOVER_MARGIN
+	var line_top := (bar.get_global_transform().affine_inverse() * activity.global_position).y
+	var line_bottom := line_top + activity.size.y
+	if serving:
+		top = maxf(top, line_bottom)
+	else:
+		top = minf(top, line_top)
+	position = Vector2(0.0, top)
+	size = Vector2(bar.size.x, bar.size.y + HOVER_MARGIN - top)
 
 
 # One line: [param icon] at [param icon_size] in [param color], then [param text], which
