@@ -92,9 +92,9 @@ The two don't stack: a new click or hover fades out the one still playing over 0
 
 | Folder | Clips | Plays when | Status |
 |---|---|---|---|
-| `game/transmissions/voice/blue/` | 53: blips 23, long 8, question 4, exclaim 4, annoyed 4, happy 4, scared 3, kicked 3 | A transmission's text types out: a blip per word of three letters or more, the question and exclaim clips before `?` and `!`, a long clip at the start of a line, a stinger as it opens (the caller's mood). A passenger card opening a request for food or a drink plays the passenger's race's annoyed stinger, at their pitch. Each caller of a race has a pitch of their own. Each race's loudness is its voice's volume, set in the mixer | Done |
-| `game/transmissions/voice/orange/` | 61: blips 18, long 8, question 9, exclaim 7, annoyed 3, happy 5, scared 9, kicked 2 | The same | Done |
-| `game/transmissions/voice/green/` | 61: blips 19, long 8, question 4, exclaim 7, annoyed 6, happy 8, scared 7, kicked 2 | The same. Major Tim, the castaway, talks in it too | Done |
+| `game/transmissions/voice/blue/` | 51: blips 21, long 8, question 4, exclaim 4, annoyed 4, happy 4, scared 3, kicked 3 | A transmission's text types out: a blip per word of three letters or more, the question and exclaim clips before `?` and `!`, a long clip at the start of a line, a stinger as it opens (the caller's mood). A passenger card opening a request for food or a drink plays the passenger's race's annoyed stinger, at their pitch. Each caller of a race has a pitch of their own. Each race's loudness is its voice's volume, set in the mixer | Done |
+| `game/transmissions/voice/orange/` | 62: blips 16, long 8, question 9, exclaim 7, annoyed 6, happy 5, scared 9, kicked 2 | The same | Done |
+| `game/transmissions/voice/green/` | 62: blips 19, long 8, question 4, exclaim 7, annoyed 6, happy 8, scared 8, kicked 2 | The same. Major Tim, the castaway, talks in it too | Done |
 
 Clicking or tapping a photo on the Credits screen plays a happy stinger, and from the 4th tap of a run (taps no more than 2.5 s apart) an annoyed one: Roni in Blue's voice at a pitch of 1.0, Marko in Green's at 0.8, Sami in Orange's at 0.7 and Henna in Orange's at 1.25, each at the voice's volume.
 
