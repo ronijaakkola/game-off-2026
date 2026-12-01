@@ -181,6 +181,10 @@ func _at_dock(delta: float) -> void:
 	# One hand: it serves before it picks anyone up.
 	if _cabin.is_stopping() or _hand:
 		return
+	# Flying in after a jump, the bus is at its planet before it has docked, with its route
+	# locked: a course plotted then is refused, and the bus would never leave.
+	if _bus.route_locked:
+		return
 	_think_left -= delta
 	if _think_left > 0.0:
 		return
