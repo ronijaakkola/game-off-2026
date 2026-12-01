@@ -181,7 +181,7 @@ text = "See what others chose"
 [node name="Description" type="Label" parent="Center/Card/Margin/Content/Ask/Shared/ChoicesRow/Words" unique_id=1472773355]
 layout_mode = 2
 theme_type_variation = &"DescriptionLabel"
-text = "Your key choices, next to other players' at the end."
+text = "Lets you compare your key choices with other players."
 autowrap_mode = 3
 
 [node name="GameplayRow" type="HBoxContainer" parent="Center/Card/Margin/Content/Ask/Shared" unique_id=773792772]
@@ -229,19 +229,39 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="ShareButton" type="Button" parent="Center/Card/Margin/Content/Answer" unique_id=421699083]
+[node name="Buttons" type="HBoxContainer" parent="Center/Card/Margin/Content/Answer" unique_id=9812911]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="SkipButton" type="Button" parent="Center/Card/Margin/Content/Answer/Buttons" unique_id=1982159379]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
+size_flags_horizontal = 3
 focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath(".")
+focus_neighbor_right = NodePath("../ShareButton")
+focus_neighbor_bottom = NodePath(".")
+focus_next = NodePath("../ShareButton")
+focus_previous = NodePath("../ShareButton")
+theme_override_font_sizes/font_size = 15
+text = "Start without sharing"
+
+[node name="ShareButton" type="Button" parent="Center/Card/Margin/Content/Answer/Buttons" unique_id=421699083]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../SkipButton")
+focus_neighbor_top = NodePath(".")
 focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../SkipButton")
+focus_neighbor_bottom = NodePath(".")
 focus_next = NodePath("../SkipButton")
 focus_previous = NodePath("../SkipButton")
 theme_type_variation = &"PrimaryButton"
 
-[node name="Center" type="CenterContainer" parent="Center/Card/Margin/Content/Answer/ShareButton" unique_id=562938045]
+[node name="Center" type="CenterContainer" parent="Center/Card/Margin/Content/Answer/Buttons/ShareButton" unique_id=562938045]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -250,12 +270,12 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Row" type="HBoxContainer" parent="Center/Card/Margin/Content/Answer/ShareButton/Center" unique_id=2040884880]
+[node name="Row" type="HBoxContainer" parent="Center/Card/Margin/Content/Answer/Buttons/ShareButton/Center" unique_id=2040884880]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Icon" type="TextureRect" parent="Center/Card/Margin/Content/Answer/ShareButton/Center/Row" unique_id=328616368]
+[node name="Icon" type="TextureRect" parent="Center/Card/Margin/Content/Answer/Buttons/ShareButton/Center/Row" unique_id=328616368]
 self_modulate = Color(0.1059, 0.0902, 0.251, 1)
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
@@ -265,25 +285,12 @@ texture = ExtResource("8_play")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="Center/Card/Margin/Content/Answer/ShareButton/Center/Row" unique_id=1068039631]
+[node name="Label" type="Label" parent="Center/Card/Margin/Content/Answer/Buttons/ShareButton/Center/Row" unique_id=1068039631]
 layout_mode = 2
 theme_type_variation = &"StrongLabel"
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.1059, 0.0902, 0.251, 1)
 text = "Share & start"
-
-[node name="SkipButton" type="Button" parent="Center/Card/Margin/Content/Answer" unique_id=1982159379]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 36)
-layout_mode = 2
-focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../ShareButton")
-focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath(".")
-focus_next = NodePath("../ShareButton")
-focus_previous = NodePath("../ShareButton")
-theme_override_font_sizes/font_size = 13
-text = "Start without sharing"
 
 [node name="Helper" type="Label" parent="Center/Card/Margin/Content/Answer" unique_id=2002433352]
 layout_mode = 2
@@ -292,5 +299,5 @@ theme_override_font_sizes/font_size = 10
 text = "You can change this any time in settings."
 horizontal_alignment = 1
 
-[connection signal="pressed" from="Center/Card/Margin/Content/Answer/ShareButton" to="." method="_on_share_button_pressed"]
-[connection signal="pressed" from="Center/Card/Margin/Content/Answer/SkipButton" to="." method="_on_skip_button_pressed"]
+[connection signal="pressed" from="Center/Card/Margin/Content/Answer/Buttons/SkipButton" to="." method="_on_skip_button_pressed"]
+[connection signal="pressed" from="Center/Card/Margin/Content/Answer/Buttons/ShareButton" to="." method="_on_share_button_pressed"]
