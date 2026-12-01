@@ -7,7 +7,9 @@
       Plays every variant on the same seeds and prints one table. A variants file is a
       JSON list of {"name", "policy", "overrides", "project"}: the policy is the scripted
       player's (tools/balance/player.gd at docks, tools/balance/calls.gd for quest calls:
-      "quests" is "accept", "decline", "ignore" or "off"), the overrides are exported
+      "quests" is "accept", "decline", "ignore" or "off", and tools/balance/gear.gd for the
+      shield, the horn, Express drop-offs and capsules: "shield", "honk", "express" and
+      "capsule_max_detour"), the overrides are exported
       numbers set without touching a file and where the run starts
       (tools/balance/overrides.gd: by default where a new run starts once the tutorial is
       over, or "after_tutorial": false for Ember with nothing researched), and "project" is
@@ -15,7 +17,8 @@
       naming a star system ("Lyra") is promoted as in play until it works there, and the
       table adds rows for that system from the bus's arrival ("next: ..."); give it
       "overrides": {"mechanic": true} so research opens as in play. Without a file it
-      plays the game as it is. tools/balance/every_system.json plays every star system.
+      plays the game as it is. tools/balance/every_system.json plays every star system, and
+      tools/balance/late_research.json a bus with every upgrade, using what they give and not.
   uv run tools/balance.py play DIR [DECISION] [--seed N] [--minutes M] [--policy JSON]
       A game played turn by turn, one dock at a time, for a person or an agent. With no
       DECISION it starts the game in DIR (or shows where it stands). A DECISION is JSON:
@@ -224,6 +227,7 @@ def summarize(reports: list[dict]) -> dict:
             [100.0 * measured(r, "quests", "credits") / max(r["earned"], 1) for r in reports]
         ),
         "tows": mean([r["tows"] for r in reports]),
+        "fuel credits/min": mean([measured(r, "fuel_credits") for r in reports]) / minutes,
         "overheats": mean([measured(r, "overheats") for r in reports]),
         "waiting at a dock": mean([r["waiting_at_dock"] for r in reports]),
         "nobody waiting at a dock %": mean(
@@ -245,8 +249,35 @@ def summarize(reports: list[dict]) -> dict:
         / max(sum(ride["fare"] for ride in rides), 1),
         "returning %": share(rides, lambda ride: ride.get("returning", False)),
     }
+    row.update(summarize_gear(reports, rides))
     row.update(summarize_promoted(reports))
     return row
+
+
+def summarize_gear(reports: list[dict], rides: list[dict]) -> dict:
+    """What the player did with the bus's gear (tools/balance/gear.gd): capsules collected,
+    honks, Express drop-offs and the shield. nan for a report from before it was counted."""
+    def per_10_min(*keys: str) -> float:
+        return mean([600.0 * measured(r, "gear", *keys) / r["seconds"] for r in reports])
+    return {
+        "capsules/10 min": per_10_min("capsules"),
+        "capsule credits %": mean(
+            [100.0 * measured(r, "gear", "capsule_credits") / max(r["earned"], 1)
+             for r in reports]
+        ),
+        "capsule points": mean([measured(r, "gear", "capsule_points") for r in reports]),
+        "Tim's gadgets": mean(
+            [len(r["gear"]["gadgets"]) if "gear" in r else float("nan") for r in reports]
+        ),
+        "honks/10 min": per_10_min("honks"),
+        "honk joins/10 min": per_10_min("honk_joins"),
+        "dropped off %": share(rides, lambda ride: ride.get("dropped", False)),
+        "stops skipped/10 min": per_10_min("skipped_stops"),
+        "shield up % of flight": mean(
+            [100.0 * measured(r, "gear", "shield_seconds") / max(r["flight_seconds"], 1)
+             for r in reports]
+        ),
+    }
 
 
 def summarize_promoted(reports: list[dict]) -> dict:
@@ -371,11 +402,12 @@ def show_state(state: dict) -> None:
         if "waiting" in planet:
             extras.append(f"{planet['waiting']} waiting")
         if planet["research"]:
-            extras.append("has a lab")
+            extras.append("can research here")
         print(f"  - {planet['name']}: {planet['distance']} units, about "
               f"{planet['flight_seconds']} s; full tank costs {planet['full_tank_costs']}"
               + (" (" + ", ".join(extras) + ")" if extras else ""))
-    print("Upgrades (researched only while docked at a planet with a lab):")
+    print("Upgrades (researched only while docked at a planet with a lab, or anywhere with "
+          "the Remote terminal):")
     for upgrade in state["upgrades"]:
         if upgrade["state"] in ("researched", "locked"):
             continue

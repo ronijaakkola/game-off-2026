@@ -1,0 +1,8 @@
+[
+  {"name": "everything", "overrides": {"start_with": "all", "open_stages": 3}},
+  {"name": "no shield", "policy": {"shield": "never"}, "overrides": {"start_with": "all", "open_stages": 3}},
+  {"name": "no honk", "policy": {"honk": "never"}, "overrides": {"start_with": "all", "open_stages": 3}},
+  {"name": "no drop-off", "policy": {"express": "never"}, "overrides": {"start_with": "all", "open_stages": 3}},
+  {"name": "drop, fly on", "policy": {"express": "skip"}, "overrides": {"start_with": "all", "open_stages": 3}},
+  {"name": "no capsules", "policy": {"capsule_max_detour": 0}, "overrides": {"start_with": "all", "open_stages": 3}}
+]
