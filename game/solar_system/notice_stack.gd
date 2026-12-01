@@ -94,11 +94,13 @@ func announce_transmission(caller: Transmission, known := true, declinable := fa
 
 
 ## [param caller] says [param text]: an info notice with their photo and name over the
-## line, that closes by itself after [param seconds].
+## line, which types out in their voice as they talk ([method Notice.talk]) and closes by
+## itself [param seconds] after they have said it all.
 func say(caller: Transmission, text: String, seconds: float) -> Notice:
 	var notice := NOTICE.instantiate() as Notice
 	notice.setup(Notice.Kind.INFO, text, false, seconds, "")
 	notice.show_caller(caller, true, false, portrait_studio)
+	notice.talk(caller)
 	return _add(notice)
 
 

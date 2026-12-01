@@ -7,16 +7,27 @@ extends Control
 ## the boss does, is the outline alone. It takes its portrait from [member studio] while it
 ## is in the tree ([method PortraitStudio.lend]), which takes it back when it leaves; when
 ## the studio is full it waits for the next free slot. Without a studio or a caller the
-## square stays empty.
+## square stays empty. While [member talking], the portrait bobs in its frame and looks
+## out, as on the [TransmissionScreen].
+
+## How far the portrait dips as it bobs while talking, as a share of the photo's height.
+const TALK_DIP := 0.06
 
 ## How round the photo's corners are, in pixels.
 @export var corner_radius := 8
 
 ## Where the portrait is rendered. Set it before the photo enters the tree.
 var studio: PortraitStudio
+## Whether the caller is talking. The bob blends in and out.
+var talking := false:
+	set(value):
+		talking = value
+		set_process(true)
 
 var _caller: Transmission
 var _known := true
+var _talk := 0.0
+var _talk_time := 0.0
 
 
 func _ready() -> void:
@@ -25,6 +36,25 @@ func _ready() -> void:
 		style.set_corner_radius_all(corner_radius)
 		panel.add_theme_stylebox_override(&"panel", style)
 	_show()
+	set_process(false)
+
+
+func _process(delta: float) -> void:
+	var still := Settings.reduce_motion
+	_talk = move_toward(
+		_talk, 1.0 if talking and not still else 0.0, delta * TransmissionScreen.TALK_BLEND
+	)
+	_talk_time += delta
+	var t := _talk_time * TransmissionScreen.TALK_SPEED
+	var bob := absf(sin(t)) * (0.7 + 0.3 * sin(t * 0.29)) * _talk
+	# Down, not up: the bust is cut off at the bottom, and the frame's backdrop is above.
+	(%Photo as Control).position.y = bob * size.y * TALK_DIP
+	if talking and studio:
+		var portrait := studio.get_lent_portrait(self)
+		if portrait:
+			portrait.look_toward(Vector2.ZERO)
+	if not talking and is_zero_approx(_talk):
+		set_process(false)
 
 
 ## Shows [param caller], or with [param known] off, their outline and a question mark.

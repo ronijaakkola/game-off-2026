@@ -15,7 +15,7 @@ extends Resource
 ## Moon").
 @export_multiline var text := ""
 ## What they say as the bus makes each stop of their tour, in order, as a notice with their
-## photo: plain text, or empty for a stop they say nothing at.
+## photo: in BBCode as [member text] is, or empty for a stop they say nothing at.
 @export var stop_lines: Array[String] = []
 
 @export_group("Looks")
