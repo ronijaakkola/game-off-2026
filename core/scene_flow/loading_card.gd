@@ -106,13 +106,13 @@ func clear() -> void:
 	(%Picture as TextureRect).texture = null
 
 
-# The level's first tip for a player new to the level, else one of the rest, never the one
-# shown last.
+# The level's first tip while it is owed, else one of the rest, never the one shown last.
 func _pick_tip(level: Level) -> String:
 	var tips: Array[String] = TIPS.duplicate()
 	tips.append_array(Array(level.tips))
 	if not level.first_tip.is_empty():
-		if Campaign.is_new_to(level):
+		if Campaign.owes_first_tip(level):
+			Campaign.mark_first_tip_shown(level)
 			tips = [level.first_tip]
 		else:
 			tips.append(level.first_tip)

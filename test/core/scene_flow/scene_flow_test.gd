@@ -18,10 +18,14 @@ func before() -> void:
 	# it mid-run. Headless, there is no current scene.
 	_runner_scene = get_tree().current_scene
 	get_tree().current_scene = null
+	# A level's loading screen keeps that it has shown its first tip.
+	SaveGame.use_test_files("scene_flow")
 
 
 func after() -> void:
 	get_tree().current_scene = _runner_scene
+	SaveGame.delete()
+	SaveGame.use_player_files()
 
 
 func before_test() -> void:

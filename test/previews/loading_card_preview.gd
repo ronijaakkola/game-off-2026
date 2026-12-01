@@ -3,7 +3,7 @@ extends Node
 ## only for a moment). `uv run tools/check.py capture
 ## res://test/previews/loading_card_preview.tscn`; with `-- 2` or `-- 3` it shows that
 ## level, and with `-- loaded` it shows the Start button the card waits on once loaded.
-## It uses a test's own save files, as a player new to the level: it shows the level's first
+## It uses a test's own save files, as a first visit: it shows the level's first
 ## tip. With `-- returning` the player has finished every level, so it shows any tip.
 
 const LEVELS: Array[String] = [
