@@ -65,6 +65,7 @@ func _ready() -> void:
 ## the tag flashes.
 func press_hotkey() -> void:
 	_hotkey_held = true
+	# The signal clicks too: every button's button_down does ([ButtonSounds]).
 	button_down.emit()
 	_tag.flash()
 
