@@ -105,14 +105,21 @@ func _on_cancel_button_pressed() -> void:
 
 
 func _on_confirm_button_pressed() -> void:
+	# Still on screen as it fades out after Cancel, it has its answer already.
+	if not _asking:
+		return
 	_close(false)
 	confirmed.emit()
 
 
 func _notification(what: int) -> void:
-	# Hidden by its owner, as the pause menu closing does, it is no longer asking.
-	if what == NOTIFICATION_VISIBILITY_CHANGED and not visible:
+	# Hidden by its owner or with it, as the pause menu closing does, it is no longer
+	# asking, and doesn't come back when its owner next shows.
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
 		_asking = false
+		if _fade:
+			_fade.kill()
+		hide()
 
 
 func _unhandled_input(event: InputEvent) -> void:

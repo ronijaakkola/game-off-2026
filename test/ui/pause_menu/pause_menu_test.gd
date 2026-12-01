@@ -225,3 +225,19 @@ func test_restart_level_asks_first_and_cancel_keeps_playing_paused() -> void:
 	assert_bool(await PauseProofWait.for_signal(dialog.hidden, 2000)).is_true()
 	assert_bool(runner.scene().visible).is_true()
 	assert_bool(get_tree().paused).is_true()
+
+
+func test_restart_pressed_while_the_dialog_fades_out_after_cancel_does_nothing() -> void:
+	var runner := scene_runner(SCENE)
+	runner.invoke("open")
+	(runner.find_child("RestartButton") as Button).pressed.emit()
+	var dialog := runner.find_child("RestartDialog") as RestartDialog
+	var confirmations: Array[bool] = []
+	dialog.confirmed.connect(func() -> void: confirmations.append(true))
+
+	(dialog.find_child("CancelButton") as Button).pressed.emit()
+	assert_bool(dialog.visible).is_true()
+	(dialog.find_child("ConfirmButton") as Button).pressed.emit()
+
+	assert_array(confirmations).is_empty()
+	assert_bool(await PauseProofWait.for_signal(dialog.hidden, 2000)).is_true()
