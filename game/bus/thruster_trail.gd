@@ -12,10 +12,14 @@ extends MeshInstance3D
 @export_range(0.01, 1.0, 0.01) var spacing := 0.05
 ## The thrusters' glow, a little see-through.
 @export var color := Color(0.6, 0.95, 1.0, 0.7)
+## How much wider the trail gets for each share of the bare bus's top speed the bus flies
+## past it: at 1.3 times that speed, 0.5 × 0.3 = 15 % wider.
+@export_range(0.0, 2.0, 0.05) var surge_width := 0.5
 
 var _mesh := ImmediateMesh.new()
 var _material := StandardMaterial3D.new()
-# Oldest first. Each point's age in seconds, and how hard the thrusters burned there, 0 to 1.
+# Oldest first. Each point's age in seconds, and how hard the thrusters burned there: 0 to 1,
+# more where the bus flew past the bare bus's top speed.
 var _points := PackedVector3Array()
 var _ages := PackedFloat32Array()
 var _strengths := PackedFloat32Array()
@@ -43,8 +47,10 @@ func _ready() -> void:
 
 
 ## Ages the trail by [param delta] and moves its head to [param at], where the thrusters
-## burn at [param strength]: 0 leaves no trail, 1 the full one.
-func advance(at: Vector3, strength: float, delta: float) -> void:
+## burn at [param strength]: 0 leaves no trail, 1 the full one. Past 1, [param speed_share],
+## the bus's speed as a share of the bare bus's top speed, widens it by [member surge_width].
+func advance(at: Vector3, strength: float, delta: float, speed_share := 1.0) -> void:
+	strength *= 1.0 + (maxf(speed_share, 1.0) - 1.0) * surge_width
 	for i: int in _ages.size():
 		_ages[i] += delta
 	while not _ages.is_empty() and _ages[0] >= lifetime:
@@ -84,8 +90,9 @@ func _draw_strip(
 		var faded := clampf(ages[i] / lifetime, 0.0, 1.0)
 		var half := width * 0.5 * strengths[i] * lerpf(1.0, 0.3, faded)
 		var side := along.cross(Vector3.UP).normalized() * half
-		_mesh.surface_set_color(Color(1.0, 1.0, 1.0, strengths[i] * (1.0 - faded)))
+		var alpha := minf(strengths[i], 1.0) * (1.0 - faded)
+		_mesh.surface_set_color(Color(1.0, 1.0, 1.0, alpha))
 		_mesh.surface_add_vertex(points[i] - side)
-		_mesh.surface_set_color(Color(1.0, 1.0, 1.0, strengths[i] * (1.0 - faded)))
+		_mesh.surface_set_color(Color(1.0, 1.0, 1.0, alpha))
 		_mesh.surface_add_vertex(points[i] + side)
 	_mesh.surface_end()

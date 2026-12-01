@@ -109,8 +109,8 @@ The setting holds everywhere. As a rule: a slide becomes a fade in place, and no
 
 - **Model.** A flat yellow space bus with faceted edges, shaped to read when small: a short tapered nose in front of a taller cabin, a thruster pod out past each side at the back, a sloped windscreen, a door and three large side windows over a white band, a white roof with a wide stripe, a hull underneath (no wheels).
 - Windows, stripe, hull and nozzles are a mid lilac, lighter than the sky, so they don't vanish into it.
-- **Thrusters** are dark while docked. As the drive charges, a pale cyan exhaust cone grows out of each, full length in flight, and shrinks back after docking. With the Warm drive they keep burning through parking and shrink with the warmth instead, so they run for as long as the drive is warm. They stay dark under tow.
-- **Trail.** In flight, a flat pale cyan trail on the orbit plane that narrows and fades over 2.5 s.
+- **Thrusters** are dark while docked. As the drive charges, a pale cyan exhaust cone grows out of each, full length in flight, and shrinks back after docking. Flying faster than a bare bus's top speed, as upgrades and boosts let it, each cone grows by twice that share in length and half of it in width, so at 1.3 times that speed (Speed 3) they are 60 % longer and 15 % wider; they stop growing at 2.5 times it. With the Warm drive they keep burning through parking and shrink with the warmth instead, so they run for as long as the drive is warm. They stay dark under tow.
+- **Trail.** In flight, a flat pale cyan trail on the orbit plane that narrows and fades over 2.5 s. Past a bare bus's top speed it widens by half that share, 15 % at Speed 3, a quarter as much as the cones' length.
 - **Docked,** it floats beside its planet with a barely visible bob and sway.
 - **Charging,** the bus shakes slightly. It pulls out a little from the planet as it turns, so its tail clears it.
 - **Parking** starts the arrival sound, so it leads the bus into the dock.

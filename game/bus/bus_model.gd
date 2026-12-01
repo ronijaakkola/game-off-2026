@@ -1,7 +1,8 @@
 class_name BusModel
 extends Node3D
 ## The bus's model: `models/bus.glb` under it, redrawn with the planets' two-tone light in
-## the colours it was made with. Its thrusters' exhaust glows and grows by [member thrust].
+## the colours it was made with. Its thrusters' exhaust glows and grows by [member thrust],
+## and stretches past full length by [member surge].
 ## It can show a white border round it, as a planet under the pointer does, and glow red
 ## ([member heat_glow]).
 ## The bus moves it with [method animate]: a float while still, a shake while charging, a
@@ -12,12 +13,18 @@ const SHADER := preload("res://shared/two_tone.gdshader")
 const OUTLINE_SHADER := preload("res://game/bus/bus_outline.gdshader")
 ## The border's colour, the white of a hovered planet's.
 const BORDER_COLOR := Color.WHITE
-# What the name of the glb's node for the thrusters' exhaust ends with: "ThrusterGlow", or
-# "TowThrusterGlow" in another model. It is lit by thrust rather than by the star, and its
-# origin is at the nozzles.
+# What the names of the glb's nodes for the thrusters' exhaust end with: "LeftThrusterGlow"
+# and "RightThrusterGlow", a cone each, or "TowThrusterGlow" in another model. They are lit
+# by thrust rather than by the star, and each one's origin is on its nozzle.
 const GLOW_NODE := "ThrusterGlow"
 # How long the exhaust is with the drive off, as a share of its full length.
 const OFF_LENGTH := 0.1
+# How much longer and wider the exhaust gets for each share of the bare bus's top speed it
+# flies past it: at 1.3 times that speed, 2 × 0.3 = 60 % longer and 15 % wider.
+const SURGE_LENGTH := 2.0
+const SURGE_WIDTH := 0.5
+# The most of the bare bus's top speed the exhaust shows.
+const MAX_SURGE := 2.5
 # How far the model leans per radian per second of turn.
 const BANK := 0.12
 # How fast the thrusters' glow follows what they burn, per second.
@@ -50,8 +57,17 @@ var thrust := 0.0:
 	set(value):
 		thrust = clampf(value, 0.0, 1.0)
 		_glow.albedo_color = thruster_off_color.lerp(thruster_color, thrust)
-		if _exhaust:
-			_exhaust.scale.z = lerpf(OFF_LENGTH, 1.0, thrust)
+		var width := 1.0 + (surge - 1.0) * SURGE_WIDTH
+		var length := lerpf(OFF_LENGTH, 1.0, thrust) * (1.0 + (surge - 1.0) * SURGE_LENGTH)
+		for exhaust: MeshInstance3D in _exhausts:
+			exhaust.scale = Vector3(width, width, length)
+
+## How fast the bus flies as a share of the bare bus's top speed, from 1: past 1, as
+## upgrades and boosts take it, the exhaust stretches longer and wider.
+var surge := 1.0:
+	set(value):
+		surge = clampf(value, 1.0, MAX_SURGE)
+		thrust = thrust
 
 ## How strongly the bus glows red, from 0 (not at all) to 1, as after it overheats.
 var heat_glow := 0.0:
@@ -96,7 +112,7 @@ var _float := 1.0
 var _jolt := 0.0
 var _jolt_side := 0.0
 var _glow := StandardMaterial3D.new()
-var _exhaust: MeshInstance3D
+var _exhausts: Array[MeshInstance3D] = []
 # Each part's border, drawn after it. Always there, see-through while off, so the first
 # hover doesn't compile a shader mid-game.
 var _outlines: Array[ShaderMaterial] = []
@@ -115,7 +131,7 @@ func _ready() -> void:
 		var part := node as MeshInstance3D
 		if String(part.name).ends_with(GLOW_NODE):
 			part.material_override = _glow
-			_exhaust = part
+			_exhausts.append(part)
 			continue
 		var outline := _make_outline(part.mesh.get_aabb())
 		_outlines.append(outline)
@@ -141,9 +157,13 @@ func jolt(side: float) -> void:
 
 ## Moves the model [param delta] seconds on: it floats while [param still], shakes by how
 ## far [param charge] has got (0 to 1), leans into a turn of [param turn_rate] radians a
-## second, and its thrusters' glow eases toward [param burn].
-func animate(delta: float, still: bool, charge: float, turn_rate: float, burn: float) -> void:
+## second, and its thrusters' glow eases toward [param burn], the exhaust stretched by
+## [param speed_share], its speed as a share of the bare bus's top speed ([member surge]).
+func animate(
+	delta: float, still: bool, charge: float, turn_rate: float, burn: float, speed_share := 1.0
+) -> void:
 	_time += delta
+	surge = speed_share
 	_float = move_toward(_float, 1.0 if still else 0.0, delta)
 	var offset := Vector3(
 		sin(TAU * _time / sway_period) * sway, sin(TAU * _time / bob_period) * bob_height, 0.0
