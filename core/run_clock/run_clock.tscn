@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://oqv17sasnlov"]
+
+[ext_resource type="Script" uid="uid://b54qqpamedajv" path="res://core/run_clock/run_clock.gd" id="1_clock"]
+[ext_resource type="Theme" uid="uid://67yr7b2dkwjh" path="res://ui/theme.tres" id="2_theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backing"]
+content_margin_left = 6.0
+content_margin_top = 1.0
+content_margin_right = 6.0
+content_margin_bottom = 1.0
+bg_color = Color(0.0431, 0.0353, 0.1255, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="RunClock" type="CanvasLayer" unique_id=581810686]
+process_mode = 3
+layer = 101
+visible = false
+script = ExtResource("1_clock")
+
+[node name="Label" type="Label" parent="." unique_id=1643699043]
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -8.0
+offset_top = 28.0
+offset_right = -4.0
+offset_bottom = 32.0
+grow_horizontal = 0
+theme = ExtResource("2_theme")
+theme_type_variation = &"SmallLabel"
+theme_override_styles/normal = SubResource("StyleBoxFlat_backing")
+theme_override_colors/font_outline_color = Color(0.0431, 0.0353, 0.1255, 1)
+theme_override_constants/outline_size = 4
+text = "Run 12:34"
+horizontal_alignment = 2
