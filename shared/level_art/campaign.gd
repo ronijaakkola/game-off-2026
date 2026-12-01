@@ -25,6 +25,8 @@ const FAST_FORWARD_KEY := "fast_forward"
 ## The key of a run the last choice has ended ([method finish]), or a firing in a level
 ## with no kept start ([method forfeit]): nothing is in progress.
 const FINISHED_KEY := "finished"
+## The record's key for the levels whose loading screen has shown its first tip, by number.
+const FIRST_TIPS_KEY := "first_tips"
 ## How the record writes each ending.
 const ENDING_KEYS: Dictionary[Ending, String] = {Ending.KILLED: "killed", Ending.SAVED: "saved"}
 
@@ -46,6 +48,23 @@ static func get_in_progress() -> Level:
 ## Whether the player has been promoted out of [param level], in this run or an earlier one.
 static func is_done(level: Level) -> bool:
 	return count_done() >= number(level)
+
+
+## Whether [param level]'s loading screen has yet to show its first tip: it never has, and
+## the player has never finished the level. Failing or restarting the level changes neither,
+## so the tip shows once.
+static func owes_first_tip(level: Level) -> bool:
+	var shown: Dictionary = SaveGame.read_campaign().get(FIRST_TIPS_KEY, {})
+	return not is_done(level) and not shown.has(str(number(level)))
+
+
+## [param level]'s loading screen has shown its first tip, so it isn't owed again.
+static func mark_first_tip_shown(level: Level) -> void:
+	var campaign := SaveGame.read_campaign()
+	var shown: Dictionary = campaign.get(FIRST_TIPS_KEY, {})
+	shown[str(number(level))] = true
+	campaign[FIRST_TIPS_KEY] = shown
+	SaveGame.write_campaign(campaign)
 
 
 ## Whether [param level] can be played: the first, or one whose level before it is done.

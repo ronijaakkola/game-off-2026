@@ -31,6 +31,12 @@ static func get_icons() -> String:
 	return "{q}" if _is_shift_taken() else "{shift}"
 
 
+## The key's name for plain text, such as a loading screen's tip: Shift, or Q where
+## [method get_icons] names Q.
+static func get_label() -> String:
+	return "Q" if _is_shift_taken() else "Shift"
+
+
 # Whether the browser is Firefox, which takes Shift + right click for its own menu.
 static func _is_shift_taken() -> bool:
 	if not OS.has_feature("web"):

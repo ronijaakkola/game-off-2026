@@ -3,8 +3,8 @@ extends Node
 ## only for a moment). `uv run tools/check.py capture
 ## res://test/previews/loading_card_preview.tscn`; with `-- 2` or `-- 3` it shows that
 ## level, and with `-- loaded` it shows the Start button the card waits on once loaded.
-## It uses a test's own save files, as a first visit: Level 1 shows the autosave tip. With
-## `-- returning` the player has been through the tutorial, so it shows any tip.
+## It uses a test's own save files, as a first visit: it shows the level's first
+## tip. With `-- returning` the player has finished every level, so it shows any tip.
 
 const LEVELS: Array[String] = [
 	"res://shared/level_art/level_1.tres",
@@ -17,7 +17,7 @@ func _enter_tree() -> void:
 	SaveGame.use_test_files("loading_card_preview")
 	SaveGame.delete()
 	if "returning" in OS.get_cmdline_user_args():
-		SaveGame.mark_tutorial_done()
+		SaveGame.write_campaign({"done": LEVELS.size()})
 
 
 func _exit_tree() -> void:
