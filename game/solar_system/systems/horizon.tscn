@@ -8,7 +8,6 @@
 [ext_resource type="Shader" uid="uid://8my6fi58fekn" path="res://game/solar_system/black_hole_lens.gdshader" id="6_lens_shader"]
 [ext_resource type="Script" uid="uid://dm3fgyu3bwx10" path="res://game/solar_system/black_hole_lens.gd" id="7_lens"]
 [ext_resource type="Script" uid="uid://bte481vuc6h8w" path="res://game/solar_system/accretion_disc.gd" id="8_disc"]
-[ext_resource type="AudioStream" uid="uid://7g5sx4ct0ths" path="res://ui/audio/bgm4.tres" id="90_music"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_hole"]
 radius = 1.0
@@ -76,7 +75,7 @@ shader_parameter/opacity = 1.0
 [node name="Horizon" type="Node3D" unique_id=1310583745 node_paths=PackedStringArray("home", "star")]
 script = ExtResource("1_system")
 display_name = "Horizon"
-music = ExtResource("90_music")
+music = "res://ui/audio/bgm4.tres"
 home = NodePath("Terminus")
 bounds_radius = 14.0
 zone_radius = 7.5

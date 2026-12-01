@@ -17,6 +17,8 @@ What plays, what is missing, and what each clip is. Levels are the mixer's table
 | `ui/audio/ending.tres` | The end screen, from the moment it opens: it fades in over 2.5 s, under the black the screen opens on, over the track before. It plays on through the credits and the thank-you and into the main menu, which leaves it playing in place of `bgm1.tres`, until the game is restarted or a level's music takes over (a level started again, then the menu's own comes back). 88 bpm, 192 beats, loops from beat 64 (0:43.63 to 2:10.90) | 0.61 | Done |
 | `ui/audio/menu_music.ogg` | Nothing: the menu plays `bgm1.tres`. The itch.io build leaves it out (the Web preset in `export_presets.cfg`), so it shows in the mixer only in the editor and the preview build | 0.55 | Unused |
 
+The itch.io build fetches every track but `bgm1` after it has started, in a pack of its own (`docs/web-constraints.md`, Export), so a level's track is asked for by its path, `Audio.late_music.play(path, fade)`, and nothing holds one as a resource: `StarSystem.music` is the file's path. One that hasn't come when it is asked for plays as it comes, and the track before plays on until then. A new track past Level 1 goes in `LATE_MUSIC_FOLDERS` in `tools/check.py` and the Web preset's `exclude_filter`.
+
 The music tracks but the menu's unused one are cut for the web, which can't loop from a loop point (`docs/web-constraints.md`, Audio). Each is a `SplitTrack` resource whose files are in the folder of its name (`ui/audio/bgm1/` and so on), cut from its 48 kHz WAV and encoded at Vorbis quality 6:
 
 - `intro.ogg`: the track from its top to one beat past the loop point. Not looped.

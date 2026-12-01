@@ -7,7 +7,6 @@
 [ext_resource type="Shader" uid="uid://c22csuensnsq" path="res://game/solar_system/star_halo.gdshader" id="5_halo"]
 [ext_resource type="Script" uid="uid://b3wlb2uewmlfq" path="res://game/warp_gate/warp_gate.gd" id="9_gate"]
 [ext_resource type="PackedScene" uid="uid://3uyf4jdy67ft" path="res://game/stargate/stargate.tscn" id="10_stargate"]
-[ext_resource type="AudioStream" uid="uid://b0fjcj8j83r2k" path="res://ui/audio/bgm2.tres" id="90_music"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_star"]
 radius = 2.9
@@ -140,7 +139,7 @@ shader_parameter/opacity = 1.0
 [node name="Lyra" type="Node3D" unique_id=546292341 node_paths=PackedStringArray("home", "jump_planet", "star", "halo")]
 script = ExtResource("1_system")
 display_name = "Lyra"
-music = ExtResource("90_music")
+music = "res://ui/audio/bgm2.tres"
 home = NodePath("Hither")
 jump_planet = NodePath("Cinder")
 bounds_radius = 22.5
