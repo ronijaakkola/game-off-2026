@@ -82,6 +82,7 @@
 [ext_resource type="Script" uid="uid://ck0q4g1vgjmox" path="res://game/passengers/custom_vip.gd" id="170_custom_vip_script"]
 [ext_resource type="Script" uid="uid://o5kmnues1lus" path="res://game/quests/vip_calls.gd" id="170_vip_calls"]
 [ext_resource type="Resource" uid="uid://dpgy7ex0o3lat" path="res://game/quests/custom_vips/lady_hillington.tres" id="171_lady_hillington"]
+[ext_resource type="Resource" uid="uid://7kxqmbyhhk4x" path="res://game/quests/custom_vips/sir_cloakley.tres" id="172_sir_cloakley"]
 [ext_resource type="Script" uid="uid://b1fajbmbhyo5" path="res://game/solar_system/system_music.gd" id="190_music"]
 [ext_resource type="Script" uid="uid://j5l1q4r68cgx" path="res://game/solar_system/star_chart.gd" id="200_star_chart"]
 [ext_resource type="Script" uid="uid://bavvmu5g6on1r" path="res://game/stargate/boss_pick_up.gd" id="201_boss_pick_up"]
@@ -379,7 +380,7 @@ notices = NodePath("../Hud/Notices")
 transmission_panel = NodePath("../TransmissionPanel")
 quest_giver = NodePath("../QuestGiver")
 pick_up_markers = NodePath("../Hud/PickUpMarkers")
-custom_vips = Array[ExtResource("170_custom_vip_script")]([ExtResource("171_lady_hillington")])
+custom_vips = Array[ExtResource("170_custom_vip_script")]([ExtResource("171_lady_hillington"), ExtResource("172_sir_cloakley")])
 
 [node name="GoalsMetCall" type="Node" parent="." unique_id=1075418356 node_paths=PackedStringArray("notices", "transmission_panel", "quest_giver")]
 script = ExtResource("141_goals_met_call")

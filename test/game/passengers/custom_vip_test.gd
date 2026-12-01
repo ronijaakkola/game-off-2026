@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## A hand-written VIP dresses a rolled one as they are written, gold whatever their race,
-## and their glasses, outfit and stop lines come back from a save.
+## and their glasses, outfit, stubble and stop lines come back from a save.
 
 
 func test_a_rolled_vip_becomes_the_one_written() -> void:
@@ -47,11 +47,12 @@ func test_what_is_left_empty_stays_rolled() -> void:
 	assert_float(vip.look.glasses_color.a).is_zero()
 
 
-func test_glasses_and_outfit_come_back_from_a_save() -> void:
+func test_glasses_outfit_and_stubble_come_back_from_a_save() -> void:
 	var look := AlienLook.random(RandomNumberGenerator.new(), Race.Type.ORANGE)
 	look.glasses_color = Color(0.62, 0.28, 0.3)
 	look.glasses_shape = PortraitWear.Shape.AVIATOR
 	look.outfit_color = Color(0.12, 0.34, 0.25)
+	look.stubble_color = Color(0.36, 0.25, 0.14)
 
 	var saved := JSON.parse_string(JSON.stringify(look.to_save(Race.Type.ORANGE))) as Dictionary
 	var back := AlienLook.from_save(saved, Race.Type.ORANGE)
@@ -59,6 +60,7 @@ func test_glasses_and_outfit_come_back_from_a_save() -> void:
 	assert_str(back.glasses_color.to_html()).is_equal(look.glasses_color.to_html())
 	assert_int(back.glasses_shape).is_equal(PortraitWear.Shape.AVIATOR)
 	assert_str(back.outfit_color.to_html()).is_equal(look.outfit_color.to_html())
+	assert_str(back.stubble_color.to_html()).is_equal(look.stubble_color.to_html())
 
 
 func test_a_look_without_glasses_saves_none() -> void:

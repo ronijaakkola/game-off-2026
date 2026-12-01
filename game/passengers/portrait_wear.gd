@@ -1,6 +1,7 @@
 class_name PortraitWear
 extends RefCounted
-## What an [AlienPortrait] wears that its model doesn't have, such as glasses, built from
+## What an [AlienPortrait] wears that its model doesn't have, such as glasses or stubble,
+## built from
 ## plain shapes in the portraits' two-tone light, as a passenger's food is. Each piece hangs
 ## from the head, so it sways, nods and leans with it.
 
@@ -41,6 +42,18 @@ const AVIATOR_STEPS := 6
 ## share of the lens's top.
 const BAR := 0.16
 const BRIDGE_HEIGHT := 0.45
+
+## How many dots of stubble cover the lower face, how big each is as a share of the head's
+## width, and how far up the face they reach, as a share of the head's height from its
+## middle: below it, so above the stubble is the bare face.
+const STUBBLE_DOTS := 420
+const STUBBLE_DOT := 0.009
+const STUBBLE_TOP := -0.08
+## How much higher it reaches at the sides of the head, as a share of the head's height,
+## so its edge curves up as a beard line does.
+const STUBBLE_SIDES := 0.2
+## How far toward the camera a face has to turn to grow stubble: 1 straight at it.
+const STUBBLE_FACING := 0.3
 
 
 ## Puts glasses in [param color] and [param shape] on [param portrait], already in the tree:
@@ -168,6 +181,63 @@ static func _aviator_rim(size: float, thickness: float, side: float) -> ArrayMes
 	return mesh
 
 
+## Puts stubble in [param color] on [param portrait], already in the tree: dots scattered
+## over the front of the lower half of its head, up to a line that curves up at the sides,
+## the same each time.
+static func add_stubble(portrait: AlienPortrait, color: Color) -> void:
+	var pattern := "*" + AlienPortrait.HEAD_SUFFIX
+	var meshes := portrait.find_children(pattern, "MeshInstance3D", true, false)
+	if meshes.is_empty():
+		return
+	var head := meshes[0] as MeshInstance3D
+	var bounds := head.get_aabb()
+	var top := bounds.get_center().y + bounds.size.y * STUBBLE_TOP
+	var faces := head.mesh.get_faces()
+	var chin: Array[int] = []
+	var areas: Array[float] = []
+	var total := 0.0
+	for i: int in range(0, faces.size(), 3):
+		# Godot's front faces wind clockwise, so this way round the normal points out.
+		var normal := (faces[i + 2] - faces[i]).cross(faces[i + 1] - faces[i])
+		var middle := (faces[i] + faces[i + 1] + faces[i + 2]) / 3.0
+		var side := (middle.x - bounds.get_center().x) / (bounds.size.x / 2.0)
+		var edge := top + side * side * bounds.size.y * STUBBLE_SIDES
+		if middle.y > edge or normal.normalized().z < STUBBLE_FACING:
+			continue
+		chin.append(i)
+		total += normal.length() / 2.0
+		areas.append(total)
+	if chin.is_empty():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = STUBBLE_DOTS
+	var dot := SphereMesh.new()
+	dot.radius = bounds.size.x * STUBBLE_DOT
+	dot.height = dot.radius * 2.0
+	dot.radial_segments = 6
+	dot.rings = 3
+	var dots := MultiMesh.new()
+	dots.transform_format = MultiMesh.TRANSFORM_3D
+	dots.mesh = dot
+	dots.instance_count = STUBBLE_DOTS
+	for n: int in STUBBLE_DOTS:
+		# A face picked by its area, so the dots spread evenly, and a point on it.
+		var face := chin[areas.bsearch(rng.randf() * total)]
+		var u := rng.randf()
+		var v := rng.randf()
+		if u + v > 1.0:
+			u = 1.0 - u
+			v = 1.0 - v
+		var a := faces[face]
+		var point := a + (faces[face + 1] - a) * u + (faces[face + 2] - a) * v
+		dots.set_instance_transform(n, Transform3D(Basis.IDENTITY, point))
+	var stubble := MultiMeshInstance3D.new()
+	stubble.name = "Stubble"
+	stubble.multimesh = dots
+	stubble.material_override = _material(color)
+	head.add_child(stubble)
+
+
 ## A node named [param named] that moves with [param portrait]'s head, whose space is the
 ## portrait's own as it stands now. It hangs from an eye, the one part of the head every
 ## portrait has.
@@ -195,12 +265,17 @@ static func eye_radius(portrait: AlienPortrait) -> float:
 
 ## [param mesh] in [param color], lit as the portraits are.
 static func part(mesh: Mesh, color: Color) -> MeshInstance3D:
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh
+	piece.material_override = _material(color)
+	return piece
+
+
+# [param color], lit as the portraits are.
+static func _material(color: Color) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = AlienPortrait.BODY_SHADER
 	material.set_shader_parameter(&"light_source", AlienPortrait.LIGHT_DIRECTION)
 	material.set_shader_parameter(&"light_is_directional", true)
 	material.set_shader_parameter(&"color", color)
-	var piece := MeshInstance3D.new()
-	piece.mesh = mesh
-	piece.material_override = material
-	return piece
+	return material
