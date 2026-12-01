@@ -175,7 +175,9 @@ func _process(delta: float) -> void:
 		(%DockedMark as DockedMark).follow(docked, delta, %HappinessBar)
 		if passenger:
 			var breakdown := %HappinessBreakdown as HappinessBreakdown
-			breakdown.follow(passenger, comfort, docked, %HappinessBar, MOOD_COLORS)
+			var serving := passenger.request != null
+			var line: Control = %ServeButton if serving else %ActivityLabel
+			breakdown.follow(passenger, comfort, docked, %HappinessBar, line, serving, MOOD_COLORS)
 	(%KickButton as KickButton).reveal(_wants_options())
 	_fit_slot()
 

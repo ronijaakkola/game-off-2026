@@ -22,6 +22,8 @@ extends Node
 ## `-- PointBar`, `-- PointMark` and `-- PointCap` rest the pointer on the third seat's
 ## bar: near its start, on the docked mark (with `Docked`) and on the striped end (with
 ## `Frustrated`), so whichever tooltip belongs there opens.
+## `-- PointLine` rests the pointer on the activity line of the first seat asking for
+## nothing, so the panel that says what moves their happiness opens beside their bar.
 ## `-- Returning` makes the first two seats returning passengers, a Commuter and a
 ## Business one, so their badge shows alone and after the briefcase.
 ## `-- Vip` makes the first seat a VIP on a tour of three stops, the first made, so their
@@ -204,6 +206,19 @@ func _ready() -> void:
 			move.position = at
 			move.global_position = at
 			get_viewport().push_input(move)
+	if "PointLine" in args:
+		# The cards lay out a frame in.
+		await get_tree().create_timer(0.6).timeout
+		for seat: Passenger in cabin.get_passengers():
+			if seat.request:
+				continue
+			var line := panel.get_card(seat).find_child("ActivityLabel", true, false) as Control
+			var point := InputEventMouseMotion.new()
+			point.position = line.get_global_rect().get_center()
+			point.global_position = point.position
+			# In the canvas's own pixels, so it lands at any window size.
+			get_viewport().push_input(point, true)
+			break
 	if "PointStop" in args:
 		# The groups take a moment to open to their cards' height, moving the row.
 		await get_tree().create_timer(1.0).timeout
