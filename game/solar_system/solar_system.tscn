@@ -735,12 +735,13 @@ research_lab = NodePath("../ResearchLab")
 hints = NodePath("../FeatureHints")
 vips = NodePath("../VipCalls")
 
-[node name="BusHorn" type="Node3D" parent="." unique_id=1553231826 node_paths=PackedStringArray("bus", "waiting", "star_map", "quick_text")]
+[node name="BusHorn" type="Node3D" parent="." unique_id=1553231826 node_paths=PackedStringArray("bus", "waiting", "star_map", "quick_text", "boss_pick_up")]
 script = ExtResource("205_horn")
 bus = NodePath("../Bus")
 waiting = NodePath("../WaitingPassengers")
 star_map = NodePath("../StarMap")
 quick_text = NodePath("../Hud/BusQuickText")
+boss_pick_up = NodePath("../BossPickUp")
 
 [node name="Slingshot" type="Node" parent="." unique_id=60200741 node_paths=PackedStringArray("bus", "star_map")]
 script = ExtResource("slingshot")
@@ -753,9 +754,12 @@ bus = NodePath("../Bus")
 star_map = NodePath("../StarMap")
 heat_zone = NodePath("../HeatZone")
 
-[node name="BusShield" type="Node3D" parent="." unique_id=1981062534 node_paths=PackedStringArray("bus")]
+[node name="BusShield" type="Node3D" parent="." unique_id=1981062534 node_paths=PackedStringArray("bus", "system_jump", "star_chart", "star_map")]
 script = ExtResource("206_shield")
 bus = NodePath("../Bus")
+system_jump = NodePath("../SystemJump")
+star_chart = NodePath("../StarChart")
+star_map = NodePath("../StarMap")
 
 [node name="SystemJump" parent="." unique_id=380382441 node_paths=PackedStringArray("bus", "rig", "hud") instance=ExtResource("119_jump")]
 unique_name_in_owner = true
