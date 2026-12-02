@@ -4,8 +4,8 @@ extends Control
 ## anonymous gameplay data. Their live portrait, in the dark as on their first calls, is a
 ## photo print pinned to the card's corner. The main menu opens it right after the title
 ## card's click, over the same picture, and the menu comes in once it closes. A scrim dims
-## the picture and keeps the menu under it out of reach. Two buttons answer: the light
-## "Share & start", which has focus, and a quiet "Start without sharing" to its left. Either
+## the picture and keeps the menu under it out of reach. Two buttons answer, light and of one
+## width and weight: "Start without sharing" and "Share & start", which has focus. Either
 ## keeps the answer ([method Online.answer_consent]) and closes the dialog. Esc and a click
 ## outside the card do nothing.
 ## It comes in as the title card's logo fades: the scrim dims the picture, the card grows
