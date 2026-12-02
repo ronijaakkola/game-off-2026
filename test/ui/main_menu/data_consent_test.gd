@@ -1,21 +1,16 @@
 extends GdUnitTestSuite
 
 const SCENE := "res://ui/main_menu/data_consent.tscn"
-const PLAYER_PATH := preload("res://core/online/online.gd").PLAYER_PATH
 
-# An answer is kept in the developer's own Online file and settings, so both are put
-# back after the suite.
-var _player_file := ""
-var _had_player_file := false
+# An answer is kept in the developer's own settings, so it is put back after the suite.
 var _sharing := false
+var _answered := false
 var _window_size: Vector2i
 
 
 func before() -> void:
-	_had_player_file = FileAccess.file_exists(PLAYER_PATH)
-	if _had_player_file:
-		_player_file = FileAccess.get_file_as_string(PLAYER_PATH)
 	_sharing = Settings.share_gameplay_data
+	_answered = Settings.is_data_consent_answered()
 	# Headless, the window is 64×64, and the canvas_items stretch would scale every
 	# simulated click. At the base size it scales by 1.
 	_window_size = get_tree().root.size
@@ -24,12 +19,8 @@ func before() -> void:
 
 func after() -> void:
 	get_tree().root.size = _window_size
+	Settings._consent_answered = _answered
 	Settings.share_gameplay_data = _sharing
-	if _had_player_file:
-		var file := FileAccess.open(PLAYER_PATH, FileAccess.WRITE)
-		file.store_string(_player_file)
-	else:
-		DirAccess.remove_absolute(PLAYER_PATH)
 
 
 func test_it_opens_with_share_focused_and_esc_does_not_close_it() -> void:
@@ -51,6 +42,7 @@ func test_share_and_start_shares() -> void:
 	await runner.simulate_frames(1)
 	await _click(runner, runner.find_child("ShareButton") as Control)
 	assert_bool(Settings.share_gameplay_data).is_true()
+	assert_bool(Settings.is_data_consent_answered()).is_true()
 
 
 func test_start_without_sharing_does_not_share_and_closes() -> void:

@@ -120,6 +120,30 @@ func test_reset_puts_every_setting_back_to_its_default() -> void:
 		)
 
 
+# The answer and the mark that it was asked are saved together, so a closed tab can't keep
+# one without the other and leave the player asked but never sharing.
+func test_a_data_consent_answer_lasts_with_whether_it_was_asked() -> void:
+	var settings := _new_session()
+	assert_bool(settings.is_data_consent_answered()).is_false()
+	settings.answer_data_consent(true)
+	assert_bool(_new_session().is_data_consent_answered()).is_false()
+
+	await _wait_for_save()
+	var next := _new_session()
+	assert_bool(next.is_data_consent_answered()).is_true()
+	assert_bool(next.share_gameplay_data).is_true()
+
+
+# Reset puts sharing back off, so the dialog asks again rather than leave it off for good.
+func test_reset_asks_for_data_consent_again() -> void:
+	var settings := _new_session()
+	settings.answer_data_consent(true)
+	settings.reset()
+	assert_bool(settings.is_data_consent_answered()).is_false()
+	await _wait_for_save()
+	assert_bool(_new_session().is_data_consent_answered()).is_false()
+
+
 func _other_value(value: Variant) -> Variant:
 	match typeof(value):
 		TYPE_BOOL:

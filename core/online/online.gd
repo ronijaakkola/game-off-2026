@@ -37,14 +37,13 @@ const DEVELOPER_KEY := KEY_F2
 ## What the notice says for a few seconds after the key, by the mode it turned to.
 const DEVELOPER_NOTICES: Dictionary[bool, String] = {
 	true: "Developer mode on: this browser sends nothing online",
-	false: "Developer mode off: reload the page to go online",
+	false: "Developer mode off: this browser sends gameplay data if shared",
 }
 const NOTICE_SECONDS := 4.0
 
 var _waiting_events: Array[Dictionary] = []
-# Whether the player has answered the data consent dialog, kept in PLAYER_PATH.
-var _consent_answered := false
-# Whether Online talks to Talo now: set up, identifying or identified.
+# Whether Online talks to Talo now: set up, identifying or identified. Only apply_sharing()
+# changes it, and is_enabled() reads it, so nothing sends while it is stopped.
 var _started := false
 var _flush_timer: Timer
 var _stat_changes: Dictionary[String, float] = {}
@@ -68,7 +67,6 @@ func _ready() -> void:
 	var file := ConfigFile.new()
 	file.load(PLAYER_PATH)  # A missing file is no developer's.
 	_developer_mode = file.get_value("player", "developer", false)
-	_consent_answered = file.get_value("player", "consent_answered", false)
 	if OS.has_feature("web"):
 		var asked := "new URLSearchParams(location.search).has('%s')" % DEBUG_QUERY
 		_debug_online = bool(JavaScriptBridge.eval(asked))
@@ -79,10 +77,11 @@ func _ready() -> void:
 		_load_config()
 
 
-## Starts Online when it is enabled and stops it when it isn't. Settings calls it as the
-## player turns sharing their gameplay data on or off.
+## Starts Online where it can go on ([method can_go_online]) once the player shares their
+## gameplay data, and stops it otherwise. Settings calls it as the player turns sharing on or
+## off, and developer mode as it turns.
 func apply_sharing() -> void:
-	if is_enabled():
+	if can_go_online() and Settings.share_gameplay_data:
 		_start()
 	elif _started:
 		_stop()
@@ -155,9 +154,9 @@ func _notification(what: int) -> void:
 
 
 ## True when Online talks to Talo: where it can ([method can_go_online]), once the player
-## shares their gameplay data.
+## shares their gameplay data ([method apply_sharing]).
 func is_enabled() -> bool:
-	return can_go_online() and Settings.share_gameplay_data
+	return _started
 
 
 ## True where Online could talk to Talo if the player shares their gameplay data: a web build
@@ -173,18 +172,7 @@ func can_go_online() -> bool:
 ## True where Online could go on and the player hasn't yet said whether to share their
 ## gameplay data: the main menu asks with the data consent dialog.
 func needs_consent() -> bool:
-	return can_go_online() and not _consent_answered
-
-
-## Keeps the player's answer to the data consent dialog: share their gameplay data or not.
-## It isn't asked again in this browser; Settings changes it from then on.
-func answer_consent(share: bool) -> void:
-	_consent_answered = true
-	var file := ConfigFile.new()
-	file.load(PLAYER_PATH)
-	file.set_value("player", "consent_answered", true)
-	file.save(PLAYER_PATH)
-	Settings.share_gameplay_data = share
+	return can_go_online() and not Settings.is_data_consent_answered()
 
 
 ## Whether what this build sends is dev data, which Talo keeps apart from the players': a
@@ -200,14 +188,15 @@ func is_developer_mode() -> bool:
 	return _developer_mode
 
 
-## Turns developer mode on or off, for this visit and every later one. On, nothing more is
-## sent at once. Off, Online starts with the next visit: it sets itself up as the game boots.
+## Turns developer mode on or off, for this visit and every later one. On, Online stops at
+## once. Off, it starts again at once where the player shares their gameplay data.
 func set_developer_mode(on: bool) -> void:
 	_developer_mode = on
 	var file := ConfigFile.new()
 	file.load(PLAYER_PATH)
 	file.set_value("player", "developer", on)
 	file.save(PLAYER_PATH)
+	apply_sharing()
 
 
 ## True once Talo knows who the player is. Calls before then wait (events) or do nothing.

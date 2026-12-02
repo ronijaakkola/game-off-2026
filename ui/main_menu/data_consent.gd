@@ -6,7 +6,7 @@ extends Control
 ## card's click, over the same picture, and the menu comes in once it closes. A scrim dims
 ## the picture and keeps the menu under it out of reach. Two buttons answer: the light
 ## "Share & start", which has focus, and a quiet "Start without sharing" to its left. Either
-## keeps the answer ([method Online.answer_consent]) and closes the dialog. Esc and a click
+## keeps the answer ([method Settings.answer_data_consent]) and closes the dialog. Esc and a click
 ## outside the card do nothing.
 ## It comes in as the title card's logo fades: the scrim dims the picture, the card grows
 ## in from nearly full size, and the photo print lands on its corner a beat later, settling
@@ -129,7 +129,7 @@ func _answer(share: bool) -> void:
 	if not _asking:
 		return
 	_asking = false
-	Online.answer_consent(share)
+	Settings.answer_data_consent(share)
 	get_viewport().gui_release_focus()
 	_go()
 	answered.emit()
