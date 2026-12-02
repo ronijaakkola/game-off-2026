@@ -103,7 +103,7 @@ Every check is a `tools/check.py` subcommand, and works the same on Windows, Mac
 | `uv run tools/check.py export` | Exports the web build to `build/web/` (needs the Web templates, step 2), prints the `.pck` size and boots it headless on every scene `smoke` runs, each on its own. Fails on any logged error except LimboConsole's missing autoload. The deploy runs it too. | Project → Export… → Web |
 | `uv run tools/check.py export --preview` | Exports the preview build (below) to `build/web-preview/game/`, puts the itch-style frame page at `build/web-preview/index.html` and boots the build headless. Fails on any logged error. | Project → Export… → Web Preview, with Export With Debug on |
 
-Pull requests run two CI checks: `gdUnit4 tests` (`uv run tools/check.py test`) and `Lint, load check, smoke run`. Both must pass to merge into `main`. Every push to `main` runs `uv run tools/check.py all` on the merged commit and exports the web build, which goes nowhere. A version tag on a commit of `main` runs the same and then deploys that build to itch.io (`docs/dev-flow.md`, Releasing). A failure leaves the last build there.
+Pull requests run two CI checks: `gdUnit4 tests` (`uv run tools/check.py test`) and `Lint, load check, smoke run`. Both must pass to merge into `main`. Every push to `main` runs `uv run tools/check.py all` on the merged commit and exports the web build, which goes nowhere. A push to the `release` branch runs the same and then deploys that build to itch.io (`docs/dev-flow.md`, Releasing); tags deploy nothing. A failure leaves the last build there.
 
 ## Preview builds
 
