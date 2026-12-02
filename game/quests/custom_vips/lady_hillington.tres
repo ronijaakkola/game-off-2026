@@ -6,7 +6,7 @@
 script = ExtResource("1_custom")
 title = "Lady"
 name = "Hillington"
-text = "Hello, lovely! I'm on {pick_up}. Coffee first, then wool, then home. There's a good driver."
+text = "Hello, lovely! I'm on {pick_up}, and I've got a whole morning planned. A proper coffee, then wool for my new scarf, then home for a nap. Nothing fancy, dear, just take the scenic route."
 stop_lines = Array[String](["[money]Coffee![/money] Oh, I feel human again.", "Wool, got it. Wait... [shout]THE CAT'S ON THE STOVE![/shout] Home, quick!", "Home! The cat's fine. Warm, but fine."])
 race = 1
 head = 1
