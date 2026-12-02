@@ -752,13 +752,15 @@ research_lab = NodePath("../ResearchLab")
 hints = NodePath("../FeatureHints")
 vips = NodePath("../VipCalls")
 
-[node name="BusHorn" type="Node3D" parent="." unique_id=1553231826 node_paths=PackedStringArray("bus", "waiting", "star_map", "quick_text", "boss_pick_up")]
+[node name="BusHorn" type="Node3D" parent="." unique_id=1553231826 node_paths=PackedStringArray("bus", "waiting", "star_map", "quick_text", "boss_pick_up", "system_jump", "star_chart")]
 script = ExtResource("205_horn")
 bus = NodePath("../Bus")
 waiting = NodePath("../WaitingPassengers")
 star_map = NodePath("../StarMap")
 quick_text = NodePath("../Hud/BusQuickText")
 boss_pick_up = NodePath("../BossPickUp")
+system_jump = NodePath("../SystemJump")
+star_chart = NodePath("../StarChart")
 
 [node name="Slingshot" type="Node" parent="." unique_id=60200741 node_paths=PackedStringArray("bus", "star_map")]
 script = ExtResource("slingshot")

@@ -95,6 +95,24 @@ func test_a_honk_that_brings_nobody_says_nothing() -> void:
 
 
 # Gives the bus its horn, and makes every planet that hears a honk answer.
+# Its key fades out with the HUD but still hears R, so the horn itself refuses.
+func test_the_honk_key_does_not_sound_with_the_star_chart_open() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var horn := _fit_horn(runner)
+	await runner.simulate_frames(2)
+	(runner.find_child("StarChart") as StarChart).open()
+	monitor_signals(horn)
+
+	runner.simulate_action_press(&"honk")
+	await runner.await_input_processed()
+	runner.simulate_action_release(&"honk")
+	await runner.await_input_processed()
+
+	await assert_signal(horn).wait_until(200).is_not_emitted("honked")
+	assert_bool(horn.is_ready()).is_false()
+
+
 func _fit_horn(runner: GdUnitSceneRunner) -> BusHorn:
 	var bus := runner.find_child("Bus") as FrameshiftBus
 	bus.get_stats().get_traits().add(BusTraits.Type.HONK)
