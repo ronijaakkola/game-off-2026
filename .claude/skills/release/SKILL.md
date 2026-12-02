@@ -1,42 +1,41 @@
 ---
 name: release
-description: Release a commit of main to itch.io by tagging it with a version. Runs only when the human types /release.
+description: Release bug fixes from main to itch.io by cherry-picking them onto the release branch. Runs only when the human types /release.
 disable-model-invocation: true
 ---
 
 # Release
 
-A release is a version tag on a commit of `main`. The tag starts `deploy-web`, which checks and exports that commit and pushes it to itch.io (`docs/dev-flow.md`, Releasing). Nothing in the repo changes, so there is no PR and no file to bump.
+A release is a commit on the `release` branch. Pushing there starts `deploy-web`, which checks and exports that commit and pushes it to itch.io (`docs/dev-flow.md`, Releasing). A fix reaches `release` as a PR of cherry-picks from `main`; the branch is never merged or fast-forwarded from `main`, because that would send everything else on `main` with it.
 
-Tagging puts a build in front of players and can't be taken back quietly. Do steps 1 to 4, show the human what you found, and tag only after they say yes to that exact version and commit.
+Merging into `release` puts a build in front of players and can't be taken back quietly. Do steps 1 to 4, show the human what you found, and open the PR only after they say yes to those exact commits. Merge only when they ask.
 
-## 1. Pick the commit
+## 1. Pick the commits
 
 ```
-git fetch origin main --tags
-git log -1 --format='%h %s' origin/main
+git fetch origin main release
+git log --format='%h %s' origin/release..origin/main
 ```
 
-Release the tip of `origin/main` unless the human names another commit. It must be on `main`; the deploy refuses anything else.
+The human names the fixes to release. Take them from `main`, oldest first, and only commits already merged there. Skip any that `release` already has (`git cherry -v origin/release origin/main` marks those `-`).
 
-## 2. Check it is green
+## 2. Check they are green
 
 ```
 gh run list --workflow deploy-web.yml --commit <full sha> --json status,conclusion,url
 ```
 
-The run for the push to `main` must have finished with `success`. While it is still running, wait for it with `gh run watch <id>`. When it failed, stop and say so: the tag's run would fail the same way.
+The run for each commit's push to `main` must have finished with `success`. While one is still running, wait for it with `gh run watch <id>`. When one failed, stop and say so.
 
-## 3. Pick the version
+## 3. Cherry-pick them
 
 ```
-git tag --list 'v*' --sort=-v:refname
+git switch -c fix-release/<short-name> origin/release
+git cherry-pick -x <sha> ...
+uv run tools/check.py load
 ```
 
-- A version is `v<major>.<minor>.<patch>`, and a release candidate adds `-rc.<n>`: `v1.0.0-rc.1`, `v1.0.0-rc.2`, then `v1.0.0`. The dot before the number is part of it; the export fails on any other shape.
-- The human says which kind of release this is. When they haven't, propose the next release candidate of the version in progress and ask.
-- After `v1.0.0`: a fix is a patch (`v1.0.1`), new content is a minor (`v1.1.0`).
-- A tag is never moved or reused. A release that went wrong is followed by the next number.
+A conflict means `release` and `main` have drifted: resolve it, and say which commit it was in. Push the branch and open a PR into `release`; its title follows Conventional Commits like any other, and its body lists the commits it picks.
 
 ## 4. Check what the build will send
 
@@ -46,23 +45,17 @@ grep -n custom_features export_presets.cfg
 
 The first line is the Web preset. With `talo_dev` there, the release sends dev data; without it, live data, which can't be undone for the players it reaches (`docs/online.md`, When it's on). Tell the human which one this release is. Changing it is a PR of its own, not part of a release.
 
-## 5. Tag it
+## 5. Merge it
 
-Show the human the version, the commit, dev or live data, and the PR titles since the last release (`git log --format=%s <last tag>..<sha>`). Once they agree:
-
-```
-gh release create <version> --target <full sha> --generate-notes --prerelease
-```
-
-Leave `--prerelease` out for a full release. The notes are the changelog: GitHub lists the PRs merged since the last release. When the human wants a few lines for players on top, add them with `--notes`, which goes above the generated list.
+Show the human the PR, the commits, dev or live data, and the version the build will have (the newest plain version tag on `release`, with the patch raised by the commits since). Once they agree, they merge with Squash and merge, or tell you to.
 
 ## 6. Watch it go out
 
 ```
-gh run list --workflow deploy-web.yml --branch <version> --limit 1 --json databaseId,headBranch,url
+gh run list --workflow deploy-web.yml --branch release --limit 1 --json databaseId,headSha,url
 gh run watch <id> --exit-status
 ```
 
-`headBranch` must be the version: a run for anything else is not this release.
+`headSha` must be the merge commit: a run for anything else is not this release.
 
-When it passes, tell the human the version is on itch.io and that the build label on the main menu should read it. When it fails, the last build is still on itch.io: report the failing step, and after the fix is merged release the next number.
+When it passes, tell the human the version is on itch.io and that the build label on the main menu should read it. When it fails, the last build is still on itch.io: report the failing step, and after the fix is merged to `main`, pick it onto `release` the same way.
