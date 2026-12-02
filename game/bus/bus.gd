@@ -418,8 +418,10 @@ func _process(delta: float) -> void:
 
 
 func _fly(delta: float) -> void:
-	# Cooling down, it coasts to a stop, and a course set meanwhile waits for a charge.
-	if _route.is_empty() or temperature.is_cooling():
+	# Cooling down, it coasts to a stop, and a course set meanwhile waits for a charge. Not
+	# on the way in from a jump or a stargate (_free): the player has no drive to charge
+	# there, and the HUD stays away until the bus has docked.
+	if _route.is_empty() or (temperature.is_cooling() and not _free):
 		_speed = minf(move_toward(_speed, 0.0, acceleration * delta), speed_cap)
 		_move(_speed * delta)
 		_turn_rate = 0.0
