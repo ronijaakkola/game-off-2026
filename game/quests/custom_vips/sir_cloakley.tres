@@ -6,8 +6,8 @@
 script = ExtResource("1_custom")
 title = "Sir"
 name = "Cloakley"
-text = "Hi! I'm on {pick_up}. Small favour. I'm hosting tonight and I've done... none of it. Flowers, cake, then home. Fast, please."
-stop_lines = Array[String](["Flowers! Nice. Those count as decorations, right?", "Cake! Okay. Okay. I've got this.", "Home! Guests are here in ten minutes? Brilliant. I'm basically early."])
+text = "Hi! I'm on {pick_up}. Small favour. It's our anniversary tonight and I haven't set up a single thing. Flowers, cake, then home. Fast, please."
+stop_lines = Array[String](["Flowers! Nice. Those count as planning, right?", "Cake! Okay. Okay. I've got this.", "Home! Dinner, candles, all still to do. Brilliant. I'm basically early."])
 race = 2
 head = 0
 eyes = 0
