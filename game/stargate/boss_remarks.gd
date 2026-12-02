@@ -6,15 +6,21 @@ extends Node
 ## their kind to go: as their briefcase and their bowtie are fetched,
 ## the first time the bus comes to each star with them,
 ## halfway to the spot the HQ is marked at ([HeadquartersSearch]), and when the player
-## tries to kick them off ([signal PassengerPanel.boss_kick_refused]). The rest are about
-## how the player drives, and are dropped while a once-only line shows or waits: a stop that
-## fetches nothing, a tow, honking over and over, a warp, a hot bus and a bus left standing.
+## tries to kick them off ([BossKick], which it hands the [member passenger_panel]). The
+## rest are about how the player drives, and are dropped while a once-only line shows or
+## waits: a stop that fetches nothing, a tow, honking over and over, a warp, a hot bus and
+## a bus left standing.
 ## Nothing is said while a transmission or the star chart is open, or while the route is out
-## of the player's hands. A save keeps which of the once-only lines are said
-## ([signal changed]).
+## of the player's hands. A save keeps which of the once-only lines are said, by their
+## names in [enum Once], so editing a line's text leaves saves alone, and that the kick was
+## refused, from the moment it was ([signal changed]).
 
-## A once-only line was said, for a save game.
+## A once-only line was said, or the kick refused, for a save game.
 signal changed
+
+## The once-only lines. A save keeps each by its name, so a member can be renamed only with
+## a save that still reads the old one.
+enum Once { BRIEFCASE, BOWTIE, VELA, LYRA, SOL, NEAR_HQ, KICK }
 
 ## What The Boss says as each thing is fetched.
 const BRIEFCASE_LINE := "1... 2... 3... Whew! All the contract papers are here."
@@ -27,7 +33,7 @@ const SOL_LINE := (
 	"[shake rate=20 level=5]RESOURCE!?[/shake] Why are we still here? I've got a board to "
 	+ "meet!"
 )
-const ARRIVAL_LINES: Array[String] = [VELA_LINE, LYRA_LINE, SOL_LINE]
+const ARRIVALS: Array[Once] = [Once.VELA, Once.LYRA, Once.SOL]
 ## Halfway to the spot the HQ is marked at.
 const NEAR_HQ_LINE := "It must be somewhere near. I smell my [money]promotion[/money] already!"
 ## The player pressed their card's kick button.
@@ -50,6 +56,16 @@ const HOT_LINE := "WHY IS IT SO HOT, RESOURCE? Open a window or something!"
 const IDLE_LINE := (
 	"RESOURCEEE! [shake rate=20 level=5]WAKE UP!![/shake] [shout]TIME TO " + "GO!!![/shout]"
 )
+## What each once-only line says.
+const ONCE_LINES: Dictionary[Once, String] = {
+	Once.BRIEFCASE: BRIEFCASE_LINE,
+	Once.BOWTIE: BOWTIE_LINE,
+	Once.VELA: VELA_LINE,
+	Once.LYRA: LYRA_LINE,
+	Once.SOL: SOL_LINE,
+	Once.NEAR_HQ: NEAR_HQ_LINE,
+	Once.KICK: KICK_LINE,
+}
 ## Seconds a line shows once it is said.
 const SAY_SECONDS := 6.0
 ## The chance that a stop that fetches nothing, and a warp, has them say something.
@@ -79,14 +95,15 @@ const NEAR_HQ_SHARE := 0.5
 @export var gate_service: GateService
 @export var horn: BusHorn
 @export var headquarters_search: HeadquartersSearch
-## Its card for The Boss offers the kick they refuse.
+## Its card for The Boss offers the kick they refuse ([BossKick]).
 @export var passenger_panel: PassengerPanel
 
 var _rng := RandomNumberGenerator.new()
-# The once-only lines said, by the line.
-var _said: Dictionary[String, bool] = {}
+# The once-only lines said.
+var _said: Dictionary[Once, bool] = {}
 # The once-only lines waiting their turn.
-var _queue: Array[String] = []
+var _queue: Array[Once] = []
+var _kick := BossKick.new()
 # The line showing, and whether it is a once-only one.
 var _notice: Notice
 var _notice_once := false
@@ -113,7 +130,8 @@ func _ready() -> void:
 	goals.goal_completed.connect(_on_goal_completed)
 	gate_service.warped.connect(_on_warped)
 	horn.honked.connect(_on_honked)
-	passenger_panel.boss_kick_refused.connect(_on_kick_refused)
+	passenger_panel.boss_kick = _kick
+	_kick.refused.connect(_on_kick_refused)
 
 
 func _process(delta: float) -> void:
@@ -135,24 +153,30 @@ func _process(delta: float) -> void:
 	_follow_idle(delta)
 	_follow_search()
 	if _queue and not (_notice and _notice_once) and _is_free():
-		var line: String = _queue.pop_front()
+		var line: Once = _queue.pop_front()
 		_said[line] = true
-		_say(line, boss, true)
+		_say(ONCE_LINES[line], boss, true)
 		changed.emit()
 
 
-## The once-only lines said, for a save game.
+## The once-only lines said, by name, and whether the kick was refused, for a save game.
 func to_save() -> Dictionary:
-	return {"said": _said.keys()}
+	var said: Array[String] = []
+	for line: Once in _said:
+		said.append(Once.find_key(line))
+	return {"said": said, "kick_refused": _kick.to_save()}
 
 
 ## Puts back what [method to_save] gave: a line said isn't said again, and The Boss's card
-## offers no kick once they have refused one.
+## offers no kick once they have refused one. A save from before the lines had names
+## kept their text, which still finds the line while it is unchanged.
 func load_save(saved: Dictionary) -> void:
 	_said.clear()
-	for line: Variant in saved.get("said", []):
-		_said[String(line)] = true
-	passenger_panel.boss_kickable = not _said.has(KICK_LINE)
+	for said: Variant in saved.get("said", []):
+		var line: Variant = Once.get(String(said), ONCE_LINES.find_key(String(said)))
+		if line != null:
+			_said[line as Once] = true
+	_kick.load_save(bool(saved.get("kick_refused", _said.has(Once.KICK))))
 
 
 # The Boss on board, or null.
@@ -169,7 +193,7 @@ func _is_free() -> bool:
 
 
 # A once-only [param line] waits its turn, unless it is said or waits already.
-func _once(line: String) -> void:
+func _once(line: Once) -> void:
 	if not _said.has(line) and line not in _queue:
 		_queue.append(line)
 
@@ -210,8 +234,8 @@ func _follow_system(on_board: bool) -> void:
 		return
 	_arriving = true
 	var index := star_map.get_systems().find(current)
-	if index >= 0 and index < ARRIVAL_LINES.size():
-		_once(ARRIVAL_LINES[index])
+	if index >= 0 and index < ARRIVALS.size():
+		_once(ARRIVALS[index])
 
 
 # Left standing with no course, The Boss tells the player to go, once until it moves again.
@@ -230,21 +254,21 @@ func _follow_idle(delta: float) -> void:
 
 # Halfway from where the bus was when the HQ's spot was marked to the spot.
 func _follow_search() -> void:
-	if not headquarters_search.is_searching() or _said.has(NEAR_HQ_LINE):
+	if not headquarters_search.is_searching() or _said.has(Once.NEAR_HQ):
 		return
 	var left := RouteStop.flat(bus.global_position - headquarters_search.get_spot()).length()
 	if _spot_start <= 0.0:
 		_spot_start = left
 	elif left <= _spot_start * NEAR_HQ_SHARE:
-		_once(NEAR_HQ_LINE)
+		_once(Once.NEAR_HQ)
 
 
 func _on_goal_completed(goal: Goal) -> void:
 	var fetch := goal as FetchGoal
 	if fetch and fetch.thing == BossPickUp.BRIEFCASE:
-		_once(BRIEFCASE_LINE)
+		_once(Once.BRIEFCASE)
 	elif fetch and fetch.thing == BossPickUp.BOWTIE:
-		_once(BOWTIE_LINE)
+		_once(Once.BOWTIE)
 
 
 func _on_bus_towed(_planet: Planet) -> void:
@@ -280,5 +304,7 @@ func _on_honked() -> void:
 		_honk_wait = HONK_COOLDOWN
 
 
+# Saved at once, so a save before the line is said still knows.
 func _on_kick_refused() -> void:
-	_once(KICK_LINE)
+	_once(Once.KICK)
+	changed.emit()

@@ -239,6 +239,8 @@ func test_the_boss_refuses_the_kick_and_their_card_offers_it_no_more() -> void:
 	var runner := scene_runner(SCENE)
 	var panel := runner.scene() as PassengerPanel
 	panel.kicks_allowed = true
+	var boss_kick := BossKick.new()
+	panel.boss_kick = boss_kick
 	var cabin := _cabin(runner)
 	var boss := BossPassenger.create(auto_free(Planet.new()))
 	BossPassenger.reveal(boss)
@@ -252,11 +254,12 @@ func test_the_boss_refuses_the_kick_and_their_card_offers_it_no_more() -> void:
 	var kick := runner.find_child("KickButton") as Control
 	assert_float(kick.modulate.a).is_equal(1.0)
 	runner.set_mouse_position(kick.get_global_rect().get_center())
-	monitor_signals(panel)
+	monitor_signals(boss_kick)
 	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	await runner.await_input_processed()
 
-	await assert_signal(panel).is_emitted("boss_kick_refused")
+	await assert_signal(boss_kick).is_emitted("refused")
+	assert_bool(boss_kick.is_offered()).is_false()
 	assert_array(cabin.get_passengers()).contains([boss])
 	# Still under the pointer, the button has gone for good.
 	await runner.simulate_frames(60, 30)
@@ -280,9 +283,11 @@ func test_the_boss_s_card_offers_no_kick_once_a_save_says_they_refused() -> void
 	var boss := BossPassenger.create(auto_free(Planet.new()))
 	BossPassenger.reveal(boss)
 	cabin.board(boss)
+	var boss_kick := BossKick.new()
+	panel.boss_kick = boss_kick
 	await runner.simulate_frames(30, 30)
 	# As a save puts it back, after their card is made.
-	panel.boss_kickable = false
+	boss_kick.load_save(true)
 
 	var card := runner.find_child("Panel") as Control
 	runner.simulate_mouse_move(card.get_global_rect().get_center())
