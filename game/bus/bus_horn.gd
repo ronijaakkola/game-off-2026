@@ -12,7 +12,8 @@ extends Node3D
 ## ([constant BusTraits.Type.BUSINESS_HORN]), every planet that hears it gets someone new,
 ## and they may be a business passenger ([member business_chance]). From the
 ## moment The Boss's call is answered ([method BossPickUp.is_under_way]) it brings nobody,
-## and at the headquarters ([method StarMap.is_at_headquarters]) it doesn't sound at all.
+## and through a jump, with the star chart open or at the headquarters ([BusGadgetWindow])
+## it doesn't sound at all.
 
 ## It sounded.
 signal honked
@@ -51,6 +52,9 @@ const ANSWER_SECONDS := 0.9
 @export var quick_text: BusQuickText
 ## Once its call is answered, a honk brings nobody. None, and it always can.
 @export var boss_pick_up: BossPickUp
+## It doesn't sound through a jump, nor with the star chart open. None, and it can.
+@export var system_jump: SystemJump
+@export var star_chart: StarChart
 ## The chance that a planet that hears a honk gets someone new in its line. With the
 ## Golden horn, it always does.
 @export_range(0.0, 1.0, 0.05) var chance := 0.25
@@ -101,9 +105,9 @@ func is_fitted() -> bool:
 	return bus != null and bus.get_stats().get_traits().has(BusTraits.Type.HONK)
 
 
-## Whether it can sound now: fitted, and not at the headquarters.
+## Whether it can sound now: fitted, and the bus's gadgets may work ([BusGadgetWindow]).
 func is_ready() -> bool:
-	return is_fitted() and not (star_map and star_map.is_at_headquarters())
+	return is_fitted() and BusGadgetWindow.is_open(system_jump, star_chart, star_map)
 
 
 ## Sounds the horn, if it is ready, until [method release], and sends out a ring.

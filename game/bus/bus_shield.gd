@@ -176,14 +176,9 @@ func lower() -> void:
 	_show_change(false)
 
 
-# Whether the shield may be up here and now: not through a jump, with the star chart open,
-# nor at the headquarters.
+# Whether the shield may be up here and now ([BusGadgetWindow]).
 func _may_be_up() -> bool:
-	if system_jump and system_jump.is_jumping():
-		return false
-	if star_chart and star_chart.is_open():
-		return false
-	return not (star_map and star_map.is_at_headquarters())
+	return BusGadgetWindow.is_open(system_jump, star_chart, star_map)
 
 
 # Closes the bubble along its edge, or opens it and hides it, from as far closed and as
