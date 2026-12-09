@@ -18,20 +18,25 @@ Run `uv run tools/check.py all` before pushing. It is the same run as the PR's r
 
 ## 3. Commit to itch.io
 
-![Shared pipeline: commit hooks, the two required PR checks, squash and merge, and the run on main that checks and exports the merged commit, which a version tag sends on to itch.io](figures/dev-flow-pipeline.svg)
+![Shared pipeline: commit hooks, the two required PR checks, squash and merge, and the run on main that checks and exports the merged commit, and the run on the release branch that sends a build on to itch.io](figures/dev-flow-pipeline.svg)
 
 ## 4. Releasing
 
-The itch.io build changes only when a commit of `main` gets a version tag. The `release` skill (`/release`) walks an agent through it; by hand:
+The itch.io build is whatever is on the `release` branch. Pushing there starts `deploy-web`, which runs `check.py all` and the export on that commit and pushes it to itch.io; a push to `main` is checked and exported but goes nowhere, and a tag deploys nothing. The `release` skill (`/release`) walks an agent through it; by hand, with a fix already merged to `main`:
 
 ```
-gh release create v1.0.0-rc.1 --target <commit on main> --generate-notes --prerelease
+git switch -c fix-release/<name> origin/release
+git cherry-pick -x <the fix's squash commit on main>
 ```
 
-- **The tag is the version:** `v1.0.0`, or `v1.0.0-rc.1` for a release candidate (no `--prerelease` for a full release). Nothing in the repo is bumped, so a release needs no PR: the export gives the build the tag's version, which the build label shows and every Talo event carries.
-- **The tag starts the deploy:** `deploy-web` runs `check.py all` and the export on the tagged commit, then pushes to itch.io. It refuses a tag that isn't on `main` or isn't a version.
-- **The notes are the changelog:** `--generate-notes` lists the PRs merged since the last release, by their titles.
-- **Dev or live data is not the tag's business:** a build sends dev data for as long as the Web preset has `talo_dev` (`docs/online.md`, When it's on).
+Open a PR from that branch into `release`, with the usual checks, and squash and merge it.
+
+- **A fix goes in twice:** through a PR into `main` first, then as a cherry-pick (`-x` records the commit it came from) in a PR into `release`. Merging or fast-forwarding `main` into `release` would send everything else on `main` with it, so `release` takes only the commits picked for it.
+- **The version comes from the branch:** the newest plain version tag on `release` (`v1.0.0`; a `-rc` tag doesn't count), with the patch raised by one for each commit since it, counting first parents. The first build is `v1.0.0`, then `v1.0.1`, `v1.0.2`. The export puts it on the build label and in every Talo event. Nothing in the repo is bumped; a new minor or major starts from a new tag of its own on `release`. A tag is never moved or reused.
+- **A failed check keeps the last build:** the push to itch.io is the last step, after `check.py all` and the export.
+- **One deploy at a time:** a later push to `release` waits for the one running, which is never cancelled.
+- **Who may push to `release`, and whether it needs a PR,** is set on GitHub, not in the repo.
+- **Dev or live data is not the release's business:** a build sends dev data for as long as the Web preset has `talo_dev` (`docs/online.md`, When it's on).
 
 ## Editing the figures
 
