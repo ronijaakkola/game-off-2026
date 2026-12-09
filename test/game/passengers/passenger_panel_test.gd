@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## The player sees a card for each passenger on board and serves a request from it.
 
+const Pointer := preload("res://test/support/pointer.gd")
 const SCENE := "res://game/passengers/passenger_panel.tscn"
 const PREVIEW := "res://test/previews/passenger_panel_preview.tscn"
 const STUDIO := preload("res://game/passengers/portrait_studio.tscn")
@@ -100,9 +101,7 @@ func test_holding_serve_on_a_card_serves_the_request() -> void:
 	var button := runner.find_child("ServeButton") as Button
 	await runner.simulate_frames(2)
 	assert_bool(button.is_visible_in_tree()).is_true()
-	runner.set_mouse_position(button.get_global_rect().get_center())
-	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
-	await runner.await_input_processed()
+	await Pointer.press(runner, button)
 	await runner.simulate_frames(10, 20)
 	# Held a moment, only part of it is served, and the button fills that far.
 	assert_object(passenger.request).is_not_null()
@@ -226,10 +225,8 @@ func test_clicking_the_kick_button_kicks_the_passenger_off() -> void:
 	await runner.simulate_frames(20, 20)
 
 	var kick := runner.find_child("KickButton") as Control
-	runner.set_mouse_position(kick.get_global_rect().get_center())
 	monitor_signals(cabin)
-	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-	await runner.await_input_processed()
+	await Pointer.click(runner, kick)
 
 	await assert_signal(cabin).is_emitted("kicked", [passenger, false])
 	assert_array(cabin.get_passengers()).not_contains([passenger])
