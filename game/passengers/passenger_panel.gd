@@ -20,17 +20,15 @@ extends MarginContainer
 ## opening as the old one folds. While
 ## [member arrivals_held], as in the tutorial while the panel itself comes in, a passenger
 ## who boards slides in only once it is let go. Without [member kicks_allowed], which
-## follows the bus's Airlock, no card offers a kick. The Boss's card offers it too, until
-## the player presses it: they stay on, the button goes for good ([member boss_kickable],
-## [method PassengerCard.refuse_kick]), and [signal boss_kick_refused] says so.
+## follows the bus's Airlock, no card offers a kick. The Boss's card offers it too while
+## [member boss_kick] does, until the player presses it: they stay on and the button goes
+## for good ([method PassengerCard.refuse_kick]).
 ## The pointer on a group's header points out the planet its passengers are going to, and a
 ## right click on it glides the camera onto that planet ([method CameraRig.glide_to]).
 
 ## The pointer came onto the header of the group going to [param planet], or left it, with
 ## null.
 signal destination_previewed(planet: Planet)
-## The player tried to kick The Boss off, who stays on.
-signal boss_kick_refused
 
 const CARD := preload("res://game/passengers/passenger_card.tscn")
 const GROUP := preload("res://game/passengers/destination_group.tscn")
@@ -106,8 +104,8 @@ var kicks_allowed := false:
 		for passenger: Passenger in _cards:
 			_cards[passenger].kickable = _is_kickable(passenger)
 
-## Whether The Boss's card offers the kick too: until the player has tried it.
-var boss_kickable := true
+## Whether The Boss's card offers the kick, which they refuse. Without one, it doesn't.
+var boss_kick: BossKick
 
 var _cards: Dictionary[Passenger, PassengerCard] = {}
 # By where they are going: a planet, null for nowhere, or one of the keys below.
@@ -298,7 +296,9 @@ func _on_trait_changed(type: BusTraits.Type) -> void:
 
 
 func _is_kickable(passenger: Passenger) -> bool:
-	return kicks_allowed and (boss_kickable or not BossPassenger.is_boss(passenger))
+	if BossPassenger.is_boss(passenger):
+		return kicks_allowed and boss_kick != null and boss_kick.is_offered()
+	return kicks_allowed
 
 
 # Near their destination with the Express service, the option drops them off; else it kicks.
@@ -306,10 +306,8 @@ func _on_kick_pressed(passenger: Passenger) -> void:
 	if express and express.drop(passenger):
 		return
 	if BossPassenger.is_boss(passenger):
-		if _is_kickable(passenger):
-			boss_kickable = false
+		if _is_kickable(passenger) and boss_kick.refuse():
 			_cards[passenger].refuse_kick()
-			boss_kick_refused.emit()
 	elif _is_kickable(passenger):
 		cabin.kick(passenger)
 
