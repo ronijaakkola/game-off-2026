@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://p8stij300qva" path="res://ui/icons/play.svg" id="8_play"]
 [ext_resource type="FontFile" uid="uid://4ou2vyn8hi48" path="res://ui/fonts/figtree.ttf" id="9_figtree"]
 [ext_resource type="PackedScene" uid="uid://bjqd3ty5unfcn" path="res://game/passengers/portrait_studio.tscn" id="10_studio"]
+[ext_resource type="Texture2D" uid="uid://dtsm4f15ak1s6" path="res://ui/icons/skip_forward.svg" id="11_skip"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_print"]
 content_margin_left = 6.0
@@ -69,7 +70,6 @@ unique_name_in_owner = true
 material = ExtResource("3_glass")
 custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
-pivot_offset_ratio = Vector2(0.5, 0.5)
 theme_type_variation = &"SheetPanel"
 
 [node name="Margin" type="MarginContainer" parent="Center/Card" unique_id=1154539588]
@@ -246,7 +246,37 @@ focus_neighbor_right = NodePath("../ShareButton")
 focus_neighbor_bottom = NodePath(".")
 focus_next = NodePath("../ShareButton")
 focus_previous = NodePath("../ShareButton")
+theme_type_variation = &"PrimaryButton"
+
+[node name="Center" type="CenterContainer" parent="Center/Card/Margin/Content/Answer/Buttons/SkipButton" unique_id=1827375126]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Center/Card/Margin/Content/Answer/Buttons/SkipButton/Center" unique_id=776295406]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Center/Card/Margin/Content/Answer/Buttons/SkipButton/Center/Row" unique_id=275236042]
+self_modulate = Color(0.1059, 0.0902, 0.251, 1)
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("11_skip")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Center/Card/Margin/Content/Answer/Buttons/SkipButton/Center/Row" unique_id=1767614960]
+layout_mode = 2
+theme_type_variation = &"StrongLabel"
 theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.1059, 0.0902, 0.251, 1)
 text = "Start without sharing"
 
 [node name="ShareButton" type="Button" parent="Center/Card/Margin/Content/Answer/Buttons" unique_id=421699083]
@@ -254,7 +284,6 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 2.0
 focus_neighbor_left = NodePath("../SkipButton")
 focus_neighbor_top = NodePath(".")
 focus_neighbor_right = NodePath(".")
