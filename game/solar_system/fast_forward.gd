@@ -117,7 +117,6 @@ func place(level: int, bus: FrameshiftBus, ledger: Ledger) -> Dictionary:
 ## is docked.
 func apply() -> void:
 	research_lab.get_research().open()
-	SaveGame.mark_tutorial_done()
 	# The castaway turns up in Vela.
 	waiting.castaway_met = true
 	_fill_research(_level if _is_ending() else 2)

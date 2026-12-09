@@ -149,7 +149,18 @@ func finish_tutorial() -> void:
 		SaveGame.mark_tutorial_done()
 
 
-## Whether the main menu started this run, new or continued, so it is saved.
+## The player has made the last choice: for a run the main menu started, the campaign's
+## record keeps [param ending] and the run ends ([method Campaign.finish]), and nothing saves
+## over it after. A scene run on its own leaves the save alone.
+func finish_campaign(ending: Campaign.Ending) -> void:
+	if not _recording:
+		return
+	Campaign.finish(ending)
+	_recording = false
+
+
+## Whether the main menu started this run, new or continued, so it is saved. Not once the
+## last choice has ended it ([method finish_campaign]).
 func is_saved_run() -> bool:
 	return _recording
 
@@ -207,6 +218,7 @@ func start() -> void:
 	# A new run takes over the save at once, so Continue never brings back an older one.
 	_dirty = not _continued
 	if _fast_forwarding:
+		finish_tutorial()
 		fast_forward.apply()
 
 

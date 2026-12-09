@@ -60,7 +60,7 @@ const FLEE_DISTANCE := 40.0
 @export var cabin: Cabin
 ## Holds The Boss's figure once they are out.
 @export var world: Node3D
-## Whether the main menu started the run, so the choice ends it in the save.
+## Ends the run in the save with the choice, for a run the main menu started.
 @export var saver: GameSaver
 
 # The Boss on their way into the hole, the seconds they have been out, and how fast the
@@ -104,8 +104,8 @@ func ask() -> void:
 	choice_panel.open(ceo, boss, NOTES)
 	var kicks: bool = await choice_panel.chosen
 	Events.ending_chosen.emit(kicks)
-	if saver and saver.is_saved_run():
-		Campaign.finish(Campaign.Ending.KILLED if kicks else Campaign.Ending.SAVED)
+	if saver:
+		saver.finish_campaign(Campaign.Ending.KILLED if kicks else Campaign.Ending.SAVED)
 	if kicks:
 		_kick()
 	else:
