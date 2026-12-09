@@ -93,6 +93,25 @@ func test_a_jump_into_a_level_waits_paused_under_its_loading_screen_until_start(
 	assert_bool(_curtain().visible).is_false()
 
 
+# The itch.io build fetches the tracks past Level 1 after it starts (LateMusic).
+func test_a_loading_screen_holds_start_while_the_level_s_music_is_on_its_way() -> void:
+	_flow.min_loading_seconds = 0.0
+	var late := Audio.late_music
+	late._here = false
+	late.expect("user://scene_flow_test_missing_track.tres")
+	_flow.show_loading_screen(load(LEVEL_1))
+	var start := _flow.find_child("StartButton", true, false) as Button
+	var shown := await PauseProofWait.for_condition(start.is_visible_in_tree, 1000)
+	late._here = true
+	assert_bool(shown).override_failure_message("Start showed before the music").is_false()
+
+	late.forget()
+	shown = await PauseProofWait.for_condition(start.is_visible_in_tree, 5000)
+	assert_bool(shown).override_failure_message("Start never showed").is_true()
+	start.pressed.emit()
+	await assert_func(_flow, "is_busy").wait_until(2000).is_false()
+
+
 # With nothing left to load, Start showed at once and the screen never read as loading.
 func test_a_level_fills_its_bar_for_a_while_before_start_shows() -> void:
 	_flow.go_to(SOLAR_SYSTEM, load(LEVEL_1))

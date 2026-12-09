@@ -8,7 +8,6 @@
 [ext_resource type="Script" uid="uid://dajf73oqy6see" path="res://game/solar_system/planet_smoke.gd" id="6_smoke"]
 [ext_resource type="Script" uid="uid://b3wlb2uewmlfq" path="res://game/warp_gate/warp_gate.gd" id="7_gate"]
 [ext_resource type="PackedScene" uid="uid://3uyf4jdy67ft" path="res://game/stargate/stargate.tscn" id="8_stargate"]
-[ext_resource type="AudioStream" uid="uid://vwrw30ulr8jm" path="res://ui/audio/bgm3.tres" id="90_music"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_star"]
 radius = 2.6
@@ -160,7 +159,7 @@ shader_parameter/terminator_softness = 0.0
 [node name="Sol" type="Node3D" unique_id=109947984 node_paths=PackedStringArray("home", "star", "halo")]
 script = ExtResource("1_system")
 display_name = "Sol"
-music = ExtResource("90_music")
+music = "res://ui/audio/bgm3.tres"
 home = NodePath("Mars")
 bounds_radius = 22.0
 max_distance = 62.0

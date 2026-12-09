@@ -15,8 +15,10 @@ const UNREST_PULSE := 0.035
 
 ## Its name as the player reads it, in notices and on the Jump button.
 @export var display_name := ""
-## The music while the bus works here, which [SystemMusic] plays.
-@export var music: AudioStream
+## The music while the bus works here, which [SystemMusic] plays: its file, since the
+## itch.io build fetches the tracks past Level 1 after it starts ([LateMusic]), so nothing
+## holds one before it plays.
+@export_file("*.tres") var music := ""
 ## Where the first passengers wait, and where the bus docks when it jumps in unless
 ## [member jump_planet] says otherwise.
 @export var home: Planet

@@ -70,6 +70,11 @@ CAPTURE_SIZE = re.compile(r"^[1-9]\d*x[1-9]\d*$")
 NOT_GAME = ("tools/", "test/")
 # Written by run_export and read by the main menu; ignored by git.
 BUILD_LABEL_FILE = "ui/main_menu/build_label.txt"
+# The music the itch.io build fetches after it starts, in a pack of its own (LateMusic):
+# every track past Level 1's. The Web preset leaves these folders out of the first pack.
+LATE_MUSIC_FOLDERS = ("ui/audio/bgm2", "ui/audio/bgm3", "ui/audio/bgm4", "ui/audio/ending")
+# LateMusic.PACK_FILE.
+LATE_MUSIC_PACK = "index.music.pck"
 # Files check.py writes, which a script may name although the repo doesn't have them.
 GENERATED_FILES = (BUILD_LABEL_FILE,)
 # A release's tag: v1.0.0, or v1.0.0-rc.1 for a release candidate.
@@ -2014,6 +2019,7 @@ def run_export(preview: bool):
             f"{BUILD_LABEL_FILE} isn't in the pack, so the menu doesn't say which build it is. "
             f"Add it to the {preset} preset's include_filter in export_presets.cfg"
         )
+    packs = [pck] if preview else [pck, pack_late_music(pck)]
     # From the repo root, --main-pack would load the project instead of the pack. The pack
     # leaves files out (test/, tools/, the dev console, files that aren't resources), so
     # every scene smoke runs boots from it too: the main scene as a browser starts it, with
@@ -2032,7 +2038,33 @@ def run_export(preview: bool):
             raise CheckFailed(
                 f"errors logged while booting the exported pack ({scene or 'main scene'})"
             )
-    return f"{pck.as_posix()} {pck.stat().st_size / 1e6:.1f} MB, boots clean"
+    sizes = " + ".join(f"{pack.as_posix()} {pack.stat().st_size / 1e6:.1f} MB" for pack in packs)
+    return f"{sizes}, boots clean"
+
+
+def pack_late_music(pck: Path) -> Path:
+    """Writes the Web build's second pack beside the first: the music the page fetches once
+    the game is up (LateMusic). Fails if the first pack holds any of it too, since the
+    preset's exclude_filter is what keeps it out."""
+    late = pck.with_name(LATE_MUSIC_PACK)
+    late.unlink(missing_ok=True)
+    result = run_godot(
+        ["--headless", "--path", ".", "-s", "res://tools/late_music_pack.gd", "--"]
+        + [late.as_posix(), *LATE_MUSIC_FOLDERS]
+    )
+    if result.returncode != 0 or not late.exists():
+        print(result.stdout, end="")
+        raise CheckFailed(f"tools/late_music_pack.gd could not write {late.as_posix()}")
+    first = pck.read_bytes()
+    for folder in LATE_MUSIC_FOLDERS:
+        held = [f for f in sorted(Path(folder).glob("*.import")) if f.as_posix().encode() in first]
+        if held:
+            raise CheckFailed(
+                f"{pck.as_posix()} holds {held[0].as_posix()[:-7]}, which {late.name} holds too, "
+                f"so every player would wait for it twice over. Add {folder}/* to the Web "
+                "preset's exclude_filter in export_presets.cfg"
+            )
+    return late
 
 
 def build_version() -> str | None:

@@ -45,5 +45,5 @@ func _exit_tree() -> void:
 # does nothing.
 func _play() -> void:
 	var music := star_map.get_current().music
-	if music:
-		Audio.play_music(music, FADE_SECONDS)
+	if not music.is_empty():
+		Audio.late_music.play(music, FADE_SECONDS)

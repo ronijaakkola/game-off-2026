@@ -176,10 +176,11 @@ func _lift() -> void:
 
 
 ## Holds the loaded level paused under its loading screen until the player presses Start,
-## which shows once the bar has filled. The card takes the clicks meant for the game under it.
+## which shows once the bar has filled, and the level's music has come, should the page
+## still be fetching it ([LateMusic]). The card takes the clicks meant for the game under it.
 func _wait_for_start() -> void:
 	get_tree().paused = true
-	while _time_share() < 1.0:
+	while _time_share() < 1.0 or Audio.late_music.is_awaited():
 		_set_progress(1.0)
 		await get_tree().process_frame
 	_set_progress(1.0)
